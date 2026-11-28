@@ -190,6 +190,64 @@ PARAMETROS = {
         "últimos N dias (ou nenhum contacto). Valor inicial: 7 dias.",
         7,
     ),
+    "email_limite_empresa_dia": (
+        "Emails: limite diário da empresa",
+        "comunicacao",
+        "Máximo de emails por dia enviados pelo CRM, somando todos. Acima disto, só com autorização. "
+        "Valor inicial: 300 (plano gratuito do Brevo).",
+        300,
+    ),
+    "email_limite_empresa_mes": (
+        "Emails: limite mensal da empresa",
+        "comunicacao",
+        "Máximo de emails por mês, somando todos. Acima disto, só com autorização. Valor inicial: 9000.",
+        9000,
+    ),
+    "email_limite_utilizador_dia": (
+        "Emails: limite diário de cada utilizador",
+        "comunicacao",
+        "Máximo por pessoa e por dia (pode haver exceções por pessoa em Configurações → Emails). Valor inicial: 50.",
+        50,
+    ),
+    "email_limite_utilizador_mes": (
+        "Emails: limite mensal de cada utilizador",
+        "comunicacao",
+        "Máximo por pessoa e por mês (pode haver exceções por pessoa). Valor inicial: 1000.",
+        1000,
+    ),
+    "email_limite_fornecedor_dia": (
+        "Emails: limite diário do plano Brevo",
+        "comunicacao",
+        "O limite real do seu plano no Brevo. Nunca é ultrapassado, nem com autorização. Vazio = o plano não tem "
+        "limite diário. Plano gratuito: 300.",
+        300,
+    ),
+    "email_limite_fornecedor_mes": (
+        "Emails: limite mensal do plano Brevo",
+        "comunicacao",
+        "O limite mensal real do seu plano no Brevo (ex.: Starter 5000). Nunca é ultrapassado. Vazio = sem limite "
+        "mensal (plano gratuito).",
+        "",
+    ),
+    "email_alerta_percentagem": (
+        "Emails: aviso de consumo (%)",
+        "comunicacao",
+        "Quando o uso de um limite chega a esta percentagem, aparece um aviso no Dashboard. Valor inicial: 80%.",
+        80,
+    ),
+    "email_tentativas_max": (
+        "Emails: tentativas por destinatário",
+        "comunicacao",
+        "Quantas vezes, no máximo, se tenta enviar o mesmo email quando o Brevo falha temporariamente.",
+        3,
+    ),
+    "email_rodape_campanhas": (
+        "Emails: texto no fim das campanhas",
+        "comunicacao",
+        "Acrescentado a todas as campanhas (ex.: como deixar de receber). Validar com o responsável de proteção "
+        "de dados. Vazio = sem texto.",
+        "Se não quiser receber mais comunicações nossas, responda a este email com a palavra «Remover».",
+    ),
     "mfa_obrigatoria": (
         "Exigir início de sessão em dois passos aos Administradores",
         "contas",

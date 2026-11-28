@@ -16,6 +16,10 @@ import { Agenda } from '../modulos/agenda/Agenda'
 import { CompromissoConsulta } from '../modulos/agenda/CompromissoConsulta'
 import { CompromissoEditar, CompromissoNovo } from '../modulos/agenda/CompromissoFormulario'
 import { ModelosTarefa } from '../modulos/configuracoes/ModelosTarefa'
+import { ConfigEmails } from '../modulos/comunicacao/ConfigEmails'
+import { EnvioConsulta } from '../modulos/comunicacao/EnvioConsulta'
+import { EnvioEditar, EnvioNovo } from '../modulos/comunicacao/EnvioFormulario'
+import { EnviosLista } from '../modulos/comunicacao/EnviosLista'
 import { ConfigPlanos } from '../modulos/marketing-entidades/ConfigPlanos'
 import { InscricaoConsulta } from '../modulos/marketing-entidades/InscricaoConsulta'
 import { InscricoesLista } from '../modulos/marketing-entidades/InscricoesLista'
@@ -184,6 +188,16 @@ export const rotas: RouteObject[] = [
         ],
       },
       {
+        path: 'comunicacao',
+        element: <ExigeModulo modulo="comunicacao" />,
+        children: [
+          { index: true, element: <EnviosLista /> },
+          { path: 'novo', element: <EnvioNovo /> },
+          { path: ':id', element: <EnvioConsulta /> },
+          { path: ':id/editar', element: <EnvioEditar /> },
+        ],
+      },
+      {
         path: 'marketing-entidades',
         element: <ExigeModulo modulo="marketing-entidades" />,
         children: [
@@ -292,6 +306,7 @@ export const rotas: RouteObject[] = [
               { path: 'disposicao', element: <Disposicoes /> },
               { path: 'modelos-tarefa', element: <ModelosTarefa /> },
               { path: 'marketing-entidades', element: <ConfigPlanos /> },
+              { path: 'emails', element: <ConfigEmails /> },
             ],
           },
         ],

@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "apps.marketing",
     "apps.marketing_entidades",
     "apps.painel",
+    "apps.comunicacao",
 ]
 
 MIDDLEWARE = [
@@ -155,6 +156,12 @@ CRM_URL_FRONTEND = env("CRM_URL_FRONTEND", default="http://localhost:5173")
 EMAIL_BACKEND = env("DJANGO_EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", default="CRM Valor Máximo <nao-responder@localhost>")
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2  # 2 horas
+
+# Brevo (F4-07, D-57). Sem chave, ou com BREVO_MODO diferente de "real", o CRM funciona em modo de ensaio
+# (simulador: nunca envia). A chave e o código dos avisos ficam só no .env do servidor, nunca no Git.
+BREVO_API_KEY = env("BREVO_API_KEY", default="")
+BREVO_MODO = env("BREVO_MODO", default="simulacao")
+BREVO_WEBHOOK_TOKEN = env("BREVO_WEBHOOK_TOKEN", default="")
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "CRM Valor Máximo — API",

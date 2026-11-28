@@ -25,6 +25,7 @@ urlpatterns = [
     path("", include("apps.marketing.urls")),
     path("", include("apps.marketing_entidades.urls")),
     path("", include("apps.painel.urls")),
+    path("", include("apps.comunicacao.urls")),
     path("localizacao/", include("apps.localizacao.urls")),
     path("listas/", include("apps.configuracao.urls")),
     path("parametros/", configuracao_views.parametros, name="parametros"),

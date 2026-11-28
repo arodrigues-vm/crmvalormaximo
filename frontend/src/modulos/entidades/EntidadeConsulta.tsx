@@ -18,6 +18,7 @@ import { RelacoesEntidade } from './RelacoesEntidade'
 import { ECRA_ENTIDADE, SO_SINGULAR } from './disposicao'
 import { VisitasDoRegisto } from '../visitas/VisitasDoRegisto'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
+import { EmailsDaEntidade } from '../comunicacao/EmailsDaEntidade'
 import { MarketingEntidadeBloco } from '../marketing-entidades/MarketingEntidadeBloco'
 
 const dataPt = (d: string | null) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('pt-PT') : null)
@@ -271,6 +272,8 @@ export function EntidadeConsulta() {
       </Bloco>
 
       <MarketingEntidadeBloco entidade={Number(id)} />
+
+      <EmailsDaEntidade entidade={e.id} temEmail={!!e.email} />
 
       <TarefasOrigem modulo="entidades" id={Number(id)} />
 

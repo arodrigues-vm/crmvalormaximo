@@ -154,7 +154,28 @@ VALIDADORES_PARAMETROS = {
     "agenda_aviso_compromisso_horas": lambda v: _inteiro(v, 1, 24 * 14),
     "agenda_aviso_visita_minutos": lambda v: _inteiro(v, 5, 24 * 60),
     "painel_leads_dias": lambda v: _inteiro(v, 1, 365),
+    "email_limite_empresa_dia": lambda v: _inteiro(v, 0, 1_000_000),
+    "email_limite_empresa_mes": lambda v: _inteiro(v, 0, 10_000_000),
+    "email_limite_utilizador_dia": lambda v: _inteiro(v, 0, 1_000_000),
+    "email_limite_utilizador_mes": lambda v: _inteiro(v, 0, 10_000_000),
+    "email_limite_fornecedor_dia": lambda v: _inteiro_ou_vazio(v, 0, 1_000_000),
+    "email_limite_fornecedor_mes": lambda v: _inteiro_ou_vazio(v, 0, 10_000_000),
+    "email_alerta_percentagem": lambda v: _inteiro(v, 1, 100),
+    "email_tentativas_max": lambda v: _inteiro(v, 1, 10),
+    "email_rodape_campanhas": lambda v: _texto(v, 1000),
 }
+
+
+def _inteiro_ou_vazio(v, minimo, maximo):
+    if v is None or str(v).strip() == "":
+        return ""  # vazio = sem limite
+    return _inteiro(v, minimo, maximo)
+
+
+def _texto(v, maximo):
+    if not isinstance(v, str) or len(v) > maximo:
+        raise serializers.ValidationError(f"Escreva um texto com até {maximo} caracteres.")
+    return v.strip()
 
 
 def _inteiro(v, minimo, maximo):

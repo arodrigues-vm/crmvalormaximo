@@ -53,7 +53,7 @@ export const GRUPOS: GrupoModulos[] = [
     modulos: [
       m('marketing-imoveis', 'Plano de Marketing de Imóveis', true),
       m('marketing-entidades', 'Marketing de Entidades', true),
-      m('comunicacao', 'Comunicação'),
+      m('comunicacao', 'Comunicação', true),
     ],
   },
   {

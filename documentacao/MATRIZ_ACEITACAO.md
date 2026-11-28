@@ -17,6 +17,6 @@ Critérios completos: Especificação V1.4 §16 (em `fontes/`). Estados: Pendent
 | AT-11 | Participantes históricos | F2-02; F3-05/09 | Propostas: `test_gerar_proposta_da_visita_sem_duplicados`; Transações: `test_participantes_historicos_estaveis`; Pós-Venda: tarefas ligadas à transação (fotografia dos participantes mantém-se) `test_concluir_propoe_modelos_e_cria_so_os_confirmados` | Aprovado (testes) |
 | AT-12 | Importação Excel/Outlook | F2-07; F5-01 | — | Pendente |
 | AT-13 | Configuração no-code | F1-07; F2-05/06; F5-05 | `configuracao/tests.py` (listas: adicionar, renomear, desativar, ordenar, categorias fixas) | Em curso |
-| AT-14 | Brevo e WhatsApp | F4-07/08 | — | Pendente |
+| AT-14 | Brevo e WhatsApp | F4-07/08 | Brevo (F4-07): `comunicacao/tests/test_api.py` (remetentes só do Administrador e autorizados; preparado ≠ enviado; confirmação do número; sem reenvio; RGPD revalidado no envio; limite interno pede autorização — só o Administrador autoriza; limite do fornecedor nunca ultrapassado; falhas e tentativas registadas; avisos do Brevo: abertura ≠ entrega; modo real exige remetente confirmado, sem rede) e `comunicacao.test.tsx`. Só com simulador. WhatsApp (F4-08): por fazer | Em curso (Brevo aprovado por testes; falta WhatsApp e ensaio com a conta Brevo real) |
 | AT-15 | VPS e segurança | F5-02/03 | — | Pendente |
 | AT-16 | Backup e aprovação | F5-04/06 | — | Pendente |

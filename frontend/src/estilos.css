@@ -2407,3 +2407,21 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 .rodape-estado {
   margin-top: 24px;
 }
+
+/* Comunicação (F4-07) */
+.botoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.config-emails {
+  display: grid;
+  gap: 1rem;
+}
+.config-emails input[type='number'] {
+  width: 7rem;
+}
+.linha-clicavel {
+  cursor: pointer;
+}

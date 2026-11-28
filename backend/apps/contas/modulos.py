@@ -78,6 +78,10 @@ def _ambito_omissao(perfil: str, modulo: str, operacao: str) -> str:
             return A.ATRIBUIDOS
         return A.NENHUM
 
+    # D-57: só o Administrador autoriza exceder os limites internos de emails.
+    if modulo == "comunicacao" and operacao == Op.APROVAR:
+        return A.NENHUM
+
     # Módulos comerciais e operacionais.
     if operacao == Op.ADMINISTRAR:
         return A.NENHUM

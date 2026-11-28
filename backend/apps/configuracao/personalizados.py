@@ -52,6 +52,7 @@ ECRAS = {
         "Marketing de Entidades (inscrições)",
         ["referencia"],
     ),
+    "comunicacao": ("comunicacao.Envio", "comunicacao", "Comunicação (envios de email)", ["referencia", "assunto"]),
     "agenda": ("agenda.Compromisso", "agenda", "Agenda (compromissos)", ["referencia", "titulo"]),
     "tarefas": ("tarefas.Tarefa", "tarefas", "Tarefas (gerais e de pós-venda)", ["referencia", "titulo"]),
     "agentes": ("agentes.Agente", "agentes", "Agentes", ["referencia", "nome"]),

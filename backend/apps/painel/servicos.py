@@ -270,6 +270,17 @@ def w_alertas(u, hoje, **_):
         planos = _vis(u, "marketing-imoveis", PlanoMarketing, Operacao.APROVAR)
         pedidos = PedidoRecalculo.objects.filter(plano__in=planos, estado=PedidoRecalculo.Estado.PENDENTE)
         junta("Recálculos de marketing por decidir", pedidos.exclude(pedido_por=u).count(), "/marketing-imoveis")
+    if _pode(u, "comunicacao", Operacao.APROVAR):
+        from apps.comunicacao.models import Envio
+
+        envios = _vis(u, "comunicacao", Envio, Operacao.APROVAR).filter(estado=Envio.Estado.AGUARDA)
+        junta("Envios de email à espera de autorização", envios.exclude(pedido_por=u).exclude(responsavel=u).count(),
+              "/comunicacao?estado=aguarda_autorizacao")  # fmt: skip
+    if _pode(u, "comunicacao"):
+        from apps.comunicacao.servicos import alertas_consumo
+
+        for aviso in alertas_consumo(u):
+            junta(aviso["nome"], aviso["n"], "/comunicacao")
     return {"itens": itens}
 
 

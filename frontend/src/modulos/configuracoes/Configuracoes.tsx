@@ -19,6 +19,9 @@ export function Configuracoes() {
         <NavLink to="/configuracoes/marketing-entidades" role="tab">
           Marketing de Entidades
         </NavLink>
+        <NavLink to="/configuracoes/emails" role="tab">
+          Emails
+        </NavLink>
       </div>
       <Outlet />
     </div>
