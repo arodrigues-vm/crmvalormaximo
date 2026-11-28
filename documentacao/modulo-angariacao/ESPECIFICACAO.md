@@ -8,6 +8,9 @@ Versão 0.1 (proposta) · 25/11/2026 · **Por aprovar** (decisões D-60, secçã
 **c)** quem altera os textos é configurável pelo Administrador (permissões do módulo); **h)** as técnicas «não
 recomendadas» ficam integradas e utilizáveis caso a caso: sem sugestão automática, mas podem ser escolhidas e
 registadas como usadas, com confirmação expressa e auditoria (substitui a regra da secção 4.3 que o recusava).
+**k)** (pedido do proprietário) tudo o que é texto ou configuração do módulo edita-se no ecrã, nunca no código, para o
+ajustar em função dos resultados; cada alteração guarda a versão anterior, e o registo de contacto (5.2) guarda a
+versão do guião usada, para a fase E comparar a taxa de reuniões marcadas antes e depois de cada ajuste.
 
 Esta especificação foi preparada a 25/11/2026 sobre o CRM da altura (até F3-04). Quando foi integrada, o CRM já tinha
 F3-05 a F4-09. As decisões passaram a chamar-se **D-60** (o número D-40 já estava usado). Ao implementar, aplicam-se
