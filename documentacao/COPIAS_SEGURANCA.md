@@ -14,7 +14,7 @@ cd /opt/crm && DC="sudo docker compose -f docker-compose.prod.yml --env-file .en
 
 | Data | Código (ramo no GitHub) | Ficheiros na VPS | Motivo |
 |------|--------------------------|------------------|--------|
-| 28/11/2026 | `copia-antes-angariacao-2026-11-28` (commit 183d7ce) | `/opt/crm-copias/*-2026-11-28*` | Antes do módulo «Apoio à Angariação» (D-60). Fase 4 completa. |
+| 28/11/2026 | `copia-antes-angariacao-2026-11-28` (commit 183d7ce) | `/opt/crm-copias/`: `crm-2026-11-28.dump` (924K), `ficheiros-2026-11-28.tar.gz` (178K), `env-producao-2026-11-28` — confirmados | Antes do módulo «Apoio à Angariação» (D-60). Fase 4 completa. |
 
 ## 1. Fazer uma cópia (dados)
 
@@ -31,7 +31,7 @@ $DC exec -T backend tar czf - -C /dados media | sudo tee /opt/crm-copias/ficheir
 ```
 
 ```bash
-sudo cp .env.producao /opt/crm-copias/env-producao-AAAA-MM-DD && sudo chmod 600 /opt/crm-copias/*
+sudo cp .env.producao /opt/crm-copias/env-producao-AAAA-MM-DD && sudo sh -c 'chmod 600 /opt/crm-copias/*'
 ```
 
 ```bash
