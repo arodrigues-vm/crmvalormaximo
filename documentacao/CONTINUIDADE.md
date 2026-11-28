@@ -60,4 +60,4 @@ Estes estados não são equivalentes.
 ## Propostas em análise
 | Proposta | Estado | Notas |
 |----------|--------|-------|
-| Módulo «Apoio à Angariação» | Documentado, por aprovar | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
+| Módulo «Apoio à Angariação» | Decisões aprovadas (D-60, 28/11/2026); a implementar por fases (A a E), antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |

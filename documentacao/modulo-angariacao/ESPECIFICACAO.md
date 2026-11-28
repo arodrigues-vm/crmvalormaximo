@@ -4,6 +4,11 @@ Versão 0.1 (proposta) · 25/11/2026 · **Por aprovar** (decisões D-60, secçã
 
 ## 0. Adenda de integração (28/11/2026) — ler primeiro
 
+**Decisões D-60 aprovadas a 28/11/2026** (ver `DECISOES.md`), com duas alterações às recomendações da secção 9:
+**c)** quem altera os textos é configurável pelo Administrador (permissões do módulo); **h)** as técnicas «não
+recomendadas» ficam integradas e utilizáveis caso a caso: sem sugestão automática, mas podem ser escolhidas e
+registadas como usadas, com confirmação expressa e auditoria (substitui a regra da secção 4.3 que o recusava).
+
 Esta especificação foi preparada a 25/11/2026 sobre o CRM da altura (até F3-04). Quando foi integrada, o CRM já tinha
 F3-05 a F4-09. As decisões passaram a chamar-se **D-60** (o número D-40 já estava usado). Ao implementar, aplicam-se
 estas adaptações (prevalecem sobre o resto do texto):
