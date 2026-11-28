@@ -17,7 +17,11 @@ describe('Ecrãs com disposição configurável (D-43)', () => {
 describe('Nomes dos campos nos relatórios (D-58)', () => {
   it('o ficheiro do servidor está igual aos nomes dos ecrãs (npm run nomes-relatorios)', async () => {
     const { nomesRelatorios } = await import('./nomesRelatorios')
-    const ficheiro = await import('../../../../backend/apps/relatorios/nomes.json')
-    expect(ficheiro.default).toEqual(nomesRelatorios())
+    // Lido do disco: o ficheiro está fora da pasta do ecrã (não existe na compilação do Docker, só no repositório),
+    // por isso não pode ser uma importação que o TypeScript verifica ao compilar.
+    const { readFileSync } = await import('node:fs')
+    const caminho = `${process.cwd()}/../backend/apps/relatorios/nomes.json`
+    const ficheiro = JSON.parse(readFileSync(caminho, 'utf8'))
+    expect(ficheiro).toEqual(nomesRelatorios())
   })
 })
