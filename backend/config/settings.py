@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.agenda",
     "apps.marketing",
     "apps.marketing_entidades",
+    "apps.painel",
 ]
 
 MIDDLEWARE = [

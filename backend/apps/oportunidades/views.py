@@ -73,9 +73,16 @@ class OportunidadeViewSet(RegistoViewSet):
             qs = qs.filter(estado__categoria=p["categoria"])
         if p.get("entidade"):
             qs = qs.filter(entidade_id=p["entidade"])
+        if p.get("sem_contacto"):
+            # «Leads por contactar» do Dashboard (D-56): abertas sem contacto nos últimos N dias.
+            from apps.painel.servicos import oportunidades_por_contactar
+
+            qs = qs.filter(pk__in=oportunidades_por_contactar(self.request.user)[0].values("pk"))
         return qs.order_by("-criado_em", "-id")
 
-    @extend_schema(parameters=[OpenApiParameter(n, str) for n in ("pesquisa", "estado", "categoria", "entidade")])
+    @extend_schema(
+        parameters=[OpenApiParameter(n, str) for n in ("pesquisa", "estado", "categoria", "entidade", "sem_contacto")]
+    )
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 

@@ -25,7 +25,7 @@ As imagens usam apenas dados fictícios de demonstração.
 | 13B | [Tarefas](13b-tarefas.md) | Disponível |
 | 14 | [Plano de Marketing de Imóveis](14-marketing-imoveis.md) | Disponível (inclui o novo ciclo após renovação) |
 | 15 | [Marketing de Entidades](15-marketing-entidades.md) | Disponível |
-| 16 | Dashboard e Estatísticas | Por escrever |
+| 16 | [Dashboard e Estatísticas](16-dashboard-estatisticas.md) | Disponível |
 | 17 | Comunicação (email e WhatsApp) | Por escrever |
 | 18 | [Equipa, Agentes e Agências](18-agentes.md) | Disponível |
 | A | [Administração](A-administracao.md): listas de valores; utilizadores, perfis e permissões | Parcial |

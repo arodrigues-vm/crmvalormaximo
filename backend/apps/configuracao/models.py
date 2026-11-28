@@ -183,6 +183,13 @@ PARAMETROS = {
         "Aprovado inicialmente: 60 minutos.",
         60,
     ),
+    "painel_leads_dias": (
+        "Dashboard: leads por contactar (dias sem contacto)",
+        "dashboard",
+        "Uma oportunidade aberta aparece em «Leads por contactar» se não tiver nenhum contacto registado nos "
+        "últimos N dias (ou nenhum contacto). Valor inicial: 7 dias.",
+        7,
+    ),
     "mfa_obrigatoria": (
         "Exigir início de sessão em dois passos aos Administradores",
         "contas",

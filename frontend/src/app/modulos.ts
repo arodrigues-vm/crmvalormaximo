@@ -60,7 +60,7 @@ export const GRUPOS: GrupoModulos[] = [
     nome: 'Finanças e Análise',
     modulos: [
       m('faturacao', 'Faturação e Comissões', true),
-      m('estatisticas', 'Estatísticas'),
+      m('estatisticas', 'Estatísticas', true),
       m('documentos', 'Documentos'),
     ],
   },

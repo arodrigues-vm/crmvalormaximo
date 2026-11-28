@@ -2176,3 +2176,234 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   display: grid;
   gap: 4px;
 }
+
+/* Dashboard e Estatísticas (F4-06, D-56) */
+.painel .cabecalho-pagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.saudacao {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--azul-marinho);
+  margin: 0 0 8px;
+}
+.grelha-painel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.quadro-painel {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 16px 20px;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+.grelha-painel .quadro-painel {
+  margin-bottom: 0;
+}
+.quadro-painel h2,
+.quadro-painel h3 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  color: var(--azul-marinho);
+}
+.quadro-resumo_financeiro,
+.quadro-o_meu_dia {
+  grid-column: 1 / -1;
+}
+.contadores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.contador {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  padding: 10px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--texto);
+}
+.contador:hover,
+.contador:focus-visible {
+  border-color: var(--azul-marinho);
+}
+.contador strong {
+  font-size: 1.5rem;
+  color: var(--azul-marinho);
+}
+.contador span {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+.lista-quadro {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lista-quadro li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+  border-top: 1px solid var(--borda);
+}
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.indicador-nome {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+.indicador-valor {
+  font-size: 1.35rem;
+  color: var(--azul-marinho);
+  font-variant-numeric: tabular-nums;
+}
+.indicador-nota {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+.indicador-aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+.botoes-periodo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.botoes-periodo button {
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.botoes-periodo .ativo {
+  background: var(--azul-marinho);
+  border-color: var(--azul-marinho);
+  color: #fff;
+}
+.lista-ordenavel {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.lista-ordenavel li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--borda);
+  flex-wrap: wrap;
+}
+.lista-ordenavel li[draggable='true'] {
+  cursor: grab;
+}
+.lista-ordenavel .caixa {
+  flex: 1 1 180px;
+}
+.lista-ordenavel input:not([type='checkbox']) {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.botoes-ordem button {
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  border-radius: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.grafico {
+  margin: 0;
+}
+.grafico figcaption {
+  font-weight: 600;
+  color: var(--azul-marinho);
+  margin-bottom: 8px;
+}
+.grafico-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 180px;
+  border-bottom: 1px solid var(--borda);
+  padding-bottom: 20px;
+}
+.grafico-coluna {
+  position: relative;
+  flex: 1 1 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  outline: none;
+}
+.grafico-barra {
+  background: var(--azul-marinho);
+  border-radius: 4px 4px 0 0;
+  min-height: 0;
+}
+.grafico-coluna:hover .grafico-barra,
+.grafico-coluna:focus-visible .grafico-barra {
+  background: #24467a;
+}
+.grafico-rotulo {
+  position: absolute;
+  bottom: -18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.grafico-dica {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--texto);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 2;
+}
+.tabela-rolar {
+  overflow-x: auto;
+}
+.tabela-compacta td {
+  padding: 4px 8px;
+}
+.tabela .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rodape-estado {
+  margin-top: 24px;
+}

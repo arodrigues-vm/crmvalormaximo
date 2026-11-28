@@ -68,6 +68,7 @@ import { ProcurasLista } from '../modulos/procuras/ProcurasLista'
 import { ConfigurarMfa } from '../paginas/ConfigurarMfa'
 import { Conta } from '../paginas/Conta'
 import { Dashboard } from '../paginas/Dashboard'
+import { Estatisticas } from '../modulos/painel/Estatisticas'
 import { Entrar } from '../paginas/Entrar'
 import { DefinirPassword, PedirRecuperacao } from '../paginas/Recuperar'
 import { Layout } from './Layout'
@@ -101,6 +102,7 @@ export const rotas: RouteObject[] = [
     element: <AreaProtegida />,
     children: [
       { index: true, element: <Dashboard /> },
+      { path: 'estatisticas', element: <Estatisticas /> },
       {
         path: 'entidades',
         element: <ExigeModulo modulo="entidades" />,
