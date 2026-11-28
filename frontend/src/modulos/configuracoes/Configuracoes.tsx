@@ -20,7 +20,7 @@ export function Configuracoes() {
           Marketing de Entidades
         </NavLink>
         <NavLink to="/configuracoes/emails" role="tab">
-          Emails
+          Emails e WhatsApp
         </NavLink>
       </div>
       <Outlet />

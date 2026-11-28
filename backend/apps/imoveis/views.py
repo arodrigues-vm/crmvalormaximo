@@ -70,6 +70,7 @@ class ImovelViewSet(RegistoViewSet):
     operacoes_extra = {
         **RegistoViewSet.operacoes_extra,
         "fotografia": Operacao.CONSULTAR,
+        "ficha_pdf": Operacao.EXPORTAR,
         "angariacoes": Operacao.CONSULTAR,
         "procuras_compativeis": Operacao.CONSULTAR,
         "duplicar": Operacao.CONSULTAR,  # e, além disso, permissão para criar (verificada na ação)
@@ -172,6 +173,23 @@ class ImovelViewSet(RegistoViewSet):
         parameters=[OpenApiParameter("tamanho", str, enum=["normal", "miniatura"])],
         responses={(200, "image/webp"): OpenApiTypes.BINARY},
     )
+    @extend_schema(exclude=True)
+    @action(detail=True, methods=["get"], url_path="ficha-pdf")
+    def ficha_pdf(self, request, pk=None):
+        """Ficha de apresentação em PDF (sem proprietários nem morada exata). Exige permissão de exportar o imóvel;
+        fica na auditoria."""
+        from django.http import HttpResponse
+
+        from apps.relatorios.ficha_imovel import gerar
+
+        imovel = self.get_object()
+        conteudo = gerar(imovel)
+        registar("imovel.ficha_pdf", modulo=self.modulo, objeto=imovel, request=request)
+        r = HttpResponse(conteudo, content_type="application/pdf")
+        r["Content-Disposition"] = f'attachment; filename="ficha-{imovel.referencia}.pdf"'
+        r["Cache-Control"] = "no-store"
+        return r
+
     @extend_schema(methods=["POST"], request={"multipart/form-data": {"type": "object", "properties": {
         "ficheiro": {"type": "string", "format": "binary"}}}})  # fmt: skip
     @action(detail=True, methods=["get", "post", "delete"], parser_classes=[MultiPartParser])

@@ -215,3 +215,29 @@ class EventoFornecedor(models.Model):
 
     def __str__(self):
         return f"{self.evento} {self.id_mensagem}"
+
+
+class ModeloMensagem(models.Model):
+    """Mensagem-modelo para o WhatsApp (F4-08, D-58), configurada pelo Administrador. Não se apaga: desativa-se.
+
+    Marcadores: {nome} (primeiro nome ou designação), {nome_completo} e {consultor} (quem envia)."""
+
+    class Canal(models.TextChoices):
+        WHATSAPP = "whatsapp", "WhatsApp"
+
+    canal = models.CharField(max_length=10, choices=Canal.choices, default=Canal.WHATSAPP)
+    nome = models.CharField(max_length=100)
+    texto = models.TextField()
+    ativo = models.BooleanField(default=True)
+    ordem = models.PositiveIntegerField(default=0)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    historico = HistoricalRecords()
+
+    class Meta:
+        ordering = ["canal", "ordem", "nome", "id"]
+        verbose_name = "mensagem-modelo"
+        verbose_name_plural = "mensagens-modelo"
+
+    def __str__(self):
+        return self.nome

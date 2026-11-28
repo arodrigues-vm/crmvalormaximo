@@ -5,6 +5,7 @@ import { formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_CATEGORIA, oportunidadesApi } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const SEPARADORES: [string, string][] = [
   ['', 'Todas'],
@@ -69,6 +70,7 @@ export function OportunidadesLista() {
             + Nova oportunidade
           </Link>
         )}
+        <BotaoExportar caminho="/api/oportunidades/" consulta={consulta} modulo={'oportunidades'} />
       </div>
       {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma oportunidade encontrada.</p>}
       {lista.data && lista.data.count > 0 && (

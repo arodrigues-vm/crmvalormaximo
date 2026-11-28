@@ -1,4 +1,4 @@
-// Navegação lateral: os 23 módulos funcionais agrupados por área.
+// Navegação lateral: os módulos funcionais agrupados por área.
 // "disponivel" passa a true à medida que cada fase é implementada.
 export interface Modulo {
   chave: string
@@ -61,6 +61,7 @@ export const GRUPOS: GrupoModulos[] = [
     modulos: [
       m('faturacao', 'Faturação e Comissões', true),
       m('estatisticas', 'Estatísticas', true),
+      m('relatorios', 'Relatórios', true),
       m('documentos', 'Documentos'),
     ],
   },

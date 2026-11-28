@@ -2425,3 +2425,49 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 .linha-clicavel {
   cursor: pointer;
 }
+
+/* Exportar e Relatórios (F4-08) */
+.exportar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.menu-exportar summary {
+  list-style: none;
+  cursor: pointer;
+}
+.menu-exportar summary::-webkit-details-marker {
+  display: none;
+}
+.menu-exportar-opcoes {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  margin-top: 0.25rem;
+  display: grid;
+  min-width: 8rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  overflow: hidden;
+}
+.menu-exportar-opcoes button {
+  text-align: left;
+  padding: 0.55rem 0.9rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.menu-exportar-opcoes button:hover,
+.menu-exportar-opcoes button:focus-visible {
+  background: var(--fundo);
+}
+.relatorios {
+  display: grid;
+  gap: 1rem;
+}
+.relatorios h3 {
+  margin: 1rem 0 0.5rem;
+}

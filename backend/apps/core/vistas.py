@@ -63,7 +63,127 @@ class PersonalizadosMixin:
         )
 
 
+class InteracoesMixin:
+    """Diário de contactos de um registo (chamadas, reuniões, WhatsApp…): consultar, registar, corrigir, anular."""
+
+    def _interacoes(self, obj):
+        from apps.core.models import Interacao
+
+        ct = ContentType.objects.get_for_model(obj)
+        return [
+            {
+                "id": x.id,
+                "tipo": x.tipo_id,
+                "tipo_nome": x.tipo.nome,
+                "momento": x.momento,
+                "resumo": x.resumo,
+                "criado_por": x.criado_por.nome,
+                "anulada": x.anulada_em is not None,
+                "editada_em": x.editada_em,
+                "editada_por": x.editada_por.nome if x.editada_por_id else None,
+            }
+            for x in Interacao.objects.filter(tipo_conteudo=ct, objeto_id=obj.pk).select_related(
+                "tipo", "criado_por", "editada_por"
+            )
+        ]
+
+    @extend_schema(request=InteracaoSerializer)
+    @action(detail=True, methods=["get", "post"])
+    def interacoes(self, request, pk=None):
+        from apps.core.models import Interacao
+
+        obj = self.get_object()
+        if request.method == "GET":
+            return Response(self._interacoes(obj))
+        if not pode_no_registo(request.user, self.modulo, Operacao.EDITAR, obj, campo_partilhas="partilhada_com"):
+            raise PermissionDenied(f"Não tem permissão para alterar este {self.nome_registo}.")
+        s = InteracaoSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        i = Interacao.objects.create(
+            tipo_conteudo=ContentType.objects.get_for_model(obj),
+            objeto_id=obj.pk,
+            criado_por=request.user,
+            **s.validated_data,
+        )
+        registar(
+            f"{self.nome_registo}.interacao_registada",
+            modulo=self.modulo,
+            objeto=obj,
+            request=request,
+            dados={"interacao": i.pk, "tipo": i.tipo.nome},
+        )
+        return Response(self._interacoes(obj), status=status.HTTP_201_CREATED)
+
+    @extend_schema(request=InteracaoSerializer)
+    @action(detail=True, methods=["patch"], url_path=r"interacoes/(?P<interacao_id>\d+)")
+    def editar_interacao(self, request, pk=None, interacao_id=None):
+        """Corrige um contacto registado; o texto anterior fica na auditoria (D-42)."""
+        from django.utils import timezone
+
+        from apps.core.models import Interacao
+
+        obj = self.get_object()
+        i = Interacao.objects.filter(
+            pk=interacao_id, tipo_conteudo=ContentType.objects.get_for_model(obj), objeto_id=obj.pk
+        ).first()
+        if i is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        s = InteracaoSerializer(data=request.data, partial=True)
+        s.is_valid(raise_exception=True)
+        antes = {"tipo": i.tipo.nome, "momento": str(i.momento), "resumo": i.resumo}
+        for k, v in s.validated_data.items():
+            setattr(i, k, v)
+        i.editada_em, i.editada_por = timezone.now(), request.user
+        i.save()
+        depois = {"tipo": i.tipo.nome, "momento": str(i.momento), "resumo": i.resumo}
+        registar(f"{self.nome_registo}.interacao_alterada", modulo=self.modulo, objeto=obj, request=request,
+                 dados={"interacao": i.pk, "antes": antes, "depois": depois})  # fmt: skip
+        return Response(self._interacoes(obj))
+
+    @action(detail=True, methods=["post"], url_path=r"interacoes/(?P<interacao_id>\d+)/anular")
+    def anular_interacao(self, request, pk=None, interacao_id=None):
+        from django.utils import timezone
+
+        from apps.core.models import Interacao
+
+        obj = self.get_object()
+        i = Interacao.objects.filter(
+            pk=interacao_id, tipo_conteudo=ContentType.objects.get_for_model(obj), objeto_id=obj.pk
+        ).first()
+        if i is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        if i.anulada_em is None:
+            i.anulada_em, i.anulada_por = timezone.now(), request.user
+            i.save(update_fields=["anulada_em", "anulada_por"])
+            registar(f"{self.nome_registo}.interacao_anulada", modulo=self.modulo, objeto=obj, request=request,
+                     dados={"interacao": i.pk})  # fmt: skip
+        return Response(self._interacoes(obj))
+
+
+class ExportarMixin:
+    """Ação «exportar» das listas, com os filtros atuais (F4-08, D-58): ?formato=xlsx|csv|pdf&colunas=a,b.
+    As permissões de exportação voltam a ser verificadas no pedido e cada exportação fica na auditoria."""
+
+    def queryset_exportacao(self):
+        return self.filtros(self.get_queryset())
+
+    @extend_schema(exclude=True)
+    @action(detail=False, methods=["get"])
+    def exportar(self, request):
+        from apps.relatorios.catalogo import RELATORIOS
+        from apps.relatorios.servicos import ficheiro, validar_formato
+
+        if self.ecra_atual not in RELATORIOS:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        formato = validar_formato(request.query_params.get("formato", ""))
+        colunas = [c for c in (request.query_params.get("colunas") or "").split(",") if c]
+        return ficheiro(request.user, self.ecra_atual, {"colunas": colunas}, formato, None, request,
+                        qs=self.queryset_exportacao(), origem="lista")  # fmt: skip
+
+
 class RegistoViewSet(
+    InteracoesMixin,
+    ExportarMixin,
     PersonalizadosMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
@@ -87,6 +207,7 @@ class RegistoViewSet(
         "interacoes": Operacao.CONSULTAR,
         "anular_interacao": Operacao.EDITAR,
         "editar_interacao": Operacao.EDITAR,
+        "exportar": Operacao.EXPORTAR,
     }
 
     # Subclasses: base_queryset() e filtros(qs)
@@ -306,101 +427,6 @@ class RegistoViewSet(
         lig.delete()
         registar(f"{self.nome_registo}.ligacao_removida", modulo=self.modulo, objeto=obj, request=request, dados=dados)
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-    # Interações (diário de contactos) -------------------------------------------------
-
-    def _interacoes(self, obj):
-        from apps.core.models import Interacao
-
-        ct = ContentType.objects.get_for_model(obj)
-        return [
-            {
-                "id": x.id,
-                "tipo": x.tipo_id,
-                "tipo_nome": x.tipo.nome,
-                "momento": x.momento,
-                "resumo": x.resumo,
-                "criado_por": x.criado_por.nome,
-                "anulada": x.anulada_em is not None,
-                "editada_em": x.editada_em,
-                "editada_por": x.editada_por.nome if x.editada_por_id else None,
-            }
-            for x in Interacao.objects.filter(tipo_conteudo=ct, objeto_id=obj.pk).select_related(
-                "tipo", "criado_por", "editada_por"
-            )
-        ]
-
-    @extend_schema(request=InteracaoSerializer)
-    @action(detail=True, methods=["get", "post"])
-    def interacoes(self, request, pk=None):
-        from apps.core.models import Interacao
-
-        obj = self.get_object()
-        if request.method == "GET":
-            return Response(self._interacoes(obj))
-        if not pode_no_registo(request.user, self.modulo, Operacao.EDITAR, obj, campo_partilhas="partilhada_com"):
-            raise PermissionDenied(f"Não tem permissão para alterar este {self.nome_registo}.")
-        s = InteracaoSerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        i = Interacao.objects.create(
-            tipo_conteudo=ContentType.objects.get_for_model(obj),
-            objeto_id=obj.pk,
-            criado_por=request.user,
-            **s.validated_data,
-        )
-        registar(
-            f"{self.nome_registo}.interacao_registada",
-            modulo=self.modulo,
-            objeto=obj,
-            request=request,
-            dados={"interacao": i.pk, "tipo": i.tipo.nome},
-        )
-        return Response(self._interacoes(obj), status=status.HTTP_201_CREATED)
-
-    @extend_schema(request=InteracaoSerializer)
-    @action(detail=True, methods=["patch"], url_path=r"interacoes/(?P<interacao_id>\d+)")
-    def editar_interacao(self, request, pk=None, interacao_id=None):
-        """Corrige um contacto registado; o texto anterior fica na auditoria (D-42)."""
-        from django.utils import timezone
-
-        from apps.core.models import Interacao
-
-        obj = self.get_object()
-        i = Interacao.objects.filter(
-            pk=interacao_id, tipo_conteudo=ContentType.objects.get_for_model(obj), objeto_id=obj.pk
-        ).first()
-        if i is None:
-            return Response(status=status.HTTP_404_NOT_FOUND)
-        s = InteracaoSerializer(data=request.data, partial=True)
-        s.is_valid(raise_exception=True)
-        antes = {"tipo": i.tipo.nome, "momento": str(i.momento), "resumo": i.resumo}
-        for k, v in s.validated_data.items():
-            setattr(i, k, v)
-        i.editada_em, i.editada_por = timezone.now(), request.user
-        i.save()
-        depois = {"tipo": i.tipo.nome, "momento": str(i.momento), "resumo": i.resumo}
-        registar(f"{self.nome_registo}.interacao_alterada", modulo=self.modulo, objeto=obj, request=request,
-                 dados={"interacao": i.pk, "antes": antes, "depois": depois})  # fmt: skip
-        return Response(self._interacoes(obj))
-
-    @action(detail=True, methods=["post"], url_path=r"interacoes/(?P<interacao_id>\d+)/anular")
-    def anular_interacao(self, request, pk=None, interacao_id=None):
-        from django.utils import timezone
-
-        from apps.core.models import Interacao
-
-        obj = self.get_object()
-        i = Interacao.objects.filter(
-            pk=interacao_id, tipo_conteudo=ContentType.objects.get_for_model(obj), objeto_id=obj.pk
-        ).first()
-        if i is None:
-            return Response(status=status.HTTP_404_NOT_FOUND)
-        if i.anulada_em is None:
-            i.anulada_em, i.anulada_por = timezone.now(), request.user
-            i.save(update_fields=["anulada_em", "anulada_por"])
-            registar(f"{self.nome_registo}.interacao_anulada", modulo=self.modulo, objeto=obj, request=request,
-                     dados={"interacao": i.pk})  # fmt: skip
-        return Response(self._interacoes(obj))
 
     def permissoes_gerais(self, request) -> dict:
         u = request.user

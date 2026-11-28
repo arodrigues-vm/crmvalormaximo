@@ -155,6 +155,15 @@ Construções Demonstração, na ficha da empresa aparece *Tem como gerente* Ana
 A secção **Imóveis (proprietária)** mostra os imóveis de que a entidade é proprietária, com a quota de cada
 um (ver capítulo 4). Os proprietários registam-se na ficha do imóvel.
 
+### Contactos registados, WhatsApp e emails
+
+- **Contactos registados** é o diário de contactos da entidade: chamadas, reuniões, emails e WhatsApp. Carregue em
+  **+ Registar contacto** para acrescentar um. Um contacto pode ser corrigido ou anulado, e fica sempre o
+  histórico.
+- O botão **WhatsApp** junto a cada telefone abre a conversa com uma mensagem pronta e, no fim, pergunta se
+  enviou. Ver o capítulo [17.7](17-comunicacao.md#177-whatsapp).
+- O bloco **Emails** mostra os emails enviados pelo CRM e permite escrever um novo (capítulo 17).
+
 ## 3.7 Proteção de dados (RGPD)
 
 Na secção **Proteção de dados** registe:

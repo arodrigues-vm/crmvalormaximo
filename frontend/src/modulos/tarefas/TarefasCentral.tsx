@@ -9,6 +9,7 @@ import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { caminhoTarefa, ETIQUETA_TAREFA, pedeMotivo, tarefasApi, type TarefaResumo } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const VISTAS: [string, string][] = [
   ['lista', 'Lista'],
@@ -109,6 +110,11 @@ export function TarefasCentral() {
           placeholder="Pesquisar por referência, título, transação ou cliente"
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
+        />
+        <BotaoExportar
+          caminho="/api/tarefas/"
+          consulta={pedidoLista}
+          modulo={['tarefas', 'pos-venda', 'marketing-imoveis', 'marketing-entidades']}
         />
       </div>
 

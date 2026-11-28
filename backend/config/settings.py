@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "apps.marketing_entidades",
     "apps.painel",
     "apps.comunicacao",
+    "apps.relatorios",
 ]
 
 MIDDLEWARE = [

@@ -14,7 +14,7 @@ from apps.contas.models import Ambito, Operacao
 from apps.contas.permissoes import PermissaoModulo, ambito_efetivo, filtrar, pode_no_registo
 from apps.core.auditoria import registar
 from apps.core.validacao import normalizar_telefone
-from apps.core.vistas import PersonalizadosMixin, valor_legivel
+from apps.core.vistas import ExportarMixin, InteracoesMixin, PersonalizadosMixin, valor_legivel
 
 from .models import Entidade, RelacaoEntidade, TelefoneEntidade, TipoRelacao
 from .serializers import (
@@ -52,6 +52,8 @@ def _fotografia(e: Entidade) -> dict:
 
 
 class EntidadeViewSet(
+    InteracoesMixin,
+    ExportarMixin,
     PersonalizadosMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
@@ -71,7 +73,15 @@ class EntidadeViewSet(
         "relacoes": Operacao.CONSULTAR,
         "remover_relacao": Operacao.EDITAR,
         "imoveis": Operacao.CONSULTAR,
+        "exportar": Operacao.EXPORTAR,
+        "interacoes": Operacao.CONSULTAR,
+        "editar_interacao": Operacao.EDITAR,
+        "anular_interacao": Operacao.EDITAR,
     }
+    nome_registo = "entidade"
+
+    def queryset_exportacao(self):
+        return self._filtros(self.get_queryset())
 
     def get_serializer_class(self):
         return EntidadeListaSerializer if self.action == "list" else EntidadeSerializer
@@ -331,6 +341,7 @@ class EntidadeViewSet(
                 "estados_civis": opcoes_lista("estados_civis"),
                 "regimes_casamento": opcoes_lista("regimes_casamento"),
                 "zonas_comerciais": opcoes_lista("zonas_comerciais"),
+                "tipos_interacao": opcoes_lista("tipos_interacao"),
                 "tipos_pessoa": [{"valor": v, "nome": n} for v, n in Entidade.TipoPessoa.choices],
                 "consentimentos": [{"valor": v, "nome": n} for v, n in Entidade.Consentimento.choices],
                 "tipos_telefone": [{"valor": v, "nome": n} for v, n in TelefoneEntidade.Tipo.choices],

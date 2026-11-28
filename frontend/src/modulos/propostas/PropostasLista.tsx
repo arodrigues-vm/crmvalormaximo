@@ -5,6 +5,7 @@ import { formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_PROPOSTA, propostasApi } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const SEPARADORES: [string, string][] = [
   ['negociacao', 'Em negociação'],
@@ -65,6 +66,7 @@ export function PropostasLista() {
             + Nova proposta
           </Link>
         )}
+        <BotaoExportar caminho="/api/propostas/" consulta={pedidoLista} modulo={'propostas'} />
       </div>
       {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma proposta encontrada.</p>}
       {lista.data && lista.data.count > 0 && (

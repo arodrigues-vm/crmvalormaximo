@@ -189,7 +189,13 @@ respetiva quota:
 
 ![Imóveis na ficha da entidade](imagens/23-entidade-imoveis.png)
 
-## 4.7 Eliminar
+## 4.7 Ficha em PDF para clientes
+
+Na ficha do imóvel, o botão **Ficha em PDF** cria uma ficha de apresentação com o logótipo, a fotografia, as
+características e o preço. Não mostra os proprietários nem a morada exata. Ver o capítulo
+[19 — Relatórios e exportações](19-relatorios.md#195-ficha-do-imóvel-em-pdf).
+
+## 4.8 Eliminar
 
 **Eliminar** envia o imóvel para a lixeira (pode ser restaurado por um utilizador autorizado). Se o imóvel
 apenas deixou de estar em comercialização, prefira mudar o **Status** para *Inativo* ou *Arquivado*.

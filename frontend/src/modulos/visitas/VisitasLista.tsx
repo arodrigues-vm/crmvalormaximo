@@ -5,6 +5,7 @@ import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_VISITA, hora, visitasApi } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const hojeIso = () => new Date().toLocaleDateString('sv-SE')
 
@@ -71,6 +72,7 @@ export function VisitasLista() {
             + Nova visita
           </Link>
         )}
+        <BotaoExportar caminho="/api/visitas/" consulta={pedidoLista} modulo={'visitas'} />
       </div>
       {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma visita encontrada.</p>}
       {lista.data && lista.data.count > 0 && (

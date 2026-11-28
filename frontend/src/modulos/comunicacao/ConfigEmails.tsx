@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
-import { CampoCaixa, CampoMultiplo, CampoSelecao, CampoTexto } from '../../componentes/campos'
+import { CampoAreaTexto, CampoCaixa, CampoMultiplo, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { Dialogo } from '../../componentes/Dialogo'
 import { momentoPt } from '../../componentes/formatar'
-import { limitesApi, remetentesApi, type Remetente } from './api'
+import { limitesApi, modelosMensagemApi, remetentesApi, type ModeloMensagem, type Remetente } from './api'
 import { AvisoModo } from './Consumo'
 
 const VAZIO: Partial<Remetente> = { tipo: 'individual', nome: '', email: '', responder_para: '', todos: false }
@@ -133,6 +133,7 @@ export function ConfigEmails() {
           </table>
         </div>
       </section>
+      <MensagensModelo />
       {edicao && (
         <DialogoRemetente
           inicial={edicao}
@@ -310,5 +311,86 @@ function DialogoRemetente({
         </p>
       )}
     </Dialogo>
+  )
+}
+
+/** Mensagens-modelo do WhatsApp (D-58): {nome}, {nome_completo} e {consultor} são trocados ao abrir a conversa. */
+function MensagensModelo() {
+  const qc = useQueryClient()
+  const lista = useQuery({ queryKey: ['mensagens-modelo'], queryFn: modelosMensagemApi.listar })
+  const [edicao, setEdicao] = useState<Partial<ModeloMensagem> | null>(null)
+  const gravar = useMutation({
+    mutationFn: (m: Partial<ModeloMensagem>) =>
+      m.id ? modelosMensagemApi.atualizar(m.id, m) : modelosMensagemApi.criar({ ...m, canal: 'whatsapp' }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['mensagens-modelo'] })
+      qc.invalidateQueries({ queryKey: ['whatsapp'] })
+      setEdicao(null)
+    },
+  })
+  const erros = gravar.error instanceof ErroApi ? gravar.error.campos : {}
+  return (
+    <section className="quadro-painel">
+      <h2>Mensagens-modelo do WhatsApp</h2>
+      <p className="ajuda">
+        Textos prontos para escolher ao abrir uma conversa. Use {'{nome}'}, {'{nome_completo}'} e {'{consultor}'} para o
+        CRM preencher. Para deixar de usar uma mensagem, tire o visto de «Ativa».
+      </p>
+      <div className="botoes-linha">
+        <button className="botao-principal" onClick={() => setEdicao({ nome: '', texto: '', ativo: true })}>
+          Nova mensagem
+        </button>
+      </div>
+      <ul className="lista-relacoes">
+        {(lista.data ?? []).map((m) => (
+          <li key={m.id}>
+            <button type="button" className="ligacao-botao" onClick={() => setEdicao(m)}>
+              {m.nome}
+            </button>
+            <span className="relacao-tipo">{m.texto.slice(0, 80)}</span>
+            {!m.ativo && <span className="etiqueta etiqueta-neutra">Desativada</span>}
+          </li>
+        ))}
+      </ul>
+      {lista.data?.length === 0 && <p className="ajuda">Ainda não há mensagens-modelo.</p>}
+      {edicao && (
+        <Dialogo
+          titulo={edicao.id ? 'Alterar mensagem-modelo' : 'Nova mensagem-modelo'}
+          aberto
+          aoFechar={() => setEdicao(null)}
+          acoes={
+            <>
+              <button className="botao-secundario" onClick={() => setEdicao(null)}>
+                Cancelar
+              </button>
+              <button className="botao-principal" disabled={gravar.isPending} onClick={() => gravar.mutate(edicao)}>
+                Guardar
+              </button>
+            </>
+          }
+        >
+          <CampoTexto
+            rotulo="Nome"
+            value={edicao.nome ?? ''}
+            onChange={(e) => setEdicao({ ...edicao, nome: e.target.value })}
+            erro={erros.nome}
+          />
+          <CampoAreaTexto
+            rotulo="Mensagem"
+            rows={6}
+            value={edicao.texto ?? ''}
+            onChange={(e) => setEdicao({ ...edicao, texto: e.target.value })}
+            erro={erros.texto}
+          />
+          {edicao.id && (
+            <CampoCaixa
+              rotulo="Ativa"
+              checked={edicao.ativo ?? true}
+              onChange={(e) => setEdicao({ ...edicao, ativo: e.target.checked })}
+            />
+          )}
+        </Dialogo>
+      )}
+    </section>
   )
 }

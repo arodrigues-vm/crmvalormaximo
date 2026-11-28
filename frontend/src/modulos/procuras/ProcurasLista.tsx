@@ -6,6 +6,7 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_CATEGORIA } from '../oportunidades/api'
 import { procurasApi } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const SEPARADORES: [string, string][] = [
   ['', 'Todas'],
@@ -77,6 +78,7 @@ export function ProcurasLista() {
             + Nova procura
           </Link>
         )}
+        <BotaoExportar caminho="/api/procuras/" consulta={consulta} modulo={'procuras'} />
       </div>
       {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma procura encontrada.</p>}
       {lista.data && lista.data.count > 0 && (

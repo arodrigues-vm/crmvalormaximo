@@ -31,6 +31,7 @@ MODULOS: dict[str, str] = {
     "faturacao": "Faturação e Comissões",
     "estatisticas": "Estatísticas",
     "comunicacao": "Comunicação",
+    "relatorios": "Relatórios",
     "glossario": "Glossário",
     "configuracoes": "Configurações",
     "auditoria": "Auditoria",
@@ -77,6 +78,11 @@ def _ambito_omissao(perfil: str, modulo: str, operacao: str) -> str:
         if perfil == Perfil.CONSULTOR and operacao == Op.CONSULTAR:
             return A.ATRIBUIDOS
         return A.NENHUM
+
+    # D-58: relatórios — cada pessoa cria e gere os seus modelos (os dados seguem as permissões de cada módulo).
+    if modulo == "relatorios":
+        ops = (Op.CONSULTAR, Op.CRIAR, Op.EDITAR, Op.ELIMINAR)
+        return A.ATRIBUIDOS if operacao in ops else A.NENHUM
 
     # D-57: só o Administrador autoriza exceder os limites internos de emails.
     if modulo == "comunicacao" and operacao == Op.APROVAR:

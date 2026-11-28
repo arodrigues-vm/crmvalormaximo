@@ -6,6 +6,7 @@ import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { urlFotografia } from '../imoveis/api'
 import { cmiApi, ETIQUETA_ESTADO, textoTempo } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const FILTROS: [string, string][] = [
   ['', 'Todos'],
@@ -81,6 +82,7 @@ export function AngariacoesLista() {
           <option value="fim">Data de fim (mais próxima)</option>
           <option value="referencia">Referência</option>
         </select>
+        <BotaoExportar caminho="/api/angariacoes/" consulta={consulta} modulo={'angariacoes'} />
       </div>
 
       {lista.isError && <p className="erro">Não foi possível carregar as angariações.</p>}

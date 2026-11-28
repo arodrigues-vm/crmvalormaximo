@@ -6,6 +6,7 @@ import { ErroApi } from '../../api/cliente'
 import { AcaoEmail, AcoesTelefone } from '../../componentes/AcoesContacto'
 import { formatarTelefone } from '../../componentes/formatar'
 import { Bloco } from '../../componentes/Bloco'
+import { Interacoes } from '../../componentes/Interacoes'
 import { comoRegistoCp } from '../../componentes/personalizados'
 import { BlocosConfiguraveis } from '../../componentes/BlocosConfiguraveis'
 import { Dado } from '../../componentes/campos'
@@ -114,7 +115,13 @@ export function EntidadeConsulta() {
                         {t.principal && ' · principal'}
                       </small>
                     </span>
-                    <AcoesTelefone e164={t.numero_e164} />
+                    <AcoesTelefone
+                      e164={t.numero_e164}
+                      entidade={ent.id}
+                      telefone={t.id}
+                      tipos={opcoes.data?.tipos_interacao ?? []}
+                      podeRegistar={ent.acoes.editar}
+                    />
                   </li>
                 ))}
               </ul>
@@ -266,6 +273,14 @@ export function EntidadeConsulta() {
           {() => <VisitasDoRegisto filtro={{ entidade: e.id }} podeCriar={pode('visitas', 'criar')} />}
         </Bloco>
       )}
+
+      <Bloco titulo="Contactos registados">
+        <Interacoes
+          base={`/api/entidades/${e.id}/interacoes/`}
+          podeEditar={e.acoes.editar}
+          tipos={opcoes.data?.tipos_interacao ?? []}
+        />
+      </Bloco>
 
       <Bloco titulo="Entidades relacionadas">
         <RelacoesEntidade entidadeId={e.id} podeEditar={e.acoes.editar} tipos={opcoes.data?.tipos_relacao ?? []} />

@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { formatarArea, formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { etiquetaStatus, imoveisApi, urlFotografia } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 export function ImoveisLista() {
   const [params, setParams] = useSearchParams()
@@ -118,6 +119,7 @@ export function ImoveisLista() {
             + Novo imóvel
           </Link>
         )}
+        <BotaoExportar caminho="/api/imoveis/" consulta={consulta} modulo={'imoveis'} />
       </div>
 
       {lista.isError && <p className="erro">Não foi possível carregar os imóveis.</p>}

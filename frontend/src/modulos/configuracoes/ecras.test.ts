@@ -13,3 +13,11 @@ describe('Ecrãs com disposição configurável (D-43)', () => {
     }
   })
 })
+
+describe('Nomes dos campos nos relatórios (D-58)', () => {
+  it('o ficheiro do servidor está igual aos nomes dos ecrãs (npm run nomes-relatorios)', async () => {
+    const { nomesRelatorios } = await import('./nomesRelatorios')
+    const ficheiro = await import('../../../../backend/apps/relatorios/nomes.json')
+    expect(ficheiro.default).toEqual(nomesRelatorios())
+  })
+})

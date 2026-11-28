@@ -194,3 +194,20 @@ export const NOMES_CAMPOS_ENVIO: Record<string, string> = {
   motivo_decisao: 'Motivo da decisão',
   motivo_cancelamento: 'Motivo do cancelamento',
 }
+
+export interface ModeloMensagem {
+  id: number
+  canal: 'whatsapp'
+  nome: string
+  texto: string
+  ativo: boolean
+  ordem: number
+}
+
+const M = '/api/comunicacao/modelos-mensagem/'
+export const modelosMensagemApi = {
+  listar: () => pedido<ModeloMensagem[]>(M),
+  criar: (d: Partial<ModeloMensagem>) => pedido<ModeloMensagem>(M, { json: d }),
+  atualizar: (id: number, d: Partial<ModeloMensagem>) =>
+    pedido<ModeloMensagem>(`${M}${id}/`, { method: 'PATCH', json: d }),
+}

@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { formatarTelefone } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { entidadesApi } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const POR_PAGINA = 25
 
@@ -102,6 +103,7 @@ export function EntidadesLista() {
             + Nova entidade
           </Link>
         )}
+        <BotaoExportar caminho="/api/entidades/" consulta={consulta} modulo={'entidades'} />
       </div>
 
       {lista.isError && <p className="erro">Não foi possível carregar as entidades.</p>}

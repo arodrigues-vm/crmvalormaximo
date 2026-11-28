@@ -4,7 +4,7 @@ Critérios completos: Especificação V1.4 §16 (em `fontes/`). Estados: Pendent
 
 | ID | Cenário | Tarefas | Testes automáticos | Estado |
 |----|---------|---------|--------------------|--------|
-| AT-01 | Sessões, perfis e APIs | F1-04/05; F5-02 | `contas/tests/test_autenticacao.py`, `test_permissoes.py` (parcial: falta anexos/exportações) | Em curso |
+| AT-01 | Sessões, perfis e APIs | F1-04/05; F5-02 | `contas/tests/test_autenticacao.py`, `test_permissoes.py`; exportações (F4-08): `relatorios/tests/test_api.py` (sem permissão de exportar → 403 no relatório e na lista; só registos visíveis; ficha PDF de imóvel alheio → 404) | Em curso (falta rever anexos na F5-02) |
 | AT-02 | Partilha e transferência | F1-05/06 | `test_permissoes.py::TestFiltrar` (âmbitos; falta partilha/transferência) | Em curso |
 | AT-03 | Registos e vistas | F1-03; F2-04 | `entidades.test.tsx` (Consulta→Editar, guarda de saída, erros por bloco); falta Cartões/Kanban (F2-04) | Em curso |
 | AT-04 | CMI original e renovação | F2-03; F4-04 | `angariacoes/tests/test_api.py` (data original estável, correção material, ciclos de renovação); falta escolha de ciclo de marketing (F4-04) | Em curso |
@@ -17,6 +17,6 @@ Critérios completos: Especificação V1.4 §16 (em `fontes/`). Estados: Pendent
 | AT-11 | Participantes históricos | F2-02; F3-05/09 | Propostas: `test_gerar_proposta_da_visita_sem_duplicados`; Transações: `test_participantes_historicos_estaveis`; Pós-Venda: tarefas ligadas à transação (fotografia dos participantes mantém-se) `test_concluir_propoe_modelos_e_cria_so_os_confirmados` | Aprovado (testes) |
 | AT-12 | Importação Excel/Outlook | F2-07; F5-01 | — | Pendente |
 | AT-13 | Configuração no-code | F1-07; F2-05/06; F5-05 | `configuracao/tests.py` (listas: adicionar, renomear, desativar, ordenar, categorias fixas) | Em curso |
-| AT-14 | Brevo e WhatsApp | F4-07/08 | Brevo (F4-07): `comunicacao/tests/test_api.py` (remetentes só do Administrador e autorizados; preparado ≠ enviado; confirmação do número; sem reenvio; RGPD revalidado no envio; limite interno pede autorização — só o Administrador autoriza; limite do fornecedor nunca ultrapassado; falhas e tentativas registadas; avisos do Brevo: abertura ≠ entrega; modo real exige remetente confirmado, sem rede) e `comunicacao.test.tsx`. Só com simulador. WhatsApp (F4-08): por fazer | Em curso (Brevo aprovado por testes; falta WhatsApp e ensaio com a conta Brevo real) |
+| AT-14 | Brevo e WhatsApp | F4-07/08 | Brevo (F4-07): `comunicacao/tests/test_api.py` (remetentes só do Administrador e autorizados; preparado ≠ enviado; confirmação do número; sem reenvio; RGPD revalidado no envio; limite interno pede autorização — só o Administrador autoriza; limite do fornecedor nunca ultrapassado; falhas e tentativas registadas; avisos do Brevo: abertura ≠ entrega; modo real exige remetente confirmado, sem rede) e `comunicacao.test.tsx`. WhatsApp (F4-08): `comunicacao/tests/test_whatsapp.py` (ligação wa.me com mensagem-modelo preenchida; abrir só fica na auditoria, sem contacto registado; só regista o contacto quando a pessoa confirma; acessos respeitados) e `whatsapp.test.tsx`. Só com simulador | Aprovado (testes automáticos); falta o ensaio com a conta Brevo real antes da produção |
 | AT-15 | VPS e segurança | F5-02/03 | — | Pendente |
 | AT-16 | Backup e aprovação | F5-04/06 | — | Pendente |

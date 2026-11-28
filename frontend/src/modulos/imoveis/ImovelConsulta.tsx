@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { ErroApi } from '../../api/cliente'
+import { descarregar, ErroApi } from '../../api/cliente'
 import { Bloco } from '../../componentes/Bloco'
 import { Dado } from '../../componentes/campos'
 import { Dialogo } from '../../componentes/Dialogo'
@@ -58,6 +58,8 @@ export function ImovelConsulta() {
       navegar(`/imoveis/${r.id}/editar`)
     },
   })
+
+  const fichaPdf = useMutation({ mutationFn: () => descarregar(`/api/imoveis/${id}/ficha-pdf/`) })
 
   if (isLoading) return <p className="a-carregar">A carregar…</p>
   if (error instanceof ErroApi && error.estado === 404)
@@ -144,6 +146,16 @@ export function ImovelConsulta() {
                 Eliminar
               </button>
             )}
+            {pode('imoveis', 'exportar') && (
+              <button
+                className="botao-secundario"
+                disabled={fichaPdf.isPending}
+                onClick={() => fichaPdf.mutate()}
+                title="Ficha para dar a clientes: sem proprietários nem morada exata"
+              >
+                {fichaPdf.isPending ? 'A preparar…' : 'Ficha em PDF'}
+              </button>
+            )}
             {pode('imoveis', 'criar') && (
               <button className="botao-secundario" onClick={() => setDuplicarAberto(true)}>
                 Duplicar imóvel
@@ -165,6 +177,11 @@ export function ImovelConsulta() {
         </p>
       )}
 
+      {fichaPdf.error instanceof ErroApi && (
+        <p className="erro" role="alert">
+          {fichaPdf.error.message}
+        </p>
+      )}
       <BlocosConfiguraveis
         def={ECRA_IMOVEL}
         modo="ver"

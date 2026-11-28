@@ -1,9 +1,7 @@
-# 17. Comunicação (emails pelo Brevo)
+# 17. Comunicação (emails e WhatsApp)
 
-Neste capítulo: enviar um **email a uma entidade**, enviar uma **campanha** às entidades de um plano de Marketing
+Neste capítulo: abrir uma conversa de **WhatsApp** com uma mensagem pronta (17.7), enviar um **email a uma entidade**, enviar uma **campanha** às entidades de um plano de Marketing
 de Entidades, os **limites de envio** e, para o Administrador, os **remetentes** e a ligação ao Brevo.
-
-O WhatsApp será tratado mais tarde, num capítulo próprio.
 
 > **Modo de ensaio.** Enquanto o CRM não estiver ligado à conta Brevo da empresa, aparece o aviso «Modo de
 > ensaio». Pode experimentar tudo, mas **nenhum email é enviado de verdade**.
@@ -120,3 +118,33 @@ Faça estes passos com calma e com apoio técnico. O CRM continua em modo de ens
    «Confirmado pelo Brevo».
 7. Em **Configurações → Parâmetros**, acerte os limites ao plano do Brevo. Por exemplo, no plano Starter o limite
    mensal é 5000 e não há limite diário (deixe vazio).
+
+## 17.7 WhatsApp
+
+O CRM abre a conversa no WhatsApp, no telemóvel ou no computador, mas **não envia a mensagem**. Só fica enviada
+quando carrega em enviar dentro do WhatsApp. Por isso, **abrir a conversa não conta como contacto feito**.
+
+1. Na ficha da entidade, junto ao telefone, carregue em **WhatsApp**.
+2. Se quiser, escolha uma **Mensagem-modelo**. O texto aparece já com o nome da pessoa e o seu, e pode alterá-lo.
+3. Carregue em **Abrir WhatsApp**. A conversa abre noutro separador ou na aplicação.
+4. Envie (ou não) a mensagem no WhatsApp.
+5. Volte ao CRM, que pergunta **«Enviou a mensagem?»**:
+   - **Sim, registar o contacto**: fica um contacto do tipo WhatsApp em **Contactos registados**, na ficha da
+     entidade;
+   - **Não enviei**: não fica nada registado.
+
+![Escolher a mensagem-modelo](imagens/74-whatsapp-modelo.png)
+
+![Enviou a mensagem?](imagens/75-whatsapp-enviou.png)
+
+Na ficha da entidade, o bloco **Contactos registados** é o diário de contactos dessa pessoa. Pode também
+registar à mão chamadas, reuniões e emails. Um contacto mal registado pode ser **corrigido** ou **anulado**, e
+fica sempre o histórico.
+
+**Para o Administrador:** as mensagens-modelo criam-se em **Configurações → Emails e WhatsApp → Mensagens-modelo
+do WhatsApp**:
+
+- escreva `{nome}` para o nome da pessoa, `{nome_completo}` para o nome completo e `{consultor}` para quem envia;
+- para deixar de usar uma mensagem, tire o visto de **Ativa**. As mensagens não se apagam.
+
+![Mensagens-modelo](imagens/76-config-mensagens.png)

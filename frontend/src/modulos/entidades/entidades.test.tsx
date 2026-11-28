@@ -147,7 +147,8 @@ describe('Entidades', () => {
     desenhar('/entidades/7')
     expect(await screen.findByRole('heading', { name: /Ana Ensaio/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Editar' })).toHaveAttribute('href', '/entidades/7/editar')
-    expect(screen.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', 'https://wa.me/351912345678')
+    // WhatsApp abre o diálogo das mensagens-modelo (D-58); abrir não regista envio.
+    expect(screen.getByRole('button', { name: /WhatsApp/ })).toBeInTheDocument()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 
@@ -251,7 +252,7 @@ describe('Entidades', () => {
       ),
     )
     expect(screen.queryByRole('heading', { name: /Dados pessoais/ })).toBeNull()
-    expect(screen.getByRole('heading', { name: /Contactos/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Contactos$/ })).toBeInTheDocument()
   })
 
   it('campos acrescentados e nomes alterados pelo Administrador (D-44)', async () => {

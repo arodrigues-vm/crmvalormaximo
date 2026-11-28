@@ -56,6 +56,39 @@ export async function pedido<T>(caminho: string, opcoes: RequestInit & { json?: 
   return corpo as T
 }
 
+/** Descarrega um ficheiro gerado pelo servidor (relatórios, exportações, PDF). Os erros chegam como ErroApi. */
+export async function descarregar(caminho: string, opcoes: RequestInit & { json?: unknown } = {}): Promise<void> {
+  const { json, ...resto } = opcoes
+  const metodo = (resto.method ?? (json !== undefined ? 'POST' : 'GET')).toUpperCase()
+  const cabecalhos = new Headers(resto.headers)
+  if (json !== undefined) cabecalhos.set('Content-Type', 'application/json')
+  if (metodo !== 'GET') {
+    const csrf = await garantirCsrf()
+    if (csrf) cabecalhos.set('X-CSRFToken', csrf)
+  }
+  const r = await fetch(caminho, {
+    ...resto,
+    method: metodo,
+    headers: cabecalhos,
+    credentials: 'same-origin',
+    body: json !== undefined ? JSON.stringify(json) : resto.body,
+  })
+  if (!r.ok) {
+    const corpo = r.headers.get('content-type')?.includes('json') ? await r.json() : {}
+    const { detail, ...outros } = corpo as { detail?: string } & Record<string, unknown>
+    throw new ErroApi(r.status, detail ?? `Erro ${r.status}`, outros)
+  }
+  const nome = /filename="([^"]+)"/.exec(r.headers.get('content-disposition') ?? '')?.[1] ?? 'ficheiro'
+  const url = URL.createObjectURL(await r.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nome
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
 export interface Saude {
   estado: 'ok' | 'degradado'
   base_dados: string

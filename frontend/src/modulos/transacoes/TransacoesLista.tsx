@@ -5,6 +5,7 @@ import { dataPt, formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_TRANSACAO, transacoesApi } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const SEPARADORES: [string, string][] = [
   ['em_curso', 'Em curso'],
@@ -48,6 +49,7 @@ export function TransacoesLista() {
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
+        <BotaoExportar caminho="/api/transacoes/" consulta={pedidoLista} modulo={'transacoes'} />
       </div>
       <p className="ajuda">
         Uma transação gera-se a partir de uma proposta aceite: abra a proposta e carregue em «Gerar Transação».

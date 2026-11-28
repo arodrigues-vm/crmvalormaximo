@@ -17,6 +17,7 @@ import { CompromissoConsulta } from '../modulos/agenda/CompromissoConsulta'
 import { CompromissoEditar, CompromissoNovo } from '../modulos/agenda/CompromissoFormulario'
 import { ModelosTarefa } from '../modulos/configuracoes/ModelosTarefa'
 import { ConfigEmails } from '../modulos/comunicacao/ConfigEmails'
+import { Relatorios } from '../modulos/relatorios/Relatorios'
 import { EnvioConsulta } from '../modulos/comunicacao/EnvioConsulta'
 import { EnvioEditar, EnvioNovo } from '../modulos/comunicacao/EnvioFormulario'
 import { EnviosLista } from '../modulos/comunicacao/EnviosLista'
@@ -107,6 +108,11 @@ export const rotas: RouteObject[] = [
     children: [
       { index: true, element: <Dashboard /> },
       { path: 'estatisticas', element: <Estatisticas /> },
+      {
+        path: 'relatorios',
+        element: <ExigeModulo modulo="relatorios" />,
+        children: [{ index: true, element: <Relatorios /> }],
+      },
       {
         path: 'entidades',
         element: <ExigeModulo modulo="entidades" />,
