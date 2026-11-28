@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "apps.comunicacao",
     "apps.relatorios",
     "apps.notificacoes",
+    "apps.apoio_angariacao",
 ]
 
 MIDDLEWARE = [

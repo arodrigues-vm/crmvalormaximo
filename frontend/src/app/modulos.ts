@@ -33,6 +33,14 @@ export const GRUPOS: GrupoModulos[] = [
       m('imoveis', 'Imóveis', true),
       m('angariacoes', 'Angariações', true),
       m('oportunidades', 'Oportunidades de Angariação', true),
+      // Biblioteca e treino da angariação (D-60), com permissões próprias.
+      {
+        chave: 'angariacao',
+        nome: 'Apoio à Angariação',
+        caminho: '/angariacao',
+        disponivel: true,
+        permissao: 'apoio-angariacao',
+      },
       m('procuras', 'Procuras e Qualificação', true),
       m('visitas', 'Visitas', true),
       // Interesses dos compradores (D-36), com nome escolhido pelo proprietário (D-45).

@@ -15,6 +15,7 @@ MODULOS: dict[str, str] = {
     "imoveis": "Imóveis",
     "angariacoes": "Angariações",
     "oportunidades": "Oportunidades de Angariação",
+    "apoio-angariacao": "Apoio à Angariação",
     "procuras": "Procuras e Qualificação",
     "visitas": "Visitas",
     "propostas": "Propostas",
@@ -78,6 +79,15 @@ def _ambito_omissao(perfil: str, modulo: str, operacao: str) -> str:
             return A.EQUIPA if operacao in (Op.CONSULTAR, Op.APROVAR, Op.EXPORTAR) else A.NENHUM
         if perfil == Perfil.CONSULTOR and operacao == Op.CONSULTAR:
             return A.ATRIBUIDOS
+        return A.NENHUM
+
+    # D-60 c: biblioteca do Apoio à Angariação — todos consultam; editar por omissão só Administrador e Responsável
+    # (o Administrador muda nas permissões, por perfil ou por pessoa).
+    if modulo == "apoio-angariacao":
+        if operacao == Op.CONSULTAR:
+            return A.TODOS
+        if perfil == Perfil.RESPONSAVEL and operacao in (Op.CRIAR, Op.EDITAR):
+            return A.TODOS
         return A.NENHUM
 
     # D-58: relatórios — cada pessoa cria e gere os seus modelos (os dados seguem as permissões de cada módulo).

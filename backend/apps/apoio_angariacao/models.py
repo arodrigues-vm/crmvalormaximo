@@ -1,0 +1,158 @@
+"""Apoio à Angariação — biblioteca (Fase A, D-60).
+
+Os textos são **dados**, editáveis no ecrã por quem tiver permissão (D-60 c, k): guiões, objeções, checklist da
+reunião, treino e princípios do método. Cada alteração aumenta a `versao` e fica no histórico; o conteúdo importado
+guarda o texto `original` para «Repor original». Nada se apaga: desativa-se.
+"""
+
+from django.conf import settings
+from django.db import models
+from simple_history.models import HistoricalRecords
+
+from apps.configuracao.models import campo_lista, campo_lista_multipla
+from apps.core.modelos_base import RegistoBase
+
+
+class ConteudoBase(RegistoBase):
+    # Identificador do conteúdo importado (estável); vazio nos textos novos.
+    chave = models.SlugField(max_length=60, null=True, blank=True, unique=True)
+    ativo = models.BooleanField(default=True)
+    ordem = models.PositiveIntegerField(default=0)
+    original = models.JSONField(null=True, blank=True, editable=False, help_text="Texto importado, para repor.")
+    responsavel = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
+                                    related_name="+")  # fmt: skip
+
+    class Meta:
+        abstract = True
+        ordering = ["ordem", "id"]
+
+
+class Guiao(ConteudoBase):
+    PREFIXO_REFERENCIA = "GUI"
+
+    titulo = models.CharField("título", max_length=200)
+    categoria = campo_lista("categorias_guiao")
+    origem = campo_lista("origens_conteudo_angariacao")
+    fontes = campo_lista_multipla("fontes_formacao")
+    quando_usar = models.TextField("quando usar", blank=True)
+    passos = models.JSONField(default=list, blank=True, help_text='[{"tipo": "fala"|"nota", "texto": "…"}]')
+    texto_carta = models.TextField("texto da carta / mensagem", blank=True)
+    se_recusar = models.TextField("se recusar", blank=True)
+    pontos_chave = models.JSONField("pontos-chave", default=list, blank=True)
+    cuidado = models.TextField(blank=True)
+    alternativa_honesta = models.TextField("alternativa honesta", blank=True)
+
+    historico = HistoricalRecords(m2m_fields=[fontes])
+
+    class Meta(ConteudoBase.Meta):
+        verbose_name = "guião"
+        verbose_name_plural = "guiões"
+
+    def __str__(self):
+        return self.titulo
+
+
+class Objecao(ConteudoBase):
+    PREFIXO_REFERENCIA = "OBJ"
+
+    objecao = models.TextField("o que o cliente diz")
+    momento = campo_lista("momentos_objecao")
+    origem = campo_lista("origens_conteudo_angariacao")
+    fontes = campo_lista_multipla("fontes_formacao")
+    resposta = models.TextField(blank=True)
+    passos = models.JSONField(default=list, blank=True, help_text="Lista de textos.")
+    caminhos = models.JSONField("caminhos por causa", default=list, blank=True,
+                                help_text='[{"causa": "…", "passos": ["…"]}]')  # fmt: skip
+    porque_funciona = models.TextField("porque funciona", blank=True)
+    nota = models.TextField(blank=True)
+    proximo_passo = models.TextField("próximo passo", blank=True)
+    cuidado = models.TextField(blank=True)
+    guiao_relacionado = models.ForeignKey(Guiao, null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+                                          verbose_name="guião relacionado")  # fmt: skip
+
+    historico = HistoricalRecords(m2m_fields=[fontes])
+
+    class Meta(ConteudoBase.Meta):
+        verbose_name = "objeção"
+        verbose_name_plural = "objeções"
+
+    def __str__(self):
+        return self.objecao[:80]
+
+
+class FaseChecklist(ConteudoBase):
+    """Fase da reunião de angariação, com os seus itens (a reunião guardará uma fotografia, Fase C)."""
+
+    PREFIXO_REFERENCIA = "CHK"
+
+    nome = models.CharField(max_length=150)
+    descricao = models.TextField("descrição", blank=True)
+    itens = models.JSONField(default=list, blank=True,
+                             help_text='[{"texto": "…", "detalhe": "…", "fonte": "…", "ativo": true}]')  # fmt: skip
+
+    historico = HistoricalRecords()
+
+    class Meta(ConteudoBase.Meta):
+        verbose_name = "fase da checklist"
+        verbose_name_plural = "fases da checklist"
+
+    def __str__(self):
+        return self.nome
+
+
+class PerguntaTreino(ConteudoBase):
+    PREFIXO_REFERENCIA = "TRP"
+
+    situacao = models.TextField("situação")
+    opcoes = models.JSONField("opções", default=list)
+    certa = models.PositiveSmallIntegerField("opção certa (n.º, a contar de 0)", default=0)
+    explicacao = models.TextField("explicação", blank=True)
+    fonte = models.CharField(max_length=40, blank=True)
+
+    historico = HistoricalRecords()
+
+    class Meta(ConteudoBase.Meta):
+        verbose_name = "pergunta de treino"
+        verbose_name_plural = "perguntas de treino"
+
+    def __str__(self):
+        return self.situacao[:80]
+
+
+class SimulacaoTreino(ConteudoBase):
+    """Conversa simulada em árvore: nós (fala do proprietário + escolhas) e finais."""
+
+    PREFIXO_REFERENCIA = "TRS"
+
+    titulo = models.CharField("título", max_length=200)
+    introducao = models.TextField("introdução", blank=True)
+    inicio = models.CharField("nó inicial", max_length=40)
+    nos = models.JSONField(default=dict)
+    finais = models.JSONField(default=dict)
+
+    historico = HistoricalRecords()
+
+    class Meta(ConteudoBase.Meta):
+        verbose_name = "simulação de treino"
+        verbose_name_plural = "simulações de treino"
+
+    def __str__(self):
+        return self.titulo
+
+
+class Principio(ConteudoBase):
+    PREFIXO_REFERENCIA = "PRI"
+
+    grupo = campo_lista("grupos_principio_angariacao")
+    titulo = models.CharField("título", max_length=200)
+    texto = models.TextField()
+    fontes = campo_lista_multipla("fontes_formacao")
+
+    historico = HistoricalRecords(m2m_fields=[fontes])
+
+    class Meta(ConteudoBase.Meta):
+        verbose_name = "princípio"
+        verbose_name_plural = "princípios"
+
+    def __str__(self):
+        return self.titulo

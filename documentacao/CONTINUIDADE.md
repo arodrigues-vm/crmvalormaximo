@@ -60,4 +60,18 @@ Estes estados não são equivalentes.
 ## Propostas em análise
 | Proposta | Estado | Notas |
 |----------|--------|-------|
-| Módulo «Apoio à Angariação» | Decisões aprovadas (D-60, 28/11/2026); a implementar por fases (A a E), antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
+| Módulo «Apoio à Angariação» | **Fase A implementada e testada** (D-60); fases B a E por fazer, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
+
+### Apoio à Angariação — Fase A (D-60)
+App `apoio_angariacao`: guiões (GUI-), objeções (OBJ-), fases da checklist (CHK-), perguntas (TRP-) e simulações
+(TRS-) de treino, princípios (PRI-), todos `RegistoBase` (versão, histórico) com `original` para «Repor original»;
+partes estruturadas em JSON validado no servidor (passos, caminhos, itens, opções, árvore da simulação). Listas
+configuráveis novas: categorias de guião, origem do conteúdo (categoria fixa `nao_recomendado`), fontes, momentos,
+grupos de princípios. Importação idempotente dos JSON (`apps/apoio_angariacao/dados/`, cópia de
+`documentacao/modulo-angariacao/dados/`) em cada `migrate` (só cria o que falta) e comando
+`importar_conteudos_angariacao [--repor --sim]`. Permissões do módulo «apoio-angariacao» (todos consultam; Administrador
+e Responsável criam/editam; configurável, D-60 c). Edição no ecrã de tudo (D-60 k), com versões (ver e voltar a uma
+versão), campos acrescentados e disposição configurável nos guiões e objeções. Ecrãs: menu Apoio à Angariação
+(Guiões, Objeções, Reunião, Treino com perguntas e simulações jogáveis e editor sem JSON, Método). Manual cap. 21.
+**A seguir:** Fase B — «Contactar» na oportunidade/entidade com o guião preenchido e o registo estruturado do contacto
+(com a versão do guião usada), próximo contacto como Tarefa, sugestão de guião por estado, forma de tratamento.

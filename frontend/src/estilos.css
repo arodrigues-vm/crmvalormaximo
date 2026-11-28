@@ -2471,3 +2471,139 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 .relatorios h3 {
   margin: 1rem 0 0.5rem;
 }
+
+/* Apoio à Angariação (D-60) */
+.lista-cartoes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.lista-cartoes > li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+.lista-cartoes > li.cartao-perigo,
+.aviso-perigo {
+  border-left: 4px solid #b42318;
+}
+.aviso-perigo {
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-left-width: 4px;
+  border-radius: var(--raio);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+.aviso-perigo p {
+  margin: 0.25rem 0;
+}
+.aviso-sucesso {
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+  border-radius: var(--raio);
+  padding: 0.6rem 0.9rem;
+}
+.campo-variavel {
+  background: #fdf6e3;
+  border-bottom: 1px dashed var(--dourado);
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.conversa {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.conversa .passo-nota {
+  color: var(--texto-suave);
+  font-style: italic;
+}
+.editor-lista {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.6rem 0.8rem;
+  margin: 0.5rem 0;
+  grid-column: 1 / -1;
+}
+.editor-lista ol {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.editor-lista li {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.editor-lista textarea,
+.editor-lista .item-editar input {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.checklist {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.checklist label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.checklist li.inativo {
+  opacity: 0.55;
+}
+.opcoes-treino {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.opcoes-treino button {
+  width: 100%;
+  text-align: left;
+}
+.opcao-certa {
+  background: #ecfdf3;
+  border: 2px solid #12b76a;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+}
+.opcao-errada {
+  background: #fef3f2;
+  border: 2px solid #f04438;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+}
+.fala-proprietario {
+  background: var(--fundo);
+  border-radius: var(--raio);
+  padding: 0.6rem 0.9rem;
+}
+.caminho summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.escolha-editar {
+  border-top: 1px dashed var(--borda);
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+}
+.editor-lista textarea,
+.editor-lista input,
+.editor-lista select {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}

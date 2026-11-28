@@ -111,7 +111,22 @@ CAT_ESTADO_COMPROMISSO = [
     {"valor": "cancelado", "nome": "Cancelado"},
 ]
 
+CAT_ORIGEM_CONTEUDO = [
+    {"valor": "formacao", "nome": "Formação"},
+    {"valor": "adaptacao", "nome": "Adaptação"},
+    {"valor": "proposta_complementar", "nome": "Proposta complementar"},
+    {"valor": "nao_recomendado", "nome": "Não recomendado (usar caso a caso)"},
+    {"valor": "texto_proprio", "nome": "Texto próprio"},
+]
+CAT_GRUPO_PRINCIPIO = [
+    {"valor": "comunicacao_pnl", "nome": "Comunicação (PNL)"},
+    {"valor": "prospecao_e_servico", "nome": "Prospeção e serviço"},
+    {"valor": "nao_aplicar", "nome": "Pontos a não aplicar"},
+]
+
 CATEGORIAS = {
+    "origens_conteudo_angariacao": CAT_ORIGEM_CONTEUDO,
+    "grupos_principio_angariacao": CAT_GRUPO_PRINCIPIO,
     "estados_compromisso": CAT_ESTADO_COMPROMISSO,
     "tipos_documento_transacao": CAT_DOCUMENTO_TRANSACAO,
     "estados_tarefa": CAT_ESTADO_TAREFA,
@@ -136,6 +151,41 @@ CATEGORIAS = {
 }
 
 LISTAS = {
+    # Apoio à Angariação (D-60)
+    "categorias_guiao": (
+        "Categorias de guião",
+        "apoio-angariacao",
+        "Agrupam os guiões na biblioteca (Apoio à Angariação).",
+        ["Telefone", "Presencial", "Cartas", "Mensagens", "Redes sociais", "Fidelização", "Compradores",
+         "Consultar com cuidado"],
+    ),
+    "origens_conteudo_angariacao": (
+        "Origem do conteúdo (angariação)",
+        "apoio-angariacao",
+        "De onde vem cada texto. «Não recomendado» nunca é sugerido automaticamente e pede confirmação ao ser usado.",
+        [("Formação", "formacao"), ("Adaptação", "adaptacao"), ("Proposta complementar", "proposta_complementar"),
+         ("Não recomendado", "nao_recomendado"), ("Texto próprio", "texto_proprio")],
+    ),
+    "fontes_formacao": (
+        "Fontes (gravações das formações)",
+        "apoio-angariacao",
+        "Gravação de onde vem cada técnica.",
+        ["Gravação 4", "Gravação 1.1", "Gravação 1.2", "Gravação 2.1", "Gravação 2.2", "Gravação 3.1", "Gravação 3.2",
+         "PNL 1.1", "PNL 1.2", "PNL 2.1", "PNL 2.2", "PNL 3.1", "PNL 3.2", "PNL 4"],
+    ),
+    "momentos_objecao": (
+        "Momentos das objeções",
+        "apoio-angariacao",
+        "Quando costuma aparecer cada objeção.",
+        ["Telefone", "Reunião", "Comprador"],
+    ),
+    "grupos_principio_angariacao": (
+        "Grupos dos princípios (método)",
+        "apoio-angariacao",
+        "Separadores do «Método» no Apoio à Angariação.",
+        [("Comunicação (PNL)", "comunicacao_pnl"), ("Prospeção e serviço", "prospecao_e_servico"),
+         ("Pontos a não aplicar", "nao_aplicar")],
+    ),
     "operacoes": (
         "Operações",
         "imoveis",

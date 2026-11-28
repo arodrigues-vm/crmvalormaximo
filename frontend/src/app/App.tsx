@@ -18,6 +18,12 @@ import { CompromissoEditar, CompromissoNovo } from '../modulos/agenda/Compromiss
 import { ModelosTarefa } from '../modulos/configuracoes/ModelosTarefa'
 import { ConfigEmails } from '../modulos/comunicacao/ConfigEmails'
 import { Relatorios } from '../modulos/relatorios/Relatorios'
+import { ApoioAngariacao } from '../modulos/apoio-angariacao/ApoioAngariacao'
+import { GuiaoEditar, GuiaoFicha, GuiaoNovo, GuioesLista } from '../modulos/apoio-angariacao/Guioes'
+import { Metodo } from '../modulos/apoio-angariacao/Metodo'
+import { ObjecaoEditar, ObjecaoFicha, ObjecaoNova, ObjecoesLista } from '../modulos/apoio-angariacao/Objecoes'
+import { Reuniao } from '../modulos/apoio-angariacao/Reuniao'
+import { SimulacaoEditar, SimulacaoNova, Treino } from '../modulos/apoio-angariacao/Treino'
 import { Automacoes } from '../modulos/notificacoes/Automacoes'
 import { ConfigNotificacoes } from '../modulos/notificacoes/ConfigNotificacoes'
 import { EnvioConsulta } from '../modulos/comunicacao/EnvioConsulta'
@@ -279,6 +285,31 @@ export const rotas: RouteObject[] = [
           { path: 'interesses/:id/editar', element: <InteresseEditar /> },
           { path: ':id', element: <VisitaConsulta /> },
           { path: ':id/editar', element: <VisitaEditar /> },
+        ],
+      },
+      {
+        path: 'angariacao',
+        element: <ExigeModulo modulo="apoio-angariacao" />,
+        children: [
+          {
+            element: <ApoioAngariacao />,
+            children: [
+              { index: true, element: <Navigate to="guioes" replace /> },
+              { path: 'guioes', element: <GuioesLista /> },
+              { path: 'objecoes', element: <ObjecoesLista /> },
+              { path: 'reuniao', element: <Reuniao /> },
+              { path: 'treino', element: <Treino /> },
+              { path: 'metodo', element: <Metodo /> },
+            ],
+          },
+          { path: 'guioes/novo', element: <GuiaoNovo /> },
+          { path: 'guioes/:id', element: <GuiaoFicha /> },
+          { path: 'guioes/:id/editar', element: <GuiaoEditar /> },
+          { path: 'objecoes/nova', element: <ObjecaoNova /> },
+          { path: 'objecoes/:id', element: <ObjecaoFicha /> },
+          { path: 'objecoes/:id/editar', element: <ObjecaoEditar /> },
+          { path: 'treino/simulacoes/nova', element: <SimulacaoNova /> },
+          { path: 'treino/simulacoes/:id/editar', element: <SimulacaoEditar /> },
         ],
       },
       {

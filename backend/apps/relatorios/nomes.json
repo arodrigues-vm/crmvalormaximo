@@ -177,6 +177,21 @@
   "telefone": "Telefone",
   "ultimo_acesso": "Último acesso"
  },
+ "guioes": {
+  "alternativa_honesta": "Alternativa honesta",
+  "ativo": "Ativo",
+  "categoria": "Categoria",
+  "cuidado": "Cuidado",
+  "fontes": "Fontes (gravações)",
+  "ordem": "Ordem na lista",
+  "origem": "Origem",
+  "passos": "Passos da conversa",
+  "pontos_chave": "Pontos-chave",
+  "quando_usar": "Quando usar",
+  "se_recusar": "Se recusar",
+  "texto_carta": "Texto da carta / mensagem",
+  "titulo": "Título"
+ },
  "imoveis": {
   "acabamentos": "Acabamentos",
   "alvara_loteamento": "Alvará de loteamento",
@@ -271,6 +286,22 @@
   "observacoes": "Observações",
   "progresso": "Progresso",
   "responsavel": "Responsável"
+ },
+ "objecoes": {
+  "ativo": "Ativa",
+  "caminhos": "Caminhos por causa",
+  "cuidado": "Cuidado",
+  "fontes": "Fontes (gravações)",
+  "guiao_relacionado": "Guião relacionado",
+  "momento": "Momento",
+  "nota": "Nota",
+  "objecao": "O que o cliente diz",
+  "ordem": "Ordem na lista",
+  "origem": "Origem",
+  "passos": "Passos seguintes",
+  "porque_funciona": "Porque funciona",
+  "proximo_passo": "Próximo passo",
+  "resposta": "Resposta"
  },
  "oportunidades": {
   "como_chegou_valor": "Como chegou a esse valor",
