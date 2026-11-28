@@ -18,6 +18,8 @@ import { CompromissoEditar, CompromissoNovo } from '../modulos/agenda/Compromiss
 import { ModelosTarefa } from '../modulos/configuracoes/ModelosTarefa'
 import { ConfigEmails } from '../modulos/comunicacao/ConfigEmails'
 import { Relatorios } from '../modulos/relatorios/Relatorios'
+import { Automacoes } from '../modulos/notificacoes/Automacoes'
+import { ConfigNotificacoes } from '../modulos/notificacoes/ConfigNotificacoes'
 import { EnvioConsulta } from '../modulos/comunicacao/EnvioConsulta'
 import { EnvioEditar, EnvioNovo } from '../modulos/comunicacao/EnvioFormulario'
 import { EnviosLista } from '../modulos/comunicacao/EnviosLista'
@@ -313,6 +315,8 @@ export const rotas: RouteObject[] = [
               { path: 'modelos-tarefa', element: <ModelosTarefa /> },
               { path: 'marketing-entidades', element: <ConfigPlanos /> },
               { path: 'emails', element: <ConfigEmails /> },
+              { path: 'notificacoes', element: <ConfigNotificacoes /> },
+              { path: 'automacoes', element: <Automacoes /> },
             ],
           },
         ],

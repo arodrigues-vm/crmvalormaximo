@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "apps.painel",
     "apps.comunicacao",
     "apps.relatorios",
+    "apps.notificacoes",
 ]
 
 MIDDLEWARE = [
@@ -163,6 +164,12 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 2  # 2 horas
 BREVO_API_KEY = env("BREVO_API_KEY", default="")
 BREVO_MODO = env("BREVO_MODO", default="simulacao")
 BREVO_WEBHOOK_TOKEN = env("BREVO_WEBHOOK_TOKEN", default="")
+
+# Web Push (F4-09, D-59). Sem estas variáveis, o CRM cria as chaves na primeira utilização e guarda-as na base de
+# dados (a privada nunca sai do servidor). O contacto é exigido pelos serviços de push.
+CRM_VAPID_PRIVADA = env("CRM_VAPID_PRIVADA", default="")
+CRM_VAPID_PUBLICA = env("CRM_VAPID_PUBLICA", default="")
+CRM_VAPID_CONTACTO = env("CRM_VAPID_CONTACTO", default="geral@valormaximo.pt")
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "CRM Valor Máximo — API",

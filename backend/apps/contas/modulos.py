@@ -32,6 +32,7 @@ MODULOS: dict[str, str] = {
     "estatisticas": "Estatísticas",
     "comunicacao": "Comunicação",
     "relatorios": "Relatórios",
+    "automacoes": "Automações",
     "glossario": "Glossário",
     "configuracoes": "Configurações",
     "auditoria": "Auditoria",
@@ -53,7 +54,7 @@ def _ambito_omissao(perfil: str, modulo: str, operacao: str) -> str:
     if perfil == Perfil.ADMINISTRADOR:
         return A.TODOS
 
-    if modulo in ("configuracoes", "auditoria"):
+    if modulo in ("configuracoes", "auditoria", "automacoes"):
         return A.NENHUM
 
     if modulo in REFERENCIA:

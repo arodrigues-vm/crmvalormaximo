@@ -248,6 +248,12 @@ PARAMETROS = {
         "de dados. Vazio = sem texto.",
         "Se não quiser receber mais comunicações nossas, responda a este email com a palavra «Remover».",
     ),
+    "notificacoes_max_dia": (
+        "Notificações: máximo por pessoa e por dia (email e telemóvel, cada um)",
+        "notificacoes",
+        "Proteção contra excesso de mensagens. As do sino não têm limite. Valor inicial: 30.",
+        30,
+    ),
     "mfa_obrigatoria": (
         "Exigir início de sessão em dois passos aos Administradores",
         "contas",

@@ -44,6 +44,17 @@ def _usados(qs, hoje):
     }
 
 
+def _notificacoes_email(hoje):
+    """Emails de notificação já emitidos (contam para o limite real do Brevo)."""
+    from apps.notificacoes.models import Entrega
+
+    qs = Entrega.objects.filter(canal="email", emitida_em__isnull=False)
+    return {
+        "dia": qs.filter(emitida_em__gte=_inicio(hoje)).count(),
+        "mes": qs.filter(emitida_em__gte=_inicio(hoje.replace(day=1))).count(),
+    }
+
+
 def _limite(chave):
     v = parametro(chave)
     return None if v in ("", None) else int(v)
@@ -62,6 +73,7 @@ def consumo(u, hoje=None, com_creditos=False) -> dict:
     """Limites e uso atual: da empresa, do utilizador e do fornecedor (o fornecedor conta toda a conta)."""
     hoje = hoje or timezone.localdate()
     todos = _usados(Destinatario.objects.all(), hoje)
+    sistema = _notificacoes_email(hoje)
     meus = _usados(Destinatario.objects.filter(envio__responsavel=u), hoje)
     lim_u = limites_utilizador(u)
 
@@ -76,7 +88,8 @@ def consumo(u, hoje=None, com_creditos=False) -> dict:
         "empresa": bloco("Empresa", _limite("email_limite_empresa_dia"), _limite("email_limite_empresa_mes"), todos),
         "utilizador": {**bloco("Os seus envios", lim_u["dia"], lim_u["mes"], meus), "excecao": lim_u["excecao"]},
         "fornecedor": bloco("Brevo (limite real do plano)", _limite("email_limite_fornecedor_dia"),
-                            _limite("email_limite_fornecedor_mes"), todos),
+                            _limite("email_limite_fornecedor_mes"),
+                            {k: todos[k] + sistema[k] for k in todos}),
         "alerta_percentagem": parametro("email_alerta_percentagem"),
         "modo": forn.modo(),
     }  # fmt: skip
@@ -314,6 +327,9 @@ def aviso_fornecedor(dados: dict):
     d = Destinatario.objects.filter(id_mensagem=mid).first() if mid else None
     EventoFornecedor.objects.create(evento=evento, id_mensagem=mid, destinatario=d, dados=dados)
     if d is None:
+        from apps.notificacoes.servicos import aviso_brevo
+
+        aviso_brevo(evento, mid)
         return
     agora = timezone.now()
     if evento in ENTREGUE and d.estado in (E.SUBMETIDO, E.ACEITE):

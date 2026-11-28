@@ -54,16 +54,8 @@ pode registar o que ficou combinado.
 
 ## 13.5 Avisos (o sino)
 
-No topo do ecrã, ao lado do seu nome, o sino 🔔 mostra quantos avisos tem. Carregue nele para os ver:
-
-- **compromissos** seus que começam nas próximas 24 horas;
-- **visitas** suas que começam na próxima hora (só as que têm hora de entrada);
-- **tarefas de pós-venda** suas com prazo hoje.
-
-Carregue num aviso para abrir a ficha. O **✕** dispensa o aviso (só para si). Os avisos são só dentro do CRM: não
-são enviados por email.
-
-![Avisos](imagens/55-avisos.png)
+Os avisos de compromissos, visitas e tarefas aparecem no **sino**, junto com as outras notificações do CRM. Também
+podem chegar por email e ao telemóvel. Ver o capítulo [20 — Notificações e automações](20-notificacoes-automacoes.md).
 
 O Administrador pode mudar a antecedência dos avisos em **Configurações → Parâmetros** («Agenda: aviso dos
 compromissos (horas antes)» e «Agenda: aviso das visitas (minutos antes)»). Os tipos de compromisso mudam-se em

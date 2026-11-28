@@ -36,6 +36,22 @@ services:
       db:
         condition: service_healthy
 
+  # Serviço operacional (F4-09, D-59): de 5 em 5 minutos gera as notificações com data, corre as automações e
+  # envia emails e notificações para os aparelhos. Usa a mesma imagem do backend; não publica portas.
+  operacional:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env.producao
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DJANGO_DEBUG: "false"
+      CRM_MEDIA_ROOT: /dados/media
+    command: python manage.py ciclo_operacional --repetir 300
+    volumes:
+      - ficheiros_privados:/dados/media
+    depends_on:
+      - backend
+
   web:
     build: ./frontend
     restart: unless-stopped

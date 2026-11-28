@@ -126,32 +126,34 @@ describe('Agenda (D-51)', () => {
     expect(await screen.findByRole('button', { name: 'Reabrir' })).toBeInTheDocument()
   })
 
-  it('o sino mostra os avisos e dispensa um', async () => {
-    let lista = [
+  it('o sino mostra as notificações e marca uma como lida (D-59)', async () => {
+    let itens = [
       {
-        chave: 'tarefa-4-20261126',
-        origem: 'tarefa',
-        titulo: 'Ligar ao cliente',
-        momento: null,
+        id: 4,
+        tipo: 'tarefa_hoje',
+        titulo: 'Tarefa para hoje: Ligar ao cliente',
+        texto: '',
         caminho: '/pos-venda/4',
+        criada_em: '2026-11-28T09:00:00Z',
+        lida: false,
+        entregas: [],
       },
     ]
     const pedidos = simularApi({
       '/api/auth/eu/': () => json(U),
       '/api/agenda/compromissos/opcoes/': () => json(OPCOES),
       '/api/agenda/compromissos/eventos/': () => json([]),
-      'GET /api/agenda/compromissos/avisos/': () => json(lista),
-      'POST /api/agenda/compromissos/avisos/dispensar/': () => {
-        lista = []
-        return new Response(null, { status: 204 })
+      'GET /api/notificacoes/': () => json({ por_ler: itens.length, itens }),
+      'POST /api/notificacoes/4/lida/': () => {
+        itens = []
+        return json({})
       },
     })
     desenhar('/agenda')
-    fireEvent.click(await screen.findByRole('button', { name: 'Avisos (1)' }))
-    expect(screen.getByText('Ligar ao cliente')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Dispensar aviso Ligar ao cliente' }))
-    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
-    expect(pedidos.find((p) => p.metodo === 'POST')!.corpo).toEqual({ chave: 'tarefa-4-20261126' })
-    expect(await screen.findByRole('button', { name: 'Avisos (0)' })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Notificações (1)' }))
+    expect(screen.getByText('Tarefa para hoje: Ligar ao cliente')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como lida: Tarefa para hoje: Ligar ao cliente' }))
+    await waitFor(() => expect(pedidos.some((p) => p.url.pathname === '/api/notificacoes/4/lida/')).toBe(true))
+    expect(await screen.findByRole('button', { name: 'Notificações (0)' })).toBeInTheDocument()
   })
 })

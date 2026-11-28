@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { ErroApi, pedido } from '../api/cliente'
 import { useSessao } from '../app/sessao'
 import { CampoTexto } from '../componentes/campos'
+import { PreferenciasNotificacoes } from '../modulos/notificacoes/Preferencias'
 
 /** «A minha conta»: estado do início de sessão em dois passos e opção de o desligar (D-40). */
 export function Conta() {
@@ -108,6 +109,7 @@ export function Conta() {
           )}
         </div>
       </section>
+      <PreferenciasNotificacoes />
     </div>
   )
 }
