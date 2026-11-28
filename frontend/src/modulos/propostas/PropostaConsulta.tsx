@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
+import { useSessao } from '../../app/sessao'
 import { Bloco } from '../../componentes/Bloco'
+import { comoRegistoCp } from '../../componentes/personalizados'
+import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
 import { Dado } from '../../componentes/campos'
 import { Dialogo } from '../../componentes/Dialogo'
 import { CabecalhoRegisto, HistoricoRegisto } from '../../componentes/Ficha'
@@ -11,6 +14,8 @@ import { dataPt, formatarEuros, formatarPercentagem, momentoPt } from '../../com
 import { ETIQUETA_PROPOSTA, NOMES_CAMPOS_PROPOSTA, propostasApi, type Ronda } from './api'
 import { CamposRonda } from './CamposRonda'
 import { RONDA_VAZIA, rondaParaApi } from './ronda'
+import { ECRA_PROPOSTA } from './disposicao'
+import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 
 function sinal(r: Ronda) {
   if (r.sinal_valor === null) return null
@@ -18,16 +23,22 @@ function sinal(r: Ronda) {
 }
 
 export function PropostaConsulta() {
+  const { pode } = useSessao()
   const { id = '' } = useParams()
   const navegar = useNavigate()
   const qc = useQueryClient()
   const [dialogo, setDialogo] = useState<null | 'ronda' | 'eliminar'>(null)
   const [ronda, setRonda] = useState(RONDA_VAZIA)
   const [errosRonda, setErrosRonda] = useState<Record<string, string[]>>({})
+  // Ronda a corrigir (D-42); null = nova ronda.
+  const [rondaEditar, setRondaEditar] = useState<Ronda | null>(null)
   const { data: p, error, isLoading } = useQuery({ queryKey: ['propostas', id], queryFn: () => propostasApi.obter(id) })
   const opcoes = useQuery({ queryKey: ['propostas', 'opcoes'], queryFn: propostasApi.opcoes, staleTime: 60_000 })
   const novaRonda = useMutation({
-    mutationFn: () => propostasApi.novaRonda(Number(id), rondaParaApi(ronda)),
+    mutationFn: () =>
+      rondaEditar
+        ? propostasApi.editarRonda(Number(id), rondaEditar.id, { ...rondaParaApi(ronda), data: rondaEditar.data })
+        : propostasApi.novaRonda(Number(id), rondaParaApi(ronda)),
     onSuccess: (r) => {
       qc.setQueryData(['propostas', id], r)
       qc.invalidateQueries({ queryKey: ['propostas', 'lista'] })
@@ -50,7 +61,28 @@ export function PropostaConsulta() {
   const emNegociacao = p.estado_categoria === 'negociacao'
   const ultima = p.rondas[p.rondas.length - 1]
 
+  const deRonda = (r: Ronda) => ({
+    autor: r.autor,
+    valor: String(Number(r.valor)),
+    sinal_valor: r.sinal_valor ? String(Number(r.sinal_valor)) : '',
+    sinal_unidade: r.sinal_unidade || 'percentagem',
+    modo_pagamento: r.modo_pagamento ? String(r.modo_pagamento) : '',
+    financiamento: r.financiamento ? String(r.financiamento) : '',
+    data_cpcv: r.data_cpcv ?? '',
+    data_escritura: r.data_escritura ?? '',
+    validade: r.validade ?? '',
+    condicoes: r.condicoes,
+  })
+
+  function abrirEdicao(r: Ronda) {
+    setRondaEditar(r)
+    setRonda(deRonda(r))
+    setErrosRonda({})
+    setDialogo('ronda')
+  }
+
   function abrirRonda() {
+    setRondaEditar(null)
     // A nova ronda parte da última (normalmente só muda o valor ou uma condição) e alterna quem propõe.
     setRonda(
       ultima
@@ -70,6 +102,88 @@ export function PropostaConsulta() {
     )
     setErrosRonda({})
     setDialogo('ronda')
+  }
+
+  const pr = p
+  function desenharCampo(c: string): ReactNode {
+    switch (c) {
+      case 'valor_atual':
+        return (
+          <Dado rotulo="Valor atual">
+            {pr.valor_atual && (
+              <>
+                <strong>{formatarEuros(pr.valor_atual)}</strong>{' '}
+                {pr.ultima_ronda_autor && (
+                  <small className="ajuda">(última oferta: {pr.ultima_ronda_autor.toLowerCase()})</small>
+                )}
+              </>
+            )}
+          </Dado>
+        )
+      case 'estado':
+        return <Dado rotulo="Estado">{pr.estado_nome}</Dado>
+      case 'imovel':
+        return (
+          <Dado rotulo="Imóvel">
+            {pr.imovel ? (
+              <Link to={`/imoveis/${pr.imovel}`}>{pr.imovel_descricao_completa}</Link>
+            ) : (
+              pr.imovel_descricao_completa
+            )}
+          </Dado>
+        )
+      case 'entidade':
+        return (
+          <Dado rotulo="Comprador">
+            {pr.entidade_nome ? (
+              <Link to={`/entidades/${pr.entidade}`}>{pr.entidade_nome}</Link>
+            ) : (
+              'Entidade a que não tem acesso'
+            )}
+          </Dado>
+        )
+      case 'agente_comprador':
+        return (
+          <Dado rotulo="Responsável pela entidade">{pr.responsavel_comprador_nome ?? pr.agente_comprador_nome}</Dado>
+        )
+      case 'agente_imovel':
+        return <Dado rotulo="Responsável pelo imóvel">{pr.responsavel_imovel_nome ?? pr.agente_imovel_nome}</Dado>
+      case 'visita':
+        return (
+          <Dado rotulo="Visita de origem">
+            {pr.visita && <Link to={`/visitas/${pr.visita}`}>{pr.visita_referencia}</Link>}
+          </Dado>
+        )
+      case 'responsavel':
+        return <Dado rotulo="Responsável">{pr.responsavel_nome}</Dado>
+      case 'participantes':
+        return (
+          <Largo>
+            <ul className="lista-relacoes">
+              {pr.participantes_detalhe.map((x) => (
+                <li key={x.entidade}>
+                  {x.acessivel ? (
+                    <Link to={`/entidades/${x.entidade}`}>{x.nome}</Link>
+                  ) : (
+                    <span className="vazio">{x.nome}</span>
+                  )}
+                  <span className="relacao-tipo">
+                    {x.papel_nome ?? 'Papel não indicado'}
+                    {x.quota && ` · ${formatarPercentagem(x.quota)}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Largo>
+        )
+      case 'observacoes':
+        return (
+          <Dado rotulo="Observações" largo>
+            {pr.observacoes && <span className="texto-livre">{pr.observacoes}</span>}
+          </Dado>
+        )
+    }
+    return null
   }
 
   return (
@@ -96,6 +210,18 @@ export function PropostaConsulta() {
                 + Nova ronda / contraproposta
               </button>
             )}
+            {p.transacao ? (
+              <Link to={`/transacoes/${p.transacao.id}`} className="botao-secundario">
+                Abrir transação {p.transacao.referencia}
+              </Link>
+            ) : (
+              p.estado_categoria === 'aceite' &&
+              pode('transacoes', 'criar') && (
+                <Link to={`/transacoes/nova?proposta=${p.id}`} className="botao-principal">
+                  Gerar Transação
+                </Link>
+              )
+            )}
             {p.acoes.editar && (
               <Link to={`/propostas/${p.id}/editar`} className="botao-principal">
                 Editar
@@ -105,59 +231,13 @@ export function PropostaConsulta() {
         }
       />
 
-      <Bloco titulo="Proposta">
-        <dl className="grelha-dados">
-          <Dado rotulo="Valor atual">
-            {p.valor_atual && (
-              <>
-                <strong>{formatarEuros(p.valor_atual)}</strong>{' '}
-                {p.ultima_ronda_autor && (
-                  <small className="ajuda">(última oferta: {p.ultima_ronda_autor.toLowerCase()})</small>
-                )}
-              </>
-            )}
-          </Dado>
-          <Dado rotulo="Estado">{p.estado_nome}</Dado>
-          <Dado rotulo="Imóvel">
-            {p.imovel ? (
-              <Link to={`/imoveis/${p.imovel}`}>{p.imovel_descricao_completa}</Link>
-            ) : (
-              p.imovel_descricao_completa
-            )}
-          </Dado>
-          <Dado rotulo="Comprador">
-            {p.entidade_nome ? (
-              <Link to={`/entidades/${p.entidade}`}>{p.entidade_nome}</Link>
-            ) : (
-              'Entidade a que não tem acesso'
-            )}
-          </Dado>
-          <Dado rotulo="Agente responsável pelo comprador">{p.agente_comprador_nome}</Dado>
-          <Dado rotulo="Agente responsável pelo imóvel">{p.agente_imovel_nome}</Dado>
-          <Dado rotulo="Visita de origem">
-            {p.visita && <Link to={`/visitas/${p.visita}`}>{p.visita_referencia}</Link>}
-          </Dado>
-          <Dado rotulo="Responsável">{p.responsavel_nome}</Dado>
-        </dl>
-      </Bloco>
-
-      <Bloco titulo="Participantes">
-        <ul className="lista-relacoes">
-          {p.participantes_detalhe.map((x) => (
-            <li key={x.entidade}>
-              {x.acessivel ? (
-                <Link to={`/entidades/${x.entidade}`}>{x.nome}</Link>
-              ) : (
-                <span className="vazio">{x.nome}</span>
-              )}
-              <span className="relacao-tipo">
-                {x.papel_nome ?? 'Papel não indicado'}
-                {x.quota && ` · ${formatarPercentagem(x.quota)}`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Bloco>
+      <BlocosConfiguraveis
+        def={ECRA_PROPOSTA}
+        modo="ver"
+        registo={comoRegistoCp(p)}
+        campo={desenharCampo}
+        abertoInicial={(b) => (b.chave === 'observacoes' ? !!p.observacoes : true)}
+      />
 
       <Bloco titulo="Negociação" resumo={`${p.rondas.length}`}>
         <ol className="rondas">
@@ -183,6 +263,14 @@ export function PropostaConsulta() {
               </dl>
               <p className="ajuda">
                 Registada por {r.criado_por_nome ?? '—'} em {momentoPt(r.criado_em)}
+                {p.acoes.editar && (
+                  <>
+                    {' '}
+                    <button type="button" className="ligacao-botao" onClick={() => abrirEdicao(r)}>
+                      Editar
+                    </button>
+                  </>
+                )}
               </p>
             </li>
           ))}
@@ -190,9 +278,7 @@ export function PropostaConsulta() {
         {!emNegociacao && <p className="ajuda">A proposta já não está em negociação: não se acrescentam rondas.</p>}
       </Bloco>
 
-      <Bloco titulo="Observações" abertoInicial={!!p.observacoes}>
-        <p className="texto-livre">{p.observacoes || <span className="vazio">—</span>}</p>
-      </Bloco>
+      <TarefasOrigem modulo="propostas" id={Number(id)} />
 
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
@@ -208,7 +294,7 @@ export function PropostaConsulta() {
       </Bloco>
 
       <Dialogo
-        titulo="Nova ronda / contraproposta"
+        titulo={rondaEditar ? `Editar ${rondaEditar.numero}.ª ronda` : 'Nova ronda / contraproposta'}
         aberto={dialogo === 'ronda'}
         aoFechar={() => setDialogo(null)}
         acoes={
@@ -217,13 +303,17 @@ export function PropostaConsulta() {
               Cancelar
             </button>
             <button className="botao-principal" disabled={novaRonda.isPending} onClick={() => novaRonda.mutate()}>
-              Registar ronda
+              {rondaEditar ? 'Guardar' : 'Registar ronda'}
             </button>
           </>
         }
       >
         <div className="formulario-dialogo">
-          <p className="ajuda">As rondas não se editam nem apagam: ficam todas no histórico da negociação.</p>
+          <p className="ajuda">
+            {rondaEditar
+              ? 'Corrija o que estiver errado. Os valores anteriores ficam registados na auditoria.'
+              : 'Cada ronda fica no histórico da negociação; se se enganar, pode corrigi-la depois.'}
+          </p>
           {errosRonda.detail && <p className="erro">{errosRonda.detail}</p>}
           <CamposRonda v={ronda} aoMudar={setRonda} opcoes={opcoes.data} erros={errosRonda} />
         </div>

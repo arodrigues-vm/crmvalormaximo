@@ -5,13 +5,13 @@ o **Assistente de Angariação**: guiões, respostas a objeções, checklist da 
 construídos a partir de duas formações gravadas (Angariação imobiliária e Ultrapassar objeções com PNL).
 
 **Estado: proposta para aprovação.** Nada disto está implementado no CRM. As decisões em aberto estão
-em `ESPECIFICACAO.md`, secção 9 (D-40, a aprovar pelo proprietário antes de começar).
+em `ESPECIFICACAO.md`, secção 9 (D-60, a aprovar pelo proprietário antes de começar).
 
 ## Para o proprietário (em linguagem simples)
 
 1. Esta pasta não muda nada no CRM que já funciona: só acrescenta documentos.
 2. Quando quiser avançar, abra a sessão do Claude Code do CRM e escreva:
-   «Lê a pasta `documentacao/modulo-angariacao` e apresenta-me as decisões D-40 para aprovar.»
+   «Lê a pasta `documentacao/modulo-angariacao` e apresenta-me as decisões D-60 para aprovar.»
 3. Depois de aprovar as decisões, peça: «Implementa a Fase A do módulo de apoio à angariação.»
    As fases seguintes pedem-se uma a uma, como nos outros módulos.
 4. Para ver como a ferramenta funciona hoje, abra o ficheiro `prototipo/assistente-angariacao.html`
@@ -43,7 +43,7 @@ Regras do `CLAUDE.md` do repositório que se aplicam aqui com especial atenção
 
 | Ficheiro | O que é |
 |----------|---------|
-| `ESPECIFICACAO.md` | Especificação funcional e técnica, ligação aos módulos existentes, fases, testes, decisões D-40. |
+| `ESPECIFICACAO.md` | Especificação funcional e técnica, ligação aos módulos existentes, fases, testes, decisões D-60. |
 | `dados/fontes.json` | Gravações de origem, categorias de origem, campos variáveis dos textos. |
 | `dados/guioes.json` | 38 guiões (telefone, presencial, cartas, mensagens, redes, fidelização, compradores e 9 «Consultar com cuidado»). |
 | `dados/objecoes.json` | 24 objeções com resposta, passos, caminhos por causa, porque funciona e cuidados. |

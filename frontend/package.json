@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "format": "prettier --write src",
-    "format:check": "prettier --check src"
+    "format:check": "prettier --check src",
+    "nomes-relatorios": "vite-node scripts/nomes-relatorios.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

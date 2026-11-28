@@ -10,17 +10,49 @@ import { AngariacaoConsulta } from '../modulos/angariacoes/AngariacaoConsulta'
 import { AngariacaoEditar, AngariacaoNova } from '../modulos/angariacoes/AngariacaoFormulario'
 import { AngariacoesLista } from '../modulos/angariacoes/AngariacoesLista'
 import { Configuracoes } from '../modulos/configuracoes/Configuracoes'
+import { Disposicoes } from '../modulos/configuracoes/Disposicoes'
 import { ListasValores } from '../modulos/configuracoes/ListasValores'
+import { Agenda } from '../modulos/agenda/Agenda'
+import { CompromissoConsulta } from '../modulos/agenda/CompromissoConsulta'
+import { CompromissoEditar, CompromissoNovo } from '../modulos/agenda/CompromissoFormulario'
+import { ModelosTarefa } from '../modulos/configuracoes/ModelosTarefa'
+import { ConfigEmails } from '../modulos/comunicacao/ConfigEmails'
+import { Relatorios } from '../modulos/relatorios/Relatorios'
+import { Automacoes } from '../modulos/notificacoes/Automacoes'
+import { ConfigNotificacoes } from '../modulos/notificacoes/ConfigNotificacoes'
+import { EnvioConsulta } from '../modulos/comunicacao/EnvioConsulta'
+import { EnvioEditar, EnvioNovo } from '../modulos/comunicacao/EnvioFormulario'
+import { EnviosLista } from '../modulos/comunicacao/EnviosLista'
+import { ConfigPlanos } from '../modulos/marketing-entidades/ConfigPlanos'
+import { InscricaoConsulta } from '../modulos/marketing-entidades/InscricaoConsulta'
+import { InscricoesLista } from '../modulos/marketing-entidades/InscricoesLista'
+import { PlanoConsulta } from '../modulos/marketing/PlanoConsulta'
+import { PlanoEditar } from '../modulos/marketing/PlanoEditar'
+import { PlanosLista } from '../modulos/marketing/PlanosLista'
 import { Parametros } from '../modulos/configuracoes/Parametros'
+import { TarefaConsulta } from '../modulos/tarefas/TarefaConsulta'
+import { TarefaEditar, TarefaNova } from '../modulos/tarefas/TarefaFormulario'
+import { TarefasCentral } from '../modulos/tarefas/TarefasCentral'
+import { TarefasLista } from '../modulos/tarefas/TarefasLista'
 import { ImoveisLista } from '../modulos/imoveis/ImoveisLista'
 import { ImovelConsulta } from '../modulos/imoveis/ImovelConsulta'
 import { ImovelEditar, ImovelNovo } from '../modulos/imoveis/ImovelFormulario'
 import { OportunidadeConsulta } from '../modulos/oportunidades/OportunidadeConsulta'
 import { OportunidadeEditar, OportunidadeNova } from '../modulos/oportunidades/OportunidadeFormulario'
 import { OportunidadesLista } from '../modulos/oportunidades/OportunidadesLista'
+import { EquipasLista, MembroConsulta, MembroEditar, MembroNovo, MembrosLista } from '../modulos/equipa/Equipa'
 import { PropostaConsulta } from '../modulos/propostas/PropostaConsulta'
 import { PropostaEditar, PropostaNova } from '../modulos/propostas/PropostaFormulario'
 import { PropostasLista } from '../modulos/propostas/PropostasLista'
+import { ComissaoConsulta } from '../modulos/comissoes/ComissaoConsulta'
+import { ComissaoEditar } from '../modulos/comissoes/ComissaoFormulario'
+import { ComissoesLista } from '../modulos/comissoes/ComissoesLista'
+import { DocumentoConsulta } from '../modulos/faturacao/DocumentoConsulta'
+import { DocumentoEditar, DocumentoNovo } from '../modulos/faturacao/DocumentoFormulario'
+import { DocumentosLista } from '../modulos/faturacao/DocumentosLista'
+import { TransacaoConsulta } from '../modulos/transacoes/TransacaoConsulta'
+import { TransacaoEditar, TransacaoNova } from '../modulos/transacoes/TransacaoFormulario'
+import { TransacoesLista } from '../modulos/transacoes/TransacoesLista'
 import {
   AgenciaConsulta,
   AgenciaEditar,
@@ -41,7 +73,9 @@ import { ProcuraConsulta } from '../modulos/procuras/ProcuraConsulta'
 import { ProcuraEditar, ProcuraNova } from '../modulos/procuras/ProcuraFormulario'
 import { ProcurasLista } from '../modulos/procuras/ProcurasLista'
 import { ConfigurarMfa } from '../paginas/ConfigurarMfa'
+import { Conta } from '../paginas/Conta'
 import { Dashboard } from '../paginas/Dashboard'
+import { Estatisticas } from '../modulos/painel/Estatisticas'
 import { Entrar } from '../paginas/Entrar'
 import { DefinirPassword, PedirRecuperacao } from '../paginas/Recuperar'
 import { Layout } from './Layout'
@@ -75,6 +109,12 @@ export const rotas: RouteObject[] = [
     element: <AreaProtegida />,
     children: [
       { index: true, element: <Dashboard /> },
+      { path: 'estatisticas', element: <Estatisticas /> },
+      {
+        path: 'relatorios',
+        element: <ExigeModulo modulo="relatorios" />,
+        children: [{ index: true, element: <Relatorios /> }],
+      },
       {
         path: 'entidades',
         element: <ExigeModulo modulo="entidades" />,
@@ -136,6 +176,98 @@ export const rotas: RouteObject[] = [
         ],
       },
       {
+        path: 'transacoes',
+        element: <ExigeModulo modulo="transacoes" />,
+        children: [
+          { index: true, element: <TransacoesLista /> },
+          { path: 'nova', element: <TransacaoNova /> },
+          { path: ':id', element: <TransacaoConsulta /> },
+          { path: ':id/editar', element: <TransacaoEditar /> },
+        ],
+      },
+      {
+        path: 'agenda',
+        element: <ExigeModulo modulo="agenda" />,
+        children: [
+          { index: true, element: <Agenda /> },
+          { path: 'compromissos/novo', element: <CompromissoNovo /> },
+          { path: 'compromissos/:id', element: <CompromissoConsulta /> },
+          { path: 'compromissos/:id/editar', element: <CompromissoEditar /> },
+        ],
+      },
+      {
+        path: 'comunicacao',
+        element: <ExigeModulo modulo="comunicacao" />,
+        children: [
+          { index: true, element: <EnviosLista /> },
+          { path: 'novo', element: <EnvioNovo /> },
+          { path: ':id', element: <EnvioConsulta /> },
+          { path: ':id/editar', element: <EnvioEditar /> },
+        ],
+      },
+      {
+        path: 'marketing-entidades',
+        element: <ExigeModulo modulo="marketing-entidades" />,
+        children: [
+          { index: true, element: <InscricoesLista /> },
+          { path: ':id', element: <InscricaoConsulta /> },
+        ],
+      },
+      {
+        path: 'marketing-imoveis',
+        element: <ExigeModulo modulo="marketing-imoveis" />,
+        children: [
+          { index: true, element: <PlanosLista /> },
+          { path: ':id', element: <PlanoConsulta /> },
+          { path: ':id/editar', element: <PlanoEditar /> },
+        ],
+      },
+      {
+        path: 'tarefas',
+        element: <ExigeModulo modulo="tarefas" />,
+        children: [
+          { index: true, element: <TarefasCentral /> },
+          { path: 'nova', element: <TarefaNova /> },
+          { path: ':id', element: <TarefaConsulta /> },
+          { path: ':id/editar', element: <TarefaEditar /> },
+        ],
+      },
+      {
+        path: 'pos-venda',
+        element: <ExigeModulo modulo="pos-venda" />,
+        children: [
+          { index: true, element: <TarefasLista /> },
+          { path: 'nova', element: <TarefaNova posVenda /> },
+          { path: ':id', element: <TarefaConsulta /> },
+          { path: ':id/editar', element: <TarefaEditar /> },
+        ],
+      },
+      {
+        path: 'faturacao',
+        element: <ExigeModulo modulo="faturacao" />,
+        children: [
+          { index: true, element: <ComissoesLista /> },
+          { path: 'comissoes/:id', element: <ComissaoConsulta /> },
+          { path: 'comissoes/:id/editar', element: <ComissaoEditar /> },
+          { path: 'documentos', element: <DocumentosLista /> },
+          { path: 'documentos/novo', element: <DocumentoNovo /> },
+          { path: 'documentos/:id', element: <DocumentoConsulta /> },
+          { path: 'documentos/:id/editar', element: <DocumentoEditar /> },
+        ],
+      },
+      { path: 'conta', element: <Conta /> },
+      {
+        path: 'equipa',
+        element: <ExigeModulo modulo="equipa" />,
+        children: [
+          { index: true, element: <MembrosLista /> },
+          { path: 'equipas', element: <EquipasLista /> },
+          { path: 'novo', element: <MembroNovo /> },
+          { path: ':id', element: <MembroConsulta /> },
+          { path: ':id/editar', element: <MembroEditar /> },
+        ],
+      },
+      {
         path: 'visitas',
         element: <ExigeModulo modulo="visitas" />,
         children: [
@@ -179,6 +311,12 @@ export const rotas: RouteObject[] = [
               { index: true, element: <Navigate to="listas" replace /> },
               { path: 'listas', element: <ListasValores /> },
               { path: 'parametros', element: <Parametros /> },
+              { path: 'disposicao', element: <Disposicoes /> },
+              { path: 'modelos-tarefa', element: <ModelosTarefa /> },
+              { path: 'marketing-entidades', element: <ConfigPlanos /> },
+              { path: 'emails', element: <ConfigEmails /> },
+              { path: 'notificacoes', element: <ConfigNotificacoes /> },
+              { path: 'automacoes', element: <Automacoes /> },
             ],
           },
         ],

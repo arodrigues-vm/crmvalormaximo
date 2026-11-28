@@ -48,8 +48,9 @@ reunião, email…), quando foi e um resumo.
 
 ![Ficha da oportunidade](imagens/41-oportunidade-consulta.png)
 
-Os contactos não se editam nem apagam: se registou algo errado, carregue em **Anular** (fica riscado, mas
-guardado).
+Se registou algo errado num contacto, carregue em **Editar** para o corrigir (o texto anterior fica guardado na
+auditoria e o contacto mostra «corrigido por… em…»), ou em **Anular** (fica riscado, mas guardado). Os contactos
+não se apagam.
 
 ## 6.4 Criar o imóvel e, depois, o CMI
 
@@ -66,3 +67,9 @@ Quando o proprietário aceitar avançar:
 
 A oportunidade fica ligada ao imóvel e não cria um segundo imóvel. O estado da oportunidade **não muda
 sozinho**: quando o CMI for assinado, mude-o para *Angariado*.
+
+## Responsável
+
+Cada oportunidade tem um **Responsável**, escolhido entre os membros da **Equipa**. O Administrador pode escolher
+qualquer membro e o Responsável de equipa um membro da sua equipa; o Consultor fica como responsável das
+oportunidades que cria (o campo aparece, mas não se pode mudar). A mudança fica registada no histórico.

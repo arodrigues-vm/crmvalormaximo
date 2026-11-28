@@ -1,6 +1,23 @@
 # Especificação — Módulo «Apoio à Angariação»
 
-Versão 0.1 (proposta) · 25/11/2026 · **Por aprovar** (decisões D-40, secção 9)
+Versão 0.1 (proposta) · 25/11/2026 · **Por aprovar** (decisões D-60, secção 9)
+
+## 0. Adenda de integração (28/11/2026) — ler primeiro
+
+Esta especificação foi preparada a 25/11/2026 sobre o CRM da altura (até F3-04). Quando foi integrada, o CRM já tinha
+F3-05 a F4-09. As decisões passaram a chamar-se **D-60** (o número D-40 já estava usado). Ao implementar, aplicam-se
+estas adaptações (prevalecem sobre o resto do texto):
+
+| Secção | O que mudou no CRM | Adaptação |
+|--------|--------------------|-----------|
+| 3, 5.3, fase F | **Tarefas (F4-01) e Agenda (F4-02) existem.** | O «próximo contacto» cria logo uma **Tarefa** ligada à Oportunidade (origem = fonte de verdade); não se faz a lista própria da 5.3. Os lembretes da fase F usam Tarefas, Agenda, **Notificações e Automações (F4-09, D-59)**. |
+| 3, 5.1 | **As Entidades têm diário de contactos** (Interações, F4-08). | «Contactar» pode partir da Oportunidade ou da Entidade; o registo estruturado liga-se à Interação do registo de onde se contactou. |
+| 4.4, 5.1 | **WhatsApp com mensagens-modelo (D-58)** e **emails pelo Brevo (D-57)**. | O guião preenchido pode abrir o WhatsApp com o texto (mesmo fluxo: abrir ≠ enviar; pergunta «Enviou?»). Evitar dois catálogos de textos: as mensagens-modelo continuam para mensagens curtas; os guiões são a biblioteca da angariação. Envio de cartas/emails por campanha continua fora do âmbito (já existe Comunicação). |
+| 6, fase E | **Dashboard e Estatísticas (F4-06, D-56)** e **Relatórios (D-58)** existem. | Os indicadores entram como quadros do Dashboard e numa secção das Estatísticas, com os mesmos filtros e âmbitos; os registos novos entram no construtor de relatórios. |
+| 4.1, 5.2, 5.5 | **Disposição configurável (D-43), campos acrescentados e nomes configuráveis (D-44), tudo editável (D-42).** | Reunião de angariação e registo de contacto com `DefinicaoEcra` e campos personalizados; listas sempre configuráveis (D-34); corrigir um registo guarda o valor anterior. |
+| 5.6 | **Comissões, transações e CMI completos (F3-05…F3-09).** | «Dias até à venda»: início do CMI → data da proposta aceite ou da escritura (a escolher em D-60). |
+| 9 i | Plano atual: Fase 4 concluída; a seguir F5-01 (importação). | A decisão «i» passa a ser: antes ou depois da Fase 5. |
+| 2 | **Automações (D-59)** já criam tarefas/avisos por gatilhos. | O recontacto a 30 dias após recusa pode ser uma automação configurável em vez de regra fixa. |
 
 ## 1. Objetivo
 
@@ -26,7 +43,7 @@ O conteúdo (textos) é **dados**, editável na aplicação por quem tiver permi
 | Medir: contactos → visitas ao imóvel → contratos; mínimos 20 % e 30 % | Estatísticas com rácios e limiares configuráveis (Parâmetros). |
 | Medir a origem das angariações | Usa a origem já existente na Oportunidade. |
 | Dias até à venda, como argumento verdadeiro | Calculado (início do CMI → proposta aceite/transação), nunca escrito à mão. |
-| Só prometer o que se faz | O catálogo de serviços apresentado na reunião é configurável (decisão D-40 e). |
+| Só prometer o que se faz | O catálogo de serviços apresentado na reunião é configurável (decisão D-60 e). |
 | Técnicas que implicam mentira ficam separadas | Origem «Não recomendado»: nunca sugerida automaticamente (secção 4.3). |
 
 ## 3. Ligação aos módulos existentes
@@ -84,7 +101,7 @@ Rótulos editáveis; a categoria não muda depois de criada, porque tem comporta
 
 | Campo | Origem no CRM |
 |-------|---------------|
-| `{proprietario}` | Entidade da oportunidade (nome; tratamento «Senhor/Senhora Dona» conforme a ficha — decisão D-40 f). |
+| `{proprietario}` | Entidade da oportunidade (nome; tratamento «Senhor/Senhora Dona» conforme a ficha — decisão D-60 f). |
 | `{tipologia}`, `{zona}`, `{preco}` | Imóvel ligado, ou campos provisórios da oportunidade; `{preco}` = preço pretendido formatado (NULL → «[preço]»). |
 | `{urbanizacao}` | Localização comercial/descritiva do imóvel, se existir. |
 | `{hora1}`, `{hora2}`, `{dia}` | Escolhidos no ecrã no momento (não gravados). |
@@ -104,14 +121,14 @@ salvo opção `--repor` com confirmação). Testes com os ficheiros reais.
 
 - Ecrã de edição como no protótipo: passos com subir/descer, acrescentar/remover, caminhos por causa, itens da checklist.
 - Botão «Repor original» para conteúdo importado (guardar o texto original importado).
-- Permissões: por omissão, Administrador e Responsável editam; Consultor e Assistente consultam (D-40 c).
+- Permissões: por omissão, Administrador e Responsável editam; Consultor e Assistente consultam (D-60 c).
 
 ## 5. Fluxos ligados aos registos
 
 ### 5.1 «Contactar» na ficha da Oportunidade (e da Entidade)
 
 1. Botão **Contactar** → escolhe o guião (sugere os de origem ≠ «Não recomendado», filtrados pelo estado da oportunidade:
-   em *Contacto* sugere o 1.º contacto; com recusa anterior sugere o 2.º telefonema; etc. — tabela configurável, D-40 d).
+   em *Contacto* sugere o 1.º contacto; com recusa anterior sugere o 2.º telefonema; etc. — tabela configurável, D-60 d).
 2. O guião aparece preenchido com os dados (4.4), com **Copiar** e ações de contacto existentes (Ligar/WhatsApp/Email, F1-03, sem envio).
 3. No fim, **registar o resultado** (secção 5.2) — um ecrã, poucos toques.
 
@@ -127,7 +144,7 @@ Novo modelo **RegistoContactoAngariacao**, ligado 1:1 a uma `core.Interacao` (cr
 
 Regras (servidor): reunião marcada exige data/hora futura; anular a Interação anula o registo; oposição a marketing
 na entidade impede próximo contacto proativo (aviso e recusa, salvo contacto pedido pelo cliente).
-Opcional (D-40 g): resultado «reunião marcada» passa a oportunidade de *Contacto* para *Pré-angariação* — **sugerido, não automático**, por coerência com D-32 f.
+Opcional (D-60 g): resultado «reunião marcada» passa a oportunidade de *Contacto* para *Pré-angariação* — **sugerido, não automático**, por coerência com D-32 f.
 
 ### 5.3 Próximos contactos (até existir a Agenda)
 
@@ -210,7 +227,7 @@ Cada fase: testes (pytest + vitest), capítulo do manual (`documentacao/manual/`
 - Permissões por âmbito em todas as listas e estatísticas (Consultor vê só os seus, D-18).
 - Cálculos de rácios e de «tempo até ao valor pedido» com `Decimal` e casos-limite (zero contactos, preço ≤ mercado).
 
-## 9. Decisões a aprovar pelo proprietário (D-40)
+## 9. Decisões a aprovar pelo proprietário (D-60)
 
 | | Questão | Recomendação |
 |---|---------|--------------|
@@ -222,7 +239,7 @@ Cada fase: testes (pytest + vitest), capítulo do manual (`documentacao/manual/`
 | f | Tratamento nos guiões («Senhor/Senhora Dona») | Campo opcional na Entidade «forma de tratamento» (lista configurável); sem ele usa só o nome. |
 | g | «Reunião marcada» muda o estado da oportunidade | Não automaticamente: o CRM sugere e o consultor confirma (coerente com D-32 f). |
 | h | Conteúdo «Não recomendado» no CRM | Manter, só para consulta, com riscos e alternativa (como no protótipo); retirável desativando-o. |
-| i | Ordem face ao plano atual | Fases A–C a seguir à F3-05 (Transações), antes de F4-01; ou já, se o proprietário der prioridade. |
+| i | Ordem face ao plano atual | (Atualizado: Fase 4 concluída.) Fases A–C já, antes da Fase 5; ou depois da importação F5-01, se o proprietário preferir importar primeiro os dados reais. |
 
 ## 10. Fora do âmbito
 

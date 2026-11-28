@@ -141,6 +141,7 @@ Construções Demonstração, na ficha da empresa aparece *Tem como gerente* Ana
 
 ![Relações de uma entidade](imagens/19-relacoes-lista.png)
 
+- Para corrigir uma relação (tipo ou observações), carregue em **Editar** ao lado dela.
 - Para remover uma relação, carregue em **✕** ao lado dela e confirme.
 - Se a outra entidade pertencer a um colega a que não tem acesso, verá apenas *«Entidade a que não tem
   acesso»*, sem nome nem dados.
@@ -153,6 +154,15 @@ Construções Demonstração, na ficha da empresa aparece *Tem como gerente* Ana
 
 A secção **Imóveis (proprietária)** mostra os imóveis de que a entidade é proprietária, com a quota de cada
 um (ver capítulo 4). Os proprietários registam-se na ficha do imóvel.
+
+### Contactos registados, WhatsApp e emails
+
+- **Contactos registados** é o diário de contactos da entidade: chamadas, reuniões, emails e WhatsApp. Carregue em
+  **+ Registar contacto** para acrescentar um. Um contacto pode ser corrigido ou anulado, e fica sempre o
+  histórico.
+- O botão **WhatsApp** junto a cada telefone abre a conversa com uma mensagem pronta e, no fim, pergunta se
+  enviou. Ver o capítulo [17.7](17-comunicacao.md#177-whatsapp).
+- O bloco **Emails** mostra os emails enviados pelo CRM e permite escrever um novo (capítulo 17).
 
 ## 3.7 Proteção de dados (RGPD)
 

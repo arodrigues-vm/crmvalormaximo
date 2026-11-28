@@ -49,10 +49,87 @@ para pastas do OneDrive ou de outros serviços.
 
 ## A.2 Parâmetros
 
-Em **Configurações → Parâmetros** alteram-se parâmetros de funcionamento. Por agora:
+Em **Configurações → Parâmetros** alteram-se parâmetros de funcionamento:
 
 - **Avisos de expiração do CMI:** dias antes do fim em que aparecem avisos (por omissão 120, 60 e 30).
   Escreva os valores separados por vírgulas e carregue em **Guardar**.
+- **Repartição da comissão: % do lado da angariação:** a percentagem da comissão total que o CRM propõe para o
+  lado da angariação (por omissão 50; o resto é do lado da venda). Pode ser mudada em cada comissão.
+- **Exigir início de sessão em dois passos aos Administradores:** *Sim* (por omissão e recomendado) ou *Não*.
+  Com *Não*, os Administradores deixam de ser obrigados a usar o código do telemóvel e podem desligá-lo em
+  **A minha conta** (capítulo 1). A alteração grava-se logo ao escolher e fica na auditoria.
 
 As listas **Regimes de contrato (CMI)** (categorias Exclusivo / Não exclusivo) e **Papéis de interveniente
 (CMI)** editam-se em *Listas de valores*.
+
+## A.3 Disposição dos ecrãs
+
+Em **Configurações → Disposição dos ecrãs** o Administrador escolhe como os campos aparecem em cada módulo.
+A disposição vale **para todos os utilizadores**, tanto no ecrã de edição como na ficha de consulta.
+
+1. Em **Módulo**, escolha o módulo: Entidades, Imóveis, Angariações (CMI), Oportunidades de Angariação,
+   Procuras e Qualificação, Visitas, Interesses, Propostas, Agentes, Agências ou Equipa (membros).
+2. Para mudar a **ordem dos separadores**, use as setas **↑** e **↓** ao lado do nome do separador.
+3. Para mudar o **nome** de um separador, escreva o novo nome na caixa do separador.
+4. Para mudar a **posição de um campo** dentro do separador, use as setas **↑** e **↓** ao lado do campo.
+5. Para passar um campo para **outro separador**, escolha o separador na lista à direita do campo. O campo
+   fica no fim desse separador; depois pode subi-lo com **↑**.
+6. Para criar um separador novo, carregue em **Acrescentar separador** e mova campos para ele. Um separador
+   vazio pode ser removido com **✕**.
+7. Carregue em **Guardar**. A alteração fica registada na auditoria.
+
+Para voltar à disposição original do CRM, carregue em **Restaurar disposição de origem**.
+
+Alguns campos só aparecem num dos ecrãs (por exemplo, *Tempo restante* só na consulta e *Palavra-passe* só na
+edição); a lista indica-o entre parênteses. Um separador sem campos aplicáveis não aparece.
+
+As secções que mostram registos ligados (por exemplo *Angariações*, *Visitas*, *Ligações* e *Histórico*) não
+são campos: aparecem sempre no fim da ficha.
+
+![Disposição dos ecrãs](imagens/47-disposicao-ecras.png)
+
+### Mudar o nome de um campo
+
+1. Em **Configurações → Disposição dos ecrãs**, escolha o módulo.
+2. Cada campo tem uma caixa com o nome de origem em cinzento. Escreva lá o nome que prefere
+   (por exemplo, *Correio eletrónico* em vez de *Email*).
+3. Carregue em **Guardar**. O novo nome aparece na edição e na ficha de consulta, para todos.
+
+Para voltar ao nome de origem, apague o texto da caixa e guarde. Mudar o nome **não mexe nos dados**: só muda o
+que se lê no ecrã. Nos campos compostos (por exemplo, *Proprietários* ou *Partes*), o nome novo aparece como
+título por cima da lista.
+
+## A.4 Acrescentar campos
+
+O Administrador pode acrescentar campos novos a qualquer módulo, sem mexer no programa.
+
+1. Em **Configurações → Disposição dos ecrãs**, escolha o módulo.
+2. Se tiver alterações por guardar, carregue primeiro em **Guardar**.
+3. Carregue em **Acrescentar campo**.
+4. Escreva o **Nome do campo** (por exemplo, *Clube de futebol*).
+5. Escolha o **Tipo de campo**:
+   - *Texto*, *Texto longo*, *Número inteiro*, *Número decimal*, *Valor em euros*, *Data*, *Email*,
+     *Link (endereço de site)*, *Telefone*, *Sim / Não*;
+   - *Lista suspensa (uma opção)* ou *(várias opções)*: as opções acrescentam-se depois em
+     **Listas de valores**, numa lista com o mesmo nome do campo;
+   - *Ligação a um registo de outro módulo* (ou *a vários registos*): escolha em **Liga a registos de** o
+     módulo (por exemplo, *Imóveis*). Na ficha aparece a ligação para abrir esse registo. Cada pessoa só vê e
+     só pode escolher os registos a que tem acesso.
+6. Escolha o **Separador** onde o campo fica. Depois pode mudá-lo de sítio como os outros campos.
+7. Diga se o **preenchimento é obrigatório** e, se quiser, escreva um **texto de ajuda**.
+8. Carregue em **Criar campo**.
+
+![Campos acrescentados](imagens/48-campos-acrescentados.png)
+
+Para alterar um campo acrescentado, carregue em **Editar campo** ao lado dele. Pode mudar o nome, o
+preenchimento obrigatório e a ajuda. O **tipo não muda** depois de criado, para não estragar os valores já
+gravados. Se precisar de outro tipo, crie um campo novo.
+
+**Desativar e remover (para nunca perder dados):**
+
+- **Desativar** esconde o campo de todos os ecrãs, mas os valores já gravados ficam guardados. Os campos
+  desativados aparecem em *Campos desativados*, onde pode **Reativar** um campo, e os valores voltam a aparecer.
+- **Remover** só é possível enquanto nenhum registo tiver um valor nesse campo.
+
+As alterações aos campos ficam registadas na auditoria. Os valores dos campos ficam no histórico de cada
+registo, como os outros campos.

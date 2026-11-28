@@ -28,6 +28,8 @@ export interface Entidade {
   localizacao: { freguesia: string; concelho: string; distrito: string; codigo: string } | null
   papeis: number[]
   papeis_nomes: string[]
+  /** D-46: tem um «Tipo de cliente» da categoria «Cliente externo». */
+  cliente_externo?: boolean
   origem: number | null
   origem_nome: string | null
   responsavel: number
@@ -99,6 +101,7 @@ export interface Opcoes {
   consentimentos: { valor: string; nome: string }[]
   tipos_telefone: { valor: string; nome: string }[]
   tipos_relacao: { id: number; nome: string; nome_inverso: string; simetrica: boolean }[]
+  tipos_interacao?: { id: number; nome: string }[]
   pode_criar: boolean
   pode_transferir: boolean
   pode_restaurar: boolean

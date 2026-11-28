@@ -106,6 +106,19 @@ Descrição do imóvel e observações internas.
 Deixar um campo vazio significa *desconhecido*. Todas as opções das listas são editáveis pelo Administrador
 (anexo A).
 
+### Angariação e responsável
+
+No separador **Comercialização**:
+
+1. Em **Angariação**, escolha *Própria*, *Rede* ou *Externa* (vazio conta como *Própria*). As opções editam-se em
+   **Configurações → Listas de valores → Tipos de angariação**.
+2. Em **Responsável**:
+   - com angariação **Própria**, escolhe-se um membro da **Equipa**;
+   - com angariação de **Rede** ou **Externa**, escolhe-se um agente em **Agentes** (obrigatório).
+
+Com responsável de fora, quem criou o imóvel continua a poder vê-lo e editá-lo; o Administrador pode mudar isso.
+O Responsável indicado aqui é o que aparece nas visitas e propostas a este imóvel.
+
 ## 4.3 Consultar e editar
 
 A ficha abre em consulta. Carregue em **Editar** para alterar e em **Guardar** para gravar.
@@ -167,6 +180,8 @@ para essa pasta.
   pastas apenas com quem deve ter acesso.
 - Remover uma ligação no CRM **não apaga** a pasta no OneDrive.
 
+Para corrigir uma ligação (tipo, título ou endereço), carregue em **Editar** ao lado dela.
+
 ## 4.6 Imóveis na ficha da entidade
 
 Na ficha de uma entidade, a secção **Imóveis (proprietária)** mostra os imóveis de que é proprietária e a
@@ -174,7 +189,13 @@ respetiva quota:
 
 ![Imóveis na ficha da entidade](imagens/23-entidade-imoveis.png)
 
-## 4.7 Eliminar
+## 4.7 Ficha em PDF para clientes
+
+Na ficha do imóvel, o botão **Ficha em PDF** cria uma ficha de apresentação com o logótipo, a fotografia, as
+características e o preço. Não mostra os proprietários nem a morada exata. Ver o capítulo
+[19 — Relatórios e exportações](19-relatorios.md#195-ficha-do-imóvel-em-pdf).
+
+## 4.8 Eliminar
 
 **Eliminar** envia o imóvel para a lixeira (pode ser restaurado por um utilizador autorizado). Se o imóvel
 apenas deixou de estar em comercialização, prefira mudar o **Status** para *Inativo* ou *Arquivado*.

@@ -1,19 +1,22 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
-import { Bloco } from '../../componentes/Bloco'
+import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
 import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
+import { CampoResponsavelVisita } from '../../componentes/ResponsaveisVisita'
+import { useResponsaveisDasFichas } from '../../componentes/responsaveisVisita'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
+import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
-import { agentesApi } from '../agentes/api'
 import { entidadesApi } from '../entidades/api'
 import { procurarImoveis } from '../imoveis/api'
 import { propostasApi, type Previa, type Proposta } from './api'
 import { CamposRonda } from './CamposRonda'
 import { RONDA_VAZIA, rondaParaApi, type ValoresRonda } from './ronda'
+import { ECRA_PROPOSTA } from './disposicao'
 
 interface Parte {
   entidade: OpcaoPesquisa
@@ -139,7 +142,9 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
   const [novaParte, setNovaParte] = useState<OpcaoPesquisa | null>(null)
-  const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial))
+  const fichas = useResponsaveisDasFichas(v.imovelRegistado ? (v.imovel?.id ?? null) : null, v.entidade?.id ?? null)
+  const cp = usePersonalizados(ECRA_PROPOSTA, comoRegistoCp(proposta))
+  const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
   const mudar = <K extends keyof Valores>(c: K, x: Valores[K]) => setV((a) => ({ ...a, [c]: x }))
   const erro = (c: string) => erros[c] as string[] | undefined
   const lista = (x?: { id: number; nome: string }[]) => (x ?? []).map((i) => ({ valor: i.id, nome: i.nome }))
@@ -156,8 +161,8 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
       imovel_descricao: v.imovelRegistado ? '' : v.imovel_descricao,
       imovel_localizacao: v.imovelRegistado ? '' : v.imovel_localizacao,
       entidade: v.entidade?.id ?? null,
-      agente_comprador: v.agente_comprador?.id ?? null,
-      agente_imovel: v.agente_imovel?.id ?? null,
+      agente_comprador: fichas.clienteExterno ? (v.agente_comprador?.id ?? null) : null,
+      agente_imovel: v.imovelRegistado ? null : (v.agente_imovel?.id ?? null),
       estado: v.estado ? Number(v.estado) : null,
       participantes: v.participantes.map((p) => ({
         entidade: p.entidade.id,
@@ -172,8 +177,12 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
     }
     try {
       const r = proposta
-        ? await propostasApi.atualizar(proposta.id, { ...corpo, versao: proposta.versao })
-        : await propostasApi.criar(corpo)
+        ? await propostasApi.atualizar(proposta.id, {
+            ...corpo,
+            campos_personalizados: cp.paraApi(),
+            versao: proposta.versao,
+          })
+        : await propostasApi.criar({ ...corpo, campos_personalizados: cp.paraApi() })
       guarda.libertar()
       qc.invalidateQueries({ queryKey: ['propostas'] })
       qc.setQueryData(['propostas', String(r.id)], r)
@@ -186,6 +195,197 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
     } finally {
       setAGravar(false)
     }
+  }
+
+  function desenharCampo(c: string): ReactNode {
+    switch (c) {
+      case 'imovel_registado':
+        return daVisita ? null : (
+          <CampoSelecao
+            rotulo="O imóvel está registado no CRM?"
+            value={v.imovelRegistado ? 'sim' : 'nao'}
+            onChange={(e) => mudar('imovelRegistado', e.target.value === 'sim')}
+            opcoes={[
+              { valor: 'sim', nome: 'Sim' },
+              { valor: 'nao', nome: 'Não (imóvel de agente externo ou da rede)' },
+            ]}
+          />
+        )
+      case 'imovel':
+        return v.imovelRegistado ? (
+          <SeletorPesquisavel
+            rotulo="Imóvel"
+            chave="imoveis"
+            procurar={procurarImoveis}
+            valor={v.imovel}
+            aoMudar={(x) => !daVisita && mudar('imovel', x)}
+            erro={erro('imovel')?.join(' ')}
+            placeholder="Ex.: 10 T3 Maia"
+          />
+        ) : (
+          <CampoTexto
+            rotulo="Descrição do imóvel"
+            value={v.imovel_descricao}
+            disabled={daVisita}
+            onChange={(e) => mudar('imovel_descricao', e.target.value)}
+            erro={erro('imovel')}
+          />
+        )
+      case 'imovel_localizacao':
+        return v.imovelRegistado ? null : (
+          <CampoTexto
+            rotulo="Localização (breve)"
+            value={v.imovel_localizacao}
+            disabled={daVisita}
+            onChange={(e) => mudar('imovel_localizacao', e.target.value)}
+          />
+        )
+      case 'entidade':
+        return (
+          <SeletorPesquisavel
+            rotulo="Comprador"
+            chave="entidades"
+            procurar={entidadesApi.procurar}
+            valor={v.entidade}
+            aoMudar={(x) => !daVisita && mudar('entidade', x)}
+            erro={erro('entidade')?.join(' ')}
+          />
+        )
+      case 'agente_comprador':
+        return (
+          <CampoResponsavelVisita
+            rotulo="Responsável pela entidade"
+            escolher={fichas.clienteExterno}
+            daFicha={fichas.entidade?.responsavel_nome}
+            semFicha={v.entidade ? '…' : 'Escolha primeiro o cliente.'}
+            valor={v.agente_comprador}
+            aoMudar={(x) => mudar('agente_comprador', x)}
+            erro={erro('agente_comprador')}
+          />
+        )
+      case 'agente_imovel':
+        return (
+          <CampoResponsavelVisita
+            rotulo="Responsável pelo imóvel"
+            escolher={!v.imovelRegistado}
+            daFicha={fichas.imovel?.responsavel_imovel_nome}
+            semFicha={
+              !v.imovel
+                ? 'Escolha primeiro o imóvel.'
+                : fichas.imovel
+                  ? 'O imóvel não tem responsável: indique-o na ficha do imóvel.'
+                  : '…'
+            }
+            valor={v.agente_imovel}
+            aoMudar={(x) => mudar('agente_imovel', x)}
+            erro={erro('agente_imovel')}
+          />
+        )
+      case 'estado':
+        return (
+          <CampoSelecao
+            rotulo="Estado"
+            vazio={proposta ? undefined : 'Por omissão: Em negociação'}
+            value={v.estado}
+            onChange={(e) => mudar('estado', e.target.value)}
+            opcoes={lista(o?.estados)}
+            erro={erro('estado')}
+          />
+        )
+      case 'participantes':
+        return (
+          <Largo>
+            <p className="ajuda">
+              Compradores, proprietários e representantes desta negociação, com os papéis e as quotas confirmados. Ficam
+              guardados na proposta: alterações posteriores aos proprietários do imóvel não os mudam.
+            </p>
+            <ul className="lista-proprietarios">
+              {v.participantes.map((p, i) => (
+                <li key={p.entidade.id}>
+                  <span className="proprietario-nome">
+                    <strong>{p.entidade.titulo}</strong>
+                  </span>
+                  <select
+                    aria-label={`Papel de ${p.entidade.titulo}`}
+                    value={p.papel}
+                    onChange={(e) =>
+                      mudar(
+                        'participantes',
+                        v.participantes.map((x, j) => (j === i ? { ...x, papel: e.target.value } : x)),
+                      )
+                    }
+                  >
+                    <option value="">Papel…</option>
+                    {o?.papeis.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.nome}
+                      </option>
+                    ))}
+                  </select>
+                  <label className="quota">
+                    Quota (%)
+                    <input
+                      inputMode="decimal"
+                      value={p.quota}
+                      onChange={(e) =>
+                        mudar(
+                          'participantes',
+                          v.participantes.map((x, j) => (j === i ? { ...x, quota: e.target.value } : x)),
+                        )
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="botao-icone"
+                    aria-label={`Remover ${p.entidade.titulo}`}
+                    onClick={() =>
+                      mudar(
+                        'participantes',
+                        v.participantes.filter((_, j) => j !== i),
+                      )
+                    }
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {erro('participantes') && <p className="campo-erro">{erro('participantes')!.join(' ')}</p>}
+            <div className="novo-proprietario">
+              <SeletorPesquisavel
+                rotulo="Acrescentar participante"
+                chave="entidades"
+                procurar={entidadesApi.procurar}
+                valor={novaParte}
+                aoMudar={(x) => {
+                  if (x) {
+                    mudar('participantes', [...v.participantes, { entidade: x, papel: '', quota: '' }])
+                    setNovaParte(null)
+                  }
+                }}
+                excluir={v.participantes.map((p) => p.entidade.id)}
+              />
+            </div>
+          </Largo>
+        )
+      case 'ronda_inicial':
+        return proposta ? null : (
+          <Largo>
+            {Array.isArray(erros.ronda_inicial) && <p className="campo-erro">{erros.ronda_inicial.join(' ')}</p>}
+            <CamposRonda v={v.ronda} aoMudar={(r) => mudar('ronda', r)} opcoes={o} erros={errosRonda} />
+          </Largo>
+        )
+      case 'observacoes':
+        return (
+          <CampoAreaTexto
+            rotulo="Observações"
+            value={v.observacoes}
+            onChange={(e) => mudar('observacoes', e.target.value)}
+          />
+        )
+    }
+    return null
   }
 
   return (
@@ -214,176 +414,15 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
         </p>
       )}
 
-      <Bloco
-        titulo="Proposta"
-        forcarAberto={['imovel', 'entidade', 'agente_comprador', 'agente_imovel', 'estado', 'visita'].some(
-          (c) => erros[c],
-        )}
-      >
-        {erro('visita') && <p className="campo-erro">{erro('visita')!.join(' ')}</p>}
-        <div className="grelha-campos">
-          {!daVisita && (
-            <CampoSelecao
-              rotulo="O imóvel está registado no CRM?"
-              value={v.imovelRegistado ? 'sim' : 'nao'}
-              onChange={(e) => mudar('imovelRegistado', e.target.value === 'sim')}
-              opcoes={[
-                { valor: 'sim', nome: 'Sim' },
-                { valor: 'nao', nome: 'Não (imóvel de agente externo ou da rede)' },
-              ]}
-            />
-          )}
-          {v.imovelRegistado ? (
-            <SeletorPesquisavel
-              rotulo="Imóvel"
-              chave="imoveis"
-              procurar={procurarImoveis}
-              valor={v.imovel}
-              aoMudar={(x) => !daVisita && mudar('imovel', x)}
-              erro={erro('imovel')?.join(' ')}
-              placeholder="Ex.: 10 T3 Maia"
-            />
-          ) : (
-            <>
-              <CampoTexto
-                rotulo="Descrição do imóvel"
-                value={v.imovel_descricao}
-                disabled={daVisita}
-                onChange={(e) => mudar('imovel_descricao', e.target.value)}
-                erro={erro('imovel')}
-              />
-              <CampoTexto
-                rotulo="Localização (breve)"
-                value={v.imovel_localizacao}
-                disabled={daVisita}
-                onChange={(e) => mudar('imovel_localizacao', e.target.value)}
-              />
-            </>
-          )}
-          <SeletorPesquisavel
-            rotulo="Comprador"
-            chave="entidades"
-            procurar={entidadesApi.procurar}
-            valor={v.entidade}
-            aoMudar={(x) => !daVisita && mudar('entidade', x)}
-            erro={erro('entidade')?.join(' ')}
-          />
-          <SeletorPesquisavel
-            rotulo="Agente responsável pelo comprador"
-            chave="agentes"
-            procurar={agentesApi.procurar}
-            valor={v.agente_comprador}
-            aoMudar={(x) => mudar('agente_comprador', x)}
-            erro={erro('agente_comprador')?.join(' ')}
-          />
-          <SeletorPesquisavel
-            rotulo="Agente responsável pelo imóvel"
-            chave="agentes"
-            procurar={agentesApi.procurar}
-            valor={v.agente_imovel}
-            aoMudar={(x) => mudar('agente_imovel', x)}
-            erro={erro('agente_imovel')?.join(' ')}
-          />
-          <CampoSelecao
-            rotulo="Estado"
-            vazio={proposta ? undefined : 'Por omissão: Em negociação'}
-            value={v.estado}
-            onChange={(e) => mudar('estado', e.target.value)}
-            opcoes={lista(o?.estados)}
-            erro={erro('estado')}
-          />
-        </div>
-      </Bloco>
-
-      <Bloco titulo="Participantes" forcarAberto={!!erros.participantes}>
-        <p className="ajuda">
-          Compradores, proprietários e representantes desta negociação, com os papéis e as quotas confirmados. Ficam
-          guardados na proposta: alterações posteriores aos proprietários do imóvel não os mudam.
-        </p>
-        <ul className="lista-proprietarios">
-          {v.participantes.map((p, i) => (
-            <li key={p.entidade.id}>
-              <span className="proprietario-nome">
-                <strong>{p.entidade.titulo}</strong>
-              </span>
-              <select
-                aria-label={`Papel de ${p.entidade.titulo}`}
-                value={p.papel}
-                onChange={(e) =>
-                  mudar(
-                    'participantes',
-                    v.participantes.map((x, j) => (j === i ? { ...x, papel: e.target.value } : x)),
-                  )
-                }
-              >
-                <option value="">Papel…</option>
-                {o?.papeis.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.nome}
-                  </option>
-                ))}
-              </select>
-              <label className="quota">
-                Quota (%)
-                <input
-                  inputMode="decimal"
-                  value={p.quota}
-                  onChange={(e) =>
-                    mudar(
-                      'participantes',
-                      v.participantes.map((x, j) => (j === i ? { ...x, quota: e.target.value } : x)),
-                    )
-                  }
-                />
-              </label>
-              <button
-                type="button"
-                className="botao-icone"
-                aria-label={`Remover ${p.entidade.titulo}`}
-                onClick={() =>
-                  mudar(
-                    'participantes',
-                    v.participantes.filter((_, j) => j !== i),
-                  )
-                }
-              >
-                ✕
-              </button>
-            </li>
-          ))}
-        </ul>
-        {erro('participantes') && <p className="campo-erro">{erro('participantes')!.join(' ')}</p>}
-        <div className="novo-proprietario">
-          <SeletorPesquisavel
-            rotulo="Acrescentar participante"
-            chave="entidades"
-            procurar={entidadesApi.procurar}
-            valor={novaParte}
-            aoMudar={(x) => {
-              if (x) {
-                mudar('participantes', [...v.participantes, { entidade: x, papel: '', quota: '' }])
-                setNovaParte(null)
-              }
-            }}
-            excluir={v.participantes.map((p) => p.entidade.id)}
-          />
-        </div>
-      </Bloco>
-
-      {!proposta && (
-        <Bloco titulo="Valor e condições" forcarAberto={!!erros.ronda_inicial}>
-          {Array.isArray(erros.ronda_inicial) && <p className="campo-erro">{erros.ronda_inicial.join(' ')}</p>}
-          <CamposRonda v={v.ronda} aoMudar={(r) => mudar('ronda', r)} opcoes={o} erros={errosRonda} />
-        </Bloco>
-      )}
-
-      <Bloco titulo="Observações" abertoInicial={!!v.observacoes}>
-        <CampoAreaTexto
-          rotulo="Observações"
-          value={v.observacoes}
-          onChange={(e) => mudar('observacoes', e.target.value)}
-        />
-      </Bloco>
+      {erro('visita') && <p className="campo-erro">{erro('visita')!.join(' ')}</p>}
+      <BlocosConfiguraveis
+        def={ECRA_PROPOSTA}
+        modo="editar"
+        personalizados={cp}
+        campo={desenharCampo}
+        erros={erros}
+        abertoInicial={(b) => (b.chave === 'observacoes' ? !!v.observacoes : true)}
+      />
 
       <div className="barra-gravar">
         <button

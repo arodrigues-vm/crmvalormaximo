@@ -1,16 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
-import { Bloco } from '../../componentes/Bloco'
+import { BlocosConfiguraveis } from '../../componentes/BlocosConfiguraveis'
 import { CampoAreaTexto, CampoSelecao } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
+import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
 import { entidadesApi } from '../entidades/api'
 import { imoveisApi, procurarImoveis } from '../imoveis/api'
 import { interessesApi, type Interesse } from './api'
+import { ECRA_INTERESSE } from './disposicao'
 
 const t = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v))
 const id = (v: string) => (v ? Number(v) : null)
@@ -80,7 +82,8 @@ function Formulario({
   const [erros, setErros] = useState<Record<string, string[]>>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
-  const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial))
+  const cp = usePersonalizados(ECRA_INTERESSE, comoRegistoCp(interesse))
+  const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
   const mudar = <K extends keyof typeof v>(c: K, x: (typeof v)[K]) => setV((a) => ({ ...a, [c]: x }))
   const lista = (x?: { id: number; nome: string }[]) => (x ?? []).map((i) => ({ valor: i.id, nome: i.nome }))
 
@@ -99,8 +102,12 @@ function Formulario({
     }
     try {
       const r = interesse
-        ? await interessesApi.atualizar(interesse.id, { ...corpo, versao: interesse.versao })
-        : await interessesApi.criar(corpo)
+        ? await interessesApi.atualizar(interesse.id, {
+            ...corpo,
+            campos_personalizados: cp.paraApi(),
+            versao: interesse.versao,
+          })
+        : await interessesApi.criar({ ...corpo, campos_personalizados: cp.paraApi() })
       guarda.libertar()
       qc.invalidateQueries({ queryKey: ['interesses'] })
       qc.setQueryData(['interesses', String(r.id)], r)
@@ -115,21 +122,10 @@ function Formulario({
     }
   }
 
-  return (
-    <form className="ficha ficha-edicao" onSubmit={submeter} noValidate>
-      <CabecalhoRegisto
-        modulo="Interesses"
-        caminho="/visitas/interesses"
-        referencia={interesse?.referencia ?? 'Novo'}
-        titulo={interesse ? 'Editar interesse' : 'Novo interesse'}
-      />
-      {erroGeral && (
-        <p className="erro" role="alert">
-          {erroGeral}
-        </p>
-      )}
-      <Bloco titulo="Interesse">
-        <div className="grelha-campos">
+  function desenharCampo(c: string): ReactNode {
+    switch (c) {
+      case 'entidade':
+        return (
           <SeletorPesquisavel
             rotulo="Cliente"
             chave="entidades"
@@ -138,6 +134,9 @@ function Formulario({
             aoMudar={(x) => mudar('entidade', x)}
             erro={erros.entidade?.join(' ')}
           />
+        )
+      case 'imovel':
+        return (
           <SeletorPesquisavel
             rotulo="Imóvel"
             chave="imoveis"
@@ -147,6 +146,9 @@ function Formulario({
             erro={erros.imovel?.join(' ')}
             placeholder="Ex.: 10 T3 Maia"
           />
+        )
+      case 'origem':
+        return (
           <CampoSelecao
             rotulo="Origem"
             vazio="—"
@@ -154,6 +156,9 @@ function Formulario({
             onChange={(e) => mudar('origem', e.target.value)}
             opcoes={lista(o?.origens)}
           />
+        )
+      case 'grau':
+        return (
           <CampoSelecao
             rotulo="Grau de interesse"
             vazio="—"
@@ -161,6 +166,9 @@ function Formulario({
             onChange={(e) => mudar('grau', e.target.value)}
             opcoes={lista(o?.graus)}
           />
+        )
+      case 'estado':
+        return (
           <CampoSelecao
             rotulo="Estado"
             vazio={interesse ? undefined : 'Por omissão: Ativo'}
@@ -168,13 +176,34 @@ function Formulario({
             onChange={(e) => mudar('estado', e.target.value)}
             opcoes={lista(o?.estados)}
           />
-        </div>
-        <CampoAreaTexto
-          rotulo="Observações"
-          value={v.observacoes}
-          onChange={(e) => mudar('observacoes', e.target.value)}
-        />
-      </Bloco>
+        )
+      case 'observacoes':
+        return (
+          <CampoAreaTexto
+            rotulo="Observações"
+            value={v.observacoes}
+            onChange={(e) => mudar('observacoes', e.target.value)}
+          />
+        )
+    }
+    return null
+  }
+
+  return (
+    <form className="ficha ficha-edicao" onSubmit={submeter} noValidate>
+      <CabecalhoRegisto
+        modulo="Seguimento Compradores"
+        caminho="/visitas/interesses"
+        referencia={interesse?.referencia ?? 'Novo'}
+        titulo={interesse ? 'Editar interesse' : 'Novo interesse'}
+      />
+      {erroGeral && (
+        <p className="erro" role="alert">
+          {erroGeral}
+        </p>
+      )}
+      <BlocosConfiguraveis def={ECRA_INTERESSE} modo="editar" personalizados={cp} campo={desenharCampo} erros={erros} />
+
       <div className="barra-gravar">
         <button
           type="button"

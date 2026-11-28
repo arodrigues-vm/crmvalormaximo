@@ -55,6 +55,17 @@ INSTALLED_APPS = [
     "apps.agentes",
     "apps.visitas",
     "apps.propostas",
+    "apps.transacoes",
+    "apps.comissoes",
+    "apps.faturacao",
+    "apps.tarefas",
+    "apps.agenda",
+    "apps.marketing",
+    "apps.marketing_entidades",
+    "apps.painel",
+    "apps.comunicacao",
+    "apps.relatorios",
+    "apps.notificacoes",
 ]
 
 MIDDLEWARE = [
@@ -147,6 +158,18 @@ CRM_URL_FRONTEND = env("CRM_URL_FRONTEND", default="http://localhost:5173")
 EMAIL_BACKEND = env("DJANGO_EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", default="CRM Valor Máximo <nao-responder@localhost>")
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2  # 2 horas
+
+# Brevo (F4-07, D-57). Sem chave, ou com BREVO_MODO diferente de "real", o CRM funciona em modo de ensaio
+# (simulador: nunca envia). A chave e o código dos avisos ficam só no .env do servidor, nunca no Git.
+BREVO_API_KEY = env("BREVO_API_KEY", default="")
+BREVO_MODO = env("BREVO_MODO", default="simulacao")
+BREVO_WEBHOOK_TOKEN = env("BREVO_WEBHOOK_TOKEN", default="")
+
+# Web Push (F4-09, D-59). Sem estas variáveis, o CRM cria as chaves na primeira utilização e guarda-as na base de
+# dados (a privada nunca sai do servidor). O contacto é exigido pelos serviços de push.
+CRM_VAPID_PRIVADA = env("CRM_VAPID_PRIVADA", default="")
+CRM_VAPID_PUBLICA = env("CRM_VAPID_PUBLICA", default="")
+CRM_VAPID_CONTACTO = env("CRM_VAPID_CONTACTO", default="geral@valormaximo.pt")
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "CRM Valor Máximo — API",

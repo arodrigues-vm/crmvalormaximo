@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { ErroApi, pedido } from '../../api/cliente'
+import { useSessao } from '../../app/sessao'
 
 interface Parametro {
   chave: string
@@ -11,7 +12,7 @@ interface Parametro {
   valor: unknown
 }
 
-/** Parâmetros de funcionamento (por agora: limiares de aviso do CMI). */
+/** Parâmetros de funcionamento (limiares de aviso do CMI, início de sessão em dois passos…). */
 export function Parametros() {
   const qc = useQueryClient()
   const { data = [], isLoading } = useQuery({
@@ -24,8 +25,30 @@ export function Parametros() {
       <div className="bloco-conteudo">
         <h2 className="ficha-titulo">Parâmetros</h2>
         {data.map((p) =>
-          p.chave === 'cmi_alertas_dias' ? (
+          typeof p.valor === 'boolean' ? (
+            <ParametroSimNao
+              key={p.chave}
+              p={p}
+              aoGravar={(n) =>
+                qc.setQueryData(
+                  ['parametros'],
+                  data.map((x) => (x.chave === n.chave ? n : x)),
+                )
+              }
+            />
+          ) : p.chave === 'cmi_alertas_dias' ? (
             <ParametroDias
+              key={p.chave}
+              p={p}
+              aoGravar={(n) =>
+                qc.setQueryData(
+                  ['parametros'],
+                  data.map((x) => (x.chave === n.chave ? n : x)),
+                )
+              }
+            />
+          ) : typeof p.valor === 'number' ? (
+            <ParametroNumero
               key={p.chave}
               p={p}
               aoGravar={(n) =>
@@ -74,6 +97,100 @@ function ParametroDias({ p, aoGravar }: { p: Parametro; aoGravar: (p: Parametro)
       <div className="valor-novo">
         <input
           id={`p-${p.chave}`}
+          value={texto}
+          onChange={(e) => {
+            setTexto(e.target.value)
+            setOk(false)
+          }}
+        />
+        <button type="button" className="botao-principal" disabled={gravar.isPending} onClick={() => gravar.mutate()}>
+          Guardar
+        </button>
+      </div>
+      {ok && <p className="ajuda">Guardado.</p>}
+      {erro && (
+        <p className="erro" role="alert">
+          {erro}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function ParametroSimNao({ p, aoGravar }: { p: Parametro; aoGravar: (p: Parametro) => void }) {
+  const { atualizar } = useSessao()
+  const [erro, setErro] = useState<string | null>(null)
+  const [ok, setOk] = useState(false)
+  const gravar = useMutation({
+    mutationFn: (valor: boolean) =>
+      pedido<Parametro>(`/api/parametros/${p.chave}/`, { method: 'PATCH', json: { valor } }),
+    onSuccess: (n) => {
+      aoGravar(n)
+      setErro(null)
+      setOk(true)
+      void atualizar()
+    },
+    onError: (e) => {
+      setOk(false)
+      setErro(e instanceof ErroApi ? Object.values(e.campos).flat().join(' ') || e.message : 'Falha ao gravar.')
+    },
+  })
+  return (
+    <div className="parametro">
+      <label htmlFor={`p-${p.chave}`}>
+        <strong>{p.nome}</strong>
+      </label>
+      <p className="ajuda">{p.descricao}</p>
+      <div className="valor-novo">
+        <select
+          id={`p-${p.chave}`}
+          value={p.valor ? 'sim' : 'nao'}
+          disabled={gravar.isPending}
+          onChange={(e) => gravar.mutate(e.target.value === 'sim')}
+        >
+          <option value="sim">Sim</option>
+          <option value="nao">Não</option>
+        </select>
+      </div>
+      {ok && <p className="ajuda">Guardado.</p>}
+      {erro && (
+        <p className="erro" role="alert">
+          {erro}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Parâmetro numérico (ex.: antecedência dos avisos da Agenda, repartição da comissão). */
+function ParametroNumero({ p, aoGravar }: { p: Parametro; aoGravar: (p: Parametro) => void }) {
+  const [texto, setTexto] = useState(String(p.valor))
+  const [erro, setErro] = useState<string | null>(null)
+  const [ok, setOk] = useState(false)
+  const gravar = useMutation({
+    mutationFn: () =>
+      pedido<Parametro>(`/api/parametros/${p.chave}/`, { method: 'PATCH', json: { valor: texto.trim() } }),
+    onSuccess: (n) => {
+      aoGravar(n)
+      setTexto(String(n.valor))
+      setErro(null)
+      setOk(true)
+    },
+    onError: (e) => {
+      setOk(false)
+      setErro(e instanceof ErroApi ? Object.values(e.campos).flat().join(' ') || e.message : 'Falha ao gravar.')
+    },
+  })
+  return (
+    <div className="parametro">
+      <label htmlFor={`p-${p.chave}`}>
+        <strong>{p.nome}</strong>
+      </label>
+      <p className="ajuda">{p.descricao}</p>
+      <div className="valor-novo">
+        <input
+          id={`p-${p.chave}`}
+          inputMode="decimal"
           value={texto}
           onChange={(e) => {
             setTexto(e.target.value)

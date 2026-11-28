@@ -50,6 +50,12 @@ CAT_TIPO_AGENCIA = [
     {"valor": "externa", "nome": "Externa"},
 ]
 
+# D-46: «Cliente externo» (cliente de outra agência): nas visitas e propostas o responsável escolhe-se em Agentes.
+CAT_TIPO_CLIENTE = [
+    {"valor": "geral", "nome": "Tipo de cliente"},
+    {"valor": "cliente_externo", "nome": "Cliente externo (responsável escolhido em Agentes)"},
+]
+
 CAT_ESTADO_PROPOSTA = [
     {"valor": "negociacao", "nome": "Em negociação"},
     {"valor": "aceite", "nome": "Aceite (pode gerar transação)"},
@@ -58,7 +64,61 @@ CAT_ESTADO_PROPOSTA = [
     {"valor": "expirada", "nome": "Expirada"},
 ]
 
+# D-47: estados da transação. «cpcv» e «escritura» só se usam na venda.
+CAT_ESTADO_TRANSACAO = [
+    {"valor": "preparacao", "nome": "Em preparação"},
+    {"valor": "cpcv", "nome": "CPCV assinado (só venda)"},
+    {"valor": "escritura", "nome": "Escritura marcada (só venda)"},
+    {"valor": "concluida", "nome": "Concluída (escritura / contrato de arrendamento)"},
+    {"valor": "cancelada", "nome": "Cancelada"},
+]
+
+# D-49: quanto da comissão se paga no CPCV (o resto na escritura). Usado para propor as prestações.
+CAT_MOMENTO_PAGAMENTO = [
+    {"valor": "cpcv_100", "nome": "100% no CPCV"},
+    {"valor": "cpcv_50", "nome": "50% no CPCV e 50% na escritura"},
+    {"valor": "escritura_100", "nome": "100% na escritura"},
+]
+CAT_TIPO_DOCUMENTO = [
+    {"valor": "fatura", "nome": "Fatura (fica a pagar)"},
+    {"valor": "recibo", "nome": "Recibo / fatura-recibo"},
+    {"valor": "credito", "nome": "Nota de crédito (reduz o valor a pagar)"},
+]
+
+# D-50: tipos de documento da transação; a categoria diz a que operação se aplicam (lista de verificação).
+CAT_DOCUMENTO_TRANSACAO = [
+    {"valor": "ambos", "nome": "Venda e arrendamento"},
+    {"valor": "venda", "nome": "Só venda"},
+    {"valor": "arrendamento", "nome": "Só arrendamento"},
+]
+CAT_ESTADO_TAREFA = [
+    {"valor": "aberta", "nome": "Por fazer"},
+    {"valor": "em_curso", "nome": "Em curso"},
+    {"valor": "concluida", "nome": "Concluída"},
+    {"valor": "cancelada", "nome": "Cancelada"},
+    {"valor": "substituida", "nome": "Não executada — plano substituído (só o CRM a usa, num novo ciclo)"},
+]
+CAT_CATEGORIA_TAREFA = [
+    {"valor": "pos_venda", "nome": "Pós-venda (ligada a uma transação concluída)"},
+    {"valor": "geral", "nome": "Geral"},
+    {"valor": "marketing", "nome": "Marketing de imóveis (ligada a um plano)"},
+    {"valor": "marketing_entidades", "nome": "Marketing de entidades (ligada a um plano de entidades)"},
+]
+
+CAT_ESTADO_COMPROMISSO = [
+    {"valor": "agendado", "nome": "Agendado"},
+    {"valor": "concluido", "nome": "Concluído"},
+    {"valor": "cancelado", "nome": "Cancelado"},
+]
+
 CATEGORIAS = {
+    "estados_compromisso": CAT_ESTADO_COMPROMISSO,
+    "tipos_documento_transacao": CAT_DOCUMENTO_TRANSACAO,
+    "estados_tarefa": CAT_ESTADO_TAREFA,
+    "categorias_tarefa": CAT_CATEGORIA_TAREFA,
+    "momentos_pagamento_comissao": CAT_MOMENTO_PAGAMENTO,
+    "tipos_documento_consultor": CAT_TIPO_DOCUMENTO,
+    "estados_transacao": CAT_ESTADO_TRANSACAO,
     "operacoes": CAT_OPERACAO,
     "status_imovel": CAT_STATUS,
     "status_entidade": CAT_STATUS,
@@ -69,6 +129,8 @@ CATEGORIAS = {
     "estados_visita": CAT_ESTADO_VISITA,
     "estados_proposta": CAT_ESTADO_PROPOSTA,
     "tipos_agencia": CAT_TIPO_AGENCIA,
+    "tipos_angariacao": CAT_TIPO_AGENCIA,
+    "papeis_entidade": CAT_TIPO_CLIENTE,
     "status_agentes": CAT_STATUS,
     "estados_interesse": CAT_ESTADO_INTERESSE,
 }
@@ -170,6 +232,74 @@ LISTAS = {
         "A categoria «Própria» identifica a nossa agência (ex.: interesses automáticos das visitas).",
         [("Própria", "propria"), ("Rede", "rede"), ("Externa", "externa")],
     ),
+    "tipos_angariacao": (
+        "Tipos de angariação",
+        "imoveis",
+        "D-46: com a categoria «Própria», o responsável do imóvel escolhe-se na Equipa; nas outras, em Agentes.",
+        [("Própria", "propria"), ("Rede", "rede"), ("Externa", "externa")],
+    ),
+    "estados_transacao": (
+        "Estados de transação",
+        "transacoes",
+        "No arrendamento não há CPCV nem escritura: passa de «Em preparação» a «Concluída».",
+        [
+            ("Em preparação", "preparacao"),
+            ("CPCV assinado", "cpcv"),
+            ("Escritura marcada", "escritura"),
+            ("Concluída", "concluida"),
+            ("Cancelada", "cancelada"),
+        ],
+    ),
+    "tipos_documento_transacao": (
+        "Tipos de documento da transação",
+        "transacoes",
+        "Lista de verificação dos documentos do negócio (ligações para o OneDrive, D-26/D-50).",
+        [
+            ("CPCV", "venda"),
+            ("Escritura", "venda"),
+            ("Contrato de arrendamento", "arrendamento"),
+            ("Caderneta predial", "ambos"),
+            ("Certidão permanente", "ambos"),
+            ("Licença de utilização", "ambos"),
+            ("Certificado energético", "ambos"),
+            ("Ficha técnica de habitação", "venda"),
+        ],
+    ),
+    "estados_tarefa": (
+        "Estados de tarefa",
+        "tarefas",
+        "",
+        [
+            ("Por fazer", "aberta"),
+            ("Em curso", "em_curso"),
+            ("Concluída", "concluida"),
+            ("Cancelada", "cancelada"),
+            ("Não executada — Plano substituído", "substituida"),
+        ],
+    ),
+    "categorias_tarefa": (
+        "Categorias de tarefa",
+        "tarefas",
+        "«Pós-venda» exige uma transação concluída (escritura ou contrato).",
+        [
+            ("Pós-venda", "pos_venda"),
+            ("Geral", "geral"),
+            ("Marketing de imóveis", "marketing"),
+            ("Marketing de entidades", "marketing_entidades"),
+        ],
+    ),
+    "tipos_compromisso": (
+        "Tipos de compromisso",
+        "agenda",
+        "Compromissos criados na Agenda (D-51).",
+        ["Reunião", "Chamada", "Avaliação de imóvel", "Outro"],
+    ),
+    "estados_compromisso": (
+        "Estados de compromisso",
+        "agenda",
+        "Cancelar e reabrir são ações expressas, com motivo (Cap. 17).",
+        [("Agendado", "agendado"), ("Concluído", "concluido"), ("Cancelado", "cancelado")],
+    ),
     "tipos_agente": ("Tipos de agente", "agentes", "", ["Consultor", "Agente da rede", "Agente externo"]),
     "status_agentes": (
         "Status de agentes e agências",
@@ -220,7 +350,23 @@ LISTAS = {
         "Momentos de pagamento da comissão",
         "angariacoes",
         "",
-        ["100% no CPCV", "50% no CPCV e 50% na escritura", "100% na escritura"],
+        [
+            ("100% no CPCV", "cpcv_100"),
+            ("50% no CPCV e 50% na escritura", "cpcv_50"),
+            ("100% na escritura", "escritura_100"),
+        ],
+    ),
+    "tipos_documento_consultor": (
+        "Tipos de documento de consultor",
+        "faturacao",
+        "Documentos que os consultores emitem à agência pela sua parte da comissão (D-49).",
+        [("Fatura", "fatura"), ("Fatura-recibo", "recibo"), ("Recibo", "recibo"), ("Nota de crédito", "credito")],
+    ),
+    "meios_pagamento": (
+        "Meios de pagamento",
+        "faturacao",
+        "",
+        ["Transferência bancária", "Cheque", "Numerário", "MB WAY"],
     ),
     "tipos_ligacao": (
         "Tipos de ligação externa",

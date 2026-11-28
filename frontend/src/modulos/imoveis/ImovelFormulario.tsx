@@ -3,38 +3,25 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
-import { Bloco } from '../../componentes/Bloco'
 import { CampoMultiplo, CampoSelecao } from '../../componentes/campos'
 import {
   qualificacaoParaApi,
   valoresQualificacao,
-  type CampoQualificacao,
   type Opcoes,
   type Registo,
 } from '../../componentes/camposQualificacao'
+import { CampoResponsavel } from '../../componentes/CampoResponsavel'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
-import { EditarQualificacao } from '../../componentes/Qualificacao'
+import { EditarCampoQ } from '../../componentes/Qualificacao'
+import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
 import { SeletorLocalizacao } from '../../componentes/SeletorLocalizacao'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
+import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
+import { agentesApi } from '../agentes/api'
 import { entidadesApi } from '../entidades/api'
-import {
-  CAMPOS_IMOVEL,
-  etiquetaStatus,
-  IMOVEL_AREAS,
-  IMOVEL_CARACTERIZACAO,
-  IMOVEL_COMERCIALIZACAO,
-  IMOVEL_DIVISOES,
-  IMOVEL_EQUIPAMENTOS,
-  IMOVEL_IDENTIFICACAO,
-  IMOVEL_MORADA,
-  IMOVEL_REGISTAL,
-  IMOVEL_TEXTOS,
-  IMOVEL_ZONA,
-  imoveisApi,
-  tituloImovel,
-  type Imovel,
-} from './api'
+import { CAMPOS_IMOVEL, etiquetaStatus, imoveisApi, tituloImovel, type Imovel } from './api'
+import { ECRA_IMOVEL, IMOVEL_SECUNDARIOS } from './disposicao'
 
 interface ProprietarioEditavel {
   entidade: OpcaoPesquisa
@@ -46,6 +33,9 @@ interface ProprietarioEditavel {
 /** Operação, estado de comercialização, status, localização CAOP, zonas exteriores e proprietários têm
  * componentes próprios; todos os outros campos vêm das listas de campos por separador (`api.ts`). */
 interface Valores {
+  responsavel: string
+  angariacao: string
+  agente_responsavel: OpcaoPesquisa | null
   operacao: string
   estado_comercializacao: string
   status: string
@@ -58,6 +48,9 @@ interface Valores {
 const t = (v: string | number | null | undefined) => (v === null || v === undefined ? '' : String(v))
 
 const VAZIO: Valores = {
+  responsavel: '',
+  angariacao: '',
+  agente_responsavel: null,
   operacao: '',
   estado_comercializacao: '',
   status: '',
@@ -69,6 +62,11 @@ const VAZIO: Valores = {
 
 function deImovel(i: Imovel): Valores {
   return {
+    responsavel: String(i.responsavel),
+    angariacao: t(i.angariacao),
+    agente_responsavel: i.agente_responsavel
+      ? { id: i.agente_responsavel, titulo: i.agente_responsavel_nome ?? '' }
+      : null,
     operacao: t(i.operacao),
     estado_comercializacao: t(i.estado_comercializacao),
     status: t(i.status),
@@ -92,6 +90,9 @@ const num = (v: string) => (v.trim() === '' ? null : v.trim().replace(',', '.'))
 
 function paraApi(v: Valores) {
   return {
+    responsavel: v.responsavel ? Number(v.responsavel) : undefined,
+    angariacao: id(v.angariacao),
+    agente_responsavel: v.agente_responsavel?.id ?? null,
     operacao: id(v.operacao),
     estado_comercializacao: id(v.estado_comercializacao),
     status: id(v.status),
@@ -100,20 +101,6 @@ function paraApi(v: Valores) {
     proprietarios: v.proprietarios.map((p) => ({ entidade: p.entidade.id, quota: num(p.quota) })),
     ...qualificacaoParaApi(CAMPOS_IMOVEL, v.extra),
   }
-}
-
-const campos = (lista: CampoQualificacao[]) => lista.map((c) => c.campo)
-const BLOCOS: Record<string, string[]> = {
-  comercializacao: ['operacao', 'estado_comercializacao', 'status', 'responsavel', ...campos(IMOVEL_COMERCIALIZACAO)],
-  identificacao: campos(IMOVEL_IDENTIFICACAO),
-  proprietarios: ['proprietarios'],
-  caracterizacao: [...campos(IMOVEL_CARACTERIZACAO), 'zonas_exteriores'],
-  divisoes: campos(IMOVEL_DIVISOES),
-  equipamentos: campos(IMOVEL_EQUIPAMENTOS),
-  areas: campos(IMOVEL_AREAS),
-  registal: campos(IMOVEL_REGISTAL),
-  localizacao: [...campos(IMOVEL_MORADA), 'freguesia', ...campos(IMOVEL_ZONA)],
-  textos: campos(IMOVEL_TEXTOS),
 }
 
 export function ImovelNovo() {
@@ -141,23 +128,21 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
   const [aGravar, setAGravar] = useState(false)
   const [novoProprietario, setNovoProprietario] = useState<OpcaoPesquisa | null>(null)
   const opcoes = useQuery({ queryKey: ['imoveis', 'opcoes'], queryFn: imoveisApi.opcoes, staleTime: 60_000 })
-  const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial))
+  const cp = usePersonalizados(ECRA_IMOVEL, comoRegistoCp(imovel))
+  const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
   const o = opcoes.data
 
   const mudar = <K extends keyof Valores>(campo: K, valor: Valores[K]) => setV((a) => ({ ...a, [campo]: valor }))
   const erro = (c: string) => erros[c] as string[] | undefined
   const mudarExtra = (c: string, x: string) => setV((a) => ({ ...a, extra: { ...a.extra, [c]: x } }))
-  const extras = (campos: CampoQualificacao[]) => (
-    <EditarQualificacao
-      nomesAtuais={imovel?.nomes}
-      campos={campos}
-      valores={v.extra}
-      aoMudar={mudarExtra}
-      opcoes={o as unknown as Opcoes | undefined}
-      erros={erros as Record<string, string[] | undefined>}
-    />
-  )
-  const temErros = (b: string) => BLOCOS[b].some((c) => erros[c])
+  const ctx = {
+    nomesAtuais: imovel?.nomes,
+    todos: CAMPOS_IMOVEL,
+    valores: v.extra,
+    aoMudar: mudarExtra,
+    opcoes: o as unknown as Opcoes | undefined,
+    erros: erros as Record<string, string[] | undefined>,
+  }
   const lista = (itens?: { id: number; nome: string }[]) => (itens ?? []).map((x) => ({ valor: x.id, nome: x.nome }))
   // Valores desativados que o imóvel já tem continuam a aparecer na lista.
   const comAtual = (itens: { valor: number | string; nome: string }[], atual: string, nome: string | null) =>
@@ -173,8 +158,12 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
     try {
       const corpo = paraApi(v)
       const r = imovel
-        ? await imoveisApi.atualizar(imovel.id, { ...corpo, versao: imovel.versao })
-        : await imoveisApi.criar(corpo)
+        ? await imoveisApi.atualizar(imovel.id, {
+            ...corpo,
+            campos_personalizados: cp.paraApi(),
+            versao: imovel.versao,
+          })
+        : await imoveisApi.criar({ ...corpo, campos_personalizados: cp.paraApi() })
       guarda.libertar()
       qc.invalidateQueries({ queryKey: ['imoveis'] })
       qc.invalidateQueries({ queryKey: ['entidades'] })
@@ -195,7 +184,185 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
   }
 
   const n = imovel?.nomes
-  const preenchido = (lista: CampoQualificacao[]) => lista.some((c) => v.extra[c.campo])
+  const proprietarios = (
+    <>
+      {v.proprietarios.length === 0 && <p className="ajuda">Sem proprietários.</p>}
+      <ul className="lista-proprietarios">
+        {v.proprietarios.map((p, i) => (
+          <li key={p.entidade.id}>
+            <span className="proprietario-nome">
+              {p.acessivel ? <strong>{p.entidade.titulo}</strong> : <span className="vazio">{p.entidade.titulo}</span>}
+              {p.entidade.detalhe && <small className="ajuda"> {p.entidade.detalhe}</small>}
+            </span>
+            <label className="quota">
+              Quota (%)
+              <input
+                inputMode="decimal"
+                value={p.quota}
+                disabled={!p.acessivel}
+                onChange={(e) =>
+                  mudar(
+                    'proprietarios',
+                    v.proprietarios.map((x, j) => (j === i ? { ...x, quota: e.target.value } : x)),
+                  )
+                }
+              />
+            </label>
+            {p.acessivel && (
+              <button
+                type="button"
+                className="botao-icone"
+                aria-label={`Remover ${p.entidade.titulo}`}
+                onClick={() =>
+                  mudar(
+                    'proprietarios',
+                    v.proprietarios.filter((_, j) => j !== i),
+                  )
+                }
+              >
+                ✕
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {v.proprietarios.length > 0 && (
+        <p className={somaQuotas > 100 ? 'campo-erro' : 'ajuda'}>
+          Soma das quotas indicadas: {somaQuotas.toLocaleString('pt-PT')} %{somaQuotas > 100 && ' (máximo 100 %)'}
+        </p>
+      )}
+      {erro('proprietarios') && (
+        <p className="campo-erro" role="alert">
+          {erro('proprietarios')!.join(' ')}
+        </p>
+      )}
+      <div className="novo-proprietario">
+        <SeletorPesquisavel
+          rotulo="Acrescentar proprietário"
+          chave="entidades"
+          procurar={entidadesApi.procurar}
+          valor={novoProprietario}
+          aoMudar={(e) => {
+            if (e) {
+              mudar('proprietarios', [...v.proprietarios, { entidade: e, acessivel: true, quota: '' }])
+              setNovoProprietario(null)
+            }
+          }}
+          excluir={v.proprietarios.map((p) => p.entidade.id)}
+          placeholder="Nome, NIF ou referência da entidade…"
+        />
+        <Link to="/entidades/nova" target="_blank" className="ligacao-secundaria">
+          Criar nova entidade
+        </Link>
+      </div>
+    </>
+  )
+  // D-46: sem tipo de angariação conta como própria.
+  const categoriaAngariacao = o?.tipos_angariacao?.find((x) => String(x.id) === v.angariacao)?.categoria
+  const propria = !categoriaAngariacao || categoriaAngariacao === 'propria'
+  function desenharCampo(c: string) {
+    const q = CAMPOS_IMOVEL.find((x) => x.campo === c)
+    if (q) return <EditarCampoQ c={q} ctx={ctx} />
+    switch (c) {
+      case 'operacao':
+        return (
+          <CampoSelecao
+            rotulo="Operação"
+            required
+            value={v.operacao}
+            onChange={(e) => mudar('operacao', e.target.value)}
+            vazio="—"
+            opcoes={comAtual(lista(o?.operacoes), v.operacao, n?.operacao ?? null)}
+            erro={erro('operacao')}
+          />
+        )
+      case 'estado_comercializacao':
+        return (
+          <CampoSelecao
+            rotulo="Estado de comercialização"
+            vazio="—"
+            value={v.estado_comercializacao}
+            onChange={(e) => mudar('estado_comercializacao', e.target.value)}
+            opcoes={comAtual(
+              lista(o?.estados_comercializacao),
+              v.estado_comercializacao,
+              n?.estado_comercializacao ?? null,
+            )}
+            erro={erro('estado_comercializacao')}
+          />
+        )
+      case 'status':
+        return (
+          <CampoSelecao
+            rotulo="Status"
+            value={v.status}
+            onChange={(e) => mudar('status', e.target.value)}
+            vazio={imovel ? undefined : 'Por omissão: ativo'}
+            opcoes={comAtual(lista(o?.status), v.status, n?.status ?? null)}
+            erro={erro('status')}
+          />
+        )
+      case 'angariacao':
+        return (
+          <CampoSelecao
+            rotulo="Angariação"
+            vazio="— (própria)"
+            value={v.angariacao}
+            onChange={(e) => mudar('angariacao', e.target.value)}
+            opcoes={comAtual(lista(o?.tipos_angariacao), v.angariacao, n?.angariacao as string | null)}
+            erro={erro('angariacao')}
+            ajuda="Própria: o responsável é da nossa Equipa. Rede ou externa: escolhe-se em Agentes."
+          />
+        )
+      case 'responsavel':
+        if (!propria)
+          return (
+            <SeletorPesquisavel
+              rotulo="Responsável"
+              chave="agentes"
+              procurar={agentesApi.procurar}
+              valor={v.agente_responsavel}
+              aoMudar={(x) => mudar('agente_responsavel', x)}
+              erro={erro('agente_responsavel')?.join(' ')}
+              placeholder="Nome do agente ou da agência"
+            />
+          )
+        return (
+          <CampoResponsavel
+            modulo="imoveis"
+            valor={v.responsavel}
+            atual={imovel ? { id: imovel.responsavel, nome: imovel.responsavel_nome } : null}
+            aoMudar={(x) => mudar('responsavel', x)}
+            erro={erro('responsavel')}
+          />
+        )
+      case 'zonas_exteriores':
+        return (
+          <CampoMultiplo
+            rotulo="Zonas exteriores"
+            opcoes={o?.zonas_exteriores ?? []}
+            valores={v.zonas_exteriores}
+            aoMudar={(z) => mudar('zonas_exteriores', z)}
+            erro={erro('zonas_exteriores')}
+          />
+        )
+      case 'freguesia':
+        return (
+          <Largo>
+            <div className="grelha-campos">
+              <SeletorLocalizacao
+                freguesia={v.freguesia}
+                atual={imovel?.freguesia === v.freguesia ? imovel?.localizacao : null}
+                aoMudar={(f) => mudar('freguesia', f)}
+              />
+            </div>
+          </Largo>
+        )
+      case 'proprietarios':
+        return <Largo>{proprietarios}</Largo>
+    }
+    return null
+  }
   return (
     <form className="ficha ficha-edicao" onSubmit={submeter} noValidate>
       {imovel ? (
@@ -215,177 +382,14 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
         </p>
       )}
 
-      <Bloco titulo="Comercialização" forcarAberto={temErros('comercializacao')}>
-        <div className="grelha-campos">
-          <CampoSelecao
-            rotulo="Operação"
-            required
-            value={v.operacao}
-            onChange={(e) => mudar('operacao', e.target.value)}
-            vazio="—"
-            opcoes={comAtual(lista(o?.operacoes), v.operacao, n?.operacao ?? null)}
-            erro={erro('operacao')}
-          />
-          <CampoSelecao
-            rotulo="Estado de comercialização"
-            vazio="—"
-            value={v.estado_comercializacao}
-            onChange={(e) => mudar('estado_comercializacao', e.target.value)}
-            opcoes={comAtual(
-              lista(o?.estados_comercializacao),
-              v.estado_comercializacao,
-              n?.estado_comercializacao ?? null,
-            )}
-            erro={erro('estado_comercializacao')}
-          />
-          <CampoSelecao
-            rotulo="Status"
-            value={v.status}
-            onChange={(e) => mudar('status', e.target.value)}
-            vazio={imovel ? undefined : 'Por omissão: ativo'}
-            opcoes={comAtual(lista(o?.status), v.status, n?.status ?? null)}
-            erro={erro('status')}
-          />
-        </div>
-        {extras(IMOVEL_COMERCIALIZACAO)}
-      </Bloco>
-
-      <Bloco titulo="Identificação" forcarAberto={temErros('identificacao')}>
-        {extras(IMOVEL_IDENTIFICACAO)}
-      </Bloco>
-
-      <Bloco titulo="Proprietários" forcarAberto={temErros('proprietarios')}>
-        {v.proprietarios.length === 0 && <p className="ajuda">Sem proprietários.</p>}
-        <ul className="lista-proprietarios">
-          {v.proprietarios.map((p, i) => (
-            <li key={p.entidade.id}>
-              <span className="proprietario-nome">
-                {p.acessivel ? (
-                  <strong>{p.entidade.titulo}</strong>
-                ) : (
-                  <span className="vazio">{p.entidade.titulo}</span>
-                )}
-                {p.entidade.detalhe && <small className="ajuda"> {p.entidade.detalhe}</small>}
-              </span>
-              <label className="quota">
-                Quota (%)
-                <input
-                  inputMode="decimal"
-                  value={p.quota}
-                  disabled={!p.acessivel}
-                  onChange={(e) =>
-                    mudar(
-                      'proprietarios',
-                      v.proprietarios.map((x, j) => (j === i ? { ...x, quota: e.target.value } : x)),
-                    )
-                  }
-                />
-              </label>
-              {p.acessivel && (
-                <button
-                  type="button"
-                  className="botao-icone"
-                  aria-label={`Remover ${p.entidade.titulo}`}
-                  onClick={() =>
-                    mudar(
-                      'proprietarios',
-                      v.proprietarios.filter((_, j) => j !== i),
-                    )
-                  }
-                >
-                  ✕
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-        {v.proprietarios.length > 0 && (
-          <p className={somaQuotas > 100 ? 'campo-erro' : 'ajuda'}>
-            Soma das quotas indicadas: {somaQuotas.toLocaleString('pt-PT')} %{somaQuotas > 100 && ' (máximo 100 %)'}
-          </p>
-        )}
-        {erro('proprietarios') && (
-          <p className="campo-erro" role="alert">
-            {erro('proprietarios')!.join(' ')}
-          </p>
-        )}
-        <div className="novo-proprietario">
-          <SeletorPesquisavel
-            rotulo="Acrescentar proprietário"
-            chave="entidades"
-            procurar={entidadesApi.procurar}
-            valor={novoProprietario}
-            aoMudar={(e) => {
-              if (e) {
-                mudar('proprietarios', [...v.proprietarios, { entidade: e, acessivel: true, quota: '' }])
-                setNovoProprietario(null)
-              }
-            }}
-            excluir={v.proprietarios.map((p) => p.entidade.id)}
-            placeholder="Nome, NIF ou referência da entidade…"
-          />
-          <Link to="/entidades/nova" target="_blank" className="ligacao-secundaria">
-            Criar nova entidade
-          </Link>
-        </div>
-      </Bloco>
-
-      <Bloco titulo="Caracterização" forcarAberto={temErros('caracterizacao')}>
-        {extras(IMOVEL_CARACTERIZACAO)}
-        <div className="grelha-campos">
-          <CampoMultiplo
-            rotulo="Zonas exteriores"
-            opcoes={o?.zonas_exteriores ?? []}
-            valores={v.zonas_exteriores}
-            aoMudar={(z) => mudar('zonas_exteriores', z)}
-            erro={erro('zonas_exteriores')}
-          />
-        </div>
-      </Bloco>
-
-      <Bloco titulo="Divisões" forcarAberto={temErros('divisoes')}>
-        {extras(IMOVEL_DIVISOES)}
-      </Bloco>
-
-      <Bloco
-        titulo="Equipamentos e conforto"
-        forcarAberto={temErros('equipamentos')}
-        abertoInicial={!imovel || preenchido(IMOVEL_EQUIPAMENTOS)}
-      >
-        {extras(IMOVEL_EQUIPAMENTOS)}
-      </Bloco>
-
-      <Bloco titulo="Áreas (m²)" forcarAberto={temErros('areas')}>
-        {extras(IMOVEL_AREAS)}
-      </Bloco>
-
-      <Bloco
-        titulo="Informação registal"
-        forcarAberto={temErros('registal')}
-        abertoInicial={!imovel || preenchido(IMOVEL_REGISTAL)}
-      >
-        {extras(IMOVEL_REGISTAL)}
-      </Bloco>
-
-      <Bloco titulo="Localização" forcarAberto={temErros('localizacao')}>
-        {extras(IMOVEL_MORADA)}
-        <div className="grelha-campos">
-          <SeletorLocalizacao
-            freguesia={v.freguesia}
-            atual={imovel?.freguesia === v.freguesia ? imovel?.localizacao : null}
-            aoMudar={(f) => mudar('freguesia', f)}
-          />
-        </div>
-        {extras(IMOVEL_ZONA)}
-      </Bloco>
-
-      <Bloco
-        titulo="Descrição e observações"
-        abertoInicial={!imovel || preenchido(IMOVEL_TEXTOS)}
-        forcarAberto={temErros('textos')}
-      >
-        {extras(IMOVEL_TEXTOS)}
-      </Bloco>
+      <BlocosConfiguraveis
+        def={ECRA_IMOVEL}
+        modo="editar"
+        personalizados={cp}
+        campo={desenharCampo}
+        erros={erros}
+        abertoInicial={(b) => !imovel || !IMOVEL_SECUNDARIOS.has(b.chave) || b.campos.some((c) => v.extra[c])}
+      />
 
       <div className="barra-gravar">
         <button

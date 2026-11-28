@@ -27,6 +27,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallbackDenylist: [/^\/api\//, /^\/admin\//],
+        // Notificações no aparelho (D-59): mostra-as e abre o CRM ao tocar.
+        importScripts: ['push-sw.js'],
         runtimeCaching: [],
       },
     }),

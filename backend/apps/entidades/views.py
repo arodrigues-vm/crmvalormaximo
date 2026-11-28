@@ -9,17 +9,19 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from apps.configuracao.campos import opcoes_lista
+from apps.configuracao.personalizados import alteracoes as alteracoes_personalizados
 from apps.contas.models import Ambito, Operacao
 from apps.contas.permissoes import PermissaoModulo, ambito_efetivo, filtrar, pode_no_registo
 from apps.core.auditoria import registar
 from apps.core.validacao import normalizar_telefone
-from apps.core.vistas import valor_legivel
+from apps.core.vistas import ExportarMixin, InteracoesMixin, PersonalizadosMixin, valor_legivel
 
 from .models import Entidade, RelacaoEntidade, TelefoneEntidade, TipoRelacao
 from .serializers import (
     DuplicadosPedidoSerializer,
     EntidadeListaSerializer,
     EntidadeSerializer,
+    RelacaoEdicaoSerializer,
     RelacaoPedidoSerializer,
 )
 from .servicos import existem_outros_fortes, procurar_duplicados, tem_duplicado_forte
@@ -50,6 +52,9 @@ def _fotografia(e: Entidade) -> dict:
 
 
 class EntidadeViewSet(
+    InteracoesMixin,
+    ExportarMixin,
+    PersonalizadosMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,
@@ -68,7 +73,15 @@ class EntidadeViewSet(
         "relacoes": Operacao.CONSULTAR,
         "remover_relacao": Operacao.EDITAR,
         "imoveis": Operacao.CONSULTAR,
+        "exportar": Operacao.EXPORTAR,
+        "interacoes": Operacao.CONSULTAR,
+        "editar_interacao": Operacao.EDITAR,
+        "anular_interacao": Operacao.EDITAR,
     }
+    nome_registo = "entidade"
+
+    def queryset_exportacao(self):
+        return self._filtros(self.get_queryset())
 
     def get_serializer_class(self):
         return EntidadeListaSerializer if self.action == "list" else EntidadeSerializer
@@ -175,10 +188,12 @@ class EntidadeViewSet(
             self._verificar_duplicados(s.validated_data)
         except _Duplicado as d:
             return d.resposta()
+        personalizados = self._personalizados(criacao=True)
         e = s.save(
             responsavel=s.validated_data.get("responsavel") or request.user,
             criado_por=request.user,
             atualizado_por=request.user,
+            campos_personalizados=personalizados,
         )
         registar("entidade.criada", modulo=MODULO, objeto=e, request=request, descricao=e.nome_completo)
         if s.validated_data.get("confirmar_duplicado"):
@@ -212,10 +227,14 @@ class EntidadeViewSet(
                     self._verificar_duplicados(s.validated_data, excluir_id=e.pk)
                 except _Duplicado as d:
                     return d.resposta()
+            personalizados = self._personalizados(e)
             antes = _fotografia(e)
-            e = s.save(atualizado_por=request.user)
+            cp_antes = dict(e.campos_personalizados or {})
+            e = s.save(atualizado_por=request.user, campos_personalizados=personalizados)
             depois = _fotografia(e)
             alteracoes = {c: [antes[c], depois[c]] for c in CAMPOS_AUDITADOS if antes[c] != depois[c]}
+            if cp_antes != personalizados:
+                alteracoes["campos_personalizados"] = [cp_antes, personalizados]
             registar("entidade.alterada", modulo=MODULO, objeto=e, request=request, dados=alteracoes)
             if e.responsavel != responsavel_antes:
                 registar(
@@ -287,15 +306,20 @@ class EntidadeViewSet(
             alteracoes = []
             if h.prev_record:
                 delta = h.diff_against(h.prev_record)
-                alteracoes = [
-                    {
-                        "campo": c.field,
-                        "antes": valor_legivel(Entidade, c.field, c.old),
-                        "depois": valor_legivel(Entidade, c.field, c.new),
-                    }
-                    for c in delta.changes
-                    if c.field not in ("versao", "atualizado_em", "atualizado_por")
-                ]
+                for c in delta.changes:
+                    if c.field in ("versao", "atualizado_em", "atualizado_por"):
+                        continue
+                    alteracoes.append(
+                        {
+                            "campo": c.field,
+                            "antes": valor_legivel(Entidade, c.field, c.old),
+                            "depois": valor_legivel(Entidade, c.field, c.new),
+                        }
+                    )
+                # Campos personalizados (não editáveis no modelo, por isso comparados aqui).
+                alteracoes += alteracoes_personalizados(
+                    MODULO, h.prev_record.campos_personalizados, h.campos_personalizados
+                )
             resultado.append(
                 {
                     "momento": h.history_date,
@@ -317,6 +341,7 @@ class EntidadeViewSet(
                 "estados_civis": opcoes_lista("estados_civis"),
                 "regimes_casamento": opcoes_lista("regimes_casamento"),
                 "zonas_comerciais": opcoes_lista("zonas_comerciais"),
+                "tipos_interacao": opcoes_lista("tipos_interacao"),
                 "tipos_pessoa": [{"valor": v, "nome": n} for v, n in Entidade.TipoPessoa.choices],
                 "consentimentos": [{"valor": v, "nome": n} for v, n in Entidade.Consentimento.choices],
                 "tipos_telefone": [{"valor": v, "nome": n} for v, n in TelefoneEntidade.Tipo.choices],
@@ -431,12 +456,37 @@ class EntidadeViewSet(
         )
         return Response(self._listar_relacoes(e), status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=["delete"], url_path=r"relacoes/(?P<relacao_id>\d+)")
+    @extend_schema(request=RelacaoEdicaoSerializer)
+    @action(detail=True, methods=["patch", "delete"], url_path=r"relacoes/(?P<relacao_id>\d+)")
     def remover_relacao(self, request, pk=None, relacao_id=None):
+        """PATCH corrige o tipo/sentido ou as observações da relação; DELETE remove-a (D-42)."""
         e = self.get_object()
         r = RelacaoEntidade.objects.filter(Q(origem=e) | Q(destino=e), pk=relacao_id).select_related("tipo").first()
         if r is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
+        if request.method == "PATCH":
+            s = RelacaoEdicaoSerializer(data=request.data, partial=True)
+            s.is_valid(raise_exception=True)
+            d = s.validated_data
+            antes = {"tipo": r.tipo.nome, "origem": r.origem_id, "destino": r.destino_id, "observacoes": r.observacoes}
+            outra = r.destino if r.origem_id == e.pk else r.origem
+            if "tipo" in d:
+                tipo = TipoRelacao.objects.filter(pk=d["tipo"], ativo=True).first()
+                if tipo is None:
+                    raise serializers.ValidationError({"tipo": "Tipo de relação inválido."})
+                r.tipo = tipo
+                inverso = d.get("sentido") == "inverso" and not tipo.simetrica
+                r.origem, r.destino = (outra, e) if inverso else (e, outra)
+            if "observacoes" in d:
+                r.observacoes = d["observacoes"]
+            duplicada = RelacaoEntidade.objects.filter(tipo=r.tipo, origem=r.origem, destino=r.destino).exclude(pk=r.pk)
+            if duplicada.exists():
+                raise serializers.ValidationError({"tipo": "Esta relação já existe."})
+            r.save()
+            depois = {"tipo": r.tipo.nome, "origem": r.origem_id, "destino": r.destino_id, "observacoes": r.observacoes}
+            registar("entidade.relacao_alterada", modulo=MODULO, objeto=e, request=request,
+                     dados={"relacao": r.pk, "antes": antes, "depois": depois})  # fmt: skip
+            return Response(self._listar_relacoes(e))
         dados = {"relacao": r.pk, "tipo": r.tipo.nome, "origem": r.origem_id, "destino": r.destino_id}
         r.delete()
         registar("entidade.relacao_removida", modulo=MODULO, objeto=e, request=request, dados=dados)

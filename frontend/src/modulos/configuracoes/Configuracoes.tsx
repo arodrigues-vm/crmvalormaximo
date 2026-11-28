@@ -10,6 +10,24 @@ export function Configuracoes() {
         <NavLink to="/configuracoes/parametros" role="tab">
           Parâmetros
         </NavLink>
+        <NavLink to="/configuracoes/disposicao" role="tab">
+          Disposição dos ecrãs
+        </NavLink>
+        <NavLink to="/configuracoes/modelos-tarefa" role="tab">
+          Modelos de tarefas
+        </NavLink>
+        <NavLink to="/configuracoes/marketing-entidades" role="tab">
+          Marketing de Entidades
+        </NavLink>
+        <NavLink to="/configuracoes/emails" role="tab">
+          Emails e WhatsApp
+        </NavLink>
+        <NavLink to="/configuracoes/notificacoes" role="tab">
+          Notificações
+        </NavLink>
+        <NavLink to="/configuracoes/automacoes" role="tab">
+          Automações
+        </NavLink>
       </div>
       <Outlet />
     </div>

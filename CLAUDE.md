@@ -38,6 +38,19 @@ Não inventar regras de negócio, fiscais ou prazos legais. Em ambiguidade, apre
 - **Campos de escolha (D-34):** sempre **listas suspensas** (também as de escolha múltipla, com o componente
   `CampoMultiplo`), e as opções vêm **sempre de listas configuráveis** (`campo_lista`/`ValorLista`), nunca
   fixas no código — em todos os módulos, existentes e futuros.
+- **Tudo o que se cria pode ser editado (D-42):** em todos os módulos, existentes e futuros, cada registo e
+  sub-registo (linhas, rondas, renovações, contactos, ligações, nomes de equipas, valores de listas…) tem forma
+  de ser corrigido no ecrã. A edição guarda sempre o valor anterior (histórico ou auditoria) e respeita as
+  regras de negócio e as permissões. Exceção: os próprios registos de auditoria/histórico, que não se alteram.
+- **Disposição configurável (D-43):** em todos os módulos, existentes e futuros, os campos dos formulários e das
+  fichas são desenhados pela disposição configurável (`BlocosConfiguraveis` + `DefinicaoEcra` do módulo, registada
+  em `modulos/configuracoes/ecras.ts`), para o Administrador poder mudar a ordem dos separadores, o separador de
+  cada campo e a sua posição. A consulta segue a mesma disposição da edição.
+- **Configurável tanto quanto possível, sem risco (D-44):** em todos os módulos, existentes e futuros, preferir
+  sempre configuração (listas, parâmetros, disposição, nomes, campos personalizados) a valores fixos no código.
+  Cada configuração é validada no servidor, auditada, usa chaves estáveis, preserva os dados existentes e nunca
+  altera a estrutura da base de dados nem contorna permissões/regras de negócio. Módulos novos têm de suportar
+  campos personalizados (`campos_personalizados` do `RegistoBase`) e nomes configuráveis.
 - Identidade visual: usar apenas o logótipo aprovado (`documentacao/marca/`); nunca o redesenhar.
 
 ## Comandos

@@ -57,9 +57,14 @@ export interface Proposta extends PropostaResumo {
   agente_comprador_nome: string | null
   agente_imovel: number | null
   agente_imovel_nome: string | null
+  /** D-46: responsável pelo imóvel / pela entidade (membro da Equipa ou agente). */
+  responsavel_imovel_nome?: string | null
+  responsavel_comprador_nome?: string | null
   estado: number | null
   participantes_detalhe: ParticipanteDetalhe[]
   rondas: Ronda[]
+  /** D-47: transação gerada a partir desta proposta. */
+  transacao?: { id: number; referencia: string } | null
   responsavel: number
   observacoes: string
   atualizado_em: string
@@ -80,6 +85,9 @@ export interface Previa {
   agente_comprador_nome: string | null
   agente_imovel: number | null
   agente_imovel_nome: string | null
+  /** D-46: responsável pelo imóvel / pela entidade (membro da Equipa ou agente). */
+  responsavel_imovel_nome?: string | null
+  responsavel_comprador_nome?: string | null
   valor_sugerido: string | null
   participantes: { entidade: number; nome: string; papel: number | null; quota: string | null }[]
 }
@@ -107,6 +115,8 @@ export const propostasApi = {
   historico: (id: number) => pedido<EntradaHistorico[]>(`${BASE}${id}/historico/`),
   previa: (visita: string | number) => pedido<Previa>(`${BASE}previa/?visita=${visita}`),
   novaRonda: (id: number, dados: unknown) => pedido<Proposta>(`${BASE}${id}/rondas/`, { json: dados }),
+  editarRonda: (id: number, ronda: number, dados: unknown) =>
+    pedido<Proposta>(`${BASE}${id}/rondas/${ronda}/`, { method: 'PATCH', json: dados }),
 }
 
 export const ETIQUETA_PROPOSTA: Record<string, 'sucesso' | 'aviso' | 'neutra' | 'perigo'> = {

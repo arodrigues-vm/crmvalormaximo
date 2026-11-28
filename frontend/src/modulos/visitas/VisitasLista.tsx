@@ -5,6 +5,7 @@ import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_VISITA, hora, visitasApi } from './api'
+import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const hojeIso = () => new Date().toLocaleDateString('sv-SE')
 
@@ -14,23 +15,6 @@ const SEPARADORES: [string, string][] = [
   ['realizada', 'Realizadas'],
   ['todas', 'Todas'],
 ]
-
-export function NavegacaoVisitas({ atual }: { atual: 'visitas' | 'interesses' }) {
-  return (
-    <nav className="separadores" aria-label="Visitas e interesses">
-      <Link to="/visitas" className={atual === 'visitas' ? 'ativo' : ''} aria-current={atual === 'visitas'}>
-        Visitas
-      </Link>
-      <Link
-        to="/visitas/interesses"
-        className={atual === 'interesses' ? 'ativo' : ''}
-        aria-current={atual === 'interesses'}
-      >
-        Interesses
-      </Link>
-    </nav>
-  )
-}
 
 export function VisitasLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
@@ -49,7 +33,6 @@ export function VisitasLista() {
 
   return (
     <div className="pagina-lista">
-      <NavegacaoVisitas atual="visitas" />
       <div className="separadores" role="tablist">
         {SEPARADORES.map(([v, n]) => (
           <button
@@ -89,6 +72,7 @@ export function VisitasLista() {
             + Nova visita
           </Link>
         )}
+        <BotaoExportar caminho="/api/visitas/" consulta={pedidoLista} modulo={'visitas'} />
       </div>
       {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma visita encontrada.</p>}
       {lista.data && lista.data.count > 0 && (

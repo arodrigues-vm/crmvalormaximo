@@ -16,17 +16,20 @@ As imagens usam apenas dados fictícios de demonstração.
 | 5 | [Angariações (CMI)](05-angariacoes.md) | Disponível |
 | 6 | [Oportunidades de Angariação](06-oportunidades.md) | Disponível |
 | 7 | [Procuras e correspondências](07-procuras.md) | Disponível |
-| 8 | [Visitas e interesses](08-visitas.md) | Disponível |
+| 8 | [Visitas e Seguimento Compradores](08-visitas.md) | Disponível |
 | 9 | [Propostas](09-propostas.md) | Disponível |
-| 10 | Transações | Por escrever |
-| 11 | Faturação, comissões e recebimentos | Por escrever |
-| 12 | Pós-Venda e documentos | Por escrever |
-| 13 | Tarefas e Agenda | Por escrever |
-| 14 | Plano de Marketing de Imóveis | Por escrever |
-| 15 | Marketing de Entidades | Por escrever |
-| 16 | Dashboard e Estatísticas | Por escrever |
-| 17 | Comunicação (email e WhatsApp) | Por escrever |
-| 18 | [Equipa, Agentes e Agências](18-agentes.md) | Agentes e Agências disponíveis; Equipa por escrever |
+| 10 | [Transações](10-transacoes.md) | Disponível |
+| 11 | [Faturação e Comissões](11-faturacao.md) | Disponível (comissões e faturação dos consultores) |
+| 12 | [Pós-Venda](12-pos-venda.md) | Disponível |
+| 13 | [Agenda e avisos](13-agenda.md) | Disponível |
+| 13B | [Tarefas](13b-tarefas.md) | Disponível |
+| 14 | [Plano de Marketing de Imóveis](14-marketing-imoveis.md) | Disponível (inclui o novo ciclo após renovação) |
+| 15 | [Marketing de Entidades](15-marketing-entidades.md) | Disponível |
+| 16 | [Dashboard e Estatísticas](16-dashboard-estatisticas.md) | Disponível |
+| 17 | [Comunicação (emails e WhatsApp)](17-comunicacao.md) | Disponível |
+| 18 | [Equipa, Agentes e Agências](18-agentes.md) | Disponível |
+| 19 | [Relatórios e exportações](19-relatorios.md) | Disponível |
+| 20 | [Notificações e automações](20-notificacoes-automacoes.md) | Disponível |
 | A | [Administração](A-administracao.md): listas de valores; utilizadores, perfis e permissões | Parcial |
 | B | Glossário | Por escrever |
 
