@@ -77,3 +77,4 @@ Confirmada pela decisão D-18.
 ## Pendentes do proprietário
 
 - Ficheiro «Tabelas Completo.xlsx» (inventário histórico de campos, Q09) — necessário na F2-06.
+- Decisões **D-60** (módulo «Apoio à Angariação»; na proposta original chamavam-se «D-40», número já usado): ver `modulo-angariacao/ESPECIFICACAO.md`, secções 0 e 9.
