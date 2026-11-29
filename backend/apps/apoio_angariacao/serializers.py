@@ -2,9 +2,20 @@ from rest_framework import serializers
 
 from apps.configuracao.campos import CampoValorLista
 from apps.configuracao.models import ValorLista
+from apps.entidades.models import Entidade
+from apps.oportunidades.models import Oportunidade
 
 from . import validacao as v
-from .models import FaseChecklist, Guiao, Objecao, PerguntaTreino, Principio, SimulacaoTreino
+from .models import (
+    FaseChecklist,
+    Guiao,
+    Objecao,
+    PerguntaTreino,
+    Principio,
+    RegistoContacto,
+    SimulacaoTreino,
+    SugestaoGuiao,
+)
 
 BASE = ["id", "referencia", "chave", "ativo", "ordem", "versao", "tem_original", "criado_em", "atualizado_em"]
 
@@ -155,3 +166,78 @@ class PrincipioSerializer(_Base):
 
     def validate_texto(self, x):
         return v._texto(x, "texto")
+
+
+class RegistarContactoSerializer(serializers.Serializer):
+    oportunidade = serializers.PrimaryKeyRelatedField(queryset=Oportunidade.objects.ativos(), required=False,
+                                                      allow_null=True)  # fmt: skip
+    entidade = serializers.PrimaryKeyRelatedField(queryset=Entidade.objects.ativos(), required=False, allow_null=True)
+    guiao = serializers.PrimaryKeyRelatedField(queryset=Guiao.objects.ativos(), required=False, allow_null=True)
+    confirmar_nao_recomendado = serializers.BooleanField(default=False)
+    canal = CampoValorLista("tipos_interacao")
+    momento = serializers.DateTimeField(required=False, allow_null=True)
+    resultado = CampoValorLista("resultados_contacto")
+    objecoes = serializers.PrimaryKeyRelatedField(queryset=Objecao.objects.ativos(), many=True, required=False)
+    causa = serializers.CharField(required=False, allow_blank=True, max_length=200)
+    reuniao_em = serializers.DateTimeField(required=False, allow_null=True)
+    proximo_contacto = serializers.DateField(required=False, allow_null=True)
+    pedido_pelo_cliente = serializers.BooleanField(default=False)
+    nota = serializers.CharField(required=False, allow_blank=True, max_length=4000)
+
+    def validate(self, d):
+        op = d.get("oportunidade")
+        if op is None and d.get("entidade") is None:
+            raise serializers.ValidationError({"entidade": "Indique a oportunidade ou a entidade."})
+        if op is not None:
+            if op.entidade_id is None:
+                raise serializers.ValidationError({"oportunidade": "A oportunidade não tem entidade."})
+            d["entidade"] = op.entidade
+        return d
+
+
+class RegistoContactoSerializer(serializers.ModelSerializer):
+    resultado = CampoValorLista("resultados_contacto")
+    objecoes = serializers.PrimaryKeyRelatedField(queryset=Objecao.objects.ativos(), many=True, required=False)
+    resultado_nome = serializers.CharField(source="resultado.nome", read_only=True, default=None)
+    resultado_categoria = serializers.CharField(source="resultado.categoria", read_only=True, default=None)
+    guiao_titulo = serializers.CharField(source="guiao.titulo", read_only=True, default=None)
+    objecoes_nomes = serializers.SerializerMethodField()
+    momento = serializers.DateTimeField(source="interacao.momento", read_only=True)
+    anulado = serializers.SerializerMethodField()
+    responsavel_nome = serializers.CharField(source="responsavel.nome", read_only=True)
+    versao = serializers.IntegerField(required=False)
+
+    class Meta:
+        model = RegistoContacto
+        fields = ["id", "referencia", "oportunidade", "entidade", "guiao", "guiao_titulo", "guiao_versao",
+                  "nao_recomendado_confirmado", "resultado", "resultado_nome", "resultado_categoria", "objecoes",
+                  "objecoes_nomes", "causa", "reuniao_em", "proximo_contacto", "tarefa", "compromisso", "nota",
+                  "momento", "anulado", "responsavel_nome", "versao", "criado_em"]  # fmt: skip
+        read_only_fields = ["referencia", "oportunidade", "entidade", "guiao", "guiao_versao",
+                            "nao_recomendado_confirmado", "reuniao_em", "proximo_contacto", "tarefa", "compromisso",
+                            "criado_em"]  # fmt: skip
+
+    def get_objecoes_nomes(self, r) -> list[str]:
+        return [o.objecao for o in r.objecoes.all()]
+
+    def get_anulado(self, r) -> bool:
+        return r.interacao.anulada_em is not None
+
+
+class SugestaoGuiaoSerializer(serializers.ModelSerializer):
+    estado = CampoValorLista("estados_oportunidade", allow_null=True, required=False)
+    ultimo_resultado = CampoValorLista("resultados_contacto", allow_null=True, required=False)
+    guiao = serializers.PrimaryKeyRelatedField(queryset=Guiao.objects.ativos())
+    estado_nome = serializers.CharField(source="estado.nome", read_only=True, default=None)
+    ultimo_resultado_nome = serializers.CharField(source="ultimo_resultado.nome", read_only=True, default=None)
+    guiao_titulo = serializers.CharField(source="guiao.titulo", read_only=True)
+
+    class Meta:
+        model = SugestaoGuiao
+        fields = ["id", "estado", "estado_nome", "ultimo_resultado", "ultimo_resultado_nome", "guiao", "guiao_titulo",
+                  "ordem", "ativo"]  # fmt: skip
+
+    def validate_guiao(self, g):
+        if g.origem_id and g.origem.categoria == "nao_recomendado":
+            raise serializers.ValidationError("Os guiões «não recomendados» nunca são sugeridos (D-60 h).")
+        return g

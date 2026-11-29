@@ -163,6 +163,8 @@ um (ver capítulo 4). Os proprietários registam-se na ficha do imóvel.
 - O botão **WhatsApp** junto a cada telefone abre a conversa com uma mensagem pronta e, no fim, pergunta se
   enviou. Ver o capítulo [17.7](17-comunicacao.md#177-whatsapp).
 - O bloco **Emails** mostra os emails enviados pelo CRM e permite escrever um novo (capítulo 17).
+- O botão **Contactar** abre os guiões de angariação já preenchidos com os dados desta pessoa (capítulo 21.8). A
+  **Forma de tratamento** (Dados pessoais) define como o guião a trata.
 
 ## 3.7 Proteção de dados (RGPD)
 

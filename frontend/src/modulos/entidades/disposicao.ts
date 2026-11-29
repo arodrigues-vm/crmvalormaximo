@@ -20,6 +20,7 @@ export const ECRA_ENTIDADE: DefinicaoEcra = {
       chave: 'pessoais',
       titulo: 'Dados pessoais',
       campos: [
+        'forma_tratamento',
         'data_nascimento',
         'estado_civil',
         'regime_casamento',
@@ -69,6 +70,7 @@ export const ECRA_ENTIDADE: DefinicaoEcra = {
     freguesia: 'Distrito, concelho e freguesia',
     zona_comercial: 'Zona',
     data_nascimento: 'Data de nascimento',
+    forma_tratamento: 'Forma de tratamento',
     estado_civil: 'Estado civil',
     regime_casamento: 'Regime de casamento',
     nacionalidade: 'Nacionalidade',
@@ -96,6 +98,7 @@ export const ECRA_ENTIDADE: DefinicaoEcra = {
 /** Campos que só se aplicam a pessoas singulares. */
 export const SO_SINGULAR = new Set([
   'apelido',
+  'forma_tratamento',
   'data_nascimento',
   'estado_civil',
   'regime_casamento',

@@ -159,6 +159,8 @@ export function EntidadeConsulta() {
         return <Dado rotulo="Zona">{ent.nomes.zona_comercial}</Dado>
       case 'data_nascimento':
         return <Dado rotulo="Data de nascimento">{dataPt(ent.data_nascimento)}</Dado>
+      case 'forma_tratamento':
+        return <Dado rotulo="Forma de tratamento">{ent.nomes.forma_tratamento}</Dado>
       case 'estado_civil':
         return <Dado rotulo="Estado civil">{ent.nomes.estado_civil}</Dado>
       case 'regime_casamento':
@@ -239,6 +241,11 @@ export function EntidadeConsulta() {
               <button className="botao-secundario" onClick={() => setConfirmarEliminar(true)}>
                 Eliminar
               </button>
+            )}
+            {e.acoes.editar && pode('apoio-angariacao') && (
+              <Link to={`/angariacao/contactar?entidade=${e.id}`} className="botao-secundario">
+                Contactar
+              </Link>
             )}
             {e.acoes.editar && (
               <Link to={`/entidades/${e.id}/editar`} className="botao-principal">

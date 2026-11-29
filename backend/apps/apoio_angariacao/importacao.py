@@ -127,6 +127,9 @@ def importar(pasta=PASTA, repor=False, utilizador=None) -> dict:
                 if obj.original is None:
                     type(obj).objects.filter(pk=obj.pk).update(original=original)
                 contas["existentes"] += 1
+        from .contactos import semear_sugestoes
+
+        semear_sugestoes()
     return contas
 
 

@@ -164,6 +164,7 @@ VALIDADORES_PARAMETROS = {
     "email_tentativas_max": lambda v: _inteiro(v, 1, 10),
     "email_rodape_campanhas": lambda v: _texto(v, 1000),
     "notificacoes_max_dia": lambda v: _inteiro(v, 0, 1000),
+    "angariacao_dias_recontacto": lambda v: _inteiro(v, 1, 365),
 }
 
 

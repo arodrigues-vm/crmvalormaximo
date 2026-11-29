@@ -66,6 +66,8 @@ class Entidade(RegistoBase):
     responsavel = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     partilhada_com = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="+")
     status = campo_lista("status_entidade")
+    # D-60 f: como tratar a pessoa nos guiões («Senhor», «Senhora Dona»…). Vazio = só o nome.
+    forma_tratamento = campo_lista("formas_tratamento", verbose_name="forma de tratamento")
     observacoes = models.TextField(blank=True)
 
     # Proteção de dados (RGPD): importação ou criação não implica consentimento.

@@ -149,6 +149,11 @@ export function OportunidadeConsulta() {
         }
         acoes={
           <>
+            {o.acoes.editar && pode('apoio-angariacao') && (
+              <Link className="botao-principal" to={`/angariacao/contactar?oportunidade=${o.id}`}>
+                Contactar
+              </Link>
+            )}
             {o.acoes.eliminar && (
               <button className="botao-secundario" onClick={() => setDialogo('eliminar')}>
                 Eliminar

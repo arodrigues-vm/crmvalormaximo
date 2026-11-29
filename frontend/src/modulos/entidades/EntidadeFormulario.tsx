@@ -40,6 +40,7 @@ interface Valores {
   imovel_contacto: OpcaoPesquisa | null
   visitou_imovel_contacto: '' | 'sim' | 'nao'
   motivo_nao_visitou: string
+  forma_tratamento: string
   estado_civil: string
   regime_casamento: string
   nacionalidade: string
@@ -79,6 +80,7 @@ const VAZIO: Valores = {
   imovel_contacto: null,
   visitou_imovel_contacto: '',
   motivo_nao_visitou: '',
+  forma_tratamento: '',
   estado_civil: '',
   regime_casamento: '',
   nacionalidade: '',
@@ -130,6 +132,7 @@ function deEntidade(e: Entidade): Valores {
     imovel_contacto: ligado(e.imovel_contacto_dados),
     visitou_imovel_contacto: e.visitou_imovel_contacto === null ? '' : e.visitou_imovel_contacto ? 'sim' : 'nao',
     motivo_nao_visitou: e.motivo_nao_visitou,
+    forma_tratamento: t(e.forma_tratamento),
     estado_civil: t(e.estado_civil),
     regime_casamento: t(e.regime_casamento),
     nacionalidade: e.nacionalidade,
@@ -156,6 +159,7 @@ function paraApi(v: Valores) {
     origem: n(v.origem),
     status: n(v.status),
     responsavel: v.responsavel ? Number(v.responsavel) : undefined,
+    forma_tratamento: n(v.forma_tratamento),
     estado_civil: n(v.estado_civil),
     regime_casamento: n(v.regime_casamento),
     zona_comercial: n(v.zona_comercial),
@@ -425,6 +429,8 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
             erro={erro('data_nascimento')}
           />
         )
+      case 'forma_tratamento':
+        return selecao('forma_tratamento', 'Forma de tratamento', o?.formas_tratamento)
       case 'estado_civil':
         return selecao('estado_civil', 'Estado civil', o?.estados_civis)
       case 'regime_casamento':

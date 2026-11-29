@@ -3,9 +3,10 @@
 O **Apoio à Angariação** traz para o CRM o método das formações de angariação e de objeções: **guiões** de
 contacto, **respostas a objeções**, a **checklist da reunião**, **treino** e os princípios do **método**.
 
-Nesta primeira fase (A), o módulo é a **biblioteca** e o **treino**. Nas fases seguintes chegam:
-- o botão **Contactar** na oportunidade, com o guião já preenchido e o registo do resultado;
+Já disponível: a **biblioteca**, o **treino** (fase A) e o botão **Contactar** (fase B, ver 21.8). Nas fases seguintes
+chegam:
 - a **reunião de angariação** gravada na ficha;
+- os proprietários que recusaram mas têm imóvel compatível com uma Procura;
 - as **estatísticas** do funil.
 
 ## 21.1 Onde está
@@ -20,8 +21,8 @@ No menu **Comercial**, carregue em **Apoio à Angariação**. Há cinco separado
 1. Escolha a **categoria** (Telefone, Presencial, Cartas…) ou pesquise pelo título.
 2. Carregue num guião para o abrir.
 3. A **Conversa** mostra o que dizer (falas) e as orientações (notas, em itálico). As partes a amarelo, como
-   **[nome do proprietário]** ou **[zona]**, são preenchidas pelo CRM com os dados reais, quando usar o guião a
-   partir de uma oportunidade (fase B).
+   **[nome do proprietário]** ou **[zona]**, são preenchidas pelo CRM com os dados reais quando usa o guião a partir
+   do botão **Contactar** (21.8).
 4. **Copiar texto** copia as falas e a carta, para colar onde precisar.
 
 ![Um guião](imagens/83-angariacao-guiao.png)
@@ -116,3 +117,63 @@ Cada vez que guarda, a versão anterior fica guardada.
 
 Mais tarde, cada contacto registado vai guardar a versão do guião usada. Assim poderá comparar os resultados antes e
 depois de um ajuste.
+
+## 21.8 Contactar um proprietário
+
+Na ficha de uma **oportunidade** (ou de uma **entidade**), carregue em **Contactar**.
+
+![Contactar](imagens/91-angariacao-contactar.png)
+
+1. **Guião:** o CRM sugere o mais indicado, marcado com ★, conforme o estado da oportunidade e o resultado do último
+   contacto. Por exemplo, depois de uma recusa sugere o «Segundo telefonema». Pode escolher qualquer outro.
+2. Indique as **duas horas** que vai propor e, se for o caso, o **dia combinado**.
+3. O guião aparece **preenchido**: nome e forma de tratamento, zona, tipologia, preço, o seu nome, a agência e a
+   licença AMI.
+   - O que faltar aparece entre parênteses retos, por exemplo **[agência]**. Preencha esse dado na ficha certa (a
+     agência «Própria» em Agências) ou ajuste o texto ao falar.
+   - **Ligar** e **WhatsApp** estão junto aos telefones.
+   - **Copiar texto preenchido** copia as falas, para colar numa mensagem.
+4. **Se ouvir uma objeção**, escolha-a para ver logo a resposta, já preenchida.
+5. **Registar o resultado:**
+   - escolha como foi o contacto e o **resultado**;
+   - com **Reunião marcada**, indique a data e a hora;
+   - o **próximo contacto** cria uma tarefa para esse dia (com «Recusou», o CRM propõe a data daqui a 30 dias);
+   - indique as objeções ouvidas e uma nota;
+   - carregue em **Registar contacto**.
+
+**O que o CRM faz ao registar:**
+- guarda o contacto em **Contactos registados**, na ficha, com o guião e a **versão do guião** usada;
+- com **reunião marcada**, põe a reunião na **Agenda**;
+- com **próximo contacto**, cria a **Tarefa**;
+- com **reunião marcada**, pergunta se quer passar a oportunidade para o estado seguinte (por exemplo,
+  Pré-angariação). **Não muda sozinho:** decide o consultor.
+
+![Mudar o estado](imagens/92-angariacao-mudar-estado.png)
+
+**Regras:**
+- **Técnicas «não recomendadas»:** pode usá-las, mas para registar o contacto tem de confirmar que decidiu usá-las
+  neste caso. Fica registado.
+- **Oposição a marketing:** se a pessoa se opôs, o CRM avisa no topo. Só deixa marcar um próximo contacto se tiver
+  sido o cliente a pedir.
+- Para corrigir um contacto, use **Editar** em «Contactos registados». Para o desfazer, use **Anular**. Fica sempre
+  o histórico.
+
+**Forma de tratamento:** na ficha da entidade, em **Dados pessoais**, escolha a **Forma de tratamento** (Senhor,
+Senhora Dona, Doutor…). Nos guiões, «Sr. {proprietario}» passa a «Senhora Dona Maria», por exemplo. Sem forma de
+tratamento, fica como está escrito no guião. As opções mudam-se em **Configurações → Listas de valores → Formas de
+tratamento**.
+
+## 21.9 Sugestões de guião
+
+No separador **Sugestões** está a tabela que decide que guião o CRM sugere no «Contactar»:
+- cada linha diz: «com este **estado** da oportunidade e/ou este **último resultado**, sugerir este **guião**»;
+- vazio quer dizer qualquer;
+- o último resultado conta mais do que o estado.
+
+Quem pode editar os textos muda o guião de cada linha, desliga linhas e acrescenta novas. Os guiões «não
+recomendados» nunca são sugeridos.
+
+![Sugestões de guião](imagens/93-angariacao-sugestoes.png)
+
+Os resultados possíveis (Reunião marcada, Recusou, Ligar mais tarde…) e os 30 dias até voltar a contactar mudam-se em
+**Configurações** (**Listas de valores → Resultados de contacto** e **Parâmetros**).

@@ -10,4 +10,10 @@ router.register("angariacao/checklist", views.FaseChecklistViewSet, basename="fa
 router.register("angariacao/perguntas", views.PerguntaTreinoViewSet, basename="pergunta-treino")
 router.register("angariacao/simulacoes", views.SimulacaoTreinoViewSet, basename="simulacao-treino")
 router.register("angariacao/principios", views.PrincipioViewSet, basename="principio")
-urlpatterns = [path("angariacao/opcoes/", views.opcoes, name="angariacao-opcoes"), *router.urls]
+router.register("angariacao/contactos", views.RegistoContactoViewSet, basename="contacto-angariacao")
+router.register("angariacao/sugestoes", views.SugestaoGuiaoViewSet, basename="sugestao-guiao")
+urlpatterns = [
+    path("angariacao/opcoes/", views.opcoes, name="angariacao-opcoes"),
+    path("angariacao/contactar/", views.contactar, name="angariacao-contactar"),
+    *router.urls,
+]

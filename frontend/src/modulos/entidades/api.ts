@@ -43,6 +43,7 @@ export interface Entidade {
   imovel_contacto_dados: RegistoLigado | null
   visitou_imovel_contacto: boolean | null
   motivo_nao_visitou: string
+  forma_tratamento: number | null
   estado_civil: number | null
   regime_casamento: number | null
   nacionalidade: string
@@ -53,7 +54,12 @@ export interface Entidade {
   cargo: string
   observacoes_pessoais: string
   zona_comercial: number | null
-  nomes: { estado_civil: string | null; regime_casamento: string | null; zona_comercial: string | null }
+  nomes: {
+    estado_civil: string | null
+    regime_casamento: string | null
+    zona_comercial: string | null
+    forma_tratamento?: string | null
+  }
   observacoes: string
   consentimento_marketing: 'desconhecido' | 'concedido' | 'recusado'
   consentimento_marketing_em: string | null
@@ -95,6 +101,7 @@ export interface Opcoes {
   origens: { id: number; nome: string }[]
   status: { id: number; nome: string; categoria: string }[]
   estados_civis: { id: number; nome: string }[]
+  formas_tratamento?: { id: number; nome: string }[]
   regimes_casamento: { id: number; nome: string }[]
   zonas_comerciais: { id: number; nome: string }[]
   tipos_pessoa: { valor: string; nome: string }[]
@@ -198,6 +205,7 @@ export const NOMES_CAMPOS: Record<string, string> = {
   visitou_imovel_contacto: 'Visitou o imóvel de contacto',
   motivo_nao_visitou: 'Porque não visitou',
   estado_civil: 'Estado civil',
+  forma_tratamento: 'Forma de tratamento',
   regime_casamento: 'Regime de casamento',
   nacionalidade: 'Nacionalidade',
   documento_identificacao: 'CC/Passaporte',

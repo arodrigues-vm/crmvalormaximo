@@ -124,7 +124,17 @@ CAT_GRUPO_PRINCIPIO = [
     {"valor": "nao_aplicar", "nome": "Pontos a não aplicar"},
 ]
 
+CAT_RESULTADO_CONTACTO = [
+    {"valor": "reuniao_marcada", "nome": "Reunião marcada"},
+    {"valor": "recusou", "nome": "Recusou (deixar a porta aberta)"},
+    {"valor": "ligar_mais_tarde", "nome": "Ligar mais tarde"},
+    {"valor": "sem_resposta", "nome": "Sem resposta"},
+    {"valor": "nao_esta_a_venda", "nome": "Não está à venda"},
+    {"valor": "ja_vendido", "nome": "Já vendido"},
+]
+
 CATEGORIAS = {
+    "resultados_contacto": CAT_RESULTADO_CONTACTO,
     "origens_conteudo_angariacao": CAT_ORIGEM_CONTEUDO,
     "grupos_principio_angariacao": CAT_GRUPO_PRINCIPIO,
     "estados_compromisso": CAT_ESTADO_COMPROMISSO,
@@ -152,6 +162,20 @@ CATEGORIAS = {
 
 LISTAS = {
     # Apoio à Angariação (D-60)
+    "resultados_contacto": (
+        "Resultados de contacto (angariação)",
+        "apoio-angariacao",
+        "Resultado de cada contacto registado com «Contactar». A categoria define o comportamento (ex.: reunião "
+        "marcada pede data e hora).",
+        [("Reunião marcada", "reuniao_marcada"), ("Recusou", "recusou"), ("Ligar mais tarde", "ligar_mais_tarde"),
+         ("Sem resposta", "sem_resposta"), ("Não está à venda", "nao_esta_a_venda"), ("Já vendido", "ja_vendido")],
+    ),
+    "formas_tratamento": (
+        "Formas de tratamento",
+        "entidades",
+        "Como tratar a pessoa nos guiões (D-60 f). Vazio na ficha = só o nome.",
+        ["Senhor", "Senhora", "Senhora Dona", "Doutor", "Doutora", "Engenheiro", "Engenheira"],
+    ),
     "categorias_guiao": (
         "Categorias de guião",
         "apoio-angariacao",

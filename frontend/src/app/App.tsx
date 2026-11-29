@@ -20,7 +20,9 @@ import { ConfigEmails } from '../modulos/comunicacao/ConfigEmails'
 import { Relatorios } from '../modulos/relatorios/Relatorios'
 import { ApoioAngariacao } from '../modulos/apoio-angariacao/ApoioAngariacao'
 import { GuiaoEditar, GuiaoFicha, GuiaoNovo, GuioesLista } from '../modulos/apoio-angariacao/Guioes'
+import { Contactar } from '../modulos/apoio-angariacao/Contactar'
 import { Metodo } from '../modulos/apoio-angariacao/Metodo'
+import { Sugestoes } from '../modulos/apoio-angariacao/Sugestoes'
 import { ObjecaoEditar, ObjecaoFicha, ObjecaoNova, ObjecoesLista } from '../modulos/apoio-angariacao/Objecoes'
 import { Reuniao } from '../modulos/apoio-angariacao/Reuniao'
 import { SimulacaoEditar, SimulacaoNova, Treino } from '../modulos/apoio-angariacao/Treino'
@@ -300,8 +302,10 @@ export const rotas: RouteObject[] = [
               { path: 'reuniao', element: <Reuniao /> },
               { path: 'treino', element: <Treino /> },
               { path: 'metodo', element: <Metodo /> },
+              { path: 'sugestoes', element: <Sugestoes /> },
             ],
           },
+          { path: 'contactar', element: <Contactar /> },
           { path: 'guioes/novo', element: <GuiaoNovo /> },
           { path: 'guioes/:id', element: <GuiaoFicha /> },
           { path: 'guioes/:id/editar', element: <GuiaoEditar /> },

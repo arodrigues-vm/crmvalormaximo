@@ -156,3 +156,60 @@ class Principio(ConteudoBase):
 
     def __str__(self):
         return self.titulo
+
+
+class SugestaoGuiao(models.Model):
+    """Tabela configurável (D-60 d): que guião o CRM sugere, pelo estado da oportunidade e pelo último resultado.
+    Vazio = qualquer. O consultor pode sempre escolher outro. Os «não recomendados» nunca entram (D-60 h)."""
+
+    estado = campo_lista("estados_oportunidade", verbose_name="estado da oportunidade")
+    ultimo_resultado = campo_lista("resultados_contacto", verbose_name="último resultado")
+    guiao = models.ForeignKey(Guiao, on_delete=models.PROTECT, related_name="sugestoes")
+    ordem = models.PositiveIntegerField(default=0)
+    ativo = models.BooleanField(default=True)
+
+    historico = HistoricalRecords()
+
+    class Meta:
+        ordering = ["ordem", "id"]
+        verbose_name = "sugestão de guião"
+        verbose_name_plural = "sugestões de guião"
+
+    def __str__(self):
+        return f"{self.estado or 'Qualquer'} / {self.ultimo_resultado or 'qualquer'} → {self.guiao}"
+
+
+class RegistoContacto(RegistoBase):
+    """Contacto de angariação registado com «Contactar» (Fase B). Liga-se 1:1 à Interação do diário (a Interação
+    é a fonte do «quando» e da anulação); guarda o guião e a **versão** usada (D-60 k), o resultado, as objeções e o
+    próximo passo."""
+
+    PREFIXO_REFERENCIA = "CNT"
+
+    interacao = models.OneToOneField("core.Interacao", on_delete=models.PROTECT, related_name="registo_angariacao")
+    oportunidade = models.ForeignKey("oportunidades.Oportunidade", null=True, blank=True, on_delete=models.PROTECT,
+                                     related_name="contactos_angariacao")  # fmt: skip
+    entidade = models.ForeignKey("entidades.Entidade", on_delete=models.PROTECT, related_name="contactos_angariacao")
+    guiao = models.ForeignKey(Guiao, null=True, blank=True, on_delete=models.PROTECT, related_name="usos")
+    guiao_versao = models.PositiveIntegerField("versão do guião", null=True, blank=True)
+    nao_recomendado_confirmado = models.BooleanField(default=False)
+    resultado = campo_lista("resultados_contacto")
+    objecoes = models.ManyToManyField(Objecao, blank=True, related_name="usos")
+    causa = models.CharField(max_length=200, blank=True)
+    reuniao_em = models.DateTimeField("reunião marcada para", null=True, blank=True)
+    proximo_contacto = models.DateField("próximo contacto", null=True, blank=True)
+    tarefa = models.ForeignKey("tarefas.Tarefa", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    compromisso = models.ForeignKey("agenda.Compromisso", null=True, blank=True, on_delete=models.PROTECT,
+                                    related_name="+")  # fmt: skip
+    nota = models.TextField(blank=True)
+    responsavel = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    historico = HistoricalRecords(m2m_fields=[objecoes])
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]
+        verbose_name = "contacto de angariação"
+        verbose_name_plural = "contactos de angariação"
+
+    def __str__(self):
+        return self.referencia or f"Contacto {self.pk}"

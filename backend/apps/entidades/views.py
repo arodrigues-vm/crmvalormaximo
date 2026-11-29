@@ -38,6 +38,7 @@ CAMPOS_AUDITADOS = [
     "complemento", "codigo_postal", "localidade", "freguesia_id", "origem_id", "responsavel_id", "status_id",
     "quem_recomendou_id", "imovel_contacto_id", "visitou_imovel_contacto", "motivo_nao_visitou", "observacoes",
     "consentimento_marketing", "consentimento_marketing_em", "oposicao_marketing", "estado_civil_id",
+    "forma_tratamento_id",
     "regime_casamento_id", "nacionalidade", "documento_identificacao", "naturalidade_freguesia",
     "naturalidade_concelho", "empresa", "cargo", "observacoes_pessoais", "zona_comercial_id",
 ]  # fmt: skip
@@ -95,6 +96,7 @@ class EntidadeViewSet(
         qs = Entidade.objects.select_related(
             "responsavel", "origem", "status", "quem_recomendou", "freguesia__concelho__distrito",
             "imovel_contacto__tipo", "imovel_contacto__tipologia", "estado_civil", "regime_casamento", "zona_comercial",
+            "forma_tratamento",
         )  # fmt: skip
         qs = qs.prefetch_related(
             "papeis", Prefetch("telefones", queryset=TelefoneEntidade.objects.order_by("-principal", "ordem"))
@@ -339,6 +341,7 @@ class EntidadeViewSet(
                 "origens": opcoes_lista("origens_contacto"),
                 "status": opcoes_lista("status_entidade"),
                 "estados_civis": opcoes_lista("estados_civis"),
+                "formas_tratamento": opcoes_lista("formas_tratamento"),
                 "regimes_casamento": opcoes_lista("regimes_casamento"),
                 "zonas_comerciais": opcoes_lista("zonas_comerciais"),
                 "tipos_interacao": opcoes_lista("tipos_interacao"),

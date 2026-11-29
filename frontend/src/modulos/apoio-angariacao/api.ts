@@ -206,3 +206,89 @@ export function erroTexto(e: unknown): string | null {
   if (!(e instanceof ErroApi)) return e ? 'Não foi possível gravar.' : null
   return Object.values(e.campos).flat().join(' ') || e.message
 }
+
+// Fase B: Contactar ----------------------------------------------------------------------------------------------
+
+export interface RegistoContacto {
+  id: number
+  referencia: string
+  oportunidade: number | null
+  entidade: number
+  guiao: number | null
+  guiao_titulo: string | null
+  guiao_versao: number | null
+  nao_recomendado_confirmado: boolean
+  resultado: number
+  resultado_nome: string
+  resultado_categoria: string
+  objecoes: number[]
+  objecoes_nomes: string[]
+  causa: string
+  reuniao_em: string | null
+  proximo_contacto: string | null
+  tarefa: number | null
+  compromisso: number | null
+  nota: string
+  momento: string
+  anulado: boolean
+  responsavel_nome: string
+  versao: number
+  sugestao_estado?: { id: number; nome: string } | null
+}
+
+export interface ContextoContactar {
+  entidade: {
+    id: number
+    nome: string
+    email: string
+    oposicao_marketing: boolean
+    telefones: { id: number; numero_e164: string; tipo: string }[]
+  }
+  oportunidade: { id: number; referencia: string; estado: number | null; estado_nome: string | null } | null
+  valores: Record<string, string>
+  ultimo: RegistoContacto | null
+  sugeridos: number[]
+  dias_recontacto: number
+  resultados: { id: number; nome: string; categoria: string }[]
+  canais: { id: number; nome: string }[]
+}
+
+export interface SugestaoGuiao {
+  id: number
+  estado: number | null
+  estado_nome: string | null
+  ultimo_resultado: number | null
+  ultimo_resultado_nome: string | null
+  guiao: number
+  guiao_titulo: string
+  ordem: number
+  ativo: boolean
+}
+
+export const contactarApi = {
+  contexto: (alvo: { oportunidade?: string; entidade?: string }) =>
+    pedido<ContextoContactar>(`/api/angariacao/contactar/?${new URLSearchParams(alvo as Record<string, string>)}`),
+  registar: (d: Record<string, unknown>) => pedido<RegistoContacto>('/api/angariacao/contactos/', { json: d }),
+  listar: (params: Record<string, string>) =>
+    pedido<RegistoContacto[]>(`/api/angariacao/contactos/?${new URLSearchParams(params)}`),
+}
+
+export const sugestoesApi = {
+  listar: () => pedido<SugestaoGuiao[]>('/api/angariacao/sugestoes/'),
+  criar: (d: Partial<SugestaoGuiao>) => pedido<SugestaoGuiao>('/api/angariacao/sugestoes/', { json: d }),
+  atualizar: (id: number, d: Partial<SugestaoGuiao>) =>
+    pedido<SugestaoGuiao>(`/api/angariacao/sugestoes/${id}/`, { method: 'PATCH', json: d }),
+}
+
+/** Preenche um texto com os dados reais. Com «forma de tratamento» na ficha, «Sr./Senhor {proprietario}» passa a
+ * usar o tratamento certo (ex.: «Senhora Dona Maria»). O que faltar fica entre parênteses retos, para se notar. */
+export function preencher(texto: string, valores: Record<string, string>, nomes: Record<string, string>): string {
+  let t = texto
+  if (valores.tratamento && valores.proprietario) {
+    t = t.replace(
+      /\b(Senhora Dona|Senhora|Senhor|Sra\.|Sr\.)\s+\{proprietario\}/g,
+      `${valores.tratamento} ${valores.proprietario}`,
+    )
+  }
+  return t.replace(/\{([a-zA-Z0-9]+)\}/g, (_, k: string) => valores[k] || `[${nomes[k] ?? k}]`)
+}

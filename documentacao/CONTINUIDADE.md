@@ -60,7 +60,7 @@ Estes estados não são equivalentes.
 ## Propostas em análise
 | Proposta | Estado | Notas |
 |----------|--------|-------|
-| Módulo «Apoio à Angariação» | **Fase A implementada e testada** (D-60); fases B a E por fazer, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
+| Módulo «Apoio à Angariação» | **Fases A e B implementadas e testadas** (D-60); fases C a E por fazer, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
 
 ### Apoio à Angariação — Fase A (D-60)
 App `apoio_angariacao`: guiões (GUI-), objeções (OBJ-), fases da checklist (CHK-), perguntas (TRP-) e simulações
@@ -73,5 +73,16 @@ grupos de princípios. Importação idempotente dos JSON (`apps/apoio_angariacao
 e Responsável criam/editam; configurável, D-60 c). Edição no ecrã de tudo (D-60 k), com versões (ver e voltar a uma
 versão), campos acrescentados e disposição configurável nos guiões e objeções. Ecrãs: menu Apoio à Angariação
 (Guiões, Objeções, Reunião, Treino com perguntas e simulações jogáveis e editor sem JSON, Método). Manual cap. 21.
-**A seguir:** Fase B — «Contactar» na oportunidade/entidade com o guião preenchido e o registo estruturado do contacto
-(com a versão do guião usada), próximo contacto como Tarefa, sugestão de guião por estado, forma de tratamento.
+
+### Apoio à Angariação — Fase B (D-60)
+«Contactar» (`/angariacao/contactar?oportunidade=|entidade=`): contexto no servidor (`/api/angariacao/contactar/`:
+valores dos campos variáveis — nome, forma de tratamento, tipologia, zona, urbanização, preço, consultor, agência
+própria e AMI —, telefones, último contacto, guiões sugeridos); preenchimento no ecrã (`preencher`, «Sr.
+{proprietario}» → tratamento da ficha). `RegistoContacto` (CNT-) 1:1 com a Interação (da oportunidade ou da entidade),
+com guião e **versão**, resultado (lista `resultados_contacto` com categorias), objeções, causa, reunião, próximo
+contacto, nota; cria Tarefa (próximo contacto) e Compromisso (reunião); «não recomendado» só com confirmação
+(auditada); oposição a marketing bloqueia próximo contacto salvo pedido do cliente; sugestão do estado seguinte
+devolvida para confirmar (não muda sozinho). Tabela configurável `SugestaoGuiao` (separador Sugestões; último resultado
+pesa mais do que o estado; não recomendados excluídos; valores iniciais semeados). Entidade: `forma_tratamento` (lista
+`formas_tratamento`). Parâmetro `angariacao_dias_recontacto` (30). Manual 21.8–21.9.
+**A seguir:** Fase C — reunião de angariação na oportunidade com a checklist em fotografia e catálogo de serviços.

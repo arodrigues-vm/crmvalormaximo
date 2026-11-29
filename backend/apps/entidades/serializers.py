@@ -70,6 +70,7 @@ class EntidadeSerializer(serializers.ModelSerializer):
     origem = CampoValorLista("origens_contacto", allow_null=True, required=False)
     status = CampoValorLista("status_entidade", allow_null=True, required=False)  # vazio = Ativo por omissão
     estado_civil = CampoValorLista("estados_civis", allow_null=True, required=False)
+    forma_tratamento = CampoValorLista("formas_tratamento", allow_null=True, required=False)
     regime_casamento = CampoValorLista("regimes_casamento", allow_null=True, required=False)
     zona_comercial = CampoValorLista("zonas_comerciais", allow_null=True, required=False)
     status_nome = serializers.CharField(source="status.nome", read_only=True, default=None)
@@ -99,7 +100,8 @@ class EntidadeSerializer(serializers.ModelSerializer):
         fields = [
             "id", "referencia", "tipo_pessoa", "nome", "apelido", "nome_completo",
             "pais_fiscal", "nif", "data_nascimento", "email", "telefones",
-            "estado_civil", "regime_casamento", "nacionalidade", "documento_identificacao", "naturalidade_freguesia",
+            "forma_tratamento", "estado_civil", "regime_casamento", "nacionalidade", "documento_identificacao",
+            "naturalidade_freguesia",
             "naturalidade_concelho", "empresa", "cargo", "observacoes_pessoais", "zona_comercial", "nomes",
             "rua", "numero_policia", "complemento", "codigo_postal", "localidade", "freguesia", "localizacao",
             "papeis", "papeis_nomes", "cliente_externo", "origem", "origem_nome", "quem_recomendou",
@@ -141,7 +143,7 @@ class EntidadeSerializer(serializers.ModelSerializer):
     def get_nomes(self, obj) -> dict:
         return {
             c: getattr(obj, c).nome if getattr(obj, c) else None
-            for c in ("estado_civil", "regime_casamento", "zona_comercial")
+            for c in ("estado_civil", "regime_casamento", "zona_comercial", "forma_tratamento")
         }
 
     def get_quem_recomendou_dados(self, obj) -> dict | None:

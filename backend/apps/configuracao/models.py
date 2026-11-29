@@ -254,6 +254,13 @@ PARAMETROS = {
         "Proteção contra excesso de mensagens. As do sino não têm limite. Valor inicial: 30.",
         30,
     ),
+    "angariacao_dias_recontacto": (
+        "Apoio à Angariação: dias até voltar a contactar após recusa",
+        "apoio-angariacao",
+        "Data proposta para o próximo contacto quando o proprietário recusa (as gravações usam 30 dias). O consultor "
+        "pode mudar.",
+        30,
+    ),
     "mfa_obrigatoria": (
         "Exigir início de sessão em dois passos aos Administradores",
         "contas",

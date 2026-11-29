@@ -224,3 +224,144 @@ def opcoes(request):
         "pode_criar": pode(request.user, MODULO, Operacao.CRIAR),
         "pode_editar": pode(request.user, MODULO, Operacao.EDITAR),
     })  # fmt: skip
+
+
+# Fase B: Contactar -------------------------------------------------------------------------------------------------
+
+from .contactos import registar_contacto, sugeridos, ultimo_registo, valores  # noqa: E402
+from .models import RegistoContacto, SugestaoGuiao  # noqa: E402
+from .serializers import RegistarContactoSerializer, RegistoContactoSerializer, SugestaoGuiaoSerializer  # noqa: E402
+
+
+def _alvo(request):
+    """(entidade, oportunidade) visíveis para quem pede, a partir de ?oportunidade= ou ?entidade=."""
+    from apps.contas.permissoes import filtrar
+    from apps.entidades.models import Entidade
+    from apps.oportunidades.models import Oportunidade
+
+    u, p = request.user, request.query_params
+    if p.get("oportunidade"):
+        qs = filtrar(u, "oportunidades", Operacao.CONSULTAR, Oportunidade.objects.ativos(),
+                     campo_partilhas="partilhada_com")  # fmt: skip
+        op = qs.select_related("entidade__forma_tratamento", "imovel__tipologia", "imovel__zona_comercial",
+                               "tipologia", "estado").filter(pk=p["oportunidade"]).first()  # fmt: skip
+        if op is None or op.entidade_id is None:
+            return None, None
+        return op.entidade, op
+    qs = filtrar(u, "entidades", Operacao.CONSULTAR, Entidade.objects.ativos(), campo_partilhas="partilhada_com")
+    return qs.filter(pk=p.get("entidade") or 0).first(), None
+
+
+@extend_schema(summary="Dados para preencher os guiões e guiões sugeridos")
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def contactar(request):
+    from apps.configuracao.models import parametro
+
+    if not pode(request.user, MODULO, Operacao.CONSULTAR):
+        raise PermissionDenied()
+    e, op = _alvo(request)
+    if e is None:
+        return Response({"detail": "Registo inexistente ou sem acesso."}, status=status.HTTP_404_NOT_FOUND)
+    ultimo = ultimo_registo(e, op)
+    return Response({
+        "entidade": {"id": e.pk, "nome": e.nome_completo, "email": e.email, "oposicao_marketing": e.oposicao_marketing,
+                     "telefones": [{"id": t.pk, "numero_e164": t.numero_e164, "tipo": t.get_tipo_display()}
+                                   for t in e.telefones.order_by("-principal", "ordem")]},
+        "oportunidade": {"id": op.pk, "referencia": op.referencia, "estado": op.estado_id,
+                         "estado_nome": op.estado.nome if op.estado_id else None} if op else None,
+        "valores": valores(request.user, e, op),
+        "ultimo": RegistoContactoSerializer(ultimo).data if ultimo else None,
+        "sugeridos": sugeridos(op, ultimo),
+        "dias_recontacto": int(parametro("angariacao_dias_recontacto")),
+        "resultados": opcoes_lista("resultados_contacto"),
+        "canais": opcoes_lista("tipos_interacao"),
+    })  # fmt: skip
+
+
+class RegistoContactoViewSet(viewsets.ModelViewSet):
+    """Contactos de angariação: só os de oportunidades/entidades que a pessoa pode ver. Corrigir (resultado,
+    objeções, causa, nota) guarda o anterior no histórico (D-42). Anula-se pela Interação do diário."""
+
+    serializer_class = RegistoContactoSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
+    http_method_names = ["get", "post", "patch"]
+
+    def get_queryset(self):
+        from apps.contas.permissoes import filtrar
+        from apps.entidades.models import Entidade
+        from apps.oportunidades.models import Oportunidade
+
+        u = self.request.user
+        if not pode(u, MODULO, Operacao.CONSULTAR):
+            raise PermissionDenied()
+        ops = filtrar(u, "oportunidades", Operacao.CONSULTAR, Oportunidade.objects.ativos(),
+                      campo_partilhas="partilhada_com")  # fmt: skip
+        ents = filtrar(u, "entidades", Operacao.CONSULTAR, Entidade.objects.ativos(), campo_partilhas="partilhada_com")
+        qs = RegistoContacto.objects.ativos().filter(
+            Q(oportunidade__in=ops.values("pk")) | Q(oportunidade__isnull=True, entidade__in=ents.values("pk"))
+        ).select_related("resultado", "guiao", "interacao", "responsavel").prefetch_related("objecoes")  # fmt: skip
+        p = self.request.query_params
+        if p.get("oportunidade"):
+            qs = qs.filter(oportunidade_id=p["oportunidade"])
+        if p.get("entidade"):
+            qs = qs.filter(entidade_id=p["entidade"])
+        return qs.order_by("-interacao__momento", "-id")
+
+    def create(self, request, *args, **kwargs):
+        s = RegistarContactoSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        r, sugestao = registar_contacto(request.user, s.validated_data, request=request)
+        dados = RegistoContactoSerializer(self.get_queryset().get(pk=r.pk)).data
+        return Response({**dados, "sugestao_estado": sugestao}, status=status.HTTP_201_CREATED)
+
+    def update(self, request, *args, **kwargs):
+        from .contactos import _pode_registar
+
+        with transaction.atomic():
+            r = RegistoContacto.objects.select_for_update().get(pk=self.get_object().pk)
+            if not _pode_registar(request.user, r.entidade, r.oportunidade):
+                raise PermissionDenied("Não tem permissão para corrigir este contacto.")
+            if int(request.data.get("versao", -1)) != r.versao:
+                return Response({"detail": "Este contacto foi alterado entretanto. Recarregue.",
+                                 "codigo": "conflito_versao"}, status=status.HTTP_409_CONFLICT)  # fmt: skip
+            antes = RegistoContactoSerializer(r).data
+            s = RegistoContactoSerializer(r, data=request.data, partial=True)
+            s.is_valid(raise_exception=True)
+            r = s.save(atualizado_por=request.user)
+            depois = RegistoContactoSerializer(r).data
+            registar("angariacao.contacto_corrigido", modulo=MODULO, objeto=r, request=request,
+                     dados={k: [antes[k], depois[k]] for k in ("resultado", "objecoes", "causa", "nota")
+                            if antes[k] != depois[k]})  # fmt: skip
+        return Response(depois)
+
+
+class SugestaoGuiaoViewSet(viewsets.ModelViewSet):
+    """Tabela das sugestões de guião (D-60 d): consultam todos os do módulo; alteram os que podem editar."""
+
+    serializer_class = SugestaoGuiaoSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
+    http_method_names = ["get", "post", "patch"]
+
+    def get_queryset(self):
+        if not pode(self.request.user, MODULO, Operacao.CONSULTAR):
+            raise PermissionDenied()
+        return SugestaoGuiao.objects.select_related("estado", "ultimo_resultado", "guiao")
+
+    def _exigir(self):
+        if not pode(self.request.user, MODULO, Operacao.EDITAR):
+            raise PermissionDenied("Não tem permissão para alterar as sugestões.")
+
+    def perform_create(self, s):
+        self._exigir()
+        x = s.save()
+        registar("angariacao.sugestao_criada", modulo=MODULO, objeto=x, request=self.request, dados=s.data)
+
+    def perform_update(self, s):
+        self._exigir()
+        antes = SugestaoGuiaoSerializer(s.instance).data
+        x = s.save()
+        registar("angariacao.sugestao_alterada", modulo=MODULO, objeto=x, request=self.request,
+                 dados={"antes": antes, "depois": SugestaoGuiaoSerializer(x).data})  # fmt: skip
