@@ -3,9 +3,8 @@
 O **Apoio à Angariação** traz para o CRM o método das formações de angariação e de objeções: **guiões** de
 contacto, **respostas a objeções**, a **checklist da reunião**, **treino** e os princípios do **método**.
 
-Já disponível: a **biblioteca**, o **treino** (fase A) e o botão **Contactar** (fase B, ver 21.8). Nas fases seguintes
-chegam:
-- a **reunião de angariação** gravada na ficha;
+Já disponível: a **biblioteca**, o **treino** (fase A), o botão **Contactar** (fase B, ver 21.8) e a **reunião de
+angariação** gravada na oportunidade (fase C, ver 21.10). Nas fases seguintes chegam:
 - os proprietários que recusaram mas têm imóvel compatível com uma Procura;
 - as **estatísticas** do funil.
 
@@ -50,8 +49,8 @@ Filtre pelo **momento** em que costuma aparecer: Telefone, Reunião ou Comprador
 ## 21.4 Reunião
 
 A **checklist da reunião de angariação**, por fases: Preparar, Chegar… São 60 itens ao início. Pode marcar os
-itens para se orientar durante a preparação e a reunião. **Estas marcas não ficam guardadas.** Gravar a reunião na
-ficha da oportunidade chega numa fase seguinte.
+itens para se orientar a estudar. **Aqui as marcas não ficam guardadas.** Para uma reunião real, use a reunião gravada na
+oportunidade (ver 21.10): aí as marcas ficam guardadas.
 
 ![Checklist da reunião](imagens/87-angariacao-reuniao.png)
 
@@ -177,3 +176,54 @@ recomendados» nunca são sugeridos.
 
 Os resultados possíveis (Reunião marcada, Recusou, Ligar mais tarde…) e os 30 dias até voltar a contactar mudam-se em
 **Configurações** (**Listas de valores → Resultados de contacto** e **Parâmetros**).
+
+## 21.10 Reunião de angariação na oportunidade
+
+Cada reunião com um proprietário fica gravada na **oportunidade**, com a checklist, os serviços apresentados e o
+resultado.
+
+**Criar a reunião**
+1. Abra a oportunidade (**Oportunidades de Angariação** → a oportunidade).
+2. No bloco **Reuniões de angariação**, carregue em **+ Nova reunião**.
+3. Escolha a **Data e hora** e carregue em **Guardar**.
+
+O CRM faz sozinho:
+- copia a checklist da biblioteca **desse dia**. Se mais tarde alguém mudar a checklist na biblioteca, as reuniões
+  já criadas não mudam;
+- põe como participantes o proprietário da oportunidade e os outros proprietários do imóvel;
+- se o contacto marcou a reunião (21.8), liga-a ao compromisso da **Agenda**.
+
+![Reuniões na ficha da oportunidade](imagens/96-reunioes-oportunidade.png)
+
+**Durante a reunião**
+1. Abra a reunião (carregue na data, no bloco da oportunidade).
+2. Marque os itens da checklist à medida que os faz. **Cada marca fica gravada logo**, sem carregar em Guardar.
+3. Por cima aparece quantos itens já fez (por exemplo «3 de 60 feitos»).
+
+![Ficha da reunião](imagens/95-reuniao-ficha.png)
+
+**Depois da reunião**
+1. Na reunião, carregue em **Editar**.
+2. Preencha:
+   - os **Serviços apresentados** (só aparecem os serviços que a agência presta);
+   - o **Regime pretendido** pelo proprietário;
+   - as **Objeções ouvidas** e a **Causa**;
+   - o **Resultado** (Acordo em exclusivo, Acordo sem exclusivo, Nova reunião, Recusou);
+   - as **Observações**.
+3. Se for preciso, corrija os **Participantes**: **Retirar** tira uma pessoa; em **Acrescentar participante** escreva
+   parte do nome e escolha a pessoa.
+4. Carregue em **Guardar**.
+
+![Editar a reunião](imagens/94-reuniao-editar.png)
+
+**Quando há acordo:** o CMI cria-se, como sempre, na **ficha do imóvel** (capítulo das Angariações). Depois volte à
+reunião, carregue em **Editar** e escolha esse CMI no campo **CMI**. Enquanto não o fizer, a reunião mostra um aviso.
+
+**Notas**
+- As reuniões não se apagam. Se houver um engano, corrija-a: o CRM guarda o valor anterior no histórico.
+- Quem pode criar e editar reuniões é quem pode editar a oportunidade.
+- O Administrador muda:
+  - a lista de **serviços** e de **resultados** em **Configurações → Listas de valores** (Serviços apresentados na reunião,
+    Resultados da reunião de angariação). Para deixar de oferecer um serviço, desligue-o: as reuniões antigas continuam a mostrá-lo;
+  - a ordem e os separadores dos campos em **Configurações → Disposição dos ecrãs → Apoio à Angariação: reuniões**;
+  - os campos acrescentados, no mesmo sítio dos outros módulos.

@@ -64,3 +64,32 @@ export const ECRA_OBJECAO: DefinicaoEcra = {
     cuidado: 'Cuidado',
   },
 }
+
+export const ECRA_REUNIAO: DefinicaoEcra = {
+  modulo: 'reunioes_angariacao',
+  nome: 'Apoio à Angariação: reuniões',
+  padrao: [
+    { chave: 'reuniao', titulo: 'Reunião', campos: ['oportunidade', 'data', 'imovel', 'participantes'] },
+    { chave: 'checklist', titulo: 'Checklist', campos: ['checklist'] },
+    { chave: 'servicos', titulo: 'Serviços apresentados', campos: ['servicos'] },
+    {
+      chave: 'resultado',
+      titulo: 'Resultado',
+      campos: ['regime_pretendido', 'objecoes', 'causa', 'resultado', 'angariacao', 'observacoes'],
+    },
+  ],
+  rotulos: {
+    oportunidade: 'Oportunidade',
+    data: 'Data e hora',
+    imovel: 'Imóvel',
+    participantes: 'Participantes',
+    checklist: 'Checklist da reunião',
+    servicos: 'Serviços apresentados',
+    regime_pretendido: 'Regime pretendido pelo proprietário',
+    objecoes: 'Objeções ouvidas',
+    causa: 'Causa',
+    resultado: 'Resultado',
+    angariacao: 'CMI',
+    observacoes: 'Observações',
+  },
+}

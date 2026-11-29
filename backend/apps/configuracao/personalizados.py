@@ -55,6 +55,12 @@ ECRAS = {
     "comunicacao": ("comunicacao.Envio", "comunicacao", "Comunicação (envios de email)", ["referencia", "assunto"]),
     "guioes": ("apoio_angariacao.Guiao", "apoio-angariacao", "Apoio à Angariação: guiões", ["referencia", "titulo"]),
     "objecoes": ("apoio_angariacao.Objecao", "apoio-angariacao", "Apoio à Angariação: objeções", ["referencia"]),
+    "reunioes_angariacao": (
+        "apoio_angariacao.ReuniaoAngariacao",
+        "oportunidades",
+        "Apoio à Angariação: reuniões",
+        ["referencia"],
+    ),
     "agenda": ("agenda.Compromisso", "agenda", "Agenda (compromissos)", ["referencia", "titulo"]),
     "tarefas": ("tarefas.Tarefa", "tarefas", "Tarefas (gerais e de pós-venda)", ["referencia", "titulo"]),
     "agentes": ("agentes.Agente", "agentes", "Agentes", ["referencia", "nome"]),

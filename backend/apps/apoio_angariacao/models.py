@@ -213,3 +213,41 @@ class RegistoContacto(RegistoBase):
 
     def __str__(self):
         return self.referencia or f"Contacto {self.pk}"
+
+
+class ReuniaoAngariacao(RegistoBase):
+    """Reunião de angariação (Fase C, D-60) ligada à oportunidade. A checklist é uma **fotografia** tirada ao criar:
+    mudar a biblioteca depois não altera reuniões passadas (como os participantes das propostas, AT-11)."""
+
+    PREFIXO_REFERENCIA = "REU"
+
+    oportunidade = models.ForeignKey("oportunidades.Oportunidade", on_delete=models.PROTECT,
+                                     related_name="reunioes_angariacao")  # fmt: skip
+    imovel = models.ForeignKey("imoveis.Imovel", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    data = models.DateTimeField("data e hora")
+    # Proprietários e quem decide (o método pede que estejam todos).
+    participantes = models.ManyToManyField("entidades.Entidade", blank=True, related_name="+")
+    # [{"fase", "descricao", "itens": [{"texto", "detalhe", "feito"}]}]
+    checklist = models.JSONField(default=list, blank=True)
+    servicos = campo_lista_multipla("servicos_angariacao", verbose_name="serviços apresentados")
+    regime_pretendido = campo_lista("regimes_cmi", verbose_name="regime pretendido pelo proprietário")
+    objecoes = models.ManyToManyField(Objecao, blank=True, related_name="+", verbose_name="objeções ouvidas")
+    causa = models.CharField(max_length=200, blank=True)
+    resultado = campo_lista("resultados_reuniao")
+    angariacao = models.ForeignKey("angariacoes.Angariacao", null=True, blank=True, on_delete=models.PROTECT,
+                                   related_name="+", verbose_name="CMI")  # fmt: skip
+    compromisso = models.ForeignKey("agenda.Compromisso", null=True, blank=True, on_delete=models.PROTECT,
+                                    related_name="+")  # fmt: skip
+    observacoes = models.TextField("observações", blank=True)
+    responsavel = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    partilhada_com = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="+")
+
+    historico = HistoricalRecords(m2m_fields=[participantes, servicos, objecoes])
+
+    class Meta:
+        ordering = ["-data", "-id"]
+        verbose_name = "reunião de angariação"
+        verbose_name_plural = "reuniões de angariação"
+
+    def __str__(self):
+        return self.referencia or f"Reunião {self.pk}"

@@ -133,7 +133,15 @@ CAT_RESULTADO_CONTACTO = [
     {"valor": "ja_vendido", "nome": "Já vendido"},
 ]
 
+CAT_RESULTADO_REUNIAO = [
+    {"valor": "acordo_exclusivo", "nome": "Acordo em exclusivo"},
+    {"valor": "acordo_nao_exclusivo", "nome": "Acordo sem exclusivo"},
+    {"valor": "nova_reuniao", "nome": "Nova reunião"},
+    {"valor": "recusou", "nome": "Recusou"},
+]
+
 CATEGORIAS = {
+    "resultados_reuniao": CAT_RESULTADO_REUNIAO,
     "resultados_contacto": CAT_RESULTADO_CONTACTO,
     "origens_conteudo_angariacao": CAT_ORIGEM_CONTEUDO,
     "grupos_principio_angariacao": CAT_GRUPO_PRINCIPIO,
@@ -162,6 +170,21 @@ CATEGORIAS = {
 
 LISTAS = {
     # Apoio à Angariação (D-60)
+    "resultados_reuniao": (
+        "Resultados da reunião de angariação",
+        "apoio-angariacao",
+        "Como terminou a reunião. A categoria indica se houve acordo (e de que tipo).",
+        [("Acordo em exclusivo", "acordo_exclusivo"), ("Acordo sem exclusivo", "acordo_nao_exclusivo"),
+         ("Nova reunião", "nova_reuniao"), ("Recusou", "recusou")],
+    ),
+    "servicos_angariacao": (
+        "Serviços apresentados na reunião",
+        "apoio-angariacao",
+        "D-60 e: só aparecem na reunião os serviços ativos. Desative os que a agência não presta (não prometer o "
+        "que não se faz).",
+        ["Análise da concorrência", "Relatório de avaliação", "Análise SWOT", "Plano de marketing",
+         "Fotografia profissional", "Vídeo", "Visita virtual", "Home staging", "Relatório periódico ao proprietário"],
+    ),
     "resultados_contacto": (
         "Resultados de contacto (angariação)",
         "apoio-angariacao",

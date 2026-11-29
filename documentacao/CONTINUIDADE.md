@@ -60,7 +60,7 @@ Estes estados não são equivalentes.
 ## Propostas em análise
 | Proposta | Estado | Notas |
 |----------|--------|-------|
-| Módulo «Apoio à Angariação» | **Fases A e B implementadas e testadas** (D-60); fases C a E por fazer, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
+| Módulo «Apoio à Angariação» | **Fases A, B e C implementadas e testadas** (D-60); fases D e E por fazer, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
 
 ### Apoio à Angariação — Fase A (D-60)
 App `apoio_angariacao`: guiões (GUI-), objeções (OBJ-), fases da checklist (CHK-), perguntas (TRP-) e simulações
@@ -85,4 +85,16 @@ contacto, nota; cria Tarefa (próximo contacto) e Compromisso (reunião); «não
 devolvida para confirmar (não muda sozinho). Tabela configurável `SugestaoGuiao` (separador Sugestões; último resultado
 pesa mais do que o estado; não recomendados excluídos; valores iniciais semeados). Entidade: `forma_tratamento` (lista
 `formas_tratamento`). Parâmetro `angariacao_dias_recontacto` (30). Manual 21.8–21.9.
-**A seguir:** Fase C — reunião de angariação na oportunidade com a checklist em fotografia e catálogo de serviços.
+
+### Apoio à Angariação — Fase C (D-60)
+`ReuniaoAngariacao` (REU-, `apps/apoio_angariacao/reunioes.py`): oportunidade (fixa), imóvel (da oportunidade), data,
+participantes (por omissão entidade + proprietários do imóvel; editáveis), **checklist em fotografia** (cópia da
+biblioteca na criação; o PATCH só muda `feito`/`nota`, a estrutura é validada no servidor), serviços apresentados
+(lista `servicos_angariacao`; só valores ativos em novos registos, D-60 e), regime pretendido (`regimes_cmi`),
+objeções, causa, resultado (lista `resultados_reuniao` com categorias acordo_exclusivo/acordo_nao_exclusivo/
+nova_reuniao/recusou), CMI ligado (tem de ser do imóvel; o CMI continua a criar-se na ficha do imóvel), compromisso
+(ligado ao último contacto que marcou reunião), observações, campos acrescentados. Permissões das Oportunidades
+(criar exige EDITAR na oportunidade); não se apaga; histórico e auditoria. `opcoes` só revela CMIs a quem consulta a
+oportunidade. Ecrã: bloco «Reuniões de angariação» na oportunidade, ficha com checklist clicável (grava a cada marca,
+com `versao`), formulário com disposição configurável (`ECRA_REUNIAO`). Manual 21.10.
+**A seguir:** Fase D — proprietários que recusaram com imóvel compatível com uma Procura; ferramentas de preço.

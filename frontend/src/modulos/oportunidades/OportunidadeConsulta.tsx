@@ -22,6 +22,7 @@ import {
 } from './api'
 import { ECRA_OPORTUNIDADE } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
+import { ReunioesDaOportunidade } from '../apoio-angariacao/Reunioes'
 
 export function OportunidadeConsulta() {
   const { id = '' } = useParams()
@@ -192,6 +193,8 @@ export function OportunidadeConsulta() {
         campo={desenharCampo}
         abertoInicial={(b) => (b.chave === 'observacoes' ? !!o.observacoes : true)}
       />
+
+      <ReunioesDaOportunidade oportunidade={o.id} podeEditar={o.acoes.editar} />
 
       <Bloco titulo="Contactos registados">
         <Interacoes

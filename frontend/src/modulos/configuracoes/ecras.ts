@@ -15,7 +15,7 @@ import { ECRA_COMPROMISSO } from '../agenda/disposicao'
 import { ECRA_PLANO } from '../marketing/disposicao'
 import { ECRA_INSCRICAO } from '../marketing-entidades/disposicao'
 import { ECRA_ENVIO } from '../comunicacao/disposicao'
-import { ECRA_GUIAO, ECRA_OBJECAO } from '../apoio-angariacao/disposicao'
+import { ECRA_GUIAO, ECRA_OBJECAO, ECRA_REUNIAO } from '../apoio-angariacao/disposicao'
 import { ECRA_INTERESSE, ECRA_VISITA } from '../visitas/disposicao'
 
 /** Ecrãs com disposição configurável (D-43). Cada módulo novo acrescenta aqui a sua definição. */
@@ -38,6 +38,7 @@ export const ECRAS: DefinicaoEcra[] = [
   ECRA_ENVIO,
   ECRA_GUIAO,
   ECRA_OBJECAO,
+  ECRA_REUNIAO,
   ECRA_AGENTE,
   ECRA_AGENCIA,
   ECRA_MEMBRO,

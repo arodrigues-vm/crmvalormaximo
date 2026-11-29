@@ -22,6 +22,7 @@ import { ApoioAngariacao } from '../modulos/apoio-angariacao/ApoioAngariacao'
 import { GuiaoEditar, GuiaoFicha, GuiaoNovo, GuioesLista } from '../modulos/apoio-angariacao/Guioes'
 import { Contactar } from '../modulos/apoio-angariacao/Contactar'
 import { Metodo } from '../modulos/apoio-angariacao/Metodo'
+import { ReuniaoEditar, ReuniaoFicha, ReuniaoNova } from '../modulos/apoio-angariacao/Reunioes'
 import { Sugestoes } from '../modulos/apoio-angariacao/Sugestoes'
 import { ObjecaoEditar, ObjecaoFicha, ObjecaoNova, ObjecoesLista } from '../modulos/apoio-angariacao/Objecoes'
 import { Reuniao } from '../modulos/apoio-angariacao/Reuniao'
@@ -306,6 +307,9 @@ export const rotas: RouteObject[] = [
             ],
           },
           { path: 'contactar', element: <Contactar /> },
+          { path: 'reunioes/nova', element: <ReuniaoNova /> },
+          { path: 'reunioes/:id', element: <ReuniaoFicha /> },
+          { path: 'reunioes/:id/editar', element: <ReuniaoEditar /> },
           { path: 'guioes/novo', element: <GuiaoNovo /> },
           { path: 'guioes/:id', element: <GuiaoFicha /> },
           { path: 'guioes/:id/editar', element: <GuiaoEditar /> },

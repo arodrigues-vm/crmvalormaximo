@@ -397,6 +397,20 @@
   "valor_atual": "Valor atual",
   "visita": "Visita de origem"
  },
+ "reunioes_angariacao": {
+  "angariacao": "CMI",
+  "causa": "Causa",
+  "checklist": "Checklist da reunião",
+  "data": "Data e hora",
+  "imovel": "Imóvel",
+  "objecoes": "Objeções ouvidas",
+  "observacoes": "Observações",
+  "oportunidade": "Oportunidade",
+  "participantes": "Participantes",
+  "regime_pretendido": "Regime pretendido pelo proprietário",
+  "resultado": "Resultado",
+  "servicos": "Serviços apresentados"
+ },
  "tarefas": {
   "categoria": "Categoria",
   "cliente": "Cliente",

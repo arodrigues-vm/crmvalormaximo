@@ -292,3 +292,62 @@ export function preencher(texto: string, valores: Record<string, string>, nomes:
   }
   return t.replace(/\{([a-zA-Z0-9]+)\}/g, (_, k: string) => valores[k] || `[${nomes[k] ?? k}]`)
 }
+
+// Fase C: reunião de angariação -------------------------------------------------------------------------------------
+
+export interface ItemReuniao {
+  texto: string
+  detalhe: string
+  feito: boolean
+  nota?: string
+}
+
+export interface Reuniao {
+  id: number
+  referencia: string
+  oportunidade: number
+  oportunidade_referencia: string
+  entidade_nome: string | null
+  imovel: number | null
+  imovel_referencia: string | null
+  data: string
+  participantes: number[]
+  participantes_nomes: string[]
+  checklist: { fase: string; descricao: string; itens: ItemReuniao[] }[]
+  progresso: { feitos: number; total: number }
+  servicos: number[]
+  servicos_nomes: string[]
+  regime_pretendido: number | null
+  regime_nome: string | null
+  objecoes: number[]
+  objecoes_nomes: string[]
+  causa: string
+  resultado: number | null
+  resultado_nome: string | null
+  resultado_categoria: string | null
+  angariacao: number | null
+  angariacao_referencia: string | null
+  compromisso: number | null
+  observacoes: string
+  responsavel_nome: string
+  versao: number
+  acoes: { editar?: boolean }
+  campos_personalizados?: Record<string, unknown>
+}
+
+export interface OpcoesReuniao {
+  servicos: { id: number; nome: string }[]
+  regimes: { id: number; nome: string }[]
+  resultados: { id: number; nome: string; categoria: string }[]
+  objecoes: { id: number; objecao: string }[]
+  angariacoes: { id: number; nome: string }[]
+}
+
+const R = '/api/angariacao/reunioes/'
+export const reunioesApi = {
+  listar: (oportunidade: number) => pedido<{ count: number; results: Reuniao[] }>(`${R}?oportunidade=${oportunidade}`),
+  obter: (id: string | number) => pedido<Reuniao>(`${R}${id}/`),
+  criar: (d: Record<string, unknown>) => pedido<Reuniao>(R, { json: d }),
+  atualizar: (id: number, d: Record<string, unknown>) => pedido<Reuniao>(`${R}${id}/`, { method: 'PATCH', json: d }),
+  opcoes: (oportunidade: number) => pedido<OpcoesReuniao>(`${R}opcoes/?oportunidade=${oportunidade}`),
+}
