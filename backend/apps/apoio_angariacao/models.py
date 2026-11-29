@@ -164,6 +164,10 @@ class SugestaoGuiao(models.Model):
 
     estado = campo_lista("estados_oportunidade", verbose_name="estado da oportunidade")
     ultimo_resultado = campo_lista("resultados_contacto", verbose_name="último resultado")
+    com_comprador = models.BooleanField(
+        "com comprador compatível", default=False,
+        help_text="Só quando se contacta a partir da lista «Proprietários que recusaram» de uma Procura (Fase D).",
+    )  # fmt: skip
     guiao = models.ForeignKey(Guiao, on_delete=models.PROTECT, related_name="sugestoes")
     ordem = models.PositiveIntegerField(default=0)
     ativo = models.BooleanField(default=True)

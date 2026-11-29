@@ -137,7 +137,7 @@ def test_corrigir_e_ambito(api, u, op, criar_utilizador, equipa_sul):
 def test_sugestoes_configuraveis(api, u, criar_utilizador, equipa_norte):
     api.force_authenticate(u)
     url = reverse("sugestao-guiao-list")
-    assert len(api.get(url).json()) == 4
+    assert len(api.get(url).json()) == 5  # inclui a linha «com comprador» (Fase D)
     g = Guiao.objects.get(chave="placa")
     assert api.post(url, {"guiao": g.pk}, format="json").status_code == 403
     api.force_authenticate(criar_utilizador(Perfil.RESPONSAVEL, equipa_norte))

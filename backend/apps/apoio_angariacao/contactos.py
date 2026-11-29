@@ -77,18 +77,21 @@ def ultimo_registo(entidade, oportunidade=None):
     return qs.select_related("resultado").order_by("-interacao__momento", "-id").first()
 
 
-def sugeridos(oportunidade=None, ultimo=None) -> list[int]:
-    """Guiões sugeridos pela tabela configurável; nunca os «não recomendados»."""
+def sugeridos(oportunidade=None, ultimo=None, com_comprador=False) -> list[int]:
+    """Guiões sugeridos pela tabela configurável; nunca os «não recomendados». As linhas «com comprador» só contam
+    (e pesam mais) quando se contacta a partir da lista de proprietários de uma Procura (Fase D)."""
     estado = oportunidade.estado_id if oportunidade else None
     resultado = ultimo.resultado_id if ultimo else None
     qs = SugestaoGuiao.objects.filter(ativo=True, guiao__ativo=True, guiao__eliminado_em__isnull=True)
     qs = qs.exclude(guiao__origem__categoria=NAO_RECOMENDADO)
     qs = qs.filter(Q(estado__isnull=True) | Q(estado_id=estado)).filter(
         Q(ultimo_resultado__isnull=True) | Q(ultimo_resultado_id=resultado))  # fmt: skip
+    if not com_comprador:
+        qs = qs.filter(com_comprador=False)
 
     # O último resultado pesa mais do que o estado (ex.: depois de uma recusa, o «segundo telefonema»).
     def peso(s):
-        return (-2 * (s.ultimo_resultado_id is not None) - (s.estado_id is not None), s.ordem)
+        return (-4 * s.com_comprador - 2 * (s.ultimo_resultado_id is not None) - (s.estado_id is not None), s.ordem)
 
     pontuados = sorted(qs, key=peso)
     vistos, saida = set(), []
@@ -199,7 +202,8 @@ def registar_contacto(u, d, request=None):
 
 
 SUGESTOES_INICIAIS = [
-    # (estado da oportunidade, último resultado, chave do guião)
+    # (estado da oportunidade, último resultado, chave do guião[, com comprador])
+    (None, None, "segunda", True),
     ("Contacto", None, "frio"),
     (None, "recusou", "segunda"),
     (None, "ligar_mais_tarde", "segunda"),
@@ -211,7 +215,7 @@ def semear_sugestoes():
     """Valores iniciais da tabela de sugestões (só se estiver vazia; depois muda-se no ecrã)."""
     if SugestaoGuiao.objects.exists():
         return
-    for i, (estado, resultado, chave) in enumerate(SUGESTOES_INICIAIS):
+    for i, (estado, resultado, chave, *comprador) in enumerate(SUGESTOES_INICIAIS):
         g = Guiao.objects.filter(chave=chave).first()
         if g is None:
             continue
@@ -219,5 +223,5 @@ def semear_sugestoes():
             estado=ValorLista.objects.filter(lista__chave="estados_oportunidade", nome=estado).first()
             if estado else None,
             ultimo_resultado=_valor_categoria("resultados_contacto", resultado) if resultado else None,
-            guiao=g, ordem=i,
+            guiao=g, ordem=i, com_comprador=bool(comprador and comprador[0]),
         )  # fmt: skip

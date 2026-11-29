@@ -165,7 +165,43 @@ VALIDADORES_PARAMETROS = {
     "email_rodape_campanhas": lambda v: _texto(v, 1000),
     "notificacoes_max_dia": lambda v: _inteiro(v, 0, 1000),
     "angariacao_dias_recontacto": lambda v: _inteiro(v, 1, 365),
+    "preco_alvo_dias_minimos": lambda v: _inteiro(v, 0, 3650),
+    "preco_alvo_visitas_muitas": lambda v: _inteiro(v, 1, 1000),
+    "preco_alvo_pct_muitas": lambda v: _faixa_pct(v),
+    "preco_alvo_pct_poucas": lambda v: _faixa_pct(v),
+    "preco_alvo_pct_nenhuma": lambda v: _faixa_pct(v),
+    "preco_valorizacao_anual": lambda v: _pct_ou_vazio(v),
+    "preco_valorizacao_fonte": lambda v: _texto(v, 200),
 }
+
+
+def faixa_pct(v) -> tuple:
+    """«5» → (5, 5); «5 a 8» / «5-8» → (5, 8). Decimal, entre 0 e 100."""
+    import re
+    from decimal import Decimal, InvalidOperation
+
+    partes = [x for x in re.split(r"\s*(?:a|-|–|até)\s*", str(v).strip().replace("%", "")) if x]
+    try:
+        n = [Decimal(x.replace(",", ".")) for x in partes]
+    except InvalidOperation as e:
+        raise serializers.ValidationError("Escreva uma percentagem ou um intervalo, por exemplo 5 ou 5 a 8.") from e
+    if not 1 <= len(n) <= 2 or any(x < 0 or x > 100 for x in n):
+        raise serializers.ValidationError("Escreva uma percentagem ou um intervalo, por exemplo 5 ou 5 a 8.")
+    return min(n), max(n)
+
+
+def _faixa_pct(v):
+    a, b = faixa_pct(v)
+    return f"{a.normalize():f}" if a == b else f"{a.normalize():f} a {b.normalize():f}"
+
+
+def _pct_ou_vazio(v):
+    if v is None or str(v).strip() == "":
+        return ""
+    a, b = faixa_pct(v)
+    if a != b:
+        raise serializers.ValidationError("Indique uma só percentagem (ex.: 2,5).")
+    return f"{a.normalize():f}"
 
 
 def _inteiro_ou_vazio(v, minimo, maximo):

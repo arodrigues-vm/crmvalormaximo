@@ -32,7 +32,9 @@ export function Contactar() {
   const [p] = useSearchParams()
   const navegar = useNavigate()
   const qc = useQueryClient()
-  const alvo = p.get('oportunidade') ? { oportunidade: p.get('oportunidade')! } : { entidade: p.get('entidade') ?? '' }
+  const alvo: { oportunidade?: string; entidade?: string; procura?: string } = p.get('oportunidade')
+    ? { oportunidade: p.get('oportunidade')!, ...(p.get('procura') ? { procura: p.get('procura')! } : {}) }
+    : { entidade: p.get('entidade') ?? '' }
   const voltar = alvo.oportunidade ? `/oportunidades/${alvo.oportunidade}` : `/entidades/${alvo.entidade}`
   const ctx = useQuery({ queryKey: ['angariacao', 'contactar', alvo], queryFn: () => contactarApi.contexto(alvo) })
   const opcoes = useQuery({ queryKey: ['angariacao', 'opcoes'], queryFn: opcoesAngariacao, staleTime: 60_000 })
@@ -126,6 +128,13 @@ export function Contactar() {
           </h2>
         </div>
       </div>
+      {c.procura && (
+        <p className="aviso">
+          Contacto para o comprador da procura <Link to={`/procuras/${c.procura.id}`}>{c.procura.referencia}</Link>: o
+          guião usa a tipologia, a zona e o orçamento do comprador, sem o identificar. Use-o só com um comprador e uma
+          visita reais.
+        </p>
+      )}
       {c.entidade.oposicao_marketing && (
         <p className="aviso-perigo">
           Esta entidade opôs-se a contactos de marketing. Contacte só sobre assuntos que ela pediu.

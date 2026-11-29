@@ -47,7 +47,7 @@ export function Parametros() {
                 )
               }
             />
-          ) : typeof p.valor === 'number' ? (
+          ) : typeof p.valor === 'number' || typeof p.valor === 'string' ? (
             <ParametroNumero
               key={p.chave}
               p={p}
@@ -162,7 +162,7 @@ function ParametroSimNao({ p, aoGravar }: { p: Parametro; aoGravar: (p: Parametr
   )
 }
 
-/** Parâmetro numérico (ex.: antecedência dos avisos da Agenda, repartição da comissão). */
+/** Parâmetro numérico ou de texto (ex.: antecedência dos avisos da Agenda, faixas do alvo de preço). */
 function ParametroNumero({ p, aoGravar }: { p: Parametro; aoGravar: (p: Parametro) => void }) {
   const [texto, setTexto] = useState(String(p.valor))
   const [erro, setErro] = useState<string | null>(null)
@@ -190,7 +190,7 @@ function ParametroNumero({ p, aoGravar }: { p: Parametro; aoGravar: (p: Parametr
       <div className="valor-novo">
         <input
           id={`p-${p.chave}`}
-          inputMode="decimal"
+          inputMode={typeof p.valor === 'number' ? 'decimal' : undefined}
           value={texto}
           onChange={(e) => {
             setTexto(e.target.value)

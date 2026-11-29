@@ -27,6 +27,7 @@ import {
 import { ECRA_ANGARIACAO } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { PlanoBloco } from '../marketing/PlanoBloco'
+import { FerramentasPrecoBloco } from '../apoio-angariacao/Preco'
 
 function remuneracao(a: Angariacao): string | null {
   const v = a.valor_remuneracao
@@ -365,6 +366,8 @@ export function AngariacaoConsulta() {
       )}
 
       <PlanoBloco angariacao={Number(id)} renovacoes={a.renovacoes.length} />
+
+      <FerramentasPrecoBloco cmi={Number(id)} />
 
       <TarefasOrigem modulo="angariacoes" id={Number(id)} />
 

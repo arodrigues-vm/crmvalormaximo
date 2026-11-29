@@ -37,13 +37,15 @@ export function Sugestoes() {
       <p className="ajuda">
         No «Contactar», o CRM sugere o guião conforme o estado da oportunidade e o resultado do último contacto. O
         último resultado conta mais do que o estado. Vazio = qualquer. O consultor pode escolher sempre outro guião. Os
-        guiões «não recomendados» nunca são sugeridos.
+        guiões «não recomendados» nunca são sugeridos. As linhas «Com comprador» só contam quando se contacta a partir
+        da lista «Proprietários que recusaram» de uma Procura, e aí contam primeiro.
       </p>
       <table className="tabela tabela-compacta">
         <thead>
           <tr>
             <th>Estado da oportunidade</th>
             <th>Último resultado</th>
+            <th>Com comprador</th>
             <th>Guião sugerido</th>
             <th>Ativa</th>
           </tr>
@@ -53,6 +55,7 @@ export function Sugestoes() {
             <tr key={s.id}>
               <td>{s.estado_nome ?? 'Qualquer'}</td>
               <td>{s.ultimo_resultado_nome ?? 'Qualquer'}</td>
+              <td>{s.com_comprador ? 'Sim' : '—'}</td>
               <td>
                 {editor ? (
                   <select
@@ -100,6 +103,15 @@ export function Sugestoes() {
               value={sel(nova.ultimo_resultado ?? null)}
               onChange={(e) => setNova({ ...nova, ultimo_resultado: num(e.target.value) })}
               opcoes={(listas.data?.resultados ?? []).map((x) => ({ valor: x.id, nome: x.nome }))}
+            />
+            <CampoSelecao
+              rotulo="Com comprador compatível"
+              value={nova.com_comprador ? 'sim' : 'nao'}
+              onChange={(e) => setNova({ ...nova, com_comprador: e.target.value === 'sim' })}
+              opcoes={[
+                { valor: 'nao', nome: 'Não (contacto normal)' },
+                { valor: 'sim', nome: 'Sim (a partir de uma Procura)' },
+              ]}
             />
             <CampoSelecao
               rotulo="Guião"

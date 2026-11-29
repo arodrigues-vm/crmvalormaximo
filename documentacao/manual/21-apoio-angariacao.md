@@ -3,10 +3,10 @@
 O **Apoio à Angariação** traz para o CRM o método das formações de angariação e de objeções: **guiões** de
 contacto, **respostas a objeções**, a **checklist da reunião**, **treino** e os princípios do **método**.
 
-Já disponível: a **biblioteca**, o **treino** (fase A), o botão **Contactar** (fase B, ver 21.8) e a **reunião de
-angariação** gravada na oportunidade (fase C, ver 21.10). Nas fases seguintes chegam:
-- os proprietários que recusaram mas têm imóvel compatível com uma Procura;
-- as **estatísticas** do funil.
+Já disponível: a **biblioteca**, o **treino** (fase A), o botão **Contactar** (fase B, ver 21.8), a **reunião de
+angariação** gravada na oportunidade (fase C, ver 21.10), os **proprietários que recusaram** com imóvel compatível com
+uma Procura e as **ferramentas de preço** (fase D, ver 21.11 e 21.12). Na fase seguinte chegam as **estatísticas** do
+funil.
 
 ## 21.1 Onde está
 
@@ -172,6 +172,9 @@ No separador **Sugestões** está a tabela que decide que guião o CRM sugere no
 Quem pode editar os textos muda o guião de cada linha, desliga linhas e acrescenta novas. Os guiões «não
 recomendados» nunca são sugeridos.
 
+As linhas com **Com comprador = Sim** só contam quando se contacta a partir da lista «Proprietários que recusaram» de
+uma Procura (21.11), e aí são as primeiras. De início, a linha «com comprador» sugere o «Segundo telefonema».
+
 ![Sugestões de guião](imagens/93-angariacao-sugestoes.png)
 
 Os resultados possíveis (Reunião marcada, Recusou, Ligar mais tarde…) e os 30 dias até voltar a contactar mudam-se em
@@ -227,3 +230,63 @@ reunião, carregue em **Editar** e escolha esse CMI no campo **CMI**. Enquanto n
     Resultados da reunião de angariação). Para deixar de oferecer um serviço, desligue-o: as reuniões antigas continuam a mostrá-lo;
   - a ordem e os separadores dos campos em **Configurações → Disposição dos ecrãs → Apoio à Angariação: reuniões**;
   - os campos acrescentados, no mesmo sítio dos outros módulos.
+
+## 21.11 Proprietários que recusaram (angariação reativa)
+
+Quando tem um comprador e não tem o imóvel, o CRM mostra os proprietários que recusaram antes e têm um imóvel que
+serve a esse comprador.
+
+1. Abra a Procura do comprador (**Procuras e Qualificação** → a procura).
+2. Abra o bloco **Proprietários que recusaram** e carregue em **Procurar proprietários que recusaram**.
+3. Aparecem as oportunidades:
+   - **perdidas**, ou em que o proprietário **recusou** no último contacto ou na última reunião;
+   - com o preço pedido pelo proprietário dentro do orçamento do comprador (mais a tolerância);
+   - com o tipo, a tipologia e a zona compatíveis.
+4. Cada linha mostra o que coincide (✓), o que não se sabe (?) e porquê. O que vem dos dados provisórios da
+   oportunidade (quando ainda não há imóvel registado) aparece **por confirmar**.
+5. Carregue em **Contactar** na linha escolhida.
+
+![Proprietários que recusaram](imagens/97-proprietarios-recusaram.png)
+
+No «Contactar», o CRM sugere o guião **Segundo telefonema** já preenchido com a **história do comprador**: a
+tipologia, a zona e o orçamento que ele procura. **O nome do comprador nunca aparece.**
+
+![Contactar com a história do comprador](imagens/98-contactar-comprador.png)
+
+**Importante:** use este guião só com um comprador real e uma visita que vai mesmo acontecer. Antes de ligar ao
+proprietário, pode confirmar com o comprador (guião «Confirmar com o comprador antes de ligar ao proprietário»).
+
+**Notas**
+- Cada consultor só vê as oportunidades e as procuras a que tem acesso.
+- O botão **Contactar** só aparece se puder alterar essa oportunidade. Se não puder, fale com o responsável indicado.
+
+## 21.12 Ferramentas de preço
+
+Na ficha do **CMI** (**Angariações** → o CMI), abra o bloco **Ferramentas de preço**. São **só indicações**: o CRM
+nunca muda o preço sozinho.
+
+**Alvo de ajuste de preço.** O CRM conta as visitas **realizadas** e as propostas do imóvel desde o início do CMI e
+diz:
+- **há propostas:** analise-as antes de pensar em baixar o preço;
+- **sem visitas:** as formações sugerem um ajuste de cerca de **10 a 12 %**;
+- **poucas visitas, nenhuma proposta:** cerca de **5 a 8 %**;
+- **muitas visitas, nenhuma proposta:** cerca de **5 %**;
+- **ainda é cedo:** nos primeiros dias do CMI não sugere nada.
+
+Mostra também o preço atual e o intervalo de preço correspondente.
+
+**Tempo até ao valor pedido.** Diz quanto tempo o mercado levaria a chegar ao preço pedido, se os preços subirem a uma
+certa taxa por ano.
+1. Confirme o **Valor de mercado** (vem do valor ACM do CMI) e o **Preço pedido** (vem do preço do imóvel).
+2. Escreva a **Valorização anual (%)**, de uma fonte fiável (por exemplo, o INE).
+3. Carregue em **Calcular**.
+
+O resultado aparece em meses e em anos. Pode mudar os números para experimentar: nada fica gravado.
+
+![Ferramentas de preço](imagens/99-ferramentas-preco.png)
+
+**O Administrador muda** em **Configurações → Parâmetros**:
+- os dias do CMI antes de sugerir um ajuste (início: 30);
+- quantas visitas contam como «muitas» (início: 10);
+- as percentagens de cada caso (pode escrever um número, como 5, ou um intervalo, como 5 a 8);
+- a valorização anual por omissão e a sua fonte (início: vazio, para nunca usar um número sem fonte).

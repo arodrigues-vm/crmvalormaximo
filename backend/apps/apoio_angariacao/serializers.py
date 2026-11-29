@@ -234,8 +234,8 @@ class SugestaoGuiaoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SugestaoGuiao
-        fields = ["id", "estado", "estado_nome", "ultimo_resultado", "ultimo_resultado_nome", "guiao", "guiao_titulo",
-                  "ordem", "ativo"]  # fmt: skip
+        fields = ["id", "estado", "estado_nome", "ultimo_resultado", "ultimo_resultado_nome", "com_comprador", "guiao",
+                  "guiao_titulo", "ordem", "ativo"]  # fmt: skip
 
     def validate_guiao(self, g):
         if g.origem_id and g.origem.categoria == "nao_recomendado":

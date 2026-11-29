@@ -17,5 +17,7 @@ router.register("angariacao/reunioes", ReuniaoViewSet, basename="reuniao-angaria
 urlpatterns = [
     path("angariacao/opcoes/", views.opcoes, name="angariacao-opcoes"),
     path("angariacao/contactar/", views.contactar, name="angariacao-contactar"),
+    path("angariacao/reativa/", views.reativa, name="angariacao-reativa"),
+    path("angariacao/preco/<int:pk>/", views.preco, name="angariacao-preco"),
     *router.urls,
 ]

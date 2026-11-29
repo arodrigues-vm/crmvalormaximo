@@ -230,6 +230,7 @@ def opcoes(request):
 
 from .contactos import registar_contacto, sugeridos, ultimo_registo, valores  # noqa: E402
 from .models import RegistoContacto, SugestaoGuiao  # noqa: E402
+from .reativa import historia_comprador, procura_visivel, proprietarios_para_procura  # noqa: E402
 from .serializers import RegistarContactoSerializer, RegistoContactoSerializer, SugestaoGuiaoSerializer  # noqa: E402
 
 
@@ -264,15 +265,23 @@ def contactar(request):
     if e is None:
         return Response({"detail": "Registo inexistente ou sem acesso."}, status=status.HTTP_404_NOT_FOUND)
     ultimo = ultimo_registo(e, op)
+    v = valores(request.user, e, op)
+    if ultimo and ultimo.proximo_contacto:
+        v["dia"] = f"{ultimo.proximo_contacto:%d/%m}"
+    procura = procura_visivel(request.user, request.query_params.get("procura")) if request.query_params.get(
+        "procura") else None  # fmt: skip
+    if procura:
+        v.update(historia_comprador(procura))  # história do comprador, sem o identificar (Fase D)
     return Response({
         "entidade": {"id": e.pk, "nome": e.nome_completo, "email": e.email, "oposicao_marketing": e.oposicao_marketing,
                      "telefones": [{"id": t.pk, "numero_e164": t.numero_e164, "tipo": t.get_tipo_display()}
                                    for t in e.telefones.order_by("-principal", "ordem")]},
         "oportunidade": {"id": op.pk, "referencia": op.referencia, "estado": op.estado_id,
                          "estado_nome": op.estado.nome if op.estado_id else None} if op else None,
-        "valores": valores(request.user, e, op),
+        "valores": v,
+        "procura": {"id": procura.pk, "referencia": procura.referencia} if procura else None,
         "ultimo": RegistoContactoSerializer(ultimo).data if ultimo else None,
-        "sugeridos": sugeridos(op, ultimo),
+        "sugeridos": sugeridos(op, ultimo, com_comprador=bool(procura)),
         "dias_recontacto": int(parametro("angariacao_dias_recontacto")),
         "resultados": opcoes_lista("resultados_contacto"),
         "canais": opcoes_lista("tipos_interacao"),
@@ -365,3 +374,55 @@ class SugestaoGuiaoViewSet(viewsets.ModelViewSet):
         x = s.save()
         registar("angariacao.sugestao_alterada", modulo=MODULO, objeto=x, request=self.request,
                  dados={"antes": antes, "depois": SugestaoGuiaoSerializer(x).data})  # fmt: skip
+
+
+# Fase D: angariação reativa e ferramentas de preço -------------------------------------------------------------------
+
+
+@extend_schema(summary="Proprietários que recusaram com imóvel compatível com a procura")
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def reativa(request):
+    if not pode(request.user, MODULO, Operacao.CONSULTAR):
+        raise PermissionDenied()
+    p = procura_visivel(request.user, request.query_params.get("procura"))
+    if p is None:
+        return Response({"detail": "Procura inexistente ou sem acesso."}, status=status.HTTP_404_NOT_FOUND)
+    return Response({
+        "procura": {"id": p.pk, "referencia": p.referencia, "historia": historia_comprador(p)},
+        "resultados": proprietarios_para_procura(p, request.user),
+    })  # fmt: skip
+
+
+@extend_schema(summary="Ferramentas de preço do CMI (só indicações)")
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def preco(request, pk):
+    from apps.angariacoes.models import Angariacao
+    from apps.configuracao.models import parametro
+    from apps.contas.permissoes import pode_no_registo
+
+    from .preco import alvo_ajuste, taxa_de, tempo_ate_pedido
+
+    if not pode(request.user, MODULO, Operacao.CONSULTAR):
+        raise PermissionDenied()
+    cmi = Angariacao.objects.ativos().select_related("imovel").filter(pk=pk).first()
+    if cmi is None or not pode_no_registo(request.user, "angariacoes", Operacao.CONSULTAR, cmi,
+                                          campo_partilhas="partilhada_com"):  # fmt: skip
+        return Response({"detail": "CMI inexistente ou sem acesso."}, status=status.HTTP_404_NOT_FOUND)
+    q = request.query_params
+    taxa_param = taxa_de(parametro("preco_valorizacao_anual"))
+    taxa = taxa_de(q.get("taxa")) if q.get("taxa") not in (None, "") else taxa_param
+    mercado = taxa_de(q.get("mercado")) if q.get("mercado") not in (None, "") else cmi.valor_acm
+    pedido = taxa_de(q.get("pedido")) if q.get("pedido") not in (None, "") else cmi.imovel.preco
+    return Response({
+        "alvo": alvo_ajuste(cmi),
+        "tempo": {
+            **tempo_ate_pedido(mercado, pedido, taxa),
+            "mercado": None if mercado is None else str(mercado),
+            "pedido": None if pedido is None else str(pedido),
+            "taxa": None if taxa is None else str(taxa),
+            "taxa_parametro": None if taxa_param is None else str(taxa_param),
+            "fonte": parametro("preco_valorizacao_fonte") or "",
+        },
+    })  # fmt: skip

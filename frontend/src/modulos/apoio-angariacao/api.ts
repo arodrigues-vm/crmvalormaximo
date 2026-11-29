@@ -246,6 +246,7 @@ export interface ContextoContactar {
   }
   oportunidade: { id: number; referencia: string; estado: number | null; estado_nome: string | null } | null
   valores: Record<string, string>
+  procura: { id: number; referencia: string } | null
   ultimo: RegistoContacto | null
   sugeridos: number[]
   dias_recontacto: number
@@ -259,6 +260,7 @@ export interface SugestaoGuiao {
   estado_nome: string | null
   ultimo_resultado: number | null
   ultimo_resultado_nome: string | null
+  com_comprador: boolean
   guiao: number
   guiao_titulo: string
   ordem: number
@@ -266,7 +268,7 @@ export interface SugestaoGuiao {
 }
 
 export const contactarApi = {
-  contexto: (alvo: { oportunidade?: string; entidade?: string }) =>
+  contexto: (alvo: { oportunidade?: string; entidade?: string; procura?: string }) =>
     pedido<ContextoContactar>(`/api/angariacao/contactar/?${new URLSearchParams(alvo as Record<string, string>)}`),
   registar: (d: Record<string, unknown>) => pedido<RegistoContacto>('/api/angariacao/contactos/', { json: d }),
   listar: (params: Record<string, string>) =>
@@ -351,3 +353,59 @@ export const reunioesApi = {
   atualizar: (id: number, d: Record<string, unknown>) => pedido<Reuniao>(`${R}${id}/`, { method: 'PATCH', json: d }),
   opcoes: (oportunidade: number) => pedido<OpcoesReuniao>(`${R}opcoes/?oportunidade=${oportunidade}`),
 }
+
+// Fase D: angariação reativa e ferramentas de preço ----------------------------------------------------------------
+
+export interface CriterioReativa {
+  criterio: string
+  estado: 'cumpre' | 'nao_cumpre' | 'desconhecido'
+  obrigatorio: boolean
+  detalhe: string
+}
+
+export interface Reativa {
+  procura: { id: number; referencia: string; historia: Record<string, string> }
+  resultados: {
+    oportunidade: {
+      id: number
+      referencia: string
+      entidade: string | null
+      estado: string | null
+      responsavel: string
+    }
+    imovel: { id: number; referencia: string } | null
+    descricao: string
+    preco: string | null
+    motivo: string
+    pode_contactar: boolean
+    criterios: CriterioReativa[]
+    obrigatorios_por_confirmar: number
+  }[]
+}
+
+export interface FerramentasPreco {
+  alvo: {
+    faixa: 'sem_inicio' | 'com_propostas' | 'cedo' | 'nenhuma' | 'poucas' | 'muitas'
+    texto: string
+    visitas?: number
+    propostas?: number
+    dias?: number
+    pct_min?: string | null
+    pct_max?: string | null
+    preco?: string | null
+    preco_alvo?: string[] | null
+  }
+  tempo: {
+    meses: string | null
+    texto: string
+    mercado: string | null
+    pedido: string | null
+    taxa: string | null
+    taxa_parametro: string | null
+    fonte: string
+  }
+}
+
+export const reativaApi = (procura: string | number) => pedido<Reativa>(`/api/angariacao/reativa/?procura=${procura}`)
+export const precoApi = (cmi: number, q: Record<string, string> = {}) =>
+  pedido<FerramentasPreco>(`/api/angariacao/preco/${cmi}/?${new URLSearchParams(q)}`)

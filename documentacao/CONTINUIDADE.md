@@ -60,7 +60,7 @@ Estes estados não são equivalentes.
 ## Propostas em análise
 | Proposta | Estado | Notas |
 |----------|--------|-------|
-| Módulo «Apoio à Angariação» | **Fases A, B e C implementadas e testadas** (D-60); fases D e E por fazer, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
+| Módulo «Apoio à Angariação» | **Fases A a D implementadas e testadas** (D-60); fase E por fazer, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
 
 ### Apoio à Angariação — Fase A (D-60)
 App `apoio_angariacao`: guiões (GUI-), objeções (OBJ-), fases da checklist (CHK-), perguntas (TRP-) e simulações
@@ -97,4 +97,21 @@ nova_reuniao/recusou), CMI ligado (tem de ser do imóvel; o CMI continua a criar
 (criar exige EDITAR na oportunidade); não se apaga; histórico e auditoria. `opcoes` só revela CMIs a quem consulta a
 oportunidade. Ecrã: bloco «Reuniões de angariação» na oportunidade, ficha com checklist clicável (grava a cada marca,
 com `versao`), formulário com disposição configurável (`ECRA_REUNIAO`). Manual 21.10.
-**A seguir:** Fase D — proprietários que recusaram com imóvel compatível com uma Procura; ferramentas de preço.
+
+### Apoio à Angariação — Fase D (D-60)
+**Angariação reativa** (`apps/apoio_angariacao/reativa.py`, `GET /api/angariacao/reativa/?procura=`): oportunidades
+visíveis, não angariadas, «perdida» ou com último contacto/última reunião de categoria `recusou`; com imóvel → motor
+`procuras/correspondencias.avaliar` (preço pretendido se o imóvel não tiver preço); sem imóvel → campos provisórios
+(tipo, tipologia, localidade em texto livre, preço pretendido) como «por confirmar»; exclui só o que comprovadamente não
+cumpre um obrigatório. Bloco «Proprietários que recusaram» na Procura (pesquisa só a pedido) → «Contactar» com
+`&procura=`: os campos {tipologia}, {zona}, {preco} passam a ser os do comprador (nunca o nome) e {dia} vem do próximo
+contacto combinado. `SugestaoGuiao.com_comprador` (linhas que só contam vindo de uma Procura e pesam mais; semeada
+«Segundo telefonema»; migração 0004 acrescenta-a a instalações existentes). **Ferramentas de preço**
+(`preco.py`, `GET /api/angariacao/preco/<cmi>/?mercado=&pedido=&taxa=`): alvo de ajuste por visitas realizadas e
+propostas desde o início do CMI (com propostas não sugere; antes dos dias mínimos «cedo»); tempo até ao valor pedido
+= ln(pedido/mercado)/ln(1+taxa)×12 em `Decimal` (pedido ≤ mercado → 0; sem taxa → não calcula). Parâmetros novos:
+`preco_alvo_dias_minimos` (30), `preco_alvo_visitas_muitas` (10), `preco_alvo_pct_muitas` (5),
+`preco_alvo_pct_poucas` (5 a 8), `preco_alvo_pct_nenhuma` (10 a 12), `preco_valorizacao_anual` (vazio),
+`preco_valorizacao_fonte` (vazio). **Os valores 30 dias e 10 visitas são propostas por confirmar pelo proprietário**
+(as gravações não os fixam). O ecrã de Parâmetros passou a mostrar também os parâmetros de texto. Manual 21.11–21.12.
+**A seguir:** Fase E — estatísticas (secção 6 da especificação).

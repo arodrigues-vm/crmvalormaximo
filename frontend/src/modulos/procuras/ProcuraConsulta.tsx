@@ -23,6 +23,7 @@ import {
   type Importancia,
 } from './api'
 import { CorrespondenciasProcura } from './Correspondencias'
+import { ProprietariosQueRecusaram } from '../apoio-angariacao/Reativa'
 import { ECRA_PROCURA } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 
@@ -178,6 +179,8 @@ export function ProcuraConsulta() {
           <CorrespondenciasProcura resultados={corresp.data?.resultados ?? []} />
         )}
       </Bloco>
+
+      <ProprietariosQueRecusaram procura={Number(id)} />
 
       <Bloco titulo="Contactos registados" abertoInicial={false}>
         <Interacoes

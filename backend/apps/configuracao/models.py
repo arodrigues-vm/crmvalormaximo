@@ -261,6 +261,50 @@ PARAMETROS = {
         "pode mudar.",
         30,
     ),
+    "preco_alvo_dias_minimos": (
+        "Ferramentas de preço: dias de CMI antes de sugerir um ajuste",
+        "apoio-angariacao",
+        "Antes destes dias desde o início do CMI, o «alvo de ajuste de preço» diz só que ainda é cedo. 0 = sempre.",
+        30,
+    ),
+    "preco_alvo_visitas_muitas": (
+        "Ferramentas de preço: visitas realizadas que contam como «muitas»",
+        "apoio-angariacao",
+        "A partir deste número de visitas realizadas sem propostas, usa-se a faixa «muitas visitas». De 1 até este "
+        "número menos 1 é «poucas visitas».",
+        10,
+    ),
+    "preco_alvo_pct_muitas": (
+        "Ferramentas de preço: ajuste sugerido com muitas visitas e nenhuma proposta (%)",
+        "apoio-angariacao",
+        "Percentagem ou intervalo (ex.: 5 ou 5 a 8). As gravações usam cerca de 5 %. É só uma indicação.",
+        "5",
+    ),
+    "preco_alvo_pct_poucas": (
+        "Ferramentas de preço: ajuste sugerido com poucas visitas e nenhuma proposta (%)",
+        "apoio-angariacao",
+        "Percentagem ou intervalo. As gravações usam 5 a 8 %. É só uma indicação.",
+        "5 a 8",
+    ),
+    "preco_alvo_pct_nenhuma": (
+        "Ferramentas de preço: ajuste sugerido sem visitas (%)",
+        "apoio-angariacao",
+        "Percentagem ou intervalo. As gravações usam 10 a 12 %. É só uma indicação.",
+        "10 a 12",
+    ),
+    "preco_valorizacao_anual": (
+        "Ferramentas de preço: valorização anual do mercado (%)",
+        "apoio-angariacao",
+        "Usada no «tempo até ao valor pedido». Vazio = sem valor: o consultor escreve a taxa em cada cálculo. "
+        "Indique a fonte no parâmetro seguinte.",
+        "",
+    ),
+    "preco_valorizacao_fonte": (
+        "Ferramentas de preço: fonte da valorização anual",
+        "apoio-angariacao",
+        "De onde vem a taxa (ex.: INE, índice de preços da habitação, 3.º trimestre). Aparece junto ao cálculo.",
+        "",
+    ),
     "mfa_obrigatoria": (
         "Exigir início de sessão em dois passos aos Administradores",
         "contas",
