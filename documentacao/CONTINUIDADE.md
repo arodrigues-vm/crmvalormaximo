@@ -60,7 +60,7 @@ Estes estados não são equivalentes.
 ## Propostas em análise
 | Proposta | Estado | Notas |
 |----------|--------|-------|
-| Módulo «Apoio à Angariação» | **Fases A a D implementadas e testadas** (D-60); fase E por fazer, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
+| Módulo «Apoio à Angariação» | **Fases A a E implementadas e testadas** (D-60); módulo concluído, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
 
 ### Apoio à Angariação — Fase A (D-60)
 App `apoio_angariacao`: guiões (GUI-), objeções (OBJ-), fases da checklist (CHK-), perguntas (TRP-) e simulações
@@ -114,4 +114,17 @@ propostas desde o início do CMI (com propostas não sugere; antes dos dias mín
 `preco_alvo_pct_poucas` (5 a 8), `preco_alvo_pct_nenhuma` (10 a 12), `preco_valorizacao_anual` (vazio),
 `preco_valorizacao_fonte` (vazio). **Os valores 30 dias e 10 visitas são propostas por confirmar pelo proprietário**
 (as gravações não os fixam). O ecrã de Parâmetros passou a mostrar também os parâmetros de texto. Manual 21.11–21.12.
-**A seguir:** Fase E — estatísticas (secção 6 da especificação).
+
+### Apoio à Angariação — Fase E (D-60)
+`apps/apoio_angariacao/estatisticas.py`, `GET /api/angariacao/estatisticas/?inicio=&fim=&equipa=&responsavel=&origem=&zona=`
+(filtros validados contra o que a pessoa pode escolher; âmbito das Oportunidades e dos CMI, D-18). Funil: contactos
+(pela data da Interação, não anulados), reuniões marcadas (resultado `reuniao_marcada`), reuniões realizadas (data no
+período e resultado registado), acordos exclusivo/não exclusivo; rácios em `Decimal` com aviso abaixo dos mínimos;
+dias até à venda (D-60 j: início do CMI → última ronda da proposta aceite, no período); carteira de exclusivos
+residenciais em vigor face à meta (situação de hoje). Por consultor (responsável da oportunidade/CMI). Objeções mais
+ouvidas (contactos + reuniões) com % de acordo nas reuniões com essa objeção. Guiões por versão (D-60 k). Parâmetros:
+`angariacao_racio_min_reuniao` (20), `angariacao_racio_min_acordo` (30), `angariacao_meta_exclusivos` (10). Lista
+`tipos_imovel` ganhou categorias `residencial`/`outro` (migração 0005: Apartamento e Moradia residenciais; os outros
+«outro»). Ecrã: separador Estatísticas no Apoio à Angariação e ligação na página Estatísticas. Manual 21.13.
+**A seguir:** Fase 5 (F5-01, importação), quando o proprietário pedir. Fase F do módulo (lembretes com Tarefas/Agenda)
+fica por decidir.

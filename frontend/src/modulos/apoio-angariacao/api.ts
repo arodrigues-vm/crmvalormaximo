@@ -409,3 +409,53 @@ export interface FerramentasPreco {
 export const reativaApi = (procura: string | number) => pedido<Reativa>(`/api/angariacao/reativa/?procura=${procura}`)
 export const precoApi = (cmi: number, q: Record<string, string> = {}) =>
   pedido<FerramentasPreco>(`/api/angariacao/preco/${cmi}/?${new URLSearchParams(q)}`)
+
+// Fase E: estatísticas -------------------------------------------------------------------------------------------
+
+export interface LinhaFunil {
+  contactos: number
+  reunioes_marcadas: number
+  reunioes_realizadas: number
+  acordos_exclusivo: number
+  acordos_nao_exclusivo: number
+  acordos: number
+  racio_reuniao: string | null
+  racio_acordo: string | null
+  aviso_reuniao: boolean
+  aviso_acordo: boolean
+  dias_ate_venda: string | null
+  vendas_com_dias: number
+  carteira_exclusivos: number
+}
+
+export interface EstatisticasAngariacao {
+  periodo: { inicio: string; fim: string }
+  minimos: { racio_reuniao: number; racio_acordo: number; meta_exclusivos: number }
+  total: LinhaFunil
+  consultores: ({ id: number; nome: string } & LinhaFunil)[]
+  objecoes: {
+    id: number
+    objecao: string
+    ouvida: number
+    reunioes: number
+    acordos: number
+    pct_acordo: string | null
+  }[]
+  guioes: {
+    id: number
+    titulo: string
+    usos: number
+    reunioes_marcadas: number
+    taxa: string | null
+    versoes: { versao: number | null; usos: number; reunioes_marcadas: number; taxa: string | null }[]
+  }[]
+  filtros: {
+    equipas: { id: number; nome: string }[]
+    pessoas: { id: number; nome: string }[]
+    origens: { id: number; nome: string }[]
+    zonas: { id: number; nome: string }[]
+  }
+}
+
+export const estatisticasApi = (q: Record<string, string>) =>
+  pedido<EstatisticasAngariacao>(`/api/angariacao/estatisticas/?${new URLSearchParams(q)}`)

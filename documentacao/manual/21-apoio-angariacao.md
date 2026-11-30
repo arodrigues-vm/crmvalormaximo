@@ -5,8 +5,8 @@ contacto, **respostas a objeções**, a **checklist da reunião**, **treino** e 
 
 Já disponível: a **biblioteca**, o **treino** (fase A), o botão **Contactar** (fase B, ver 21.8), a **reunião de
 angariação** gravada na oportunidade (fase C, ver 21.10), os **proprietários que recusaram** com imóvel compatível com
-uma Procura e as **ferramentas de preço** (fase D, ver 21.11 e 21.12). Na fase seguinte chegam as **estatísticas** do
-funil.
+uma Procura, as **ferramentas de preço** (fase D, ver 21.11 e 21.12) e as **estatísticas** da angariação (fase E,
+ver 21.13).
 
 ## 21.1 Onde está
 
@@ -290,3 +290,43 @@ O resultado aparece em meses e em anos. Pode mudar os números para experimentar
 - quantas visitas contam como «muitas» (início: 10);
 - as percentagens de cada caso (pode escrever um número, como 5, ou um intervalo, como 5 a 8);
 - a valorização anual por omissão e a sua fonte (início: vazio, para nunca usar um número sem fonte).
+
+## 21.13 Estatísticas da angariação
+
+Em **Apoio à Angariação → Estatísticas** vê os números da angariação. Também há uma ligação na página principal de
+**Estatísticas**.
+
+1. Escolha o período (**De … a …**, ou **Este mês**, **Este ano**, **Últimos 12 meses**).
+2. Se quiser, filtre por **equipa**, **consultor**, **origem** do contacto ou **zona** do imóvel.
+3. Cada pessoa só vê os números das oportunidades e dos CMI a que tem acesso.
+
+![Estatísticas da angariação](imagens/100-angariacao-estatisticas.png)
+
+**Funil de angariação**
+- **Contactos:** os registados no botão «Contactar», pela data do contacto.
+- **Reuniões marcadas:** contactos que terminaram em «Reunião marcada».
+- **Contacto → reunião:** reuniões marcadas a dividir pelos contactos, em %.
+- **Reuniões realizadas:** reuniões de angariação com data no período e com o resultado preenchido.
+- **Acordos:** reuniões que terminaram em acordo (em exclusivo ou sem exclusivo).
+- **Reunião → acordo:** acordos a dividir pelas reuniões realizadas, em %.
+- **Dias até à venda:** média dos dias desde o início do CMI até à proposta aceite. A data da proposta aceite é a da
+  sua última ronda de negociação.
+- **Exclusivos residenciais em carteira:** CMI exclusivos em vigor hoje, de imóveis residenciais, face à meta.
+
+Quando um rácio fica abaixo do mínimo, aparece o sinal ⚠ e um aviso.
+
+**Por consultor:** os mesmos números para cada consultor, com os exclusivos face à meta.
+
+**Objeções mais ouvidas:** quantas vezes cada objeção foi ouvida (nos contactos e nas reuniões) e, nas reuniões em que
+apareceu, quantas acabaram em acordo.
+
+**Guiões mais usados:** quantas vezes cada guião foi usado e em quantos casos se marcou reunião. Quando um guião foi
+alterado, cada versão aparece numa linha. Assim pode comparar os resultados antes e depois da alteração.
+
+**O Administrador muda** em **Configurações → Parâmetros**:
+- o rácio mínimo contacto → reunião (início: 20 %);
+- o rácio mínimo reunião → acordo (início: 30 %);
+- a meta de exclusivos residenciais por consultor (início: 10).
+
+Os tipos de imóvel que contam como «residencial» escolhem-se em **Configurações → Listas de valores → Tipos de
+imóvel**, na coluna da categoria. De início, Apartamento e Moradia são residenciais.

@@ -8,6 +8,7 @@ import { ProvedorSessao } from '../../app/sessao'
 import { json, simularApi, UTILIZADOR_CONSULTOR } from '../../test/utilitarios'
 import { FerramentasPrecoBloco } from './Preco'
 import { ProprietariosQueRecusaram } from './Reativa'
+import { EstatisticasAngariacao } from './Estatisticas'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -113,5 +114,58 @@ describe('Fase D — ferramentas de preço', () => {
         pedidos.some((p) => p.url.searchParams.get('taxa') === '5' && p.url.searchParams.get('mercado') === '270000'),
       ).toBe(true),
     )
+  })
+})
+
+describe('Fase E — estatísticas', () => {
+  it('mostra o funil, o aviso abaixo do mínimo e as versões do guião', async () => {
+    const linha = {
+      contactos: 10,
+      reunioes_marcadas: 1,
+      reunioes_realizadas: 1,
+      acordos_exclusivo: 1,
+      acordos_nao_exclusivo: 0,
+      acordos: 1,
+      racio_reuniao: '10.0',
+      racio_acordo: '100.0',
+      aviso_reuniao: true,
+      aviso_acordo: false,
+      dias_ate_venda: null,
+      vendas_com_dias: 0,
+      carteira_exclusivos: 2,
+    }
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(U),
+      '/api/angariacao/estatisticas/': () =>
+        json({
+          periodo: { inicio: '2026-01-01', fim: '2026-11-30' },
+          minimos: { racio_reuniao: 20, racio_acordo: 30, meta_exclusivos: 10 },
+          total: linha,
+          consultores: [{ id: 1, nome: 'Ana Consultora', ...linha }],
+          objecoes: [
+            { id: 4, objecao: 'Não quero exclusividade', ouvida: 3, reunioes: 1, acordos: 1, pct_acordo: '100.0' },
+          ],
+          guioes: [
+            {
+              id: 2,
+              titulo: 'Primeiro contacto',
+              usos: 10,
+              reunioes_marcadas: 1,
+              taxa: '10.0',
+              versoes: [
+                { versao: 1, usos: 6, reunioes_marcadas: 0, taxa: '0.0' },
+                { versao: 2, usos: 4, reunioes_marcadas: 1, taxa: '25.0' },
+              ],
+            },
+          ],
+          filtros: { equipas: [], pessoas: [{ id: 1, nome: 'Ana' }], origens: [{ id: 5, nome: 'Placa' }], zonas: [] },
+        }),
+    })
+    so(<EstatisticasAngariacao />)
+    expect(await screen.findByText(/Há rácios abaixo do mínimo/)).toBeInTheDocument()
+    expect(screen.getByText('↳ versão 2')).toBeInTheDocument()
+    expect(screen.getByText('2 / 10')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Origem'), { target: { value: '5' } })
+    await waitFor(() => expect(pedidos.some((p) => p.url.searchParams.get('origem') === '5')).toBe(true))
   })
 })

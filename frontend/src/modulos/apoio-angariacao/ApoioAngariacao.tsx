@@ -23,6 +23,9 @@ export function ApoioAngariacao() {
         <NavLink to="/angariacao/sugestoes" role="tab">
           Sugestões
         </NavLink>
+        <NavLink to="/angariacao/estatisticas" role="tab">
+          Estatísticas
+        </NavLink>
       </div>
       <Outlet />
     </div>

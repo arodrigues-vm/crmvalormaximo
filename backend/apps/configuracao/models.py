@@ -261,6 +261,24 @@ PARAMETROS = {
         "pode mudar.",
         30,
     ),
+    "angariacao_racio_min_reuniao": (
+        "Apoio à Angariação: rácio mínimo contacto → reunião (%)",
+        "apoio-angariacao",
+        "Abaixo deste valor, as estatísticas da angariação mostram um aviso (as formações usam 20 %).",
+        20,
+    ),
+    "angariacao_racio_min_acordo": (
+        "Apoio à Angariação: rácio mínimo reunião → acordo (%)",
+        "apoio-angariacao",
+        "Abaixo deste valor, as estatísticas da angariação mostram um aviso (as formações usam 30 %).",
+        30,
+    ),
+    "angariacao_meta_exclusivos": (
+        "Apoio à Angariação: meta de exclusivos residenciais em carteira (por consultor)",
+        "apoio-angariacao",
+        "Número de CMI exclusivos de imóveis residenciais em vigor que cada consultor deve ter (as formações usam 10).",
+        10,
+    ),
     "preco_alvo_dias_minimos": (
         "Ferramentas de preço: dias de CMI antes de sugerir um ajuste",
         "apoio-angariacao",

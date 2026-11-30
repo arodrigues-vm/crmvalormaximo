@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { useSessao } from '../../app/sessao'
 import { formatarEuros } from '../../componentes/formatar'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { painelApi, periodoRapido, type Estatisticas as Dados } from './api'
@@ -49,6 +50,7 @@ function Barras({ titulo, linhas }: { titulo: string; linhas: { mes: string; val
 
 export function Estatisticas() {
   const { params, mudar, consulta } = useListaFiltrada()
+  const { pode } = useSessao()
   const omissao = periodoRapido('ano')
   const filtro = { inicio: omissao.inicio, fim: omissao.fim, ...consulta }
   const { data, isError, error } = useQuery<Dados, Error>({
@@ -108,6 +110,12 @@ export function Estatisticas() {
           </select>
         )}
       </div>
+      {pode('apoio-angariacao') && (
+        <p className="ajuda">
+          Contactos, reuniões, acordos e rácios da angariação:{' '}
+          <Link to="/angariacao/estatisticas">Apoio à Angariação → Estatísticas</Link>.
+        </p>
+      )}
       {isError && <p className="erro">{error.message}</p>}
       {data && (
         <>

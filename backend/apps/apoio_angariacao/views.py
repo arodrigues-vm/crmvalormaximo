@@ -426,3 +426,30 @@ def preco(request, pk):
             "fonte": parametro("preco_valorizacao_fonte") or "",
         },
     })  # fmt: skip
+
+
+@extend_schema(summary="Estatísticas da angariação (período, consultor, origem, zona)")
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def estatisticas_angariacao(request):
+    from django.utils import timezone
+
+    from apps.configuracao.campos import opcoes_lista
+    from apps.painel.metricas import filtro_pessoas
+    from apps.painel.views import _filtro_id, _periodo
+
+    from .estatisticas import estatisticas
+
+    if not pode(request.user, MODULO, Operacao.CONSULTAR):
+        raise PermissionDenied()
+    p = request.query_params
+    inicio, fim = _periodo(p, timezone.localdate())
+    pessoas = filtro_pessoas(request.user, "oportunidades")
+    opcoes = {**pessoas, "origens": opcoes_lista("origens_contacto"), "zonas": opcoes_lista("zonas_comerciais")}
+    f = {
+        "equipa": _filtro_id(p, "equipa", opcoes["equipas"]),
+        "responsavel": _filtro_id(p, "responsavel", opcoes["pessoas"]),
+        "origem": _filtro_id(p, "origem", opcoes["origens"]),
+        "zona": _filtro_id(p, "zona", opcoes["zonas"]),
+    }
+    return Response({**estatisticas(request.user, inicio, fim, f), "filtros": opcoes})

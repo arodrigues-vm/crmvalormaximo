@@ -19,5 +19,6 @@ urlpatterns = [
     path("angariacao/contactar/", views.contactar, name="angariacao-contactar"),
     path("angariacao/reativa/", views.reativa, name="angariacao-reativa"),
     path("angariacao/preco/<int:pk>/", views.preco, name="angariacao-preco"),
+    path("angariacao/estatisticas/", views.estatisticas_angariacao, name="angariacao-estatisticas"),
     *router.urls,
 ]

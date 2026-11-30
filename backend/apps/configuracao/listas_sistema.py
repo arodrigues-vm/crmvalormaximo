@@ -140,7 +140,13 @@ CAT_RESULTADO_REUNIAO = [
     {"valor": "recusou", "nome": "Recusou"},
 ]
 
+CAT_TIPO_IMOVEL = [
+    {"valor": "residencial", "nome": "Residencial (conta para a meta de exclusivos residenciais)"},
+    {"valor": "outro", "nome": "Outro"},
+]
+
 CATEGORIAS = {
+    "tipos_imovel": CAT_TIPO_IMOVEL,
     "resultados_reuniao": CAT_RESULTADO_REUNIAO,
     "resultados_contacto": CAT_RESULTADO_CONTACTO,
     "origens_conteudo_angariacao": CAT_ORIGEM_CONTEUDO,
@@ -535,8 +541,9 @@ LISTAS = {
         "Tipos de imóvel",
         "imoveis",
         "",
-        ["Apartamento", "Moradia", "Terreno", "Loja", "Escritório", "Armazém", "Garagem/Estacionamento",
-         "Prédio", "Quinta/Herdade"],
+        [("Apartamento", "residencial"), ("Moradia", "residencial"), ("Terreno", "outro"), ("Loja", "outro"),
+         ("Escritório", "outro"), ("Armazém", "outro"), ("Garagem/Estacionamento", "outro"), ("Prédio", "outro"),
+         ("Quinta/Herdade", "outro")],
     ),
     "tipologias": ("Tipologias", "imoveis", "", ["T0", "T1", "T2", "T3", "T4", "T5", "T6 ou mais"]),
     "estados_comercializacao": (
