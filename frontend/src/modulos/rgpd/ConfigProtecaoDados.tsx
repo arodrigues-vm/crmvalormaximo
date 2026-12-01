@@ -106,8 +106,8 @@ export function ConfigProtecaoDados() {
           </tbody>
         </table>
         <p className="ajuda">
-          Pedidos das pessoas (cópia dos dados, anonimização): na ficha da entidade, bloco «Direitos da pessoa (RGPD)». A
-          anonimização liga-se em Parâmetros, depois de validada.
+          Pedidos das pessoas (cópia dos dados, anonimização): na ficha da entidade, bloco «Direitos da pessoa (RGPD)».
+          A anonimização liga-se em Parâmetros, depois de validada.
         </p>
       </div>
     </section>
