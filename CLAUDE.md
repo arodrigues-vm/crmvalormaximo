@@ -10,8 +10,9 @@ Responder sempre em **português de Portugal**.
 
 ## Servidor (VPS Amen)
 - Ubuntu 24.04, utilizador `arodrigues` (não root; usa `sudo`). Repositório em `/opt/crm`.
-- A VPS **já tem o nginx** (portas 80/443) a servir alexandre.valormaximo.pt, certificados.valormaximo.pt e
-  ferramentas.valormaximo.pt (inclui a versão antiga do CRM feita com o Codex). **Não alterar esses sites.**
+- A VPS **já tem o nginx** (portas 80/443) a servir alexandre.valormaximo.pt, certificados.valormaximo.pt,
+  ferramentas.valormaximo.pt (inclui a versão antiga do CRM feita com o Codex), orcamento.valormaximo.pt e
+  orcamentopais.valormaximo.pt. **Não alterar esses sites.**
 - O CRM fica em **crm.valormaximo.pt** atrás desse nginx (D-31): `infra/instalar-vps.sh --nginx --dominio …`.
 - Domínio da empresa: **valormaximo.pt** (DNS na Amen).
 
