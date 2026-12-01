@@ -155,3 +155,26 @@ Importação de dados (lotes, carregar, colunas, prévia com separadores por est
 resultado). Ensaio de 2 100 entidades fictícias (~3 min, prévia + importação). Manual cap. 22.
 **Falta (por decisão do proprietário):** ensaio com os ficheiros reais; CMI, visitas e propostas como destinos se forem
 precisos.
+
+### F5-02 Segurança e carga (Cap. 29)
+`core/tests/test_seguranca_global.py`: percorre todas as rotas da API sem sessão (GET/POST/PATCH/DELETE) — só 7
+públicas aprovadas; sem «Traceback»; defesas de produção. Comando `ensaio_carga` (`--gerar N`, `--medir`, `--limpar
+--sim`; nunca em produção; utilizador próprio de ensaio, Responsável). Melhorias: queryset de lista enxuto em Imóveis e
+Oportunidades + índices `-criado_em,-id` (Imóveis, Oportunidades, Procuras) e `nome_completo,id` (Entidades).
+Relatório: `SEGURANCA_E_CARGA.md`.
+
+### F5-03 VPS (Cap. 30)
+`infra/verificar-vps.sh` (só leitura: sistema, memória/swap, disco, atualizações, ufw, SSH, fail2ban, portas,
+serviços e memória por contentor, `.env.producao`, HTTPS/certificado/HSTS/redirecionamento, nginx -t, cópias) e
+`infra/ensaio-carga-vps.sh` (base `crm_carga` separada, apagada no fim; mede memória). Guia: `VPS_VERIFICACAO.md`.
+**Falta:** correr na VPS e decidir a memória com o proprietário.
+
+### F5-04 Cópias automáticas (Cap. 31)
+`infra/copia-seguranca.sh` (pg_dump verificado, ficheiros, `.env.producao`, versão, migrações → restic cifrado local
++ externo opcional rclone/OneDrive; retenção 14/8/12 **por confirmar**; verificação ao domingo; regista no CRM com
+`aviso_copia`), `infra/instalar-copias.sh` (restic/rclone, chave, repositórios, temporizador systemd 03:17),
+`infra/restaurar-ensaio.sh` (repõe na base `crm_restauro` separada e compara contagens, ficheiros, configuração e
+migrações). CRM: `core/copias.py` (auditoria `copia.concluida/falhou`, aviso `copia_seguranca` aos Administradores,
+alerta no Dashboard após 2 dias sem cópia, só depois da primeira). Ensaiado fora da VPS com Docker simulado (cópia,
+reposição, falha). Guia em `COPIAS_SEGURANCA.md`. **Falta:** instalar na VPS, OneDrive e ensaio de reposição lá.
+

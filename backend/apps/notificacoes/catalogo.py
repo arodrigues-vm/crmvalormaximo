@@ -18,5 +18,7 @@ TIPOS = {
     "aprovacao_pendente": ("Pedido à espera da sua decisão", "Um pedido de autorização que pode decidir.", True, True,
                            False),
     "automacao": ("Avisos das automações", "Avisos criados pelas automações configuradas.", True, True, True),
+    "copia_seguranca": ("Cópia de segurança falhou", "A cópia automática diária falhou (só Administradores).", True,
+                        True, True),
 }  # fmt: skip
 CANAIS_EXTERNOS = ("email", "push")

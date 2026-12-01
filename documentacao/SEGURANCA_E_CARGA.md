@@ -31,7 +31,8 @@ python manage.py ensaio_carga --limpar --sim
 
 Base de dados separada (`crm_carga`), 20 000 entidades com telefone, 10 000 imóveis com proprietário, 5 000
 oportunidades, 5 000 procuras, 4 000 tarefas. Ambiente de desenvolvimento (não é a VPS). Mediana de 5 pedidos,
-utilizador próprio do ensaio (perfil Responsável, dono dos dados do ensaio: vê-os todos).
+medido com um Administrador (vê tudo: o caso mais pesado). O comando passou depois a usar um utilizador próprio
+de ensaio (perfil Responsável, dono dos dados do ensaio), para não tocar na verificação em dois passos.
 
 - Entidades: 20000 · Imóveis: 10000 · Procuras: 5000
 - Base de dados: 82 MB · memória máxima deste processo: 172 MB

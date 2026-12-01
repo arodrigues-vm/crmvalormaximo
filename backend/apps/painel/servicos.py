@@ -11,7 +11,7 @@ from django.db.models import Count, Exists, OuterRef, Q
 from django.utils import timezone
 
 from apps.configuracao.models import parametro
-from apps.contas.models import Ambito, Operacao
+from apps.contas.models import Ambito, Operacao, Perfil
 from apps.contas.permissoes import ambito_efetivo, filtrar
 
 ABERTA = ("aberta", "em_curso")
@@ -281,6 +281,12 @@ def w_alertas(u, hoje, **_):
 
         for aviso in alertas_consumo(u):
             junta(aviso["nome"], aviso["n"], "/comunicacao")
+    if u.perfil == Perfil.ADMINISTRADOR:
+        from apps.core.copias import dias_sem_copia
+
+        dias = dias_sem_copia(hoje)
+        if dias is not None and dias >= 2:  # só depois de as cópias automáticas estarem a funcionar (F5-04)
+            junta(f"Sem cópia de segurança há {dias} dias", 1, "/configuracoes")
     return {"itens": itens}
 
 
