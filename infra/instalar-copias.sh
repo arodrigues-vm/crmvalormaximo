@@ -14,7 +14,14 @@ EXTERNO=""
 if [[ "${1:-}" == "--externo" ]]; then EXTERNO="${2:?Indique o destino, ex.: rclone:onedrive:crm-copias}"; fi
 
 echo "1/4 Programas (restic, rclone)"
-apt-get install -y -qq restic rclone >/dev/null
+apt-get install -y -qq restic curl unzip >/dev/null
+# O rclone do Ubuntu é antigo (v1.60) e não entende a autorização do OneDrive feita com o rclone atual no Windows:
+# instala-se a versão oficial (rclone.org), igual à do computador.
+if ! rclone version 2>/dev/null | head -1 | grep -qE 'v1\.(6[8-9]|[7-9][0-9])'; then
+  apt-get remove -y -qq rclone >/dev/null 2>&1 || true
+  curl -fsSL https://rclone.org/install.sh | bash >/dev/null 2>&1 || true
+fi
+echo "    $(rclone version | head -1)"
 mkdir -p "$PASTA" && chmod 700 "$PASTA"
 export RESTIC_PASSWORD_FILE="$PASTA/chave-restic"
 

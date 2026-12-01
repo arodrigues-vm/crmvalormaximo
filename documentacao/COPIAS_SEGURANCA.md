@@ -111,6 +111,9 @@ falhou» (sino, email e telemóvel). Se passarem **2 dias sem cópia**, o Dashbo
 
 ### Juntar a cópia no OneDrive (fora da VPS)
 
+O rclone tem de ter a **mesma versão** no computador e na VPS. O `instalar-copias.sh` instala a versão oficial
+atual (a do Ubuntu é antiga e dá o erro «Couldn't decode response … invalid character»).
+
 O OneDrive tem de ser autorizado num computador com navegador. Faz-se uma vez:
 
 1. No seu computador (Windows), descarregue o `rclone` de rclone.org/downloads e descompacte-o.
