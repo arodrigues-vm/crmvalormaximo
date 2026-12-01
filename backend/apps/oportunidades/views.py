@@ -51,6 +51,11 @@ class OportunidadeViewSet(RegistoViewSet):
         return ctx
 
     def base_queryset(self):
+        if getattr(self, "action", None) == "list":  # a lista mostra poucos campos (F5-02)
+            return Oportunidade.objects.select_related(
+                "entidade", "imovel__tipo", "imovel__tipologia", "tipo_imovel", "tipologia", "operacao", "estado",
+                "origem", "responsavel",
+            )  # fmt: skip
         return Oportunidade.objects.select_related(
             "entidade", "imovel__tipo", "imovel__tipologia", "tipo_imovel", "tipologia", "operacao", "estado",
             "origem", "responsavel", "angariacao_gerada", *LISTAS_QUALIFICACAO,

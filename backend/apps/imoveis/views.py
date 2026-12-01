@@ -96,6 +96,13 @@ class ImovelViewSet(RegistoViewSet):
         return ctx
 
     def base_queryset(self):
+        if getattr(self, "action", None) == "list":
+            # A lista só mostra alguns campos: juntar as ~28 listas da ficha tornava-a lenta (F5-02).
+            donos = Prefetch("proprietarios", queryset=Proprietario.objects.select_related("entidade"))
+            return Imovel.objects.select_related(
+                "tipo", "tipologia", "operacao", "status", "estado_comercializacao", "responsavel",
+                "freguesia__concelho",
+            ).prefetch_related(donos)  # fmt: skip
         return Imovel.objects.select_related(
             "tipo", "tipologia", "estado_comercializacao", "operacao", "status", "condicao_fisica", "zona_comercial",
             "certificado_energetico", "responsavel", "freguesia__concelho__distrito", *LISTAS_D34,

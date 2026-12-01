@@ -81,7 +81,10 @@ class Oportunidade(RegistoBase):
         ordering = ["-criado_em", "-id"]
         verbose_name = "oportunidade de angariação"
         verbose_name_plural = "oportunidades de angariação"
-        indexes = [models.Index(fields=["responsavel", "eliminado_em"])]
+        indexes = [
+            models.Index(fields=["responsavel", "eliminado_em"]),
+            models.Index(fields=["-criado_em", "-id"], name="oportunidade_recentes_idx"),  # ordem da lista (F5-02)
+        ]
 
     def __str__(self):
         return self.referencia or f"Oportunidade {self.pk}"

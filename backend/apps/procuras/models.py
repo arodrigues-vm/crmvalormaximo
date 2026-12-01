@@ -130,7 +130,10 @@ class Procura(RegistoBase):
         ordering = ["-criado_em", "-id"]
         verbose_name = "procura"
         verbose_name_plural = "procuras"
-        indexes = [models.Index(fields=["responsavel", "eliminado_em"])]
+        indexes = [
+            models.Index(fields=["responsavel", "eliminado_em"]),
+            models.Index(fields=["-criado_em", "-id"], name="procura_recentes_idx"),  # ordem da lista (F5-02)
+        ]
 
     def __str__(self):
         return self.referencia or f"Procura {self.pk}"

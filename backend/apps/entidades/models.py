@@ -85,7 +85,10 @@ class Entidade(RegistoBase):
         ordering = ["nome_completo", "id"]
         verbose_name = "entidade"
         verbose_name_plural = "entidades"
-        indexes = [models.Index(fields=["responsavel", "eliminado_em"])]
+        indexes = [
+            models.Index(fields=["responsavel", "eliminado_em"]),
+            models.Index(fields=["nome_completo", "id"], name="entidade_nome_idx"),  # ordem da lista (F5-02)
+        ]
 
     def __str__(self):
         return self.nome_completo

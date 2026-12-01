@@ -141,7 +141,10 @@ class Imovel(RegistoBase):
         ordering = ["-criado_em", "-id"]
         verbose_name = "imóvel"
         verbose_name_plural = "imóveis"
-        indexes = [models.Index(fields=["responsavel", "eliminado_em"])]
+        indexes = [
+            models.Index(fields=["responsavel", "eliminado_em"]),
+            models.Index(fields=["-criado_em", "-id"], name="imovel_recentes_idx"),  # ordem da lista (F5-02)
+        ]
 
     def __str__(self):
         return self.referencia or f"Imóvel {self.pk}"
