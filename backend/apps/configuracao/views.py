@@ -165,6 +165,8 @@ VALIDADORES_PARAMETROS = {
     "email_rodape_campanhas": lambda v: _texto(v, 1000),
     "notificacoes_max_dia": lambda v: _inteiro(v, 0, 1000),
     "angariacao_dias_recontacto": lambda v: _inteiro(v, 1, 365),
+    "angariacao_confirmar_reuniao": lambda v: _sim_nao(v),
+    "angariacao_hora_tarde": lambda v: _inteiro(v, 1, 23),
     "angariacao_racio_min_reuniao": lambda v: _percentagem(v),
     "angariacao_racio_min_acordo": lambda v: _percentagem(v),
     "angariacao_meta_exclusivos": lambda v: _inteiro(v, 0, 1000),

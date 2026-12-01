@@ -330,6 +330,9 @@ export interface Reuniao {
   angariacao: number | null
   angariacao_referencia: string | null
   compromisso: number | null
+  tarefa_confirmacao: number | null
+  tarefa_confirmacao_prazo: string | null
+  tarefa_confirmacao_feita: boolean
   observacoes: string
   responsavel_nome: string
   versao: number

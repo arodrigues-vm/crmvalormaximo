@@ -49,6 +49,9 @@ const REUNIAO = {
   angariacao: null,
   angariacao_referencia: null,
   compromisso: null,
+  tarefa_confirmacao: 12,
+  tarefa_confirmacao_prazo: '2030-01-09',
+  tarefa_confirmacao_feita: false,
   observacoes: '',
   responsavel_nome: 'Consultor',
   versao: 2,
@@ -69,6 +72,7 @@ describe('Reunião de angariação (Fase C)', () => {
     })
     desenhar('/angariacao/reunioes/5')
     expect(await screen.findByText(/crie o CMI/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'tarefa para 09/01/2030' })).toHaveAttribute('href', '/tarefas/12')
     fireEvent.click(await screen.findByLabelText(/Preparar a análise da concorrência/))
     await waitFor(() => {
       const p = pedidos.find((x) => x.metodo === 'PATCH')

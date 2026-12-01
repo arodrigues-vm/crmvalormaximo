@@ -17,6 +17,7 @@ from apps.entidades.models import Entidade
 from apps.imoveis.views import entidades_visiveis
 from apps.oportunidades.models import Oportunidade
 
+from .lembretes import sincronizar_confirmacao
 from .models import FaseChecklist, Objecao, RegistoContacto, ReuniaoAngariacao
 
 
@@ -66,6 +67,8 @@ class ReuniaoSerializer(serializers.ModelSerializer):
     resultado_categoria = serializers.CharField(source="resultado.categoria", read_only=True, default=None)
     responsavel_nome = serializers.CharField(source="responsavel.nome", read_only=True)
     progresso = serializers.SerializerMethodField()
+    tarefa_confirmacao_prazo = serializers.DateField(source="tarefa_confirmacao.prazo", read_only=True, default=None)
+    tarefa_confirmacao_feita = serializers.SerializerMethodField()
     versao = serializers.IntegerField(required=False)
     acoes = serializers.SerializerMethodField()
 
@@ -75,9 +78,18 @@ class ReuniaoSerializer(serializers.ModelSerializer):
                   "imovel_referencia", "data", "participantes", "participantes_nomes", "checklist", "progresso",
                   "servicos", "servicos_nomes", "regime_pretendido", "regime_nome", "objecoes", "objecoes_nomes",
                   "causa", "resultado", "resultado_nome", "resultado_categoria", "angariacao", "angariacao_referencia",
-                  "compromisso", "observacoes", "responsavel", "responsavel_nome", "versao", "acoes", "criado_em",
+                  "compromisso", "tarefa_confirmacao", "tarefa_confirmacao_prazo", "tarefa_confirmacao_feita",
+                  "observacoes", "responsavel", "responsavel_nome", "versao", "acoes", "criado_em",
                   "atualizado_em"]  # fmt: skip
-        read_only_fields = ["referencia", "imovel", "compromisso", "responsavel", "criado_em", "atualizado_em"]
+        read_only_fields = [
+            "referencia",
+            "imovel",
+            "compromisso",
+            "tarefa_confirmacao",
+            "responsavel",
+            "criado_em",
+            "atualizado_em",
+        ]
         validators = []
 
     def get_participantes_nomes(self, r) -> list[str]:
@@ -89,6 +101,9 @@ class ReuniaoSerializer(serializers.ModelSerializer):
 
     def get_objecoes_nomes(self, r) -> list[str]:
         return [o.objecao for o in r.objecoes.all()]
+
+    def get_tarefa_confirmacao_feita(self, r) -> bool:
+        return bool(r.tarefa_confirmacao_id and r.tarefa_confirmacao.concluida_em)
 
     def get_progresso(self, r) -> dict:
         itens = [i for f in r.checklist for i in f.get("itens", [])]
@@ -134,7 +149,13 @@ class ReuniaoViewSet(RegistoViewSet):
 
     def base_queryset(self):
         return ReuniaoAngariacao.objects.select_related(
-            "oportunidade__entidade", "imovel", "angariacao", "regime_pretendido", "resultado", "responsavel"
+            "oportunidade__entidade",
+            "imovel",
+            "angariacao",
+            "tarefa_confirmacao",
+            "regime_pretendido",
+            "resultado",
+            "responsavel",
         ).prefetch_related("participantes", "servicos", "objecoes")
 
     def filtros(self, qs):
@@ -166,9 +187,29 @@ class ReuniaoViewSet(RegistoViewSet):
                 atualizado_por=request.user, campos_personalizados=self._personalizados(criacao=True),
             )  # fmt: skip
             r.participantes.set({e.pk: e for e in participantes}.values())
+            self._confirmacao(r, marcada.tarefa_confirmacao if marcada else None, request.user)
             registar("reuniao_angariacao.criado", modulo=self.modulo, objeto=r, request=request,
                      dados={"oportunidade": op.referencia})  # fmt: skip
         return Response(self.get_serializer(self.recarregar(r)).data, status=status.HTTP_201_CREATED)
+
+    def _confirmacao(self, r, tarefa, u):
+        """Fase F: tarefa «Confirmar reunião» no turno anterior (reaproveita a do contacto que a marcou)."""
+        op = r.oportunidade
+        t = sincronizar_confirmacao(tarefa, nome=op.entidade.nome_completo if op.entidade_id else op.referencia,
+                                    inicio=r.data, origem_modulo="oportunidades", origem_id=op.pk,
+                                    responsavel=op.responsavel, u=u)  # fmt: skip
+        if t is not None and r.tarefa_confirmacao_id != t.pk:
+            # Só a ligação: não muda a versão que o ecrã tem (o histórico da tarefa guarda as mudanças).
+            ReuniaoAngariacao.objects.filter(pk=r.pk).update(tarefa_confirmacao=t)
+            r.tarefa_confirmacao = t
+
+    def update(self, request, *args, **kwargs):
+        resposta = super().update(request, *args, **kwargs)
+        if resposta.status_code == 200 and "data" in request.data:
+            r = self.recarregar(ReuniaoAngariacao.objects.get(pk=kwargs["pk"]))
+            self._confirmacao(r, r.tarefa_confirmacao, request.user)
+            resposta.data = self.get_serializer(self.recarregar(r)).data
+        return resposta
 
     @action(detail=False, methods=["get"])
     def opcoes(self, request):

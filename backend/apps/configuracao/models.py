@@ -261,6 +261,19 @@ PARAMETROS = {
         "pode mudar.",
         30,
     ),
+    "angariacao_confirmar_reuniao": (
+        "Apoio à Angariação: criar a tarefa «Confirmar reunião» no turno anterior",
+        "apoio-angariacao",
+        "Quando se marca uma reunião de angariação, o CRM cria uma tarefa para a confirmar por telefone e mensagem no "
+        "turno anterior (método das formações).",
+        True,
+    ),
+    "angariacao_hora_tarde": (
+        "Apoio à Angariação: hora a partir da qual uma reunião é «de tarde»",
+        "apoio-angariacao",
+        "Reunião de tarde → confirmar de manhã no próprio dia; reunião de manhã → confirmar na tarde anterior.",
+        13,
+    ),
     "angariacao_racio_min_reuniao": (
         "Apoio à Angariação: rácio mínimo contacto → reunião (%)",
         "apoio-angariacao",

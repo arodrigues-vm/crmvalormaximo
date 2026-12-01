@@ -60,7 +60,7 @@ Estes estados não são equivalentes.
 ## Propostas em análise
 | Proposta | Estado | Notas |
 |----------|--------|-------|
-| Módulo «Apoio à Angariação» | **Fases A a E implementadas e testadas** (D-60); módulo concluído, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
+| Módulo «Apoio à Angariação» | **Fases A a F implementadas e testadas** (D-60); módulo concluído, antes da Fase 5 | Pacote em `documentacao/modulo-angariacao/` (especificação, conteúdo em JSON, protótipo, notas das formações), preparado noutra sessão e integrado a 28/11/2026. Não implementado. Antes de começar: decisões **D-60** (secção 9 da especificação; renumeradas de «D-40», que já estava usada). A especificação foi escrita antes de F3-05…F4-09: ver a secção 0 (adenda) com as adaptações ao estado atual. |
 
 ### Apoio à Angariação — Fase A (D-60)
 App `apoio_angariacao`: guiões (GUI-), objeções (OBJ-), fases da checklist (CHK-), perguntas (TRP-) e simulações
@@ -126,5 +126,15 @@ ouvidas (contactos + reuniões) com % de acordo nas reuniões com essa objeção
 `angariacao_racio_min_reuniao` (20), `angariacao_racio_min_acordo` (30), `angariacao_meta_exclusivos` (10). Lista
 `tipos_imovel` ganhou categorias `residencial`/`outro` (migração 0005: Apartamento e Moradia residenciais; os outros
 «outro»). Ecrã: separador Estatísticas no Apoio à Angariação e ligação na página Estatísticas. Manual 21.13.
-**A seguir:** Fase 5 (F5-01, importação), quando o proprietário pedir. Fase F do módulo (lembretes com Tarefas/Agenda)
-fica por decidir.
+
+### Apoio à Angariação — Fase F (D-60)
+Lembrete «Confirmar reunião» (`apps/apoio_angariacao/lembretes.py`): Tarefa ligada à oportunidade (ou entidade),
+criada ao registar «reunião marcada» (`RegistoContacto.tarefa_confirmacao`) ou ao criar uma reunião com data futura
+(`ReuniaoAngariacao.tarefa_confirmacao`, reaproveita a do contacto que a marcou); prazo no turno anterior (reunião a
+partir de `angariacao_hora_tarde` → manhã do próprio dia; antes → tarde do dia anterior; nunca antes de hoje); mudar
+a data da reunião atualiza a tarefa não concluída (histórico). Parâmetros `angariacao_confirmar_reuniao` (sim) e
+`angariacao_hora_tarde` (13). Os outros lembretes já existiam: recontacto (Fase B), pós-escritura (modelos do
+Pós-Venda, D-50: 7/30/365 dias; as formações falam em 8 dias, por confirmar) e aniversário (F4-09). Corrigido:
+`titulo_registo` falhava com Oportunidade (`tipo_imovel`), o que impedia abrir tarefas ligadas a oportunidades.
+Manual 21.14.
+**A seguir:** Fase 5 (F5-01, importação), quando o proprietário pedir.

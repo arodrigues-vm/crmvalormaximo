@@ -203,6 +203,8 @@ class RegistoContacto(RegistoBase):
     reuniao_em = models.DateTimeField("reunião marcada para", null=True, blank=True)
     proximo_contacto = models.DateField("próximo contacto", null=True, blank=True)
     tarefa = models.ForeignKey("tarefas.Tarefa", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    tarefa_confirmacao = models.ForeignKey("tarefas.Tarefa", null=True, blank=True, on_delete=models.PROTECT,
+                                           related_name="+", verbose_name="tarefa «confirmar a reunião»")  # fmt: skip
     compromisso = models.ForeignKey("agenda.Compromisso", null=True, blank=True, on_delete=models.PROTECT,
                                     related_name="+")  # fmt: skip
     nota = models.TextField(blank=True)
@@ -242,6 +244,8 @@ class ReuniaoAngariacao(RegistoBase):
                                    related_name="+", verbose_name="CMI")  # fmt: skip
     compromisso = models.ForeignKey("agenda.Compromisso", null=True, blank=True, on_delete=models.PROTECT,
                                     related_name="+")  # fmt: skip
+    tarefa_confirmacao = models.ForeignKey("tarefas.Tarefa", null=True, blank=True, on_delete=models.PROTECT,
+                                           related_name="+", verbose_name="tarefa «confirmar a reunião»")  # fmt: skip
     observacoes = models.TextField("observações", blank=True)
     responsavel = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     partilhada_com = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="+")

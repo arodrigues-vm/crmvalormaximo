@@ -8,7 +8,7 @@ import { Bloco } from '../../componentes/Bloco'
 import { BlocosConfiguraveis } from '../../componentes/BlocosConfiguraveis'
 import { CampoAreaTexto, CampoMultiplo, CampoSelecao, CampoTexto, Dado } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
-import { momentoPt } from '../../componentes/formatar'
+import { dataPt, momentoPt } from '../../componentes/formatar'
 import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { SeletorPesquisavel } from '../../componentes/SeletorPesquisavel'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
@@ -201,6 +201,17 @@ export function ReuniaoFicha() {
         <p className="aviso">
           Houve acordo: crie o CMI na <Link to={`/imoveis/${r.imovel}`}>ficha do imóvel</Link> e depois ligue-o aqui
           (Editar → CMI).
+        </p>
+      )}
+      {r.tarefa_confirmacao && (
+        <p className="ajuda">
+          Confirmação no turno anterior:{' '}
+          <Link to={`/tarefas/${r.tarefa_confirmacao}`}>
+            {r.tarefa_confirmacao_feita
+              ? 'feita'
+              : `tarefa para ${r.tarefa_confirmacao_prazo ? dataPt(r.tarefa_confirmacao_prazo) : '—'}`}
+          </Link>
+          .
         </p>
       )}
       <BlocosConfiguraveis def={ECRA_REUNIAO} modo="ver" registo={comoRegistoCp(r)} campo={campo} />

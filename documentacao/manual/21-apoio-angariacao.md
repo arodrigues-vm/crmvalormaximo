@@ -6,7 +6,7 @@ contacto, **respostas a objeções**, a **checklist da reunião**, **treino** e 
 Já disponível: a **biblioteca**, o **treino** (fase A), o botão **Contactar** (fase B, ver 21.8), a **reunião de
 angariação** gravada na oportunidade (fase C, ver 21.10), os **proprietários que recusaram** com imóvel compatível com
 uma Procura, as **ferramentas de preço** (fase D, ver 21.11 e 21.12) e as **estatísticas** da angariação (fase E,
-ver 21.13).
+ver 21.13) e os **lembretes** (fase F, ver 21.14).
 
 ## 21.1 Onde está
 
@@ -330,3 +330,36 @@ alterado, cada versão aparece numa linha. Assim pode comparar os resultados ant
 
 Os tipos de imóvel que contam como «residencial» escolhem-se em **Configurações → Listas de valores → Tipos de
 imóvel**, na coluna da categoria. De início, Apartamento e Moradia são residenciais.
+
+## 21.14 Lembretes
+
+O método das formações pede quatro lembretes. O CRM trata-os assim:
+
+| Lembrete | Como aparece | Onde se muda |
+|---|---|---|
+| **Confirmar a reunião no turno anterior** | Tarefa criada sozinha quando marca uma reunião | Configurações → Parâmetros |
+| **Voltar a contactar** quem recusou | Tarefa do «Próximo contacto» (21.8) | Configurações → Parâmetros (dias) |
+| **Depois da escritura** | Tarefas do Pós-Venda (7, 30 e 365 dias) | Pós-Venda → modelos de tarefa |
+| **Aniversário** do cliente | Aviso no sino, na Agenda e nas Automações | Notificações e Automações |
+
+**Confirmar a reunião no turno anterior**
+1. Quando regista «Reunião marcada» no «Contactar», ou cria uma reunião de angariação com data futura, o CRM cria a
+   tarefa **Confirmar reunião com …**.
+2. O prazo é o **turno anterior**:
+   - reunião **de tarde** → confirme **de manhã**, no próprio dia;
+   - reunião **de manhã** → confirme **na tarde do dia anterior**.
+3. A tarefa lembra o que fazer: telefonar e, a seguir, enviar uma mensagem com o seu nome, o seu contacto e a hora.
+4. Na ficha da reunião aparece «Confirmação no turno anterior» com a ligação para a tarefa.
+
+![Ficha da reunião com a confirmação](imagens/101-reuniao-confirmacao.png)
+
+![Tarefa de confirmação](imagens/102-tarefa-confirmacao.png)
+
+**Notas**
+- Se mudar a data na **reunião**, a tarefa muda também (enquanto não estiver concluída). Se mudar só o compromisso na
+  Agenda, a tarefa não muda: mude a data na reunião.
+- Não se criam duas tarefas para a mesma reunião: a reunião aproveita a tarefa criada no contacto.
+- O Administrador pode desligar esta tarefa e escolher a hora a partir da qual uma reunião é «de tarde» (início: 13h),
+  em **Configurações → Parâmetros**.
+- As formações falam em contactar 8 dias depois da escritura. Os modelos do Pós-Venda escolhidos (D-50) usam 7 dias;
+  se quiser 8, mude o modelo «Mudança de contadores» no Pós-Venda.

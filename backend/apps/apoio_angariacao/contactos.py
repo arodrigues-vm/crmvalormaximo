@@ -24,6 +24,7 @@ from apps.contas.permissoes import pode, pode_no_registo
 from apps.core.auditoria import registar
 from apps.core.models import Interacao
 
+from .lembretes import sincronizar_confirmacao
 from .models import Guiao, RegistoContacto, SugestaoGuiao
 
 NAO_RECOMENDADO = "nao_recomendado"
@@ -192,6 +193,9 @@ def registar_contacto(u, d, request=None):
                 estado=_valor_categoria("estados_compromisso", "agendado"), entidade=e,
                 imovel=op.imovel if op else None, responsavel=dono, criado_por=u, atualizado_por=u,
             )  # fmt: skip
+            r.tarefa_confirmacao = sincronizar_confirmacao(
+                None, nome=nome, inicio=d["reuniao_em"], origem_modulo=modulo, origem_id=alvo.pk, responsavel=dono,
+                u=u)  # fmt: skip
         if r.tarefa_id or r.compromisso_id:
             r.save()
         registar("angariacao.contacto_registado", modulo="apoio-angariacao", objeto=r, request=request,
