@@ -24,6 +24,8 @@ import { Contactar } from '../modulos/apoio-angariacao/Contactar'
 import { Metodo } from '../modulos/apoio-angariacao/Metodo'
 import { ReuniaoEditar, ReuniaoFicha, ReuniaoNova } from '../modulos/apoio-angariacao/Reunioes'
 import { EstatisticasAngariacao } from '../modulos/apoio-angariacao/Estatisticas'
+import { Importacao } from '../modulos/importacao/Importacao'
+import { LoteImportacao } from '../modulos/importacao/Lote'
 import { Sugestoes } from '../modulos/apoio-angariacao/Sugestoes'
 import { ObjecaoEditar, ObjecaoFicha, ObjecaoNova, ObjecoesLista } from '../modulos/apoio-angariacao/Objecoes'
 import { Reuniao } from '../modulos/apoio-angariacao/Reuniao'
@@ -120,6 +122,14 @@ export const rotas: RouteObject[] = [
     children: [
       { index: true, element: <Dashboard /> },
       { path: 'estatisticas', element: <Estatisticas /> },
+      {
+        path: 'importacao',
+        element: <ExigeModulo modulo="importacao" />,
+        children: [
+          { index: true, element: <Importacao /> },
+          { path: ':id', element: <LoteImportacao /> },
+        ],
+      },
       {
         path: 'relatorios',
         element: <ExigeModulo modulo="relatorios" />,

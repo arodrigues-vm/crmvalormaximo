@@ -137,4 +137,21 @@ a data da reunião atualiza a tarefa não concluída (histórico). Parâmetros `
 Pós-Venda, D-50: 7/30/365 dias; as formações falam em 8 dias, por confirmar) e aniversário (F4-09). Corrigido:
 `titulo_registo` falhava com Oportunidade (`tipo_imovel`), o que impedia abrir tarefas ligadas a oportunidades.
 Manual 21.14.
-**A seguir:** Fase 5 (F5-01, importação), quando o proprietário pedir.
+**A seguir:** Fase 5.
+
+### F5-01 Importação seletiva (Cap. 28, D-09/Q08, AT-12)
+App `importacao`: `Lote` (IMP-, `RegistoBase`, histórico), `Linha` (dados brutos, id externo, estado, erros, avisos,
+duplicados, decisão, registo), `ModeloMapeamento`. Leitura protegida (`leitura.py`: xlsx `read_only/data_only`, CSV
+UTF-8/cp1252 com separador detetado; 20 MB, 100 000 linhas; o ficheiro não é guardado). Destinos: Entidades, Imóveis,
+Oportunidades, Procuras (`destinos.py`): catálogo vindo dos serializers (sem consentimentos), campos acrescentados,
+especiais (telefones, proprietários, entidade/imóvel), conversões (listas por nome sem acentos, números PT, datas,
+sim/não, utilizadores), sugestão de colunas (rótulos + nomes comuns e Outlook PT/EN), ligações por id externo de lotes
+anteriores → referência → NIF → email. Processo (`servicos.py`): cada linha criada pelo **ViewSet do módulo** (mesmas
+regras); prévia por blocos de 100 com transação revertida; duplicados (Entidades: os do módulo + repetidos no ficheiro;
+outros: chaves simples) exigem decisão criar/ignorar/ligar/completar (só campos vazios, PATCH com versão); execução por
+blocos só com confirmação; filtros por categoria e período; valores fixos; relatório CSV; cancelar antes de confirmar;
+apagar dados brutos depois. Módulo de permissões «importacao» (por omissão só o Administrador). Ecrã: menu Sistema →
+Importação de dados (lotes, carregar, colunas, prévia com separadores por estado e decisões, confirmação, progresso,
+resultado). Ensaio de 2 100 entidades fictícias (~3 min, prévia + importação). Manual cap. 22.
+**Falta (por decisão do proprietário):** ensaio com os ficheiros reais; CMI, visitas e propostas como destinos se forem
+precisos.

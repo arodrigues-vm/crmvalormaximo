@@ -29,6 +29,7 @@ urlpatterns = [
     path("", include("apps.relatorios.urls")),
     path("", include("apps.notificacoes.urls")),
     path("", include("apps.apoio_angariacao.urls")),
+    path("", include("apps.importacao.urls")),
     path("localizacao/", include("apps.localizacao.urls")),
     path("listas/", include("apps.configuracao.urls")),
     path("parametros/", configuracao_views.parametros, name="parametros"),

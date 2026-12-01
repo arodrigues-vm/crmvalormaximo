@@ -2607,3 +2607,27 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   border: 1px solid var(--borda);
   border-radius: 8px;
 }
+
+/* Importação de dados (F5-01) */
+.progresso-importacao {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
+.progresso-importacao progress {
+  flex: 1;
+  max-width: 28rem;
+  height: 0.75rem;
+}
+.resumo-importacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1rem;
+}
+.importacao .lista-relacoes li input {
+  margin: 0 0.5rem;
+}

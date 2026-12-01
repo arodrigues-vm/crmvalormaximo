@@ -30,7 +30,8 @@ As imagens usam apenas dados fictícios de demonstração.
 | 18 | [Equipa, Agentes e Agências](18-agentes.md) | Disponível |
 | 19 | [Relatórios e exportações](19-relatorios.md) | Disponível |
 | 20 | [Notificações e automações](20-notificacoes-automacoes.md) | Disponível |
-| 21 | [Apoio à Angariação](21-apoio-angariacao.md) | Fases A e B disponíveis (biblioteca, treino, Contactar) |
+| 21 | [Apoio à Angariação](21-apoio-angariacao.md) | Disponível (fases A a F) |
+| 22 | [Importação de dados](22-importacao.md) | Disponível (ensaio com dados fictícios) |
 | A | [Administração](A-administracao.md): listas de valores; utilizadores, perfis e permissões | Parcial |
 | B | Glossário | Por escrever |
 
