@@ -167,7 +167,9 @@ Relatório: `SEGURANCA_E_CARGA.md`.
 `infra/verificar-vps.sh` (só leitura: sistema, memória/swap, disco, atualizações, ufw, SSH, fail2ban, portas,
 serviços e memória por contentor, `.env.producao`, HTTPS/certificado/HSTS/redirecionamento, nginx -t, cópias) e
 `infra/ensaio-carga-vps.sh` (base `crm_carga` separada, apagada no fim; mede memória). Guia: `VPS_VERIFICACAO.md`.
-**Falta:** correr na VPS e decidir a memória com o proprietário.
+Verificação corrida na VPS a 01/12/2026 (registo em `VPS_VERIFICACAO.md`): após limpeza, atualizações e reinício, só restam
+2 avisos (SSH root com chave, sem fail2ban); 915 MB disponíveis, swap 0. **Falta:** ensaio de carga na VPS e decisão
+final sobre a memória.
 
 ### F5-04 Cópias automáticas (Cap. 31)
 `infra/copia-seguranca.sh` (pg_dump verificado, ficheiros, `.env.producao`, versão, migrações → restic cifrado local
@@ -176,7 +178,7 @@ serviços e memória por contentor, `.env.producao`, HTTPS/certificado/HSTS/redi
 `infra/restaurar-ensaio.sh` (repõe na base `crm_restauro` separada e compara contagens, ficheiros, configuração e
 migrações). CRM: `core/copias.py` (auditoria `copia.concluida/falhou`, aviso `copia_seguranca` aos Administradores,
 alerta no Dashboard após 2 dias sem cópia, só depois da primeira). Ensaiado fora da VPS com Docker simulado (cópia,
-reposição, falha). Guia em `COPIAS_SEGURANCA.md`. **Falta:** instalar na VPS, OneDrive e ensaio de reposição lá.
+reposição, falha). Guia em `COPIAS_SEGURANCA.md`. Instalado na VPS a 01/12/2026 (1.ª cópia 22:24; temporizador diário). **Falta:** OneDrive e ensaio de reposição lá.
 
 ### F5-05 RGPD (Cap. 32)
 App `rgpd`: exportação dos dados pessoais da entidade (`/api/rgpd/entidades/<id>/exportar/`, JSON, auditada,

@@ -98,8 +98,17 @@ command -v nginx >/dev/null && { nginx -t >/dev/null 2>&1 && ok "Configuração 
 
 titulo "Cópias de segurança"
 if [[ -d /opt/crm-copias ]]; then
-  ULT=$(ls -t /opt/crm-copias 2>/dev/null | head -1)
-  info "Última cópia em /opt/crm-copias: ${ULT:-nenhuma}"
+  if [[ -f /opt/crm-copias/chave-restic ]] && command -v restic >/dev/null; then
+    ULT=$(RESTIC_PASSWORD_FILE=/opt/crm-copias/chave-restic restic -r /opt/crm-copias/restic snapshots --latest 1 \
+          --compact 2>/dev/null | awk '/^[0-9a-f]{8} /{print $2" "$3}' | tail -1)
+    NCOP=$(RESTIC_PASSWORD_FILE=/opt/crm-copias/chave-restic restic -r /opt/crm-copias/restic snapshots --json \
+           2>/dev/null | grep -o '"short_id"' | wc -l)
+    info "Cópias cifradas guardadas: ${NCOP:-0} · última: ${ULT:-nenhuma}"
+    [[ -f /opt/crm-copias/destino-externo ]] && ok "Cópia fora da VPS: $(cat /opt/crm-copias/destino-externo)" \
+      || aviso "Ainda sem cópia fora da VPS (OneDrive)"
+  else
+    info "Última cópia manual em /opt/crm-copias: $(ls -t /opt/crm-copias 2>/dev/null | head -1)"
+  fi
   [[ -n "$(find /opt/crm-copias -maxdepth 2 -mtime -2 -type f 2>/dev/null | head -1)" ]] && ok "Há uma cópia com menos de 2 dias" \
     || aviso "Nenhuma cópia nos últimos 2 dias"
 else

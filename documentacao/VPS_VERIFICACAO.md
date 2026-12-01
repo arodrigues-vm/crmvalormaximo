@@ -59,3 +59,11 @@ Conforme o resultado do Passo 1, posso propor, uma de cada vez, com o comando ex
 
 **Nenhuma é aplicada sem antes lhe explicar o que é e sem a sua confirmação.** Não mexem nos outros sites
 (alexandre, certificados, ferramentas).
+
+## Registo das verificações
+
+| Data | Resultado | Ações |
+|------|-----------|-------|
+| 01/12/2026 18:17 | 7 avisos: swap 521 MB (memória disponível 650 MB), reinício e 55 atualizações pendentes, SSH root com chave, sem fail2ban, sem cópias recentes/automáticas | Apagada a versão antiga do CRM (Codex) a pedido do proprietário (+681 MB); limpos 6,5 GB de restos de compilação do Docker; instaladas as cópias automáticas (1.ª cópia 22:24); atualizações instaladas e VPS reiniciada |
+| 01/12/2026 22:31 | 2 avisos (SSH root com chave, sem fail2ban). Memória disponível 915 MB, swap 0 MB, disco 8,9 GB de 72 GB, HTTPS e certificado OK, cópias agendadas | Decisão sobre 4 GB: **não necessário por agora** (confirmar com o ensaio de carga). SSH root e fail2ban: por decidir pelo proprietário |
+
