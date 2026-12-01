@@ -21,6 +21,7 @@ import { VisitasDoRegisto } from '../visitas/VisitasDoRegisto'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { EmailsDaEntidade } from '../comunicacao/EmailsDaEntidade'
 import { MarketingEntidadeBloco } from '../marketing-entidades/MarketingEntidadeBloco'
+import { ProtecaoDadosEntidade } from '../rgpd/ProtecaoDadosEntidade'
 
 const dataPt = (d: string | null) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('pt-PT') : null)
 const momentoPt = (d: string) =>
@@ -298,6 +299,8 @@ export function EntidadeConsulta() {
       <EmailsDaEntidade entidade={e.id} temEmail={!!e.email} />
 
       <TarefasOrigem modulo="entidades" id={Number(id)} />
+
+      <ProtecaoDadosEntidade id={e.id} referencia={e.referencia} />
 
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (

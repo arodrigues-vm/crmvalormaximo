@@ -150,6 +150,7 @@ VALIDADORES_PARAMETROS = {
     # chave: função que valida e normaliza o valor (levanta ValidationError)
     "cmi_alertas_dias": lambda v: _lista_dias(v),
     "mfa_obrigatoria": lambda v: _sim_nao(v),
+    "rgpd_anonimizacao_ativa": lambda v: _sim_nao(v),
     "comissao_reparticao_angariacao": lambda v: _percentagem(v),
     "agenda_aviso_compromisso_horas": lambda v: _inteiro(v, 1, 24 * 14),
     "agenda_aviso_visita_minutos": lambda v: _inteiro(v, 5, 24 * 60),

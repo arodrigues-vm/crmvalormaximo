@@ -1,0 +1,75 @@
+# F5-06 — Piloto e aceitação formal
+
+Última etapa antes de usar dados reais (Plano V1.0, cap. 33). O teste é feito **por si**, no PC e num telemóvel real,
+com dados **fictícios**, no CRM da VPS. Eu corrijo o que falhar.
+
+**Dados reais e publicação só depois da sua autorização formal (no fim deste documento).**
+
+## 1. Antes de começar
+
+- [ ] F5-03: verificação da VPS feita, sem «ATENÇÃO» por resolver ou com cada uma aceite (`VPS_VERIFICACAO.md`).
+- [ ] F5-04: cópias automáticas instaladas, cópia no OneDrive e **ensaio de reposição** registado
+      (`COPIAS_SEGURANCA.md`).
+- [ ] F5-05: regras de conservação e anonimização validadas pelo jurista (ou decisão de adiar, registada).
+- [ ] Utilizadores do piloto criados, com os perfis certos. Os Administradores têm a verificação em dois passos.
+
+## 2. Percurso completo (no PC e no telemóvel)
+
+Marque **A** (aprovado), **R** (reprovado) ou **P** (pendente). Se reprovar, escreva o n.º do incidente.
+
+| # | Passo | PC | Telemóvel | Incidente |
+|---|---|---|---|---|
+| 1 | Criar uma **Entidade** (proprietário) com telefone e email | | | |
+| 2 | Criar o **Imóvel** e ligar o proprietário | | | |
+| 3 | Oportunidade → **Contactar** com guião → reunião marcada → tarefa «Confirmar reunião» | | | |
+| 4 | **Reunião de angariação** com checklist e resultado | | | |
+| 5 | Criar o **CMI** a partir do imóvel e ligá-lo à reunião | | | |
+| 6 | **Plano de Marketing** do CMI | | | |
+| 7 | Criar uma **Procura** (comprador) e ver as **Correspondências** | | | |
+| 8 | **Visita** ao imóvel | | | |
+| 9 | **Proposta** a partir da visita, rondas, aceitar | | | |
+| 10 | **Transação** a partir da proposta, estados até à escritura | | | |
+| 11 | **Comissão** calculada e repartida | | | |
+| 12 | **Fatura externa** do consultor e **recebimento** | | | |
+| 13 | **Pós-Venda**: tarefas criadas depois da escritura | | | |
+| 14 | **Dashboard** e **Estatísticas** (incluindo as da angariação) com os números do percurso | | | |
+| 15 | **Tarefas** e **Agenda** (dia, semana, mês) | | | |
+| 16 | **Notificações**: sino, email e telemóvel | | | |
+| 17 | **Relatórios**: Excel, CSV, PDF e ficha do imóvel em PDF | | | |
+| 18 | **Configurações**: mudar uma lista, um parâmetro e a disposição de um ecrã | | | |
+| 19 | **Importação**: um ficheiro pequeno de ensaio (cap. 22) | | | |
+| 20 | **Permissões**: um Consultor não vê os registos de outra equipa | | | |
+| 21 | **RGPD**: descarregar os dados de uma entidade de ensaio | | | |
+
+## 3. Critérios de aceitação AT-01 a AT-16
+
+O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
+- todos os critérios **críticos** aprovados;
+- cada pendente com justificação e **aceite expressamente** por si.
+
+## 4. Registo de incidentes
+
+| N.º | Data | Passo | O que aconteceu | Gravidade (crítica / alta / média / baixa) | Responsável | Correção | Estado |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
+estar resolvida antes da aprovação.
+
+## 5. Riscos residuais aceites
+
+| Risco | Porque se aceita | Quem aceitou | Data |
+|---|---|---|---|
+| | | | |
+
+## 6. Autorização formal
+
+- [ ] Percurso completo aprovado no PC e no telemóvel.
+- [ ] Sem incidentes críticos por resolver.
+- [ ] Riscos residuais aceites (secção 5).
+- [ ] Autorizo a importação dos **dados reais** e o uso do CRM em produção.
+
+Nome: ______________________ Data: ____/____/______ Assinatura: ______________________
+
+Depois da autorização: passar `CRM_AMBIENTE` a `producao`, importar os dados reais (cap. 22) com uma cópia de
+segurança antes, e registar a data aqui e em `DECISOES.md`.

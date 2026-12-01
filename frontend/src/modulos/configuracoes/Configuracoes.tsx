@@ -28,6 +28,9 @@ export function Configuracoes() {
         <NavLink to="/configuracoes/automacoes" role="tab">
           Automações
         </NavLink>
+        <NavLink to="/configuracoes/protecao-dados" role="tab">
+          Proteção de dados
+        </NavLink>
       </div>
       <Outlet />
     </div>

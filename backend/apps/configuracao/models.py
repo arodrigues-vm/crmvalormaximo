@@ -336,6 +336,13 @@ PARAMETROS = {
         "De onde vem a taxa (ex.: INE, índice de preços da habitação, 3.º trimestre). Aparece junto ao cálculo.",
         "",
     ),
+    "rgpd_anonimizacao_ativa": (
+        "Proteção de dados: permitir anonimizar entidades",
+        "configuracoes",
+        "Só ligar depois de os procedimentos de eliminação/anonimização terem sido validados juridicamente (F5-05). "
+        "Mesmo ligado, só o Administrador anonimiza, com confirmação, e nunca quando há obrigação de conservar.",
+        False,
+    ),
     "mfa_obrigatoria": (
         "Exigir início de sessão em dois passos aos Administradores",
         "contas",

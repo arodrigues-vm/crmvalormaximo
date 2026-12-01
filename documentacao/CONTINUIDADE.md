@@ -178,3 +178,16 @@ migrações). CRM: `core/copias.py` (auditoria `copia.concluida/falhou`, aviso `
 alerta no Dashboard após 2 dias sem cópia, só depois da primeira). Ensaiado fora da VPS com Docker simulado (cópia,
 reposição, falha). Guia em `COPIAS_SEGURANCA.md`. **Falta:** instalar na VPS, OneDrive e ensaio de reposição lá.
 
+### F5-05 RGPD (Cap. 32)
+App `rgpd`: exportação dos dados pessoais da entidade (`/api/rgpd/entidades/<id>/exportar/`, JSON, auditada,
+permissão Exportar); anonimização (`…/anonimizacao/`: GET dependências, POST com a referência; só Administrador; só
+com o parâmetro `rgpd_anonimizacao_ativa` — desligado até validação jurídica; recusada com transações, propostas ou
+CMI; sem cascata: limpa campos pessoais, telefones, relações, histórico da entidade, resumos dos contactos e
+descrições da auditoria; marca oposição a marketing). `RegraConservacao` (6 categorias, prazos vazios; ativar exige
+prazo, base legal e quem validou; auditada) e relatório do que passou o prazo, sem apagar. Ecrã: bloco «Direitos da
+pessoa (RGPD)» na ficha da entidade e Configurações → Proteção de dados. Manual cap. 23.
+
+### F5-06 Piloto e aceitação (Cap. 33)
+`PILOTO_ACEITACAO.md`: pré-requisitos (F5-03/04/05), percurso integral em 21 passos (PC e telemóvel), critérios
+AT, registo de incidentes, riscos aceites e autorização formal. **É executado pelo proprietário.**
+

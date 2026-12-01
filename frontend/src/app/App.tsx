@@ -25,6 +25,7 @@ import { Metodo } from '../modulos/apoio-angariacao/Metodo'
 import { ReuniaoEditar, ReuniaoFicha, ReuniaoNova } from '../modulos/apoio-angariacao/Reunioes'
 import { EstatisticasAngariacao } from '../modulos/apoio-angariacao/Estatisticas'
 import { Importacao } from '../modulos/importacao/Importacao'
+import { ConfigProtecaoDados } from '../modulos/rgpd/ConfigProtecaoDados'
 import { LoteImportacao } from '../modulos/importacao/Lote'
 import { Sugestoes } from '../modulos/apoio-angariacao/Sugestoes'
 import { ObjecaoEditar, ObjecaoFicha, ObjecaoNova, ObjecoesLista } from '../modulos/apoio-angariacao/Objecoes'
@@ -368,6 +369,7 @@ export const rotas: RouteObject[] = [
               { path: 'emails', element: <ConfigEmails /> },
               { path: 'notificacoes', element: <ConfigNotificacoes /> },
               { path: 'automacoes', element: <Automacoes /> },
+              { path: 'protecao-dados', element: <ConfigProtecaoDados /> },
             ],
           },
         ],
