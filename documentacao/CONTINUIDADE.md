@@ -209,5 +209,6 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
   antes do build Docker; pasta fora do Git). Markdown com `marked` 18.2.0 e limpeza com `dompurify` 3.4.18.
   O manual não fica na cache do telemóvel (workbox `globIgnores`). Botão «?» no cabeçalho e entrada «Manual» no
   grupo Sistema (visível para todos). Manual: A.5 e A.6.
-- Nota: `npm audit` assinala uma falha conhecida no `react-router-dom` 6.30.1 (já existia antes desta alteração);
-  atualizar numa tarefa própria.
+- `react-router-dom` atualizado de 6.30.1 para 7.18.6 (falhas de segurança conhecidas na versão 6, sem correção
+  nessa linha). `npm audit --omit=dev`: 0 vulnerabilidades. Testes, compilação e varrimento das 60 páginas (PC e
+  telemóvel) aprovados. Restam avisos só em ferramentas de desenvolvimento/testes (não vão para a VPS).
