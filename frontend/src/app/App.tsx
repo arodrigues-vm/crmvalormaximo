@@ -12,6 +12,8 @@ import { AngariacoesLista } from '../modulos/angariacoes/AngariacoesLista'
 import { Configuracoes } from '../modulos/configuracoes/Configuracoes'
 import { Disposicoes } from '../modulos/configuracoes/Disposicoes'
 import { ListasValores } from '../modulos/configuracoes/ListasValores'
+import { MenuLateral } from '../modulos/configuracoes/MenuLateral'
+import { Manual } from '../modulos/manual/Manual'
 import { Agenda } from '../modulos/agenda/Agenda'
 import { CompromissoConsulta } from '../modulos/agenda/CompromissoConsulta'
 import { CompromissoEditar, CompromissoNovo } from '../modulos/agenda/CompromissoFormulario'
@@ -364,6 +366,7 @@ export const rotas: RouteObject[] = [
               { path: 'listas', element: <ListasValores /> },
               { path: 'parametros', element: <Parametros /> },
               { path: 'disposicao', element: <Disposicoes /> },
+              { path: 'menu', element: <MenuLateral /> },
               { path: 'modelos-tarefa', element: <ModelosTarefa /> },
               { path: 'marketing-entidades', element: <ConfigPlanos /> },
               { path: 'emails', element: <ConfigEmails /> },
@@ -374,6 +377,8 @@ export const rotas: RouteObject[] = [
           },
         ],
       },
+      { path: 'ajuda', element: <Manual /> },
+      { path: 'ajuda/:capitulo', element: <Manual /> },
       { path: '*', element: <p>Página não encontrada.</p> },
     ],
   },

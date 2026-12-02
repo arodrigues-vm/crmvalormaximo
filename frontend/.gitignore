@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Cópia do manual (gerada a partir de documentacao/manual)
+public/manual

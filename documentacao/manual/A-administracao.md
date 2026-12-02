@@ -133,3 +133,46 @@ gravados. Se precisar de outro tipo, crie um campo novo.
 
 As alterações aos campos ficam registadas na auditoria. Os valores dos campos ficam no histórico de cada
 registo, como os outros campos.
+
+## A.5 Menu lateral
+
+O Administrador pode arrumar o menu do lado esquerdo à medida da empresa. As alterações valem para todos os
+utilizadores.
+
+1. Abra **Configurações → Menu lateral**.
+2. Para mudar o **nome de um grupo** (por exemplo, *Geral*), escreva o novo nome na caixa do grupo.
+3. Use as setas **↑** e **↓** ao lado do grupo para o subir ou descer no menu.
+4. Em cada módulo pode:
+   - mudar o **nome no menu** (por exemplo, *Clientes* em vez de *Entidades*);
+   - usar **↑** e **↓** para o mudar de posição dentro do grupo;
+   - escolher noutra lista suspensa o **grupo** para onde o quer mudar;
+   - marcar **Esconder** para o tirar do menu.
+5. Para criar um grupo novo, carregue em **Novo grupo**, dê-lhe um nome e mude para lá os módulos que quiser.
+6. Carregue em **Gravar**. O menu muda para todos.
+
+![Configuração do menu lateral](imagens/110-menu-lateral-configuracao.png)
+
+Bom saber:
+
+- **Esconder um módulo só o tira do menu.** As permissões continuam iguais: cada pessoa continua a ver no menu
+  apenas os módulos a que tem acesso.
+- As **Configurações** nunca se podem esconder, para não ficar sem forma de voltar atrás.
+- Os grupos que ficarem vazios desaparecem quando grava.
+- Para voltar ao menu de origem, carregue em **Repor de origem** e confirme.
+- Cada alteração fica registada na auditoria (quem mudou e o que estava antes).
+- Quando aparecer um módulo novo numa atualização da aplicação, ele entra no seu grupo de origem. Depois pode
+  mudá-lo de sítio.
+
+## A.6 Manual dentro da aplicação
+
+Este manual também se lê dentro da aplicação, no PC e no telemóvel:
+
+- carregue no botão **?** no canto de cima, ao lado do sino; ou
+- abra **Manual** no menu lateral (grupo *Sistema*).
+
+Abre-se o índice. Carregue no capítulo que quer ler. Para voltar, use **← Índice do manual**. O manual está
+disponível para todos os utilizadores e é atualizado sempre que a aplicação é atualizada.
+
+![Manual na aplicação](imagens/111-manual-na-aplicacao.png)
+
+![Manual no telemóvel](imagens/112-manual-telemovel.png)

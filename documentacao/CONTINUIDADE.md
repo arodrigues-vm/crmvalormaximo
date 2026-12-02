@@ -197,3 +197,17 @@ AT, registo de incidentes, riscos aceites e autorização formal. **É executado
 automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 correções de largura no telemóvel) e teste
 `core/tests/test_percurso_piloto.py` com o percurso integral pela API — aprovado.
 
+
+### Menu lateral configurável e manual na aplicação (02/12/2026)
+- **Menu lateral (D-44):** modelo `configuracao.MenuLateral` (registo único, com histórico) e `/api/menu-lateral/`
+  (GET para todos; PUT/DELETE só Administrador; validado no servidor — chaves conhecidas, cada módulo uma vez,
+  1–15 grupos, nomes curtos, Configurações nunca escondidas — e auditado `menu.alterado`/`menu.reposto`). Ecrã
+  `app/menu.ts` (`aplicarMenu`: módulos não referidos voltam ao grupo de origem) e Configurações → Menu lateral
+  (`MenuLateral.tsx`). Esconder não muda permissões.
+- **Manual na aplicação:** rotas `/ajuda` e `/ajuda/<capítulo>` (`modulos/manual/`), lê `documentacao/manual`
+  copiado para `frontend/public/manual` (`scripts/copiar-manual.mjs` em predev/prebuild; `instalar-vps.sh` copia
+  antes do build Docker; pasta fora do Git). Markdown com `marked` 18.2.0 e limpeza com `dompurify` 3.4.18.
+  O manual não fica na cache do telemóvel (workbox `globIgnores`). Botão «?» no cabeçalho e entrada «Manual» no
+  grupo Sistema (visível para todos). Manual: A.5 e A.6.
+- Nota: `npm audit` assinala uma falha conhecida no `react-router-dom` 6.30.1 (já existia antes desta alteração);
+  atualizar numa tarefa própria.

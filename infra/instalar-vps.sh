@@ -144,6 +144,9 @@ set -a; source "$ENV_FICHEIRO"; set +a
 echo "    Endereço: https://$DOMINIO (modo: $MODO)"
 
 echo "==> 4/7 Construir e arrancar (pode demorar alguns minutos na primeira vez)"
+# O manual vive em documentacao/manual; a interface mostra-o em /ajuda. O Docker só vê a pasta frontend,
+# por isso copia-se para frontend/public/manual antes de construir (pasta fora do Git).
+rm -rf frontend/public/manual && cp -r documentacao/manual frontend/public/manual
 docker compose -f docker-compose.prod.yml --env-file "$ENV_FICHEIRO" up -d --build --remove-orphans
 
 echo "==> 5/7 Aguardar o servidor"

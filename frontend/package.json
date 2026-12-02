@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copiar-manual.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copiar-manual.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -17,6 +19,8 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
     "@tanstack/react-query": "^5.90.5",
+    "dompurify": "3.4.18",
+    "marked": "18.2.0",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

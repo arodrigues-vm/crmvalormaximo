@@ -62,6 +62,31 @@ def campo_lista_multipla(chave: str, **kwargs):
     return models.ManyToManyField(ValorLista, related_name="+", limit_choices_to={"lista__chave": chave}, **kwargs)
 
 
+class MenuLateral(models.Model):
+    """Menu lateral configurado pelo Administrador (D-44): grupos, ordem, nomes e módulos escondidos. Igual para todos
+    (cada pessoa só vê o que as permissões deixam). Um só registo; sem registo = menu de origem. Esconder um módulo
+    só o tira do menu: não muda permissões.
+
+    `estrutura` = {"grupos": [{"nome": "Comercial", "modulos": ["entidades", ...]}], "ocultos": ["glossario"],
+                   "nomes": {"visitas": "Visitas a imóveis"}}
+    """
+
+    estrutura = models.JSONField(default=dict)
+    atualizado_em = models.DateTimeField(auto_now=True)
+    atualizado_por = models.ForeignKey(
+        "contas.Utilizador", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    historico = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "menu lateral"
+        verbose_name_plural = "menu lateral"
+
+    def __str__(self):
+        return "Menu lateral"
+
+
 class Disposicao(models.Model):
     """Disposição dos ecrãs de um módulo (D-43): ordem dos separadores, campos de cada separador e a sua
     ordem. Igual para todos os utilizadores; só o Administrador altera. Sem registo = disposição de origem.

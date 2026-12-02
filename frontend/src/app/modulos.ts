@@ -7,6 +7,8 @@ export interface Modulo {
   disponivel: boolean
   /** Módulo de permissões, quando é diferente da chave (ex.: Seguimento Compradores usa as de Visitas). */
   permissao?: string
+  /** Visível para todos, sem permissão própria (ex.: o Manual). */
+  livre?: boolean
 }
 
 export interface GrupoModulos {
@@ -82,6 +84,7 @@ export const GRUPOS: GrupoModulos[] = [
     modulos: [
       m('glossario', 'Glossário'),
       m('importacao', 'Importação de dados', true),
+      { chave: 'manual', nome: 'Manual', caminho: '/ajuda', disponivel: true, livre: true },
       m('configuracoes', 'Configurações', true),
     ],
   },

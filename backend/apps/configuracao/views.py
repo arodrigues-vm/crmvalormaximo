@@ -385,6 +385,83 @@ def disposicao(request, modulo):
     return Response({"modulo": modulo, "blocos": d.blocos, "rotulos": d.rotulos})
 
 
+# Menu lateral (D-44) --------------------------------------------------------------------------------
+
+# Chaves dos módulos do menu (iguais às do ecrã, `frontend/src/app/modulos.ts`). Chaves estáveis: só o nome muda.
+MENU_CHAVES = {
+    "dashboard", "tarefas", "agenda", "entidades", "imoveis", "angariacoes", "oportunidades", "angariacao",
+    "procuras", "visitas", "seguimento", "propostas", "transacoes", "pos-venda", "marketing-imoveis",
+    "marketing-entidades", "comunicacao", "faturacao", "estatisticas", "relatorios", "documentos", "equipa",
+    "agentes", "agencias", "glossario", "importacao", "manual", "configuracoes",
+}  # fmt: skip
+MENU_SEMPRE_VISIVEL = {"configuracoes"}  # nunca se esconde (para não se perder o acesso às Configurações)
+
+
+def _validar_menu(e):
+    if not isinstance(e, dict):
+        raise serializers.ValidationError("Menu inválido.")
+    grupos, ocultos, nomes = e.get("grupos"), e.get("ocultos", []), e.get("nomes", {})
+    if not isinstance(grupos, list) or not 1 <= len(grupos) <= 15:
+        raise serializers.ValidationError("Indique entre 1 e 15 grupos.")
+    vistos, limpos = set(), []
+    for g in grupos:
+        nome = str((g or {}).get("nome", "")).strip()
+        modulos = (g or {}).get("modulos", [])
+        if not nome or len(nome) > 40:
+            raise serializers.ValidationError("Cada grupo precisa de um nome (até 40 caracteres).")
+        if not isinstance(modulos, list) or any(m not in MENU_CHAVES for m in modulos):
+            raise serializers.ValidationError(f"Módulos inválidos no grupo «{nome}».")
+        if vistos.intersection(modulos) or len(set(modulos)) != len(modulos):
+            raise serializers.ValidationError("Cada módulo só pode estar num grupo.")
+        vistos.update(modulos)
+        limpos.append({"nome": nome, "modulos": modulos})
+    if not isinstance(ocultos, list) or any(o not in MENU_CHAVES for o in ocultos):
+        raise serializers.ValidationError("Módulos escondidos inválidos.")
+    if MENU_SEMPRE_VISIVEL.intersection(ocultos):
+        raise serializers.ValidationError("As Configurações não se podem esconder do menu.")
+    if not isinstance(nomes, dict) or any(k not in MENU_CHAVES for k in nomes):
+        raise serializers.ValidationError("Nomes inválidos.")
+    nomes_limpos = {}
+    for k, n in nomes.items():
+        n = str(n or "").strip()
+        if len(n) > 60:
+            raise serializers.ValidationError("Cada nome pode ter até 60 caracteres.")
+        if n:
+            nomes_limpos[k] = n
+    return {"grupos": limpos, "ocultos": sorted(set(ocultos)), "nomes": nomes_limpos}
+
+
+@extend_schema(summary="Menu lateral configurado")
+@api_view(["GET", "PUT", "DELETE"])
+@permission_classes([IsAuthenticated])
+def menu_lateral(request):
+    """GET: menu guardado (`estrutura: null` = de origem). PUT: guardar. DELETE: voltar ao de origem. Só o
+    Administrador altera; tudo auditado e com histórico."""
+    from .models import MenuLateral
+
+    m = MenuLateral.objects.order_by("pk").first()
+    if request.method == "GET":
+        return Response({"estrutura": m.estrutura if m else None})
+    _exigir_administrar(request)
+    if request.method == "DELETE":
+        if m:
+            registar("menu.reposto", modulo=MODULO, objeto=m, request=request, dados={"antes": m.estrutura})
+            m.delete()
+        return Response({"estrutura": None})
+    try:
+        estrutura = _validar_menu(request.data.get("estrutura"))
+    except serializers.ValidationError as e:
+        raise serializers.ValidationError({"estrutura": e.detail}) from e
+    antes = m.estrutura if m else None
+    if m is None:
+        m = MenuLateral(estrutura=estrutura, atualizado_por=request.user)
+    else:
+        m.estrutura, m.atualizado_por = estrutura, request.user
+    m.save()
+    registar("menu.alterado", modulo=MODULO, objeto=m, request=request, dados={"antes": antes, "depois": estrutura})
+    return Response({"estrutura": m.estrutura})
+
+
 # Campos personalizados (D-44) -----------------------------------------------------------------------
 
 

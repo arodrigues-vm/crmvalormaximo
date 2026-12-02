@@ -1,15 +1,17 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 
 import { Sino } from '../modulos/notificacoes/Sino'
-import { GRUPOS } from './modulos'
+import { aplicarMenu, menuApi } from './menu'
+import { GRUPOS, type GrupoModulos } from './modulos'
 import { useSessao } from './sessao'
 
 /** Módulo da página atual: o de caminho mais comprido que corresponde (ex.: /visitas/interesses é o
  * Seguimento Compradores, não as Visitas). */
-function moduloAtual(caminho: string) {
+function moduloAtual(caminho: string, gruposMenu: GrupoModulos[] = GRUPOS) {
   let melhor: (typeof GRUPOS)[number]['modulos'][number] | null = null
-  for (const grupo of GRUPOS) {
+  for (const grupo of gruposMenu) {
     for (const modulo of grupo.modulos) {
       const corresponde =
         modulo.caminho === caminho || (modulo.caminho !== '/' && caminho.startsWith(`${modulo.caminho}/`))
@@ -22,11 +24,19 @@ function moduloAtual(caminho: string) {
 export function Layout({ children }: { children: ReactNode }) {
   const [menuAberto, setMenuAberto] = useState(false)
   const { pathname } = useLocation()
-  const atual = moduloAtual(pathname)
   const { utilizador, sair, pode } = useSessao()
-  const grupos = GRUPOS.map((g) => ({ ...g, modulos: g.modulos.filter((m) => pode(m.permissao ?? m.chave)) })).filter(
-    (g) => g.modulos.length > 0,
-  )
+  const menu = useQuery({
+    queryKey: ['menu-lateral'],
+    queryFn: menuApi.obter,
+    enabled: !!utilizador,
+    staleTime: 300_000,
+  })
+  const configurado = aplicarMenu(menu.data?.estrutura)
+  // O título usa os nomes configurados; os módulos escondidos continuam a ter título (pelo menu de origem).
+  const atual = moduloAtual(pathname, configurado) ?? moduloAtual(pathname)
+  const grupos = configurado
+    .map((g) => ({ ...g, modulos: g.modulos.filter((m) => m.livre || pode(m.permissao ?? m.chave)) }))
+    .filter((g) => g.modulos.length > 0)
 
   return (
     <div className="estrutura">
@@ -75,6 +85,9 @@ export function Layout({ children }: { children: ReactNode }) {
           <h1>{atual?.nome ?? 'CRM Valor Máximo'}</h1>
           {utilizador && (
             <div className="utilizador">
+              <Link to="/ajuda" className="botao-ajuda" title="Manual" aria-label="Manual">
+                ?
+              </Link>
               <Sino />
               <Link to="/conta" className="utilizador-nome" title="A minha conta">
                 {utilizador.nome}

@@ -2650,3 +2650,79 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
     flex: 1 1 auto;
   }
 }
+
+/* Configurações → Menu lateral */
+.menu-config-grupo {
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+}
+.menu-config-grupo legend {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.menu-config-modulos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.menu-config-modulos li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+}
+.menu-config-oculto input[type='text'],
+.menu-config-oculto > input:first-child {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* Botão «?» do cabeçalho (Manual) */
+.botao-ajuda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-weight: 700;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Manual dentro da aplicação */
+.manual {
+  max-width: 900px;
+  line-height: 1.55;
+  padding: 8px 24px 24px;
+}
+@media (max-width: 600px) {
+  .manual {
+    padding: 4px 12px 16px;
+  }
+}
+.manual img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+}
+.manual table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.manual th,
+.manual td {
+  border: 1px solid var(--borda);
+  padding: 4px 8px;
+  text-align: left;
+}
+.manual pre {
+  overflow-x: auto;
+}

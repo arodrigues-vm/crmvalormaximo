@@ -26,7 +26,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        navigateFallbackDenylist: [/^\/api\//, /^\/admin\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/admin\//, /^\/manual\//],
+        // O manual (com imagens) é lido da rede, não fica guardado no telemóvel.
+        globIgnores: ['manual/**'],
         // Notificações no aparelho (D-59): mostra-as e abre o CRM ao tocar.
         importScripts: ['push-sw.js'],
         runtimeCaching: [],

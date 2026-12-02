@@ -40,5 +40,6 @@ urlpatterns = [
     ),
     path("campos-personalizados/<int:pk>/", configuracao_views.campo_personalizado, name="campo-personalizado"),
     path("disposicoes/<slug:modulo>/", configuracao_views.disposicao, name="disposicao"),
+    path("menu-lateral/", configuracao_views.menu_lateral, name="menu-lateral"),
     path("parametros/<slug:chave>/", configuracao_views.alterar_parametro, name="parametro"),
 ]

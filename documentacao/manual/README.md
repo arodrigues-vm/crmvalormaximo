@@ -5,6 +5,9 @@
 Este manual é escrito à medida que cada módulo fica pronto e é revisto no fim do desenvolvimento.
 As imagens usam apenas dados fictícios de demonstração.
 
+Também pode ler este manual **dentro da aplicação**: botão **?** no canto de cima ou **Manual** no menu
+lateral (ver [A.6](A-administracao.md#a6-manual-dentro-da-aplicação)).
+
 ## Índice
 
 | Cap. | Tema | Estado |
@@ -33,7 +36,7 @@ As imagens usam apenas dados fictícios de demonstração.
 | 21 | [Apoio à Angariação](21-apoio-angariacao.md) | Disponível (fases A a F) |
 | 22 | [Importação de dados](22-importacao.md) | Disponível (ensaio com dados fictícios) |
 | 23 | [Proteção de dados (RGPD)](23-protecao-dados.md) | Disponível (anonimização desligada até validação) |
-| A | [Administração](A-administracao.md): listas de valores; utilizadores, perfis e permissões | Parcial |
+| A | [Administração](A-administracao.md): listas de valores; parâmetros; disposição dos ecrãs; campos; menu lateral; manual na aplicação | Parcial |
 | B | Glossário | Por escrever |
 
 ## Perfis de acesso
