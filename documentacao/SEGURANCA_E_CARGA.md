@@ -89,4 +89,20 @@ consultor: só vê os seus registos e os partilhados).
 - Imóveis compatíveis: a base de dados afasta logo os imóveis acima do preço máximo e os de tipo/tipologia
   obrigatórios diferentes (o resultado é o mesmo).
 
-Para confirmar na VPS depois de atualizar: `sudo bash infra/ensaio-carga-vps.sh`.
+**Confirmação na VPS depois da atualização (02/12/2026 19:38):**
+
+| Pedido | VPS antes (ms) | VPS depois (ms) |
+|---|---:|---:|
+| Entidades: lista | 841 | **130** |
+| Entidades: pesquisa por nome | 566 | 566 |
+| Imóveis: lista | 280 | **173** |
+| Oportunidades: lista | 717 | **155** |
+| Procuras: lista | 735 | **260** |
+| Dashboard: contadores | 467 | **231** |
+| Estatísticas | 446 | 374 |
+| Procura: imóveis compatíveis | 1 393 | **967** |
+| Entidade: ficha | 679 | **75** |
+
+Memória máxima: 1 076 MB de 1 855 MB. Com 20 000 entidades, todas as páginas respondem em menos de 1 s.
+**Possível melhoria futura** (só se for preciso): índice de pesquisa sem acentos para a pesquisa por nome
+(≈0,6 s com 20 000 entidades).

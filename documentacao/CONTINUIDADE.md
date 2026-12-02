@@ -170,7 +170,7 @@ serviços e memória por contentor, `.env.producao`, HTTPS/certificado/HSTS/redi
 Verificação corrida na VPS a 01/12/2026 (registo em `VPS_VERIFICACAO.md`): após limpeza, atualizações e reinício, só restam
 0 avisos a 02/12/2026 (root SSH desligado; `ufw limit` no SSH em vez de fail2ban). Ensaio de carga na VPS (02/12/2026): memória máx. 1 083 MB
 de 1 855 MB → **2 GB chegam**; otimizados `filtrar` (partilhas por subconsulta, sem DISTINCT) e o pré-filtro dos imóveis
-compatíveis. **Falta:** repetir o ensaio na VPS depois da atualização (confirmação).
+compatíveis. Confirmado na VPS às 19:38 (Entidades 841→130 ms, ficha 679→75 ms, compatíveis 1 393→967 ms). **F5-03 concluída.**
 
 ### F5-04 Cópias automáticas (Cap. 31)
 `infra/copia-seguranca.sh` (pg_dump verificado, ficheiros, `.env.producao`, versão, migrações → restic cifrado local
