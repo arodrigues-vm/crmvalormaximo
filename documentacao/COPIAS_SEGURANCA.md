@@ -152,7 +152,7 @@ O relatório fica em `/opt/crm-verificacoes/`. Registe cada ensaio na tabela aba
 | Data | Origem (local / OneDrive) | Resultado | Quem |
 |------|---------------------------|-----------|------|
 | 01/12/2026 22:36 | Local (cópia e7c521b2 de 22:24) | **Aprovado**: 113 migrações, todas as tabelas conferidas iguais (auditoria +1 = o registo da própria cópia), 2 ficheiros, configuração completa | Proprietário (VPS) |
-| — | OneDrive | Por fazer (depois de ligar a cópia externa) | — |
+| 02/12/2026 12:02 | OneDrive (`rclone:onedrive:crm-copias`, cópia 7ac3fdd0 de 12:01) | **Aprovado**: 113 migrações, tabelas iguais (auditoria +1 = registo da própria cópia), 2 ficheiros, configuração completa | Proprietário (VPS) |
 
 **Separação das chaves:** a chave das cópias fica na VPS (só o `root` a lê) e numa cópia fora dela. A conta do
 OneDrive deve ter verificação em dois passos. As cópias externas só se abrem com a chave.

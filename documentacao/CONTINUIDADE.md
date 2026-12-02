@@ -178,7 +178,8 @@ final sobre a memória.
 `infra/restaurar-ensaio.sh` (repõe na base `crm_restauro` separada e compara contagens, ficheiros, configuração e
 migrações). CRM: `core/copias.py` (auditoria `copia.concluida/falhou`, aviso `copia_seguranca` aos Administradores,
 alerta no Dashboard após 2 dias sem cópia, só depois da primeira). Ensaiado fora da VPS com Docker simulado (cópia,
-reposição, falha). Guia em `COPIAS_SEGURANCA.md`. Instalado na VPS a 01/12/2026 (1.ª cópia 22:24; temporizador diário). Ensaio de reposição local na VPS aprovado a 01/12/2026 22:36. **Falta:** OneDrive e ensaio de reposição a partir dele.
+reposição, falha). Guia em `COPIAS_SEGURANCA.md`. Instalado na VPS a 01/12/2026 (1.ª cópia 22:24; temporizador diário). Ensaio de reposição local aprovado a 01/12/2026 22:36; cópia externa no OneDrive (rclone v1.76 oficial) ligada a
+02/12/2026 e reposição a partir dela aprovada às 12:02. F5-04 concluída na VPS.
 
 ### F5-05 RGPD (Cap. 32)
 App `rgpd`: exportação dos dados pessoais da entidade (`/api/rgpd/entidades/<id>/exportar/`, JSON, auditada,
