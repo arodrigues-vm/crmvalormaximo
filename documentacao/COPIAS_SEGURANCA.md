@@ -111,7 +111,14 @@ falhou» (sino, email e telemóvel). Se passarem **2 dias sem cópia**, o Dashbo
 
 ### Juntar a cópia no OneDrive (fora da VPS)
 
-O rclone tem de ter a **mesma versão** no computador e na VPS. O `instalar-copias.sh` instala a versão oficial
+Cuidados aprendidos na instalação (02/12/2026):
+- Corra `rclone authorize "onedrive" --auth-no-open-browser > autorizacao.txt` e abra o endereço numa **janela
+  InPrivate**, para entrar com a conta certa (o navegador pode entrar sozinho noutra conta Microsoft).
+- Copie o texto de `{` a `}` **inclusive**; nunca o cole em conversas; apague o `autorizacao.txt` no fim (se estiver
+  numa pasta do OneDrive, esvazie também a Reciclagem).
+- Na pergunta `config_driveid`, escolha o disco **«OneDrive (personal)»** (a conta pode ter vários discos técnicos).
+- Confirme com `sudo rclone lsd onedrive:` que aparecem as pastas do seu OneDrive.
+- O rclone tem de ter a **mesma versão** no computador e na VPS. O `instalar-copias.sh` instala a versão oficial
 atual (a do Ubuntu é antiga e dá o erro «Couldn't decode response … invalid character»).
 
 O OneDrive tem de ser autorizado num computador com navegador. Faz-se uma vez:
@@ -152,7 +159,8 @@ O relatório fica em `/opt/crm-verificacoes/`. Registe cada ensaio na tabela aba
 | Data | Origem (local / OneDrive) | Resultado | Quem |
 |------|---------------------------|-----------|------|
 | 01/12/2026 22:36 | Local (cópia e7c521b2 de 22:24) | **Aprovado**: 113 migrações, todas as tabelas conferidas iguais (auditoria +1 = o registo da própria cópia), 2 ficheiros, configuração completa | Proprietário (VPS) |
-| 02/12/2026 12:02 | OneDrive (`rclone:onedrive:crm-copias`, cópia 7ac3fdd0 de 12:01) | **Aprovado**: 113 migrações, tabelas iguais (auditoria +1 = registo da própria cópia), 2 ficheiros, configuração completa | Proprietário (VPS) |
+| 02/12/2026 12:02 | OneDrive de uma conta secundária, por engano (`rclone:onedrive:crm-copias`, cópia 7ac3fdd0 de 12:01) | **Aprovado**: 113 migrações, tabelas iguais (auditoria +1 = registo da própria cópia), 2 ficheiros, configuração completa ; depois mudado para a conta principal | Proprietário (VPS) |
+| 02/12/2026 15:03 | OneDrive da conta principal («Alexandre - Pessoal», disco «OneDrive (personal)», cópia 221b60cb de 15:02) | **Aprovado**: 113 migrações, tabelas iguais (auditoria +1), 2 ficheiros, configuração completa | Proprietário (VPS) |
 
 **Separação das chaves:** a chave das cópias fica na VPS (só o `root` a lê) e numa cópia fora dela. A conta do
 OneDrive deve ter verificação em dois passos. As cópias externas só se abrem com a chave.
