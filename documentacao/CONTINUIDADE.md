@@ -168,8 +168,9 @@ Relatório: `SEGURANCA_E_CARGA.md`.
 serviços e memória por contentor, `.env.producao`, HTTPS/certificado/HSTS/redirecionamento, nginx -t, cópias) e
 `infra/ensaio-carga-vps.sh` (base `crm_carga` separada, apagada no fim; mede memória). Guia: `VPS_VERIFICACAO.md`.
 Verificação corrida na VPS a 01/12/2026 (registo em `VPS_VERIFICACAO.md`): após limpeza, atualizações e reinício, só restam
-0 avisos a 02/12/2026 (root SSH desligado; `ufw limit` no SSH em vez de fail2ban). **Falta:** ensaio de carga na VPS e
-decisão final sobre a memória.
+0 avisos a 02/12/2026 (root SSH desligado; `ufw limit` no SSH em vez de fail2ban). Ensaio de carga na VPS (02/12/2026): memória máx. 1 083 MB
+de 1 855 MB → **2 GB chegam**; otimizados `filtrar` (partilhas por subconsulta, sem DISTINCT) e o pré-filtro dos imóveis
+compatíveis. **Falta:** repetir o ensaio na VPS depois da atualização (confirmação).
 
 ### F5-04 Cópias automáticas (Cap. 31)
 `infra/copia-seguranca.sh` (pg_dump verificado, ficheiros, `.env.producao`, versão, migrações → restic cifrado local

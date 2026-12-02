@@ -78,11 +78,32 @@ def filtrar(
         return queryset.none()
 
     condicao = Q(**{campo_responsavel: utilizador})
+    distinto = False
     if campo_partilhas:
-        condicao |= Q(**{campo_partilhas: utilizador})
+        partilhas = _partilhas_subconsulta(queryset.model, campo_partilhas, utilizador)
+        if partilhas is not None:
+            # Subconsulta (sem JOIN nem DISTINCT): muito mais rápida com muitos registos (F5-02/F5-03).
+            condicao |= Q(pk__in=partilhas)
+        else:
+            condicao |= Q(**{campo_partilhas: utilizador})
+            distinto = True
     if ambito == Ambito.EQUIPA and utilizador.equipa_id:
         condicao |= Q(**{f"{campo_responsavel}__equipa_id": utilizador.equipa_id})
-    return queryset.filter(condicao).distinct() if campo_partilhas else queryset.filter(condicao)
+    return queryset.filter(condicao).distinct() if distinto else queryset.filter(condicao)
+
+
+def _partilhas_subconsulta(modelo, campo_partilhas: str, utilizador):
+    """Ids dos registos partilhados com o utilizador, pela tabela de ligação do ManyToMany (só campos diretos)."""
+    if "__" in campo_partilhas:
+        return None
+    try:
+        campo = modelo._meta.get_field(campo_partilhas)
+    except Exception:  # noqa: BLE001 — campo inexistente: comportamento antigo
+        return None
+    if not campo.many_to_many or campo.auto_created:
+        return None
+    ligacao = campo.remote_field.through
+    return ligacao.objects.filter(**{campo.m2m_reverse_field_name(): utilizador}).values(campo.m2m_field_name())
 
 
 def ambito_inclui(ambito: str, minimo: str) -> bool:

@@ -117,3 +117,19 @@ def test_permissao_modulo_drf(criar_utilizador, rf):
     assert PermissaoModulo().has_permission(pedido, SimpleNamespace(action="list")) is False
     # Ação desconhecida é recusada por omissão.
     assert PermissaoModulo().has_permission(pedido, SimpleNamespace(modulo="entidades", action="x")) is False
+
+
+def test_partilhas_por_subconsulta_sem_repetidos(db, criar_utilizador, equipa_norte, equipa_sul):
+    """F5-03: os registos partilhados entram por subconsulta (sem JOIN nem DISTINCT) e sem repetidos."""
+    from apps.entidades.models import Entidade
+
+    dono = criar_utilizador(Perfil.CONSULTOR, equipa_norte)
+    outro = criar_utilizador(Perfil.CONSULTOR, equipa_sul)
+    minha = Entidade.objects.create(nome="Minha", responsavel=dono)
+    partilhada = Entidade.objects.create(nome="Partilhada", responsavel=outro)
+    alheia = Entidade.objects.create(nome="Alheia", responsavel=outro)
+    partilhada.partilhada_com.add(dono, criar_utilizador(Perfil.CONSULTOR, equipa_sul))
+    minha.partilhada_com.add(dono)  # dono e partilhada ao mesmo tempo: não pode aparecer duas vezes
+    qs = filtrar(dono, "entidades", Op.CONSULTAR, Entidade.objects.all(), campo_partilhas="partilhada_com")
+    assert sorted(qs.values_list("nome", flat=True)) == ["Minha", "Partilhada"]
+    assert "DISTINCT" not in str(qs.query) and alheia not in qs

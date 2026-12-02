@@ -197,11 +197,27 @@ def _resumo(a: Avaliacao) -> dict:
     }
 
 
+def _pre_filtro(p: Procura, qs):
+    """Afasta na base de dados os imóveis que `avaliar` excluiria sempre (F5-03: rapidez com muitos imóveis):
+    preço acima do teto; tipo/tipologia obrigatórios diferentes. Os desconhecidos (NULL) ficam: são «por confirmar»."""
+    if p.orcamento_max is not None:
+        qs = qs.filter(Q(preco__isnull=True) | Q(preco__lte=p.teto))
+    if p.imp_tipos == Importancia.OBRIGATORIO:
+        tipos = list(p.tipos.values_list("pk", flat=True))
+        if tipos:
+            qs = qs.filter(Q(tipo__isnull=True) | Q(tipo__in=tipos))
+    if p.imp_tipologias == Importancia.OBRIGATORIO:
+        tipologias = list(p.tipologias.values_list("pk", flat=True))
+        if tipologias:
+            qs = qs.filter(Q(tipologia__isnull=True) | Q(tipologia__in=tipologias))
+    return qs
+
+
 def correspondencias_da_procura(p: Procura, utilizador, limite: int = 100) -> list[dict]:
     categoria = CATEGORIA_IMOVEL.get(p.pretende)
     cache: dict = {}
     resultados = []
-    for i in imoveis_elegiveis(utilizador, categoria):
+    for i in _pre_filtro(p, imoveis_elegiveis(utilizador, categoria)):
         a = avaliar(p, i, cache)
         if a.excluido:
             continue

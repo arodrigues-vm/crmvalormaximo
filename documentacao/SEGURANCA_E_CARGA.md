@@ -65,8 +65,28 @@ Imóveis, Oportunidades, Procuras e Entidades).
 - Todas as listas são paginadas (25 por página): o tamanho da resposta não cresce com o número de registos.
 - Importação: 2 100 entidades em ≈3 minutos (prévia + importação), por blocos de 100 linhas.
 
-## 3. O que falta (F5-03)
+## 3. Ensaio na VPS (F5-03, 02/12/2026)
 
-Repetir o ensaio na VPS (2 vCPU, 2 GB) num ambiente de **ensaio separado** e medir também a memória do servidor
-(`free -m`, `docker stats`) durante o ensaio. Só depois se decide se são precisos 4 GB (sem contratar nada sem
-aprovação).
+`infra/ensaio-carga-vps.sh` (base separada, apagada no fim), utilizador de ensaio **Responsável** (o caso real de um
+consultor: só vê os seus registos e os partilhados).
+
+| Pedido | VPS (ms, antes das melhorias) | Desenvolvimento como Responsável: antes → depois (ms) |
+|---|---:|---:|
+| Entidades: lista | 841 | 316 → 70 |
+| Entidades: pesquisa por nome | 566 | 343 → 260 |
+| Imóveis: lista | 280 | 210 → 76 |
+| Oportunidades: lista | 717 | 237 → 83 |
+| Procuras: lista | 735 | 188 → 114 |
+| Entidade: ficha | 679 | 118 → 44 |
+| Procura: imóveis compatíveis | 1 393 | 923 → 396 |
+
+**Memória da VPS durante o ensaio:** máximo **1 083 MB de 1 855 MB**. **Decisão: os 2 GB chegam; não é preciso passar a
+4 GB** (reavaliar se a carteira crescer muito).
+
+**Melhorias feitas a partir deste ensaio:**
+- Âmbito «os meus e os partilhados comigo»: a regra passou a usar uma subconsulta em vez de juntar a tabela das
+  partilhas e eliminar repetidos (DISTINCT) — beneficia todas as listas e fichas para Consultores e Responsáveis.
+- Imóveis compatíveis: a base de dados afasta logo os imóveis acima do preço máximo e os de tipo/tipologia
+  obrigatórios diferentes (o resultado é o mesmo).
+
+Para confirmar na VPS depois de atualizar: `sudo bash infra/ensaio-carga-vps.sh`.
