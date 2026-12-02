@@ -212,3 +212,12 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
 - `react-router-dom` atualizado de 6.30.1 para 7.18.6 (falhas de segurança conhecidas na versão 6, sem correção
   nessa linha). `npm audit --omit=dev`: 0 vulnerabilidades. Testes, compilação e varrimento das 60 páginas (PC e
   telemóvel) aprovados. Restam avisos só em ferramentas de desenvolvimento/testes (não vão para a VPS).
+
+### Dashboard: tamanho e posição dos quadros, partida por perfil (D-61, 02/12/2026)
+- Servidor (`apps/painel`): cada quadro guarda `largura` (`1/4`…`1`) e `altura` (`auto`/`pequena`/`media`/`grande`),
+  validadas; modelo novo `PainelPerfil` (com histórico) e `/api/painel/perfis/<perfil>/` (GET/PUT/DELETE, só
+  Administrador, auditado `painel_perfil.alterado`/`reposto`). `disposicao(u)`: pessoal → perfil → origem (campo
+  `origem`). Testes `painel/tests/test_disposicao.py`.
+- Ecrã: grelha de 12 colunas (`.largura-*`, `.altura-*`); editor partilhado `modulos/painel/EditorPainel.tsx` +
+  `estadoEditor.ts`; modo «Arrumar» no Dashboard; Configurações → Dashboard por perfil (`DashboardPerfis.tsx`).
+  Manual 16.2 (capturas 113–116).

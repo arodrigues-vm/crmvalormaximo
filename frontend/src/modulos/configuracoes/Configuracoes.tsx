@@ -16,6 +16,9 @@ export function Configuracoes() {
         <NavLink to="/configuracoes/menu" role="tab">
           Menu lateral
         </NavLink>
+        <NavLink to="/configuracoes/dashboard" role="tab">
+          Dashboard por perfil
+        </NavLink>
         <NavLink to="/configuracoes/modelos-tarefa" role="tab">
           Modelos de tarefas
         </NavLink>

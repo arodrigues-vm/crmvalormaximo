@@ -25,3 +25,25 @@ class PainelUtilizador(models.Model):
 
     def __str__(self):
         return f"Dashboard de {self.utilizador}"
+
+
+class PainelPerfil(models.Model):
+    """Disposição de partida do Dashboard para um perfil, definida pelo Administrador. Quem ainda não personalizou
+    o seu Dashboard (ou carregou em «Repor o inicial») vê esta disposição."""
+
+    perfil = models.CharField(max_length=20, unique=True)
+    widgets = models.JSONField(default=list, blank=True)
+    contadores = models.JSONField(default=list, blank=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+    atualizado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    historico = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "dashboard de partida do perfil"
+        verbose_name_plural = "dashboards de partida dos perfis"
+
+    def __str__(self):
+        return f"Dashboard de partida — {self.perfil}"

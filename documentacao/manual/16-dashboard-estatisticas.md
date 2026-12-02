@@ -40,16 +40,56 @@ Cada pessoa organiza o seu Dashboard como quiser. Isso não muda o Dashboard dos
 2. Em **Quadros**:
    - tire o visto para **esconder** um quadro, ou ponha-o para o **mostrar**;
    - escreva outro **nome** na caixa ao lado, se quiser (deixe vazia para usar o nome original);
+   - escolha a **largura** do quadro: ¼, ⅓, metade, ⅔, ¾ ou a largura toda;
+   - escolha a **altura**: *automática* (o quadro cresce com o conteúdo) ou *pequena*, *média* ou *grande*
+     (se o conteúdo não couber, aparece uma barra para deslizar dentro do quadro);
    - mude a **ordem** com as setas **↑** e **↓**, ou arraste a linha com o rato.
 3. Em **Contadores**, escolha que números aparecem no quadro «Contadores» e por que ordem.
 4. Carregue em **Guardar**.
 
 ![Personalizar o Dashboard](imagens/65-dashboard-personalizar.png)
 
-Para voltar ao Dashboard de origem, carregue em **Personalizar → Repor o inicial**. O CRM pede confirmação antes.
+Os quadros arrumam-se em linhas, da esquerda para a direita, pela ordem escolhida: por exemplo, dois quadros de
+metade ficam lado a lado. No tablet, os quadros estreitos passam a metade; no **telemóvel** ficam todos com a
+largura toda, uns por baixo dos outros.
+
+![Dashboard com quadros de tamanhos diferentes](imagens/114-dashboard-tamanhos.png)
+
+![Dashboard no telemóvel](imagens/116-dashboard-telemovel.png)
+
+### Arrumar no próprio Dashboard
+
+Para ver o resultado enquanto arruma:
+
+1. Carregue em **Arrumar**. Cada quadro mostra uns botões no canto de cima.
+2. Use **−** e **+** para estreitar ou alargar o quadro, e **←** e **→** para o mudar de lugar.
+3. Carregue em **Guardar arrumação** (ou **Cancelar** para desistir).
+
+![Modo Arrumar](imagens/115-dashboard-arrumar.png)
+
+Para voltar ao Dashboard inicial, carregue em **Personalizar → Repor o inicial**. O CRM pede confirmação antes.
+O Dashboard inicial é o que o Administrador definiu para o seu perfil (ver abaixo) ou, se não definiu, o de origem.
 
 Só aparecem os quadros dos módulos a que tem acesso. Se não puder ver, por exemplo, as Oportunidades, o quadro
 «Leads por contactar» não aparece.
+
+### Dashboard de partida por perfil (Administrador)
+
+O Administrador escolhe com que Dashboard começa cada perfil (Consultor, Responsável de Equipa, Assistente e
+Administrador).
+
+1. Abra **Configurações → Dashboard por perfil**.
+2. Escolha o **Perfil**.
+3. Ligue ou desligue os quadros, mude-lhes o nome, a largura, a altura e a ordem, e escolha os contadores, como em
+   «Personalizar».
+4. Carregue em **Gravar**.
+
+![Dashboard por perfil](imagens/113-dashboard-por-perfil.png)
+
+Quem ainda não personalizou o seu Dashboard passa logo a ver esta disposição. Quem já o personalizou mantém o seu,
+e pode passar para a do perfil com **Personalizar → Repor o inicial**. Cada pessoa continua a ver só os quadros e
+os números a que tem acesso. **Repor de origem** volta à disposição de origem para esse perfil. As alterações
+ficam registadas na auditoria.
 
 ## 16.3 Como se calculam os números financeiros
 

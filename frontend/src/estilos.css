@@ -2195,9 +2195,79 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 }
 .grelha-painel {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  /* 12 colunas: a largura de cada quadro escolhe-se em «Personalizar» ou «Arrumar». */
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 16px;
+}
+.grelha-painel > .quadro-painel {
+  grid-column: span 4;
+}
+.grelha-painel > .largura-1-4 {
+  grid-column: span 3;
+}
+.grelha-painel > .largura-1-3 {
+  grid-column: span 4;
+}
+.grelha-painel > .largura-1-2 {
+  grid-column: span 6;
+}
+.grelha-painel > .largura-2-3 {
+  grid-column: span 8;
+}
+.grelha-painel > .largura-3-4 {
+  grid-column: span 9;
+}
+.grelha-painel > .largura-1 {
+  grid-column: 1 / -1;
+}
+.altura-pequena .quadro-conteudo {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.altura-media .quadro-conteudo {
+  max-height: 380px;
+  overflow-y: auto;
+}
+.altura-grande .quadro-conteudo {
+  max-height: 600px;
+  overflow-y: auto;
+}
+.altura-pequena,
+.altura-media,
+.altura-grande {
+  align-self: start;
+}
+/* Ecrãs médios (tablet): os quadros estreitos passam a metade; no telemóvel, todos com a largura toda. */
+@media (max-width: 1100px) {
+  .grelha-painel > .largura-1-4,
+  .grelha-painel > .largura-1-3 {
+    grid-column: span 6;
+  }
+  .grelha-painel > .largura-2-3,
+  .grelha-painel > .largura-3-4 {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 700px) {
+  .grelha-painel > .quadro-painel {
+    grid-column: 1 / -1;
+  }
+}
+.a-arrumar > .quadro-painel {
+  outline: 2px dashed var(--dourado);
+  outline-offset: 2px;
+}
+.arrumar-quadro {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.arrumar-quadro button {
+  min-width: 32px;
+  min-height: 32px;
 }
 .quadro-painel {
   background: var(--superficie);
@@ -2216,10 +2286,7 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   font-size: 1.05rem;
   color: var(--azul-marinho);
 }
-.quadro-resumo_financeiro,
-.quadro-o_meu_dia {
-  grid-column: 1 / -1;
-}
+
 .contadores {
   display: flex;
   flex-wrap: wrap;
@@ -2725,4 +2792,7 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 }
 .manual pre {
   overflow-x: auto;
+}
+.ajuda-arrumar {
+  margin-bottom: 16px;
 }

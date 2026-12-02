@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { obterSaude } from '../api/cliente'
@@ -16,6 +16,8 @@ import {
   type Metricas,
   type WidgetPref,
 } from '../modulos/painel/api'
+import { EditorPainel } from '../modulos/painel/EditorPainel'
+import { useEditorPainel } from '../modulos/painel/estadoEditor'
 import { ResumoFinanceiro } from '../modulos/painel/ResumoFinanceiro'
 
 function EstadoSistema() {
@@ -130,34 +132,28 @@ function ConteudoQuadro({ chave }: { chave: string }) {
   )
 }
 
-function Quadro({ w }: { w: WidgetPref }) {
+const LARGURAS = ['1/4', '1/3', '1/2', '2/3', '3/4', '1']
+
+/** Classe CSS da largura e da altura de um quadro (ex.: «largura-1-2 altura-media»). */
+function classesTamanho(w: WidgetPref): string {
+  return `largura-${(w.largura ?? '1/3').replace('/', '-')} altura-${w.altura ?? 'auto'}`
+}
+
+function Quadro({ w, arrumar }: { w: WidgetPref; arrumar?: ReactNode }) {
   return (
-    <section className={`quadro-painel quadro-${w.chave}`} aria-label={w.titulo || w.nome}>
+    <section className={`quadro-painel quadro-${w.chave} ${classesTamanho(w)}`} aria-label={w.titulo || w.nome}>
+      {arrumar}
       <h2>{w.titulo || w.nome}</h2>
-      {w.chave === 'resumo_financeiro' ? <ResumoQuadro /> : <ConteudoQuadro chave={w.chave} />}
+      <div className="quadro-conteudo">
+        {w.chave === 'resumo_financeiro' ? <ResumoQuadro /> : <ConteudoQuadro chave={w.chave} />}
+      </div>
     </section>
   )
 }
 
-function mover<T>(lista: T[], de: number, para: number): T[] {
-  if (para < 0 || para >= lista.length) return lista
-  const nova = [...lista]
-  const [x] = nova.splice(de, 1)
-  nova.splice(para, 0, x)
-  return nova
-}
-
 function Personalizar({ d, aoFechar }: { d: Disposicao; aoFechar: () => void }) {
   const qc = useQueryClient()
-  const [widgets, setWidgets] = useState<WidgetPref[]>(d.widgets)
-  const nomes = Object.fromEntries(d.contadores_disponiveis.map((c) => [c.chave, c.nome]))
-  const [contadores, setContadores] = useState<{ chave: string; ativo: boolean }[]>([
-    ...d.contadores.map((chave) => ({ chave, ativo: true })),
-    ...d.contadores_disponiveis
-      .filter((c) => !d.contadores.includes(c.chave))
-      .map((c) => ({ chave: c.chave, ativo: false })),
-  ])
-  const [arrastar, setArrastar] = useState<number | null>(null)
+  const editor = useEditorPainel(d)
   const [erro, setErro] = useState('')
 
   const depois = (r: Disposicao) => {
@@ -166,11 +162,7 @@ function Personalizar({ d, aoFechar }: { d: Disposicao; aoFechar: () => void }) 
     aoFechar()
   }
   const guardar = useMutation({
-    mutationFn: () =>
-      painelApi.guardar({
-        widgets: widgets.map(({ chave, ativo, titulo }) => ({ chave, ativo, titulo })),
-        contadores: contadores.filter((c) => c.ativo).map((c) => c.chave),
-      }),
+    mutationFn: () => painelApi.guardar(editor.escolha()),
     onSuccess: depois,
     onError: (e: Error) => setErro(e.message),
   })
@@ -207,100 +199,100 @@ function Personalizar({ d, aoFechar }: { d: Disposicao; aoFechar: () => void }) 
       }
     >
       <p className="ajuda">
-        Ligue ou desligue cada quadro, mude-lhe o nome e a ordem (arraste ou use as setas). Só vê os dados a que tem
-        acesso.
+        Ligue ou desligue cada quadro, mude-lhe o nome, a largura, a altura e a ordem (arraste ou use as setas). No
+        telemóvel os quadros ocupam sempre a largura toda. Só vê os dados a que tem acesso.
       </p>
       {erro && <p className="erro">{erro}</p>}
-      <h3>Quadros</h3>
-      <ol className="lista-ordenavel">
-        {widgets.map((w, i) => (
-          <li
-            key={w.chave}
-            draggable
-            onDragStart={() => setArrastar(i)}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={() => {
-              if (arrastar !== null) setWidgets(mover(widgets, arrastar, i))
-              setArrastar(null)
-            }}
-          >
-            <label className="caixa">
-              <input
-                type="checkbox"
-                checked={w.ativo}
-                onChange={(e) => setWidgets(widgets.map((x, j) => (j === i ? { ...x, ativo: e.target.checked } : x)))}
-              />
-              {w.nome}
-            </label>
-            <input
-              aria-label={`Nome do quadro ${w.nome}`}
-              placeholder={w.nome}
-              maxLength={60}
-              value={w.titulo}
-              onChange={(e) => setWidgets(widgets.map((x, j) => (j === i ? { ...x, titulo: e.target.value } : x)))}
-            />
-            <span className="botoes-ordem">
-              <button type="button" aria-label={`Subir ${w.nome}`} onClick={() => setWidgets(mover(widgets, i, i - 1))}>
-                ↑
-              </button>
-              <button
-                type="button"
-                aria-label={`Descer ${w.nome}`}
-                onClick={() => setWidgets(mover(widgets, i, i + 1))}
-              >
-                ↓
-              </button>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <h3>Contadores</h3>
-      <ol className="lista-ordenavel">
-        {contadores.map((c, i) => (
-          <li key={c.chave}>
-            <label className="caixa">
-              <input
-                type="checkbox"
-                checked={c.ativo}
-                onChange={(e) =>
-                  setContadores(contadores.map((x, j) => (j === i ? { ...x, ativo: e.target.checked } : x)))
-                }
-              />
-              {nomes[c.chave]}
-            </label>
-            <span className="botoes-ordem">
-              <button
-                type="button"
-                aria-label={`Subir ${nomes[c.chave]}`}
-                onClick={() => setContadores(mover(contadores, i, i - 1))}
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                aria-label={`Descer ${nomes[c.chave]}`}
-                onClick={() => setContadores(mover(contadores, i, i + 1))}
-              >
-                ↓
-              </button>
-            </span>
-          </li>
-        ))}
-      </ol>
+      <EditorPainel d={d} editor={editor} />
     </Dialogo>
+  )
+}
+
+/** Botões do modo «Arrumar», em cada quadro: largura e posição, com o resultado à vista. */
+function BotoesArrumar({
+  w,
+  i,
+  total,
+  mudar,
+}: {
+  w: WidgetPref
+  i: number
+  total: number
+  mudar: (i: number, novo: Partial<WidgetPref> | 'antes' | 'depois') => void
+}) {
+  const n = LARGURAS.indexOf(w.largura ?? '1/3')
+  const nome = w.titulo || w.nome
+  return (
+    <div className="arrumar-quadro" role="group" aria-label={`Arrumar ${nome}`}>
+      <button type="button" aria-label={`Mover ${nome} para trás`} disabled={i === 0} onClick={() => mudar(i, 'antes')}>
+        ←
+      </button>
+      <button
+        type="button"
+        aria-label={`Mais estreito: ${nome}`}
+        disabled={n <= 0}
+        onClick={() => mudar(i, { largura: LARGURAS[n - 1] })}
+      >
+        −
+      </button>
+      <span className="ajuda">{w.largura === '1' ? 'toda' : w.largura}</span>
+      <button
+        type="button"
+        aria-label={`Mais largo: ${nome}`}
+        disabled={n >= LARGURAS.length - 1}
+        onClick={() => mudar(i, { largura: LARGURAS[n + 1] })}
+      >
+        +
+      </button>
+      <button
+        type="button"
+        aria-label={`Mover ${nome} para a frente`}
+        disabled={i === total - 1}
+        onClick={() => mudar(i, 'depois')}
+      >
+        →
+      </button>
+    </div>
   )
 }
 
 export function Dashboard() {
   const { pode, utilizador } = useSessao()
+  const qc = useQueryClient()
   const [editar, setEditar] = useState(false)
+  const [arrumar, setArrumar] = useState<WidgetPref[] | null>(null)
+  const [erro, setErro] = useState('')
   const permitido = pode('dashboard')
   const { data, isError } = useQuery({
     queryKey: ['painel', 'disposicao'],
     queryFn: painelApi.disposicao,
     enabled: permitido,
   })
-  const ativos = (data?.widgets ?? []).filter((w) => w.ativo)
+  const gravarArrumacao = useMutation({
+    mutationFn: (widgets: WidgetPref[]) => painelApi.guardar({ widgets, contadores: data?.contadores ?? [] }),
+    onSuccess: (r) => {
+      qc.setQueryData(['painel', 'disposicao'], r)
+      setArrumar(null)
+      setErro('')
+    },
+    onError: (e: Error) => setErro(e.message),
+  })
+  const todos = arrumar ?? data?.widgets ?? []
+  const ativos = todos.filter((w) => w.ativo)
+  // No modo «Arrumar», mover troca o quadro com o quadro ligado vizinho (os desligados ficam onde estão).
+  const mudar = (i: number, novo: Partial<WidgetPref> | 'antes' | 'depois') => {
+    if (!arrumar) return
+    const alvo = ativos[i]
+    const de = arrumar.indexOf(alvo)
+    if (novo === 'antes' || novo === 'depois') {
+      const vizinho = ativos[novo === 'antes' ? i - 1 : i + 1]
+      if (!vizinho) return
+      const para = arrumar.indexOf(vizinho)
+      const n = [...arrumar]
+      ;[n[de], n[para]] = [n[para], n[de]]
+      setArrumar(n)
+    } else setArrumar(arrumar.map((w, j) => (j === de ? { ...w, ...novo } : w)))
+  }
   return (
     <div className="painel">
       <div className="cabecalho-pagina">
@@ -308,18 +300,59 @@ export function Dashboard() {
           <p className="saudacao">Olá, {utilizador?.nome?.split(' ')[0] ?? ''}</p>
           <p className="assinatura">Mais valor para o seu futuro</p>
         </div>
-        {data && (
-          <button type="button" className="botao-secundario" onClick={() => setEditar(true)}>
-            Personalizar
-          </button>
+        {data && !arrumar && (
+          <div className="ficha-acoes">
+            <button type="button" className="botao-secundario" onClick={() => setArrumar(data.widgets)}>
+              Arrumar
+            </button>
+            <button type="button" className="botao-secundario" onClick={() => setEditar(true)}>
+              Personalizar
+            </button>
+          </div>
+        )}
+        {arrumar && (
+          <div className="ficha-acoes">
+            <button type="button" className="botao-secundario" onClick={() => setArrumar(null)}>
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="botao-principal"
+              disabled={gravarArrumacao.isPending}
+              onClick={() =>
+                gravarArrumacao.mutate(
+                  arrumar.map(({ chave, ativo, titulo, largura, altura }) => ({
+                    chave,
+                    ativo,
+                    titulo,
+                    largura,
+                    altura,
+                  })),
+                )
+              }
+            >
+              Guardar arrumação
+            </button>
+          </div>
         )}
       </div>
+      {arrumar && (
+        <p className="ajuda ajuda-arrumar">
+          Use − e + para estreitar ou alargar cada quadro, e ← → para o mudar de lugar. A altura e o resto escolhem-se
+          em «Personalizar».
+        </p>
+      )}
+      {erro && <p className="erro">{erro}</p>}
       {!permitido && <p className="ajuda">Não tem acesso ao Dashboard. Use o menu para abrir os módulos.</p>}
       {isError && <p className="erro">Não foi possível carregar o Dashboard.</p>}
       {data && !ativos.length && <p className="ajuda">Todos os quadros estão desligados. Use «Personalizar».</p>}
-      <div className="grelha-painel">
-        {ativos.map((w) => (
-          <Quadro key={w.chave} w={w} />
+      <div className={`grelha-painel${arrumar ? ' a-arrumar' : ''}`}>
+        {ativos.map((w, i) => (
+          <Quadro
+            key={w.chave}
+            w={w}
+            arrumar={arrumar ? <BotoesArrumar w={w} i={i} total={ativos.length} mudar={mudar} /> : undefined}
+          />
         ))}
       </div>
       {editar && data && <Personalizar d={data} aoFechar={() => setEditar(false)} />}

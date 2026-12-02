@@ -1,0 +1,68 @@
+"""Tamanho dos quadros do Dashboard e disposição de partida por perfil (solução A, decisão D-61)."""
+
+import pytest
+from django.urls import reverse
+
+from apps.comissoes.tests.test_api import pessoas  # noqa: F401 — fixture
+from apps.contas.models import Perfil
+from apps.core.models import RegistoAuditoria
+from apps.painel.models import PainelPerfil
+from apps.painel.servicos import WIDGETS
+
+pytestmark = pytest.mark.django_db
+
+
+def test_largura_e_altura_por_quadro(api, pessoas):  # noqa: F811
+    api.force_authenticate(pessoas.ana)
+    inicial = api.get(reverse("painel")).json()
+    por_chave = {w["chave"]: w for w in inicial["widgets"]}
+    assert por_chave["o_meu_dia"]["largura"] == "1" and por_chave["alertas"]["largura"] == "1/3"
+    assert all(w["altura"] == "auto" for w in inicial["widgets"])
+    assert [o["valor"] for o in inicial["larguras"]] == ["1/4", "1/3", "1/2", "2/3", "3/4", "1"]
+    escolha = [{"chave": "alertas", "ativo": True, "largura": "1/2", "altura": "grande"}]
+    r = api.put(reverse("painel"), {"widgets": escolha, "contadores": []}, format="json")
+    assert r.status_code == 200, r.content
+    assert {k: r.json()["widgets"][0][k] for k in ("chave", "largura", "altura")} == {
+        "chave": "alertas", "largura": "1/2", "altura": "grande"}  # fmt: skip
+    for mau in ({"largura": "5/7"}, {"altura": "enorme"}):
+        w = [{"chave": "alertas", "ativo": True, **mau}]
+        assert api.put(reverse("painel"), {"widgets": w, "contadores": []}, format="json").status_code == 400
+
+
+def test_disposicao_de_partida_por_perfil(api, pessoas):  # noqa: F811
+    url = reverse("painel-perfil", args=[Perfil.CONSULTOR])
+    # Só o Administrador.
+    api.force_authenticate(pessoas.ana)
+    assert api.get(url).status_code == 403
+    assert api.put(url, {"widgets": [], "contadores": []}, format="json").status_code == 403
+    api.force_authenticate(pessoas.admin)
+    assert api.get(reverse("painel-perfil", args=["desconhecido"])).status_code == 404
+    base = api.get(url).json()
+    assert base["personalizado"] is False and len(base["widgets"]) == len(WIDGETS)
+    escolha = [{"chave": "tarefas", "ativo": True, "titulo": "Hoje", "largura": "2/3", "altura": "media"},
+               {"chave": "marketing", "ativo": False}]  # fmt: skip
+    r = api.put(url, {"widgets": escolha, "contadores": ["imoveis"]}, format="json")
+    assert r.status_code == 200, r.content
+    assert RegistoAuditoria.objects.filter(acao="painel_perfil.alterado").exists()
+    assert PainelPerfil.objects.get(perfil=Perfil.CONSULTOR).historico.exists()
+
+    # Um consultor sem escolha própria parte da disposição do perfil.
+    api.force_authenticate(pessoas.ana)
+    d = api.get(reverse("painel")).json()
+    assert d["origem"] == "perfil" and d["personalizado"] is False
+    assert d["widgets"][0] | {"nome": "", "descricao": ""} == {
+        "chave": "tarefas", "ativo": True, "titulo": "Hoje", "largura": "2/3", "altura": "media",
+        "nome": "", "descricao": ""}  # fmt: skip
+    assert d["contadores"] == ["imoveis"]
+    # Ajusta à sua maneira; «Repor o inicial» volta à do perfil.
+    api.put(reverse("painel"), {"widgets": [{"chave": "alertas", "ativo": True}], "contadores": []}, format="json")
+    assert api.get(reverse("painel")).json()["origem"] == "pessoal"
+    assert api.post(reverse("painel-repor")).json()["widgets"][0]["chave"] == "tarefas"
+
+    # Outros perfis não são afetados; repor o perfil volta à de origem.
+    api.force_authenticate(pessoas.admin)
+    assert api.get(reverse("painel")).json()["origem"] == "sistema"
+    assert api.delete(url).json()["personalizado"] is False
+    assert RegistoAuditoria.objects.filter(acao="painel_perfil.reposto").exists()
+    api.force_authenticate(pessoas.ana)
+    assert api.get(reverse("painel")).json()["origem"] == "sistema"

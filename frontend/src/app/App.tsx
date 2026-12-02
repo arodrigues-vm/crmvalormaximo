@@ -10,6 +10,7 @@ import { AngariacaoConsulta } from '../modulos/angariacoes/AngariacaoConsulta'
 import { AngariacaoEditar, AngariacaoNova } from '../modulos/angariacoes/AngariacaoFormulario'
 import { AngariacoesLista } from '../modulos/angariacoes/AngariacoesLista'
 import { Configuracoes } from '../modulos/configuracoes/Configuracoes'
+import { DashboardPerfis } from '../modulos/configuracoes/DashboardPerfis'
 import { Disposicoes } from '../modulos/configuracoes/Disposicoes'
 import { ListasValores } from '../modulos/configuracoes/ListasValores'
 import { MenuLateral } from '../modulos/configuracoes/MenuLateral'
@@ -367,6 +368,7 @@ export const rotas: RouteObject[] = [
               { path: 'parametros', element: <Parametros /> },
               { path: 'disposicao', element: <Disposicoes /> },
               { path: 'menu', element: <MenuLateral /> },
+              { path: 'dashboard', element: <DashboardPerfis /> },
               { path: 'modelos-tarefa', element: <ModelosTarefa /> },
               { path: 'marketing-entidades', element: <ConfigPlanos /> },
               { path: 'emails', element: <ConfigEmails /> },

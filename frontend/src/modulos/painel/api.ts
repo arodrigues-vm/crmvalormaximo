@@ -4,15 +4,38 @@ export interface WidgetPref {
   chave: string
   ativo: boolean
   titulo: string
+  /** Largura numa grelha de 12 colunas: '1/4', '1/3', '1/2', '2/3', '3/4' ou '1' (toda). */
+  largura?: string
+  /** 'auto', 'pequena', 'media' ou 'grande'. */
+  altura?: string
   nome?: string
   descricao?: string
 }
 
+export interface Opcao {
+  valor: string
+  nome: string
+}
+
 export interface Disposicao {
   personalizado: boolean
+  /** De onde vem a disposição: escolha da pessoa, de partida do perfil, ou de origem. */
+  origem?: 'pessoal' | 'perfil' | 'sistema'
   widgets: WidgetPref[]
   contadores: string[]
   contadores_disponiveis: { chave: string; nome: string }[]
+  larguras: Opcao[]
+  alturas: Opcao[]
+}
+
+export interface DisposicaoPerfil extends Disposicao {
+  perfil: string
+  nome_perfil: string
+}
+
+export interface EscolhaPainel {
+  widgets: WidgetPref[]
+  contadores: string[]
 }
 
 export interface Contador {
@@ -81,9 +104,12 @@ const q = (p: Record<string, string>) => {
 
 export const painelApi = {
   disposicao: () => pedido<Disposicao>('/api/painel/'),
-  guardar: (d: { widgets: WidgetPref[]; contadores: string[] }) =>
-    pedido<Disposicao>('/api/painel/', { method: 'PUT', json: d }),
+  guardar: (d: EscolhaPainel) => pedido<Disposicao>('/api/painel/', { method: 'PUT', json: d }),
   repor: () => pedido<Disposicao>('/api/painel/repor/', { method: 'POST' }),
+  perfil: (perfil: string) => pedido<DisposicaoPerfil>(`/api/painel/perfis/${perfil}/`),
+  guardarPerfil: (perfil: string, d: EscolhaPainel) =>
+    pedido<DisposicaoPerfil>(`/api/painel/perfis/${perfil}/`, { method: 'PUT', json: d }),
+  reporPerfil: (perfil: string) => pedido<DisposicaoPerfil>(`/api/painel/perfis/${perfil}/`, { method: 'DELETE' }),
   widget: <T = DadosWidget>(chave: string, p: Record<string, string> = {}) =>
     pedido<T>(`/api/painel/widgets/${chave}/${q(p)}`),
   estatisticas: (p: Record<string, string>) => pedido<Estatisticas>(`/api/estatisticas/${q(p)}`),

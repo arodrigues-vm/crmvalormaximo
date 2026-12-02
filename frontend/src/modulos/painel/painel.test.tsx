@@ -20,6 +20,8 @@ const DISPOSICAO = {
     { chave: 'imoveis', nome: 'Imóveis' },
     { chave: 'tarefas', nome: 'As minhas tarefas por fazer' },
   ],
+  larguras: ['1/4', '1/3', '1/2', '2/3', '3/4', '1'].map((valor) => ({ valor, nome: valor })),
+  alturas: ['auto', 'pequena', 'media', 'grande'].map((valor) => ({ valor, nome: valor })),
 }
 
 const METRICAS = {
@@ -77,6 +79,76 @@ describe('Dashboard configurável (D-56)', () => {
     expect(corpo.widgets.map((w) => w.chave)).toEqual(['tarefas', 'alertas', 'leads'])
     expect(corpo.widgets[2].ativo).toBe(true)
     expect(corpo.contadores).toEqual(['imoveis', 'tarefas'])
+  })
+
+  it('aplica a largura e a altura escolhidas e grava a arrumação feita no próprio Dashboard', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/saude/': () => json({ estado: 'ok', ambiente: 'dev' }),
+      'GET /api/painel/': () =>
+        json({
+          ...DISPOSICAO,
+          widgets: DISPOSICAO.widgets.map((w, i) => (i === 0 ? { ...w, largura: '1/2', altura: 'grande' } : w)),
+        }),
+      'PUT /api/painel/': (_u, init) => json({ ...DISPOSICAO, ...JSON.parse(String(init?.body)) }),
+      '/api/painel/widgets/alertas/': () => json({ itens: [] }),
+      '/api/painel/widgets/tarefas/': () => json({ contadores: [], itens: [] }),
+    })
+    desenhar('/')
+    const [alertas, tarefas] = await screen.findAllByRole('region')
+    expect(alertas).toHaveClass('largura-1-2', 'altura-grande')
+    expect(tarefas).toHaveClass('largura-1-3', 'altura-auto')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Arrumar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mais largo: As minhas' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover As minhas para trás' }))
+    expect(screen.getAllByRole('region').map((q) => q.getAttribute('aria-label'))).toEqual(['As minhas', 'Alertas'])
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar arrumação' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'PUT')).toBe(true))
+    const corpo = pedidos.find((p) => p.metodo === 'PUT')!.corpo as {
+      widgets: { chave: string; largura?: string; altura?: string }[]
+      contadores: string[]
+    }
+    expect(corpo.widgets.map((w) => [w.chave, w.largura])).toEqual([
+      ['tarefas', '1/2'],
+      ['alertas', '1/2'],
+      ['leads', undefined],
+    ])
+    expect(corpo.widgets[1].altura).toBe('grande')
+    expect(corpo.contadores).toEqual(['imoveis'])
+    expect(await screen.findByRole('button', { name: 'Arrumar' })).toBeInTheDocument()
+  })
+
+  it('o Administrador define o Dashboard de partida de cada perfil', async () => {
+    const ADMIN = {
+      ...UTILIZADOR_CONSULTOR,
+      permissoes: {
+        ...UTILIZADOR_CONSULTOR.permissoes,
+        configuracoes: Object.fromEntries(['consultar', 'editar', 'administrar'].map((o) => [o, 'todos'])),
+      },
+    }
+    const perfil = (p: string, extra = {}) => ({ ...DISPOSICAO, perfil: p, nome_perfil: p, ...extra })
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(ADMIN),
+      'GET /api/painel/perfis/consultor/': () => json(perfil('consultor')),
+      'GET /api/painel/perfis/responsavel/': () => json(perfil('responsavel')),
+      'PUT /api/painel/perfis/responsavel/': (_u, init) =>
+        json(perfil('responsavel', { ...JSON.parse(String(init?.body)), personalizado: true })),
+    })
+    desenhar('/configuracoes/dashboard')
+    fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'responsavel' } })
+    fireEvent.change(await screen.findByLabelText('Largura de Alertas'), { target: { value: '1' } })
+    fireEvent.change(screen.getByLabelText('Altura de Alertas'), { target: { value: 'pequena' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Gravar' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'PUT')).toBe(true))
+    const put = pedidos.find((p) => p.metodo === 'PUT')!
+    expect(put.url.pathname).toBe('/api/painel/perfis/responsavel/')
+    expect((put.corpo as { widgets: { largura?: string; altura?: string }[] }).widgets[0]).toMatchObject({
+      largura: '1',
+      altura: 'pequena',
+    })
+    expect(await screen.findByText(/gravado/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Repor de origem' })).toBeInTheDocument()
   })
 })
 

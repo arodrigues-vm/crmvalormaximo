@@ -6,15 +6,16 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.contas.models import Operacao
+from apps.contas.models import Operacao, Perfil
 from apps.contas.permissoes import pode
+from apps.core.auditoria import registar
 
 from .metricas import evolucao, filtro_pessoas, metricas
-from .models import PainelUtilizador
+from .models import PainelPerfil, PainelUtilizador
 from .servicos import (
     CONTADORES,
     CONTADORES_OMISSAO,
@@ -25,6 +26,12 @@ from .servicos import (
 )
 
 MAX_TITULO = 60
+# Tamanho de cada quadro numa grelha de 12 colunas (no telemóvel ocupam sempre a largura toda).
+LARGURAS = {"1/4": "¼ da largura", "1/3": "⅓ da largura", "1/2": "Metade", "2/3": "⅔ da largura",
+            "3/4": "¾ da largura", "1": "Largura toda"}  # fmt: skip
+ALTURAS = {"auto": "Automática", "pequena": "Pequena", "media": "Média", "grande": "Grande"}
+LARGURA_OMISSAO = {"o_meu_dia": "1", "resumo_financeiro": "1"}
+MODULO_CONFIG = "configuracoes"
 
 
 def _exigir(u, modulo):
@@ -32,26 +39,48 @@ def _exigir(u, modulo):
         raise PermissionDenied("Sem acesso a este painel.")
 
 
-def disposicao(u) -> dict:
-    """Preferência guardada, combinada com o catálogo: só quadros disponíveis; os novos entram no fim, ligados."""
-    pref = PainelUtilizador.objects.filter(utilizador=u).first()
-    guardados = pref.widgets if pref else []
+def _quadro(w: dict) -> dict:
+    k = w["chave"]
+    largura = w.get("largura") if w.get("largura") in LARGURAS else LARGURA_OMISSAO.get(k, "1/3")
+    altura = w.get("altura") if w.get("altura") in ALTURAS else "auto"
+    return {"chave": k, "ativo": bool(w.get("ativo", True)), "titulo": w.get("titulo") or "", "largura": largura,
+            "altura": altura}  # fmt: skip
+
+
+def _combinar(guardados, disponivel) -> list[dict]:
+    """Quadros guardados (pela ordem), só os disponíveis; os que faltarem entram no fim, ligados."""
     vistos, widgets = set(), []
-    for w in guardados:
+    for w in guardados or []:
         k = w.get("chave")
-        if k in WIDGETS and k not in vistos and widget_disponivel(u, k):
+        if k in WIDGETS and k not in vistos and disponivel(k):
             vistos.add(k)
-            widgets.append({"chave": k, "ativo": bool(w.get("ativo", True)), "titulo": w.get("titulo") or ""})
+            widgets.append(_quadro(w))
     for k in WIDGETS:
-        if k not in vistos and widget_disponivel(u, k):
-            widgets.append({"chave": k, "ativo": True, "titulo": ""})
+        if k not in vistos and disponivel(k):
+            widgets.append(_quadro({"chave": k}))
+    return [{**w, "nome": WIDGETS[w["chave"]][0], "descricao": WIDGETS[w["chave"]][1]} for w in widgets]
+
+
+def _opcoes() -> dict:
+    return {
+        "larguras": [{"valor": k, "nome": n} for k, n in LARGURAS.items()],
+        "alturas": [{"valor": k, "nome": n} for k, n in ALTURAS.items()],
+    }
+
+
+def disposicao(u) -> dict:
+    """Preferência do utilizador; sem ela, a disposição de partida do seu perfil; sem esta, a de origem."""
+    pref = PainelUtilizador.objects.filter(utilizador=u).first()
+    base = pref or PainelPerfil.objects.filter(perfil=u.perfil).first()
     disponiveis = {c["chave"] for c in contadores_disponiveis(u)}
-    escolhidos = pref.contadores if pref else CONTADORES_OMISSAO
+    escolhidos = base.contadores if base else CONTADORES_OMISSAO
     return {
         "personalizado": pref is not None,
-        "widgets": [{**w, "nome": WIDGETS[w["chave"]][0], "descricao": WIDGETS[w["chave"]][1]} for w in widgets],
+        "origem": "pessoal" if pref else ("perfil" if base else "sistema"),
+        "widgets": _combinar(base.widgets if base else [], lambda k: widget_disponivel(u, k)),
         "contadores": [k for k in escolhidos if k in disponiveis],
         "contadores_disponiveis": contadores_disponiveis(u),
+        **_opcoes(),
     }
 
 
@@ -59,6 +88,8 @@ class WidgetPref(serializers.Serializer):
     chave = serializers.ChoiceField(choices=list(WIDGETS))
     ativo = serializers.BooleanField()
     titulo = serializers.CharField(max_length=MAX_TITULO, allow_blank=True, required=False, default="")
+    largura = serializers.ChoiceField(choices=list(LARGURAS), required=False)
+    altura = serializers.ChoiceField(choices=list(ALTURAS), required=False, default="auto")
 
 
 class DisposicaoSerializer(serializers.Serializer):
@@ -77,6 +108,10 @@ class DisposicaoSerializer(serializers.Serializer):
         return v
 
 
+def _limpos(dados) -> list[dict]:
+    return [{**_quadro(w), "titulo": w.get("titulo", "").strip()} for w in dados["widgets"]]
+
+
 @api_view(["GET", "PUT"])
 @permission_classes([IsAuthenticated])
 def painel(request):
@@ -88,10 +123,7 @@ def painel(request):
         s.is_valid(raise_exception=True)
         with transaction.atomic():
             pref, _ = PainelUtilizador.objects.select_for_update().get_or_create(utilizador=u)
-            pref.widgets = [
-                {"chave": w["chave"], "ativo": w["ativo"], "titulo": w.get("titulo", "").strip()}
-                for w in s.validated_data["widgets"]
-            ]
+            pref.widgets = _limpos(s.validated_data)
             pref.contadores = s.validated_data["contadores"]
             pref.save()
     return Response(disposicao(u))
@@ -100,12 +132,56 @@ def painel(request):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def repor(request):
-    """Volta à disposição inicial (a preferência anterior fica no histórico)."""
+    """Volta à disposição de partida do perfil (a preferência anterior fica no histórico)."""
     _exigir(request.user, "dashboard")
     pref = PainelUtilizador.objects.filter(utilizador=request.user).first()
     if pref:
         pref.delete()
     return Response(disposicao(request.user))
+
+
+def _perfil_json(perfil: str) -> dict:
+    d = PainelPerfil.objects.filter(perfil=perfil).first()
+    return {
+        "perfil": perfil,
+        "nome_perfil": Perfil(perfil).label,
+        "personalizado": d is not None,
+        "widgets": _combinar(d.widgets if d else [], lambda k: True),
+        "contadores": d.contadores if d else CONTADORES_OMISSAO,
+        "contadores_disponiveis": [{"chave": k, "nome": c["nome"]} for k, c in CONTADORES.items()],
+        **_opcoes(),
+    }
+
+
+@api_view(["GET", "PUT", "DELETE"])
+@permission_classes([IsAuthenticated])
+def painel_perfil(request, perfil):
+    """Disposição de partida do Dashboard de um perfil (só o Administrador; auditada e com histórico). Cada
+    utilizador vê depois só os quadros e contadores a que tem acesso."""
+    if not pode(request.user, MODULO_CONFIG, Operacao.ADMINISTRAR):
+        raise PermissionDenied("Só o Administrador pode definir o Dashboard de partida.")
+    if perfil not in Perfil.values:
+        raise NotFound("Perfil desconhecido.")
+    d = PainelPerfil.objects.filter(perfil=perfil).first()
+    if request.method == "DELETE":
+        if d:
+            registar("painel_perfil.reposto", modulo=MODULO_CONFIG, objeto=d, request=request,
+                     dados={"perfil": perfil, "antes": {"widgets": d.widgets, "contadores": d.contadores}})  # fmt: skip
+            d.delete()
+    elif request.method == "PUT":
+        s = DisposicaoSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        with transaction.atomic():
+            d, _ = PainelPerfil.objects.select_for_update().get_or_create(perfil=perfil)
+            antes = {"widgets": d.widgets, "contadores": d.contadores}
+            d.widgets = _limpos(s.validated_data)
+            d.contadores = s.validated_data["contadores"]
+            d.atualizado_por = request.user
+            d.save()
+            registar("painel_perfil.alterado", modulo=MODULO_CONFIG, objeto=d, request=request,
+                     dados={"perfil": perfil, "antes": antes,
+                            "depois": {"widgets": d.widgets, "contadores": d.contadores}})  # fmt: skip
+    return Response(_perfil_json(perfil))
 
 
 def _data(v, campo) -> date | None:
