@@ -45,7 +45,7 @@ info "Fuso horário: $(timedatectl show -p Timezone --value 2>/dev/null)"
 titulo "Acesso e firewall"
 if command -v ufw >/dev/null; then
   ufw status | grep -q "Status: active" && ok "Firewall (ufw) ligada" || aviso "Firewall (ufw) desligada"
-  info "Portas abertas na firewall: $(ufw status | awk '/ALLOW/{print $1}' | sort -u | tr '\n' ' ')"
+  info "Portas abertas na firewall: $(ufw status | awk '/ALLOW|LIMIT/{print $1 ($2=="LIMIT"?" (limitada)":"")}' | grep -v '(v6)' | sort -u | tr '\n' ' ')"
 else
   aviso "ufw não instalado"
 fi
@@ -124,4 +124,4 @@ systemctl list-timers 2>/dev/null | grep -q crm-copia && ok "Cópia automática 
 
 titulo "Resumo"
 echo "Relatório gravado em $REL"
-echo "Linhas «ATENÇÃO» acima: $(grep -c '^ATENÇÃO' "$REL" 2>/dev/null || echo 0)"
+echo "Linhas «ATENÇÃO» acima: $(grep -c '^ATENÇÃO' "$REL" 2>/dev/null || true)"
