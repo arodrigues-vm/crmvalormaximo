@@ -5,6 +5,21 @@ com dados **fictícios**, no CRM da VPS. Eu corrijo o que falhar.
 
 **Dados reais e publicação só depois da sua autorização formal (no fim deste documento).**
 
+## 0. Pré-teste automático (feito antes do seu teste)
+
+Feito a 02/12/2026, com dados fictícios, para encontrar e corrigir problemas antes do teste manual:
+
+- **Todos os ecrãs** (60 páginas: listas, fichas, formulários novos, Configurações, Apoio à Angariação, Importação)
+  abertos no **PC** e num **telemóvel simulado (iPhone 13)**. Sem erros de página nem respostas de erro do servidor.
+- **Corrigido no telemóvel:** os botões da ficha (ex.: compromisso da Agenda) saíam do ecrã → passam para outra linha;
+  a «Disposição dos ecrãs» era mais larga do que o ecrã → os controlos passam a várias linhas.
+- **Percurso integral automático** (`backend/apps/core/tests/test_percurso_piloto.py`), corre em cada atualização:
+  Entidade → Imóvel → Oportunidade → Contactar → Reunião (com lembrete) → CMI → Plano de Marketing → Procura →
+  Correspondências → Visita → Proposta (contraproposta, aceitação) → Transação (CPCV, escritura, efeitos) → Pós-Venda →
+  Comissão → Prestações → Fatura do consultor → Recebimento → Estatísticas. **Aprovado.**
+
+O teste manual abaixo continua necessário: confirma a utilização real, no seu computador e no seu telemóvel.
+
 ## 1. Antes de começar
 
 - [ ] F5-03: verificação da VPS feita, sem «ATENÇÃO» por resolver ou com cada uma aceite (`VPS_VERIFICACAO.md`).

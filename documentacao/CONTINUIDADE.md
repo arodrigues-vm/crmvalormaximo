@@ -193,5 +193,7 @@ pessoa (RGPD)» na ficha da entidade e Configurações → Proteção de dados. 
 
 ### F5-06 Piloto e aceitação (Cap. 33)
 `PILOTO_ACEITACAO.md`: pré-requisitos (F5-03/04/05), percurso integral em 21 passos (PC e telemóvel), critérios
-AT, registo de incidentes, riscos aceites e autorização formal. **É executado pelo proprietário.**
+AT, registo de incidentes, riscos aceites e autorização formal. **É executado pelo proprietário.** Pré-teste
+automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 correções de largura no telemóvel) e teste
+`core/tests/test_percurso_piloto.py` com o percurso integral pela API — aprovado.
 

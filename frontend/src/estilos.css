@@ -567,6 +567,8 @@ body {
 }
 .ficha-acoes {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   margin-left: auto;
 }
@@ -2630,4 +2632,21 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 }
 .importacao .lista-relacoes li input {
   margin: 0 0.5rem;
+}
+
+/* Telemóvel (pré-teste F5-06): os controlos da Disposição dos ecrãs passam a várias linhas. */
+@media (max-width: 600px) {
+  .disposicao-cabeca,
+  .disposicao-campos li {
+    flex-wrap: wrap;
+  }
+  .disposicao-cabeca .campo,
+  .disposicao-campo-nome {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .disposicao-campos select {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
 }
