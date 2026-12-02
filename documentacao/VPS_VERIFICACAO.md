@@ -53,7 +53,7 @@ Regra proposta para decidir:
 
 Conforme o resultado do Passo 1, posso propor, uma de cada vez, com o comando exato e o que faz:
 - entrada por SSH só com chave e sem root;
-- fail2ban (bloqueia quem tenta adivinhar palavras-passe);
+- travar tentativas repetidas no SSH: recomendado `ufw limit` (sem programas novos nem memória) em vez do fail2ban;
 - atualizações automáticas de segurança;
 - HSTS (`DJANGO_HSTS_SECONDS`) depois de confirmar que o HTTPS está estável.
 

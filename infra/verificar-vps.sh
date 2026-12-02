@@ -55,8 +55,14 @@ echo "$SSHD" | grep -q "^permitrootlogin no" && ok "SSH: entrada direta como roo
 echo "$SSHD" | grep -q "^passwordauthentication no" && ok "SSH: só com chave (sem palavra-passe)" \
   || aviso "SSH aceita palavra-passe: preferir só chave"
 info "SSH na porta $(echo "$SSHD" | awk '/^port /{print $2}')"
-systemctl is-active --quiet fail2ban 2>/dev/null && ok "fail2ban ativo (bloqueia tentativas repetidas)" \
-  || aviso "fail2ban não está ativo"
+if systemctl is-active --quiet fail2ban 2>/dev/null; then
+  ok "fail2ban ativo (bloqueia tentativas repetidas)"
+elif ufw status 2>/dev/null | grep -E '^(22/tcp|OpenSSH) ' | grep -q LIMIT \
+     && ! ufw status 2>/dev/null | grep -E '^(22/tcp|OpenSSH) ' | grep -q ALLOW; then
+  ok "SSH limitado na firewall (ufw limit: bloqueia tentativas repetidas)"
+else
+  aviso "Tentativas repetidas no SSH não são travadas (fail2ban ou ufw limit)"
+fi
 info "Portas à escuta (fora de 127.0.0.1):"
 ss -tlnH 2>/dev/null | awk '{print $4}' | grep -v '^127\.\|^\[::1\]' | sort -u | sed 's/^/           /'
 
