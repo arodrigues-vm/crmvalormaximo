@@ -24,9 +24,9 @@ export function DashboardPerfis() {
       <div className="bloco-conteudo">
         <h2 className="ficha-titulo">Dashboard por perfil</h2>
         <p className="ajuda">
-          Escolha a disposição com que cada perfil começa: quadros ligados, nomes, largura, altura, ordem e contadores.
-          Cada pessoa pode depois ajustá-la à sua maneira em «Personalizar» e voltar a esta com «Repor o inicial». Cada
-          pessoa só vê os quadros e os números a que tem acesso.
+          Escolha a disposição com que cada perfil começa: quadros ligados, nomes, largura, altura, cores de fundo,
+          ordem e contadores. Cada pessoa pode depois ajustá-la à sua maneira em «Personalizar» e voltar a esta com
+          «Repor o inicial». Cada pessoa só vê os quadros e os números a que tem acesso.
         </p>
         <label className="campo">
           <span>Perfil</span>

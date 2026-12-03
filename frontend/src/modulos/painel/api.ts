@@ -8,6 +8,11 @@ export interface WidgetPref {
   largura?: string
   /** 'auto', 'pequena', 'media' ou 'grande'. */
   altura?: string
+  /** Cor de fundo do quadro e dos campos (cartões) dentro dele: 'normal', 'dourado', 'azul'… */
+  fundo?: string
+  fundo_campos?: string
+  /** Só no quadro «Contadores»: cor de fundo de cada contador. */
+  fundos?: Record<string, string>
   nome?: string
   descricao?: string
 }
@@ -28,6 +33,7 @@ export interface Disposicao {
   contadores_disponiveis: { chave: string; nome: string }[]
   larguras: Opcao[]
   alturas: Opcao[]
+  fundos: Opcao[]
 }
 
 export interface DisposicaoPerfil extends Disposicao {

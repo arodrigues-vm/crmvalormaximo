@@ -22,6 +22,7 @@ const DISPOSICAO = {
   ],
   larguras: ['1/4', '1/3', '1/2', '2/3', '3/4', '1'].map((valor) => ({ valor, nome: valor })),
   alturas: ['auto', 'pequena', 'media', 'grande'].map((valor) => ({ valor, nome: valor })),
+  fundos: ['normal', 'dourado', 'verde', 'marinho'].map((valor) => ({ valor, nome: valor })),
 }
 
 const METRICAS = {
@@ -180,6 +181,53 @@ describe('Dashboard configurável (D-56)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Usar o do meu perfil' }))
     await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
     await waitFor(() => expect(screen.queryByText(/Está a ver o seu Dashboard pessoal/)).toBeNull())
+  })
+})
+
+describe('Fundos do Dashboard (D-62)', () => {
+  it('aplica os fundos escolhidos aos quadros e aos contadores e grava-os', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/saude/': () => json({ estado: 'ok', ambiente: 'dev' }),
+      'GET /api/painel/': () =>
+        json({
+          ...DISPOSICAO,
+          widgets: [
+            { chave: 'alertas', ativo: true, titulo: '', nome: 'Alertas', fundo: 'dourado', fundo_campos: 'marinho' },
+            { chave: 'contadores', ativo: true, titulo: '', nome: 'Contadores', fundos: { imoveis: 'verde' } },
+          ],
+        }),
+      'PUT /api/painel/': () => json(DISPOSICAO),
+      '/api/painel/widgets/alertas/': () => json({ itens: [{ nome: 'Tarefas atrasadas', n: 2, caminho: '/t' }] }),
+      '/api/painel/widgets/contadores/': () =>
+        json({
+          contadores: [
+            { chave: 'imoveis', nome: 'Imóveis', n: 3, caminho: '/imoveis' },
+            { chave: 'tarefas', nome: 'As minhas tarefas por fazer', n: 1, caminho: '/tarefas' },
+          ],
+        }),
+    })
+    desenhar('/')
+    const [alertas] = await screen.findAllByRole('region')
+    expect(alertas).toHaveClass('fundo-dourado', 'campos-marinho')
+    expect(await screen.findByRole('link', { name: /Imóveis/ })).toHaveClass('contador', 'fundo-verde')
+    expect(screen.getByRole('link', { name: /As minhas tarefas/ })).not.toHaveClass('fundo-verde')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Personalizar' }))
+    fireEvent.change(await screen.findByLabelText('Fundo de Contadores'), { target: { value: 'marinho' } })
+    fireEvent.change(screen.getByLabelText('Fundo do contador Imóveis'), { target: { value: 'normal' } })
+    fireEvent.change(screen.getByLabelText('Fundo do contador As minhas tarefas por fazer'), {
+      target: { value: 'dourado' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'PUT')).toBe(true))
+    const corpo = pedidos.find((p) => p.metodo === 'PUT')!.corpo as {
+      widgets: { chave: string; fundo?: string; fundo_campos?: string; fundos?: Record<string, string> }[]
+    }
+    const cont = corpo.widgets.find((w) => w.chave === 'contadores')!
+    expect(cont.fundo).toBe('marinho')
+    expect(cont.fundos).toEqual({ tarefas: 'dourado' })
+    expect(corpo.widgets.find((w) => w.chave === 'alertas')!.fundo_campos).toBe('marinho')
   })
 })
 

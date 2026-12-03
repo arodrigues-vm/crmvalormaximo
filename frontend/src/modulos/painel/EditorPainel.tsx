@@ -12,6 +12,18 @@ export function EditorPainel({ d, editor }: { d: Disposicao; editor: Editor }) {
   const nomes = Object.fromEntries(d.contadores_disponiveis.map((c) => [c.chave, c.nome]))
   const mudar = (i: number, novo: Partial<WidgetPref>) =>
     setWidgets(widgets.map((x, j) => (j === i ? { ...x, ...novo } : x)))
+  // As cores de cada contador guardam-se no quadro «Contadores».
+  const fundosContadores = widgets.find((w) => w.chave === 'contadores')?.fundos ?? {}
+  const mudarFundoContador = (chave: string, fundo: string) =>
+    setWidgets(
+      widgets.map((w) => {
+        if (w.chave !== 'contadores') return w
+        const fundos = { ...(w.fundos ?? {}) }
+        if (fundo === 'normal') delete fundos[chave]
+        else fundos[chave] = fundo
+        return { ...w, fundos }
+      }),
+    )
   return (
     <>
       <h3>Quadros</h3>
@@ -60,6 +72,28 @@ export function EditorPainel({ d, editor }: { d: Disposicao; editor: Editor }) {
                 </option>
               ))}
             </select>
+            <select
+              aria-label={`Fundo de ${w.nome}`}
+              value={w.fundo ?? 'normal'}
+              onChange={(e) => mudar(i, { fundo: e.target.value })}
+            >
+              {d.fundos.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  Fundo: {o.nome.toLowerCase()}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label={`Fundo dos campos de ${w.nome}`}
+              value={w.fundo_campos ?? 'normal'}
+              onChange={(e) => mudar(i, { fundo_campos: e.target.value })}
+            >
+              {d.fundos.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  Campos: {o.nome.toLowerCase()}
+                </option>
+              ))}
+            </select>
             <span className="botoes-ordem">
               <button type="button" aria-label={`Subir ${w.nome}`} onClick={() => setWidgets(mover(widgets, i, i - 1))}>
                 ↑
@@ -89,6 +123,17 @@ export function EditorPainel({ d, editor }: { d: Disposicao; editor: Editor }) {
               />
               {nomes[c.chave]}
             </label>
+            <select
+              aria-label={`Fundo do contador ${nomes[c.chave]}`}
+              value={fundosContadores[c.chave] ?? 'normal'}
+              onChange={(e) => mudarFundoContador(c.chave, e.target.value)}
+            >
+              {d.fundos.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  Fundo: {o.nome.toLowerCase()}
+                </option>
+              ))}
+            </select>
             <span className="botoes-ordem">
               <button
                 type="button"

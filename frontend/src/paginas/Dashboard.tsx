@@ -17,7 +17,7 @@ import {
   type WidgetPref,
 } from '../modulos/painel/api'
 import { EditorPainel } from '../modulos/painel/EditorPainel'
-import { useEditorPainel } from '../modulos/painel/estadoEditor'
+import { preferencia, useEditorPainel } from '../modulos/painel/estadoEditor'
 import { ResumoFinanceiro } from '../modulos/painel/ResumoFinanceiro'
 
 function EstadoSistema() {
@@ -33,12 +33,16 @@ function EstadoSistema() {
   )
 }
 
-function Contadores({ lista }: { lista: Contador[] }) {
+function Contadores({ lista, fundos = {} }: { lista: Contador[]; fundos?: Record<string, string> }) {
   if (!lista.length) return null
   return (
     <div className="contadores">
       {lista.map((c) => (
-        <Link key={c.nome} to={c.caminho} className="contador">
+        <Link
+          key={c.nome}
+          to={c.caminho}
+          className={`contador${c.chave && fundos[c.chave] ? ` fundo-${fundos[c.chave]}` : ''}`}
+        >
           <strong>{c.n}</strong>
           <span>{c.nome}</span>
         </Link>
@@ -109,7 +113,7 @@ function ResumoQuadro() {
   )
 }
 
-function ConteudoQuadro({ chave }: { chave: string }) {
+function ConteudoQuadro({ chave, fundos }: { chave: string; fundos?: Record<string, string> }) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['painel', 'widget', chave],
     queryFn: () => painelApi.widget<DadosWidget>(chave),
@@ -122,7 +126,11 @@ function ConteudoQuadro({ chave }: { chave: string }) {
   }
   if (chave === 'contadores') {
     const l = data.contadores ?? []
-    return l.length ? <Contadores lista={l} /> : <p className="ajuda">Escolha os contadores em «Personalizar».</p>
+    return l.length ? (
+      <Contadores lista={l} fundos={fundos} />
+    ) : (
+      <p className="ajuda">Escolha os contadores em «Personalizar».</p>
+    )
   }
   return (
     <>
@@ -136,7 +144,10 @@ const LARGURAS = ['1/4', '1/3', '1/2', '2/3', '3/4', '1']
 
 /** Classe CSS da largura e da altura de um quadro (ex.: «largura-1-2 altura-media»). */
 function classesTamanho(w: WidgetPref): string {
-  return `largura-${(w.largura ?? '1/3').replace('/', '-')} altura-${w.altura ?? 'auto'}`
+  return (
+    `largura-${(w.largura ?? '1/3').replace('/', '-')} altura-${w.altura ?? 'auto'}` +
+    ` fundo-${w.fundo ?? 'normal'} campos-${w.fundo_campos ?? 'normal'}`
+  )
 }
 
 function Quadro({ w, arrumar }: { w: WidgetPref; arrumar?: ReactNode }) {
@@ -145,7 +156,7 @@ function Quadro({ w, arrumar }: { w: WidgetPref; arrumar?: ReactNode }) {
       {arrumar}
       <h2>{w.titulo || w.nome}</h2>
       <div className="quadro-conteudo">
-        {w.chave === 'resumo_financeiro' ? <ResumoQuadro /> : <ConteudoQuadro chave={w.chave} />}
+        {w.chave === 'resumo_financeiro' ? <ResumoQuadro /> : <ConteudoQuadro chave={w.chave} fundos={w.fundos} />}
       </div>
     </section>
   )
@@ -199,8 +210,8 @@ function Personalizar({ d, aoFechar }: { d: Disposicao; aoFechar: () => void }) 
       }
     >
       <p className="ajuda">
-        Ligue ou desligue cada quadro, mude-lhe o nome, a largura, a altura e a ordem (arraste ou use as setas). No
-        telemóvel os quadros ocupam sempre a largura toda. Só vê os dados a que tem acesso.
+        Ligue ou desligue cada quadro, mude-lhe o nome, a largura, a altura, as cores de fundo e a ordem (arraste ou use
+        as setas). No telemóvel os quadros ocupam sempre a largura toda. Só vê os dados a que tem acesso.
       </p>
       {erro && <p className="erro">{erro}</p>}
       <EditorPainel d={d} editor={editor} />
@@ -326,17 +337,7 @@ export function Dashboard() {
               type="button"
               className="botao-principal"
               disabled={gravarArrumacao.isPending}
-              onClick={() =>
-                gravarArrumacao.mutate(
-                  arrumar.map(({ chave, ativo, titulo, largura, altura }) => ({
-                    chave,
-                    ativo,
-                    titulo,
-                    largura,
-                    altura,
-                  })),
-                )
-              }
+              onClick={() => gravarArrumacao.mutate(arrumar.map(preferencia))}
             >
               Guardar arrumação
             </button>

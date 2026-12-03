@@ -2812,3 +2812,95 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Fundos configuráveis do Dashboard (D-62): tons suaves com texto escuro; o «marinho» é forte, com texto claro. */
+.fundo-dourado {
+  --fundo-cfg: #fbf3dc;
+  --borda-cfg: #e8cf86;
+}
+.fundo-azul {
+  --fundo-cfg: #e4edf9;
+  --borda-cfg: #9db8df;
+}
+.fundo-verde {
+  --fundo-cfg: #e3f3e7;
+  --borda-cfg: #94cba2;
+}
+.fundo-vermelho {
+  --fundo-cfg: #fbe5e3;
+  --borda-cfg: #e5a19b;
+}
+.fundo-laranja {
+  --fundo-cfg: #fdecd9;
+  --borda-cfg: #eeb57a;
+}
+.fundo-roxo {
+  --fundo-cfg: #efe7f8;
+  --borda-cfg: #bea5de;
+}
+.fundo-cinzento {
+  --fundo-cfg: #eef0f3;
+  --borda-cfg: #bfc5ce;
+}
+.quadro-painel:not(.fundo-normal):not(.fundo-marinho),
+.contador:is(.fundo-dourado, .fundo-azul, .fundo-verde, .fundo-vermelho, .fundo-laranja, .fundo-roxo, .fundo-cinzento) {
+  background: var(--fundo-cfg);
+  border-color: var(--borda-cfg);
+}
+/* Fundo dos campos (cartões) dentro de um quadro. */
+.campos-dourado {
+  --campo-fundo: #fbf3dc;
+  --campo-borda: #e8cf86;
+}
+.campos-azul {
+  --campo-fundo: #e4edf9;
+  --campo-borda: #9db8df;
+}
+.campos-verde {
+  --campo-fundo: #e3f3e7;
+  --campo-borda: #94cba2;
+}
+.campos-vermelho {
+  --campo-fundo: #fbe5e3;
+  --campo-borda: #e5a19b;
+}
+.campos-laranja {
+  --campo-fundo: #fdecd9;
+  --campo-borda: #eeb57a;
+}
+.campos-roxo {
+  --campo-fundo: #efe7f8;
+  --campo-borda: #bea5de;
+}
+.campos-cinzento {
+  --campo-fundo: #eef0f3;
+  --campo-borda: #bfc5ce;
+}
+.quadro-painel:not(.campos-normal):not(.campos-marinho) :is(.contador, .indicador) {
+  background: var(--campo-fundo);
+  border-color: var(--campo-borda);
+}
+.indicador {
+  border-radius: 8px;
+}
+.quadro-painel:not(.campos-normal) .indicador {
+  padding: 8px 10px;
+  border: 1px solid var(--campo-borda, var(--azul-marinho));
+}
+/* Forte: azul-marinho com texto claro. */
+.quadro-painel.fundo-marinho,
+.quadro-painel.campos-marinho :is(.contador, .indicador),
+.contador.fundo-marinho {
+  background: var(--azul-marinho);
+  border-color: var(--azul-marinho);
+  color: #fff;
+}
+.quadro-painel.fundo-marinho :is(h2, h3, a, .ajuda, strong, span, p),
+.quadro-painel.campos-marinho :is(.contador, .indicador) :is(strong, span),
+.contador.fundo-marinho :is(strong, span) {
+  color: #fff;
+}
+.quadro-painel.fundo-marinho .assinatura,
+.quadro-painel.fundo-marinho h2 {
+  color: var(--dourado);
+}

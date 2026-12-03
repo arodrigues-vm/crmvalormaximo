@@ -2,6 +2,20 @@ import { useState } from 'react'
 
 import type { Disposicao, EscolhaPainel, WidgetPref } from './api'
 
+/** Só o que se grava de cada quadro (sem o nome e a descrição do catálogo). */
+export function preferencia({
+  chave,
+  ativo,
+  titulo,
+  largura,
+  altura,
+  fundo,
+  fundo_campos,
+  fundos,
+}: WidgetPref): WidgetPref {
+  return { chave, ativo, titulo, largura, altura, fundo, fundo_campos, fundos }
+}
+
 export function mover<T>(lista: T[], de: number, para: number): T[] {
   if (para < 0 || para >= lista.length) return lista
   const nova = [...lista]
@@ -29,7 +43,7 @@ export function useEditorPainel(d: Disposicao) {
     setContadores(listaContadores(n))
   }
   const escolha = (): EscolhaPainel => ({
-    widgets: widgets.map(({ chave, ativo, titulo, largura, altura }) => ({ chave, ativo, titulo, largura, altura })),
+    widgets: widgets.map(preferencia),
     contadores: contadores.filter((c) => c.ativo).map((c) => c.chave),
   })
   return { widgets, setWidgets, contadores, setContadores, escolha, reiniciar }

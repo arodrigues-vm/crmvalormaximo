@@ -52,7 +52,7 @@ def test_disposicao_de_partida_por_perfil(api, pessoas):  # noqa: F811
     assert d["origem"] == "perfil" and d["personalizado"] is False
     assert d["widgets"][0] | {"nome": "", "descricao": ""} == {
         "chave": "tarefas", "ativo": True, "titulo": "Hoje", "largura": "2/3", "altura": "media",
-        "nome": "", "descricao": ""}  # fmt: skip
+        "nome": "", "descricao": "", "fundo": "normal", "fundo_campos": "normal", "fundos": {}}  # fmt: skip
     assert d["contadores"] == ["imoveis"]
     # Ajusta à sua maneira; «Repor o inicial» volta à do perfil.
     api.put(reverse("painel"), {"widgets": [{"chave": "alertas", "ativo": True}], "contadores": []}, format="json")
@@ -90,3 +90,28 @@ def test_aplicar_a_quem_ja_personalizou(api, pessoas):  # noqa: F811
     d = api.get(reverse("painel")).json()
     assert d["origem"] == "perfil" and d["widgets"][0]["chave"] == "tarefas"
     assert next(w for w in d["widgets"] if w["chave"] == "alertas")["ativo"] is False
+
+
+def test_fundos_dos_quadros_e_dos_campos(api, pessoas):  # noqa: F811
+    api.force_authenticate(pessoas.ana)
+    inicial = api.get(reverse("painel")).json()
+    assert {"normal", "dourado", "marinho"} <= {f["valor"] for f in inicial["fundos"]}
+    assert all(w["fundo"] == "normal" and w["fundo_campos"] == "normal" for w in inicial["widgets"])
+    escolha = [
+        {"chave": "alertas", "ativo": True, "fundo": "vermelho", "fundo_campos": "marinho"},
+        {"chave": "contadores", "ativo": True, "fundos": {"imoveis": "verde", "visitas": "normal"}},
+    ]
+    r = api.put(reverse("painel"), {"widgets": escolha, "contadores": ["imoveis"]}, format="json")
+    assert r.status_code == 200, r.content
+    w = {x["chave"]: x for x in r.json()["widgets"]}
+    assert (w["alertas"]["fundo"], w["alertas"]["fundo_campos"]) == ("vermelho", "marinho")
+    assert w["contadores"]["fundos"] == {"imoveis": "verde"}  # «normal» não se guarda
+    for mau in ({"fundo": "fluorescente"}, {"fundos": {"nao_existe": "verde"}}, {"fundos": {"imoveis": "x"}}):
+        corpo = {"widgets": [{"chave": "contadores", "ativo": True, **mau}], "contadores": []}
+        assert api.put(reverse("painel"), corpo, format="json").status_code == 400
+    # Também na disposição de partida do perfil.
+    api.force_authenticate(pessoas.admin)
+    url = reverse("painel-perfil", args=[Perfil.CONSULTOR])
+    r = api.put(url, {"widgets": [{"chave": "tarefas", "ativo": True, "fundo": "dourado"}], "contadores": []},
+                format="json")  # fmt: skip
+    assert r.json()["widgets"][0]["fundo"] == "dourado"

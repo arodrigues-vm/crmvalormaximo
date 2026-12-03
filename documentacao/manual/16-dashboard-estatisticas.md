@@ -43,8 +43,11 @@ Cada pessoa organiza o seu Dashboard como quiser. Isso não muda o Dashboard dos
    - escolha a **largura** do quadro: ¼, ⅓, metade, ⅔, ¾ ou a largura toda;
    - escolha a **altura**: *automática* (o quadro cresce com o conteúdo) ou *pequena*, *média* ou *grande*
      (se o conteúdo não couber, aparece uma barra para deslizar dentro do quadro);
+   - escolha o **Fundo** do quadro (a cor do quadro inteiro) e o fundo dos **Campos** (a cor dos cartões com
+     números dentro do quadro), para realçar o que mais lhe interessa;
    - mude a **ordem** com as setas **↑** e **↓**, ou arraste a linha com o rato.
-3. Em **Contadores**, escolha que números aparecem no quadro «Contadores» e por que ordem.
+3. Em **Contadores**, escolha que números aparecem no quadro «Contadores», por que ordem e, se quiser, a cor de
+   **Fundo** de cada um (por exemplo, pôr as *Oportunidades abertas* em azul-marinho para saltarem à vista).
 4. Carregue em **Guardar**.
 
 ![Personalizar o Dashboard](imagens/65-dashboard-personalizar.png)
@@ -67,6 +70,14 @@ Para ver o resultado enquanto arruma:
 
 ![Modo Arrumar](imagens/115-dashboard-arrumar.png)
 
+### Cores de fundo
+
+As cores disponíveis são *Normal*, *Dourado*, *Azul*, *Verde*, *Vermelho*, *Laranja*, *Roxo*, *Cinzento* (tons
+suaves, com o texto escuro) e *Azul-marinho (forte)*, com o texto em branco, para o que quer mesmo destacar. São
+cores da marca escolhidas para o texto continuar sempre legível.
+
+![Dashboard com cores de fundo](imagens/118-dashboard-fundos.png)
+
 Para voltar ao Dashboard inicial, carregue em **Personalizar → Repor o inicial**. O CRM pede confirmação antes.
 O Dashboard inicial é o que o Administrador definiu para o seu perfil (ver abaixo) ou, se não definiu, o de origem.
 
@@ -80,11 +91,11 @@ Administrador).
 
 1. Abra **Configurações → Dashboard por perfil**.
 2. Escolha o **Perfil**.
-3. Ligue ou desligue os quadros, mude-lhes o nome, a largura, a altura e a ordem, e escolha os contadores, como em
-   «Personalizar».
+3. Ligue ou desligue os quadros, mude-lhes o nome, a largura, a altura, as cores de fundo e a ordem, e escolha os
+   contadores, como em «Personalizar».
 4. Carregue em **Gravar**.
 
-![Dashboard por perfil](imagens/113-dashboard-por-perfil.png)
+![Dashboard por perfil](imagens/117-dashboard-fundos-config.png)
 
 Quem ainda não personalizou o seu Dashboard passa logo a ver esta disposição. **Atenção:** quem já o personalizou
 — também quem usou **Arrumar** — tem um Dashboard pessoal e continua a vê-lo. Nesse caso:

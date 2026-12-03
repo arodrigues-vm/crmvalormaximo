@@ -31,6 +31,9 @@ LARGURAS = {"1/4": "¼ da largura", "1/3": "⅓ da largura", "1/2": "Metade", "2
             "3/4": "¾ da largura", "1": "Largura toda"}  # fmt: skip
 ALTURAS = {"auto": "Automática", "pequena": "Pequena", "media": "Média", "grande": "Grande"}
 LARGURA_OMISSAO = {"o_meu_dia": "1", "resumo_financeiro": "1"}
+# Cores de fundo para realçar quadros e campos (tons suaves da marca; texto sempre legível).
+FUNDOS = {"normal": "Normal", "dourado": "Dourado", "azul": "Azul", "verde": "Verde", "vermelho": "Vermelho",
+          "laranja": "Laranja", "roxo": "Roxo", "cinzento": "Cinzento", "marinho": "Azul-marinho (forte)"}  # fmt: skip
 MODULO_CONFIG = "configuracoes"
 
 
@@ -43,8 +46,11 @@ def _quadro(w: dict) -> dict:
     k = w["chave"]
     largura = w.get("largura") if w.get("largura") in LARGURAS else LARGURA_OMISSAO.get(k, "1/3")
     altura = w.get("altura") if w.get("altura") in ALTURAS else "auto"
+    fundo = w.get("fundo") if w.get("fundo") in FUNDOS else "normal"
+    fundo_campos = w.get("fundo_campos") if w.get("fundo_campos") in FUNDOS else "normal"
+    fundos = {c: f for c, f in (w.get("fundos") or {}).items() if c in CONTADORES and f in FUNDOS and f != "normal"}
     return {"chave": k, "ativo": bool(w.get("ativo", True)), "titulo": w.get("titulo") or "", "largura": largura,
-            "altura": altura}  # fmt: skip
+            "altura": altura, "fundo": fundo, "fundo_campos": fundo_campos, "fundos": fundos}  # fmt: skip
 
 
 def _combinar(guardados, disponivel) -> list[dict]:
@@ -65,6 +71,7 @@ def _opcoes() -> dict:
     return {
         "larguras": [{"valor": k, "nome": n} for k, n in LARGURAS.items()],
         "alturas": [{"valor": k, "nome": n} for k, n in ALTURAS.items()],
+        "fundos": [{"valor": k, "nome": n} for k, n in FUNDOS.items()],
     }
 
 
@@ -92,6 +99,15 @@ class WidgetPref(serializers.Serializer):
     titulo = serializers.CharField(max_length=MAX_TITULO, allow_blank=True, required=False, default="")
     largura = serializers.ChoiceField(choices=list(LARGURAS), required=False)
     altura = serializers.ChoiceField(choices=list(ALTURAS), required=False, default="auto")
+    fundo = serializers.ChoiceField(choices=list(FUNDOS), required=False, default="normal")
+    fundo_campos = serializers.ChoiceField(choices=list(FUNDOS), required=False, default="normal")
+    # Fundo de cada contador (só no quadro «Contadores»): {chave do contador: cor}.
+    fundos = serializers.DictField(child=serializers.ChoiceField(choices=list(FUNDOS)), required=False, default=dict)
+
+    def validate_fundos(self, v):
+        if len(v) > 30 or any(c not in CONTADORES for c in v):
+            raise ValidationError("Contador desconhecido.")
+        return v
 
 
 class DisposicaoSerializer(serializers.Serializer):

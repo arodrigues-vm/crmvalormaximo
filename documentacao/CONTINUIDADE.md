@@ -225,3 +225,8 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
   Agora: `pessoais` (contagem) e `aplicar_a_todos` no `/api/painel/perfis/<perfil>/` (repõe os pessoais do perfil,
   histórico preservado, auditoria `painel_perfil.aplicado_a_todos`); `perfil_definido` no `/api/painel/` e aviso
   «Usar o do meu perfil» no Dashboard.
+
+### Dashboard: cores de fundo (D-62, 03/12/2026)
+- Cada quadro: `fundo` e `fundo_campos`; quadro «contadores»: `fundos` {contador: cor}. Paleta `FUNDOS` em
+  `painel/views.py` (validada; «normal» não se guarda). Ecrã: listas no `EditorPainel`, classes `fundo-*`/`campos-*`
+  em `estilos.css`; `preferencia()` em `estadoEditor.ts` (usada também pelo «Arrumar»). Manual 16.2 (capturas 117–118).
