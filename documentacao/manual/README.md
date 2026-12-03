@@ -36,8 +36,10 @@ lateral (ver [A.6](A-administracao.md#a6-manual-dentro-da-aplicação)).
 | 21 | [Apoio à Angariação](21-apoio-angariacao.md) | Disponível (fases A a F) |
 | 22 | [Importação de dados](22-importacao.md) | Disponível (ensaio com dados fictícios) |
 | 23 | [Proteção de dados (RGPD)](23-protecao-dados.md) | Disponível (anonimização desligada até validação) |
+| 24 | [Documentos](24-documentos.md) | Disponível |
+| 25 | [Glossário](25-glossario.md) | Disponível |
 | A | [Administração](A-administracao.md): listas de valores; parâmetros; disposição dos ecrãs; campos; menu lateral; manual na aplicação | Parcial |
-| B | Glossário | Por escrever |
+| B | Glossário do manual (termos usados neste manual) | Por escrever — os termos da agência estão no módulo [Glossário](25-glossario.md) |
 
 ## Perfis de acesso
 

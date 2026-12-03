@@ -65,6 +65,7 @@ ECRAS = {
     "tarefas": ("tarefas.Tarefa", "tarefas", "Tarefas (gerais e de pós-venda)", ["referencia", "titulo"]),
     "agentes": ("agentes.Agente", "agentes", "Agentes", ["referencia", "nome"]),
     "agencias": ("agentes.Agencia", "agencias", "Agências", ["referencia", "nome"]),
+    "glossario": ("glossario.Termo", "glossario", "Glossário", ["referencia", "termo"]),
 }
 
 TIPOS_LISTA = {"lista", "lista_multipla"}

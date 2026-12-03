@@ -605,6 +605,8 @@ LISTAS = {
         ["A+", "A", "B", "B-", "C", "D", "E", "F", "Isento"],
     ),
     "zonas_comerciais": ("Zonas comerciais", "imoveis", "Zonas de atuação comercial (diferentes da CAOP).", []),
+    "categorias_glossario": ("Categorias do glossário", "glossario", "Para agrupar os termos do glossário.",
+                             ["Geral"]),
 }  # fmt: skip
 
 

@@ -230,3 +230,17 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
 - Cada quadro: `fundo` e `fundo_campos`; quadro «contadores»: `fundos` {contador: cor}. Paleta `FUNDOS` em
   `painel/views.py` (validada; «normal» não se guarda). Ecrã: listas no `EditorPainel`, classes `fundo-*`/`campos-*`
   em `estilos.css`; `preferencia()` em `estadoEditor.ts` (usada também pelo «Arrumar»). Manual 16.2 (capturas 117–118).
+
+### Documentos e Glossário (D-63, D-64, 03/12/2026)
+- **Glossário:** app `apps/glossario` (modelo `Termo`, prefixo GLO, com histórico; `/api/glossario/` com pesquisa
+  `unaccent` no termo e na descrição, filtros `categoria` e `letra`, ação `opcoes`). Lista `categorias_glossario`
+  em `listas_sistema.py`; ecrã `glossario` em `personalizados.ECRAS` (campos acrescentados). Ecrã
+  `modulos/glossario/` (Lista, Consulta, Novo, Editar; disposição `ECRA_GLOSSARIO` registada em `ecras.ts`).
+  Testes `glossario/tests/test_api.py` e `modulos/glossario/glossario.test.tsx`. Manual cap. 25.
+- **Documentos:** `apps/core/documentos.py` — `/api/documentos/` (lista paginada das `LigacaoExterna` das fichas
+  que o utilizador pode consultar, por ecrã de `personalizados.ECRAS`; filtros `pesquisa`, `ecra`, `tipo`,
+  `tipo_documento`, `desde`, `ate`), `/api/documentos/opcoes/` e `/api/documentos/<id>/` (PATCH/DELETE com
+  permissão de editar a ficha de origem; auditoria `<modelo>.ligacao_alterada`/`ligacao_removida` com `via`).
+  Ecrã `modulos/documentos/Documentos.tsx`. `CAMINHOS` (personalizados.ts) passa a cobrir todos os ecrãs.
+  Testes `core/tests/test_documentos.py`. Manual cap. 24 (capturas 119–123).
+- Os dois módulos passam a disponíveis no menu.

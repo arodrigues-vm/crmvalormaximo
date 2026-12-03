@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.oportunidades",
     "apps.procuras",
     "apps.agentes",
+    "apps.glossario",
     "apps.visitas",
     "apps.propostas",
     "apps.transacoes",

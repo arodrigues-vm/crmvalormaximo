@@ -46,6 +46,15 @@ export const CAMINHOS: Record<string, string> = {
   documentos_consultor: '/faturacao/documentos',
   agentes: '/agentes',
   agencias: '/agencias',
+  marketing_imoveis: '/marketing-imoveis',
+  marketing_entidades: '/marketing-entidades',
+  comunicacao: '/comunicacao',
+  guioes: '/angariacao/guioes',
+  objecoes: '/angariacao/objecoes',
+  reunioes_angariacao: '/angariacao/reunioes',
+  agenda: '/agenda/compromissos',
+  tarefas: '/tarefas',
+  glossario: '/glossario',
 }
 
 export const procurarRegistos = (ecra: string) => (termo: string) =>

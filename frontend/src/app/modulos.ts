@@ -72,7 +72,7 @@ export const GRUPOS: GrupoModulos[] = [
       m('faturacao', 'Faturação e Comissões', true),
       m('estatisticas', 'Estatísticas', true),
       m('relatorios', 'Relatórios', true),
-      m('documentos', 'Documentos'),
+      m('documentos', 'Documentos', true),
     ],
   },
   {
@@ -82,7 +82,7 @@ export const GRUPOS: GrupoModulos[] = [
   {
     nome: 'Sistema',
     modulos: [
-      m('glossario', 'Glossário'),
+      m('glossario', 'Glossário', true),
       m('importacao', 'Importação de dados', true),
       { chave: 'manual', nome: 'Manual', caminho: '/ajuda', disponivel: true, livre: true },
       m('configuracoes', 'Configurações', true),

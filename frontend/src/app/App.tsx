@@ -79,6 +79,8 @@ import {
   AgenteNovo,
   AgentesLista,
 } from '../modulos/agentes/Paginas'
+import { Documentos } from '../modulos/documentos/Documentos'
+import { GlossarioLista, TermoConsulta, TermoEditar, TermoNovo } from '../modulos/glossario/Paginas'
 import { InteresseConsulta } from '../modulos/visitas/InteresseConsulta'
 import { InteresseEditar, InteresseNovo } from '../modulos/visitas/InteresseFormulario'
 import { InteressesLista } from '../modulos/visitas/InteressesLista'
@@ -188,6 +190,21 @@ export const rotas: RouteObject[] = [
           { path: ':id', element: <AgenciaConsulta /> },
           { path: ':id/editar', element: <AgenciaEditar /> },
         ],
+      },
+      {
+        path: 'glossario',
+        element: <ExigeModulo modulo="glossario" />,
+        children: [
+          { index: true, element: <GlossarioLista /> },
+          { path: 'novo', element: <TermoNovo /> },
+          { path: ':id', element: <TermoConsulta /> },
+          { path: ':id/editar', element: <TermoEditar /> },
+        ],
+      },
+      {
+        path: 'documentos',
+        element: <ExigeModulo modulo="documentos" />,
+        children: [{ index: true, element: <Documentos /> }],
       },
       {
         path: 'propostas',

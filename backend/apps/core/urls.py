@@ -2,7 +2,7 @@ from django.urls import include, path
 
 from apps.configuracao import views as configuracao_views
 
-from . import views
+from . import documentos, views
 
 urlpatterns = [
     path("saude/", views.saude, name="saude"),
@@ -15,6 +15,7 @@ urlpatterns = [
     path("", include("apps.oportunidades.urls")),
     path("", include("apps.procuras.urls")),
     path("", include("apps.agentes.urls")),
+    path("", include("apps.glossario.urls")),
     path("", include("apps.visitas.urls")),
     path("", include("apps.propostas.urls")),
     path("", include("apps.transacoes.urls")),
@@ -40,6 +41,9 @@ urlpatterns = [
     ),
     path("campos-personalizados/<int:pk>/", configuracao_views.campo_personalizado, name="campo-personalizado"),
     path("disposicoes/<slug:modulo>/", configuracao_views.disposicao, name="disposicao"),
+    path("documentos/", documentos.documentos, name="documentos"),
+    path("documentos/opcoes/", documentos.documentos_opcoes, name="documentos-opcoes"),
+    path("documentos/<int:pk>/", documentos.documento, name="documento"),
     path("menu-lateral/", configuracao_views.menu_lateral, name="menu-lateral"),
     path("parametros/<slug:chave>/", configuracao_views.alterar_parametro, name="parametro"),
 ]

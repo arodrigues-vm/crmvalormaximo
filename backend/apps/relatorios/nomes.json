@@ -178,6 +178,12 @@
   "telefone": "Telefone",
   "ultimo_acesso": "Último acesso"
  },
+ "glossario": {
+  "categoria": "Categoria",
+  "descricao": "Descrição",
+  "observacoes": "Observações",
+  "termo": "Termo"
+ },
  "guioes": {
   "alternativa_honesta": "Alternativa honesta",
   "ativo": "Ativo",
