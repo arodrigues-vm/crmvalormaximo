@@ -277,6 +277,13 @@ export function Dashboard() {
     },
     onError: (e: Error) => setErro(e.message),
   })
+  const reporPerfil = useMutation({
+    mutationFn: painelApi.repor,
+    onSuccess: (r) => {
+      qc.setQueryData(['painel', 'disposicao'], r)
+      qc.invalidateQueries({ queryKey: ['painel', 'widget'] })
+    },
+  })
   const todos = arrumar ?? data?.widgets ?? []
   const ativos = todos.filter((w) => w.ativo)
   // No modo «Arrumar», mover troca o quadro com o quadro ligado vizinho (os desligados ficam onde estão).
@@ -343,6 +350,22 @@ export function Dashboard() {
         </p>
       )}
       {erro && <p className="erro">{erro}</p>}
+      {data?.origem === 'pessoal' && data.perfil_definido && !arrumar && (
+        <p className="ajuda aviso-pessoais">
+          Está a ver o seu Dashboard pessoal. O Administrador definiu um Dashboard para o seu perfil.{' '}
+          <button
+            type="button"
+            className="botao-ligacao"
+            disabled={reporPerfil.isPending}
+            onClick={() => {
+              if (window.confirm('Passar a usar o Dashboard do seu perfil? As suas escolhas deixam de se aplicar.'))
+                reporPerfil.mutate()
+            }}
+          >
+            Usar o do meu perfil
+          </button>
+        </p>
+      )}
       {!permitido && <p className="ajuda">Não tem acesso ao Dashboard. Use o menu para abrir os módulos.</p>}
       {isError && <p className="erro">Não foi possível carregar o Dashboard.</p>}
       {data && !ativos.length && <p className="ajuda">Todos os quadros estão desligados. Use «Personalizar».</p>}

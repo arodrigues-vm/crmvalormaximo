@@ -71,12 +71,14 @@ def _opcoes() -> dict:
 def disposicao(u) -> dict:
     """Preferência do utilizador; sem ela, a disposição de partida do seu perfil; sem esta, a de origem."""
     pref = PainelUtilizador.objects.filter(utilizador=u).first()
-    base = pref or PainelPerfil.objects.filter(perfil=u.perfil).first()
+    do_perfil = PainelPerfil.objects.filter(perfil=u.perfil).first()
+    base = pref or do_perfil
     disponiveis = {c["chave"] for c in contadores_disponiveis(u)}
     escolhidos = base.contadores if base else CONTADORES_OMISSAO
     return {
         "personalizado": pref is not None,
         "origem": "pessoal" if pref else ("perfil" if base else "sistema"),
+        "perfil_definido": do_perfil is not None,
         "widgets": _combinar(base.widgets if base else [], lambda k: widget_disponivel(u, k)),
         "contadores": [k for k in escolhidos if k in disponiveis],
         "contadores_disponiveis": contadores_disponiveis(u),
@@ -94,6 +96,8 @@ class WidgetPref(serializers.Serializer):
 
 class DisposicaoSerializer(serializers.Serializer):
     widgets = WidgetPref(many=True)
+    # Só no Dashboard por perfil: repor também os Dashboards pessoais de quem tem esse perfil.
+    aplicar_a_todos = serializers.BooleanField(required=False, default=False)
     contadores = serializers.ListField(child=serializers.ChoiceField(choices=list(CONTADORES)), max_length=30)
 
     def validate_widgets(self, v):
@@ -140,12 +144,28 @@ def repor(request):
     return Response(disposicao(request.user))
 
 
+def _pessoais(perfil: str):
+    """Dashboards pessoais das pessoas ativas com este perfil."""
+    return PainelUtilizador.objects.filter(utilizador__perfil=perfil, utilizador__is_active=True)
+
+
+def _aplicar_a_todos(request, perfil: str):
+    """Apaga os Dashboards pessoais do perfil (ficam no histórico), para todos passarem a ver o de partida."""
+    pessoais = _pessoais(perfil)
+    n = pessoais.count()
+    for pref in pessoais:
+        pref.delete()
+    registar("painel_perfil.aplicado_a_todos", modulo=MODULO_CONFIG, request=request,
+             dados={"perfil": perfil, "pessoais_repostos": n})  # fmt: skip
+
+
 def _perfil_json(perfil: str) -> dict:
     d = PainelPerfil.objects.filter(perfil=perfil).first()
     return {
         "perfil": perfil,
         "nome_perfil": Perfil(perfil).label,
         "personalizado": d is not None,
+        "pessoais": _pessoais(perfil).count(),
         "widgets": _combinar(d.widgets if d else [], lambda k: True),
         "contadores": d.contadores if d else CONTADORES_OMISSAO,
         "contadores_disponiveis": [{"chave": k, "nome": c["nome"]} for k, c in CONTADORES.items()],
@@ -168,6 +188,8 @@ def painel_perfil(request, perfil):
             registar("painel_perfil.reposto", modulo=MODULO_CONFIG, objeto=d, request=request,
                      dados={"perfil": perfil, "antes": {"widgets": d.widgets, "contadores": d.contadores}})  # fmt: skip
             d.delete()
+        if request.query_params.get("aplicar_a_todos") in ("1", "true"):
+            _aplicar_a_todos(request, perfil)
     elif request.method == "PUT":
         s = DisposicaoSerializer(data=request.data)
         s.is_valid(raise_exception=True)
@@ -181,6 +203,8 @@ def painel_perfil(request, perfil):
             registar("painel_perfil.alterado", modulo=MODULO_CONFIG, objeto=d, request=request,
                      dados={"perfil": perfil, "antes": antes,
                             "depois": {"widgets": d.widgets, "contadores": d.contadores}})  # fmt: skip
+            if s.validated_data.get("aplicar_a_todos"):
+                _aplicar_a_todos(request, perfil)
     return Response(_perfil_json(perfil))
 
 

@@ -127,13 +127,16 @@ describe('Dashboard configurável (D-56)', () => {
         configuracoes: Object.fromEntries(['consultar', 'editar', 'administrar'].map((o) => [o, 'todos'])),
       },
     }
-    const perfil = (p: string, extra = {}) => ({ ...DISPOSICAO, perfil: p, nome_perfil: p, ...extra })
+    const perfil = (p: string, extra = {}) => ({ ...DISPOSICAO, perfil: p, nome_perfil: p, pessoais: 0, ...extra })
     const pedidos = simularApi({
       '/api/auth/eu/': () => json(ADMIN),
       'GET /api/painel/perfis/consultor/': () => json(perfil('consultor')),
       'GET /api/painel/perfis/responsavel/': () => json(perfil('responsavel')),
       'PUT /api/painel/perfis/responsavel/': (_u, init) =>
         json(perfil('responsavel', { ...JSON.parse(String(init?.body)), personalizado: true })),
+      'GET /api/painel/perfis/administrador/': () => json(perfil('administrador', { pessoais: 2 })),
+      'PUT /api/painel/perfis/administrador/': (_u, init) =>
+        json(perfil('administrador', { ...JSON.parse(String(init?.body)), personalizado: true, pessoais: 0 })),
     })
     desenhar('/configuracoes/dashboard')
     fireEvent.change(await screen.findByLabelText('Perfil'), { target: { value: 'responsavel' } })
@@ -149,6 +152,34 @@ describe('Dashboard configurável (D-56)', () => {
     })
     expect(await screen.findByText(/gravado/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Repor de origem' })).toBeInTheDocument()
+
+    // Quem já tem Dashboard pessoal: o Administrador vê quantos são e pode aplicar a todos.
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    fireEvent.change(screen.getByLabelText('Perfil'), { target: { value: 'administrador' } })
+    expect(await screen.findByText(/2 pessoas com este perfil têm um Dashboard pessoal/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('checkbox', { name: /Aplicar também a quem já personalizou/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Gravar' }))
+    await waitFor(() => expect(pedidos.filter((p) => p.metodo === 'PUT')).toHaveLength(2))
+    expect((pedidos.filter((p) => p.metodo === 'PUT')[1].corpo as { aplicar_a_todos: boolean }).aplicar_a_todos).toBe(
+      true,
+    )
+  })
+
+  it('avisa quem vê o Dashboard pessoal quando o perfil tem um definido, e deixa passar a ele', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/saude/': () => json({ estado: 'ok', ambiente: 'dev' }),
+      'GET /api/painel/': () => json({ ...DISPOSICAO, origem: 'pessoal', perfil_definido: true }),
+      'POST /api/painel/repor/': () => json({ ...DISPOSICAO, origem: 'perfil', perfil_definido: true }),
+      '/api/painel/widgets/alertas/': () => json({ itens: [] }),
+      '/api/painel/widgets/tarefas/': () => json({ contadores: [], itens: [] }),
+    })
+    desenhar('/')
+    expect(await screen.findByText(/Está a ver o seu Dashboard pessoal/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Usar o do meu perfil' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
+    await waitFor(() => expect(screen.queryByText(/Está a ver o seu Dashboard pessoal/)).toBeNull())
   })
 })
 

@@ -66,3 +66,27 @@ def test_disposicao_de_partida_por_perfil(api, pessoas):  # noqa: F811
     assert RegistoAuditoria.objects.filter(acao="painel_perfil.reposto").exists()
     api.force_authenticate(pessoas.ana)
     assert api.get(reverse("painel")).json()["origem"] == "sistema"
+
+
+def test_aplicar_a_quem_ja_personalizou(api, pessoas):  # noqa: F811
+    """Quem já personalizou mantém o seu, a menos que o Administrador aplique o do perfil a todos."""
+    api.force_authenticate(pessoas.ana)
+    api.put(reverse("painel"), {"widgets": [{"chave": "alertas", "ativo": True}], "contadores": []}, format="json")
+    api.force_authenticate(pessoas.admin)
+    url = reverse("painel-perfil", args=[Perfil.CONSULTOR])
+    assert api.get(url).json()["pessoais"] == 1
+    escolha = {"widgets": [{"chave": "tarefas", "ativo": True}, {"chave": "alertas", "ativo": False}],
+               "contadores": []}  # fmt: skip
+    assert api.put(url, escolha, format="json").json()["pessoais"] == 1
+    api.force_authenticate(pessoas.ana)
+    d = api.get(reverse("painel")).json()
+    assert d["origem"] == "pessoal" and d["perfil_definido"] is True  # o ecrã avisa e oferece «Repor o inicial»
+
+    api.force_authenticate(pessoas.admin)
+    r = api.put(url, {**escolha, "aplicar_a_todos": True}, format="json").json()
+    assert r["pessoais"] == 0
+    assert RegistoAuditoria.objects.filter(acao="painel_perfil.aplicado_a_todos").exists()
+    api.force_authenticate(pessoas.ana)
+    d = api.get(reverse("painel")).json()
+    assert d["origem"] == "perfil" and d["widgets"][0]["chave"] == "tarefas"
+    assert next(w for w in d["widgets"] if w["chave"] == "alertas")["ativo"] is False

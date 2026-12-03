@@ -86,8 +86,14 @@ Administrador).
 
 ![Dashboard por perfil](imagens/113-dashboard-por-perfil.png)
 
-Quem ainda não personalizou o seu Dashboard passa logo a ver esta disposição. Quem já o personalizou mantém o seu,
-e pode passar para a do perfil com **Personalizar → Repor o inicial**. Cada pessoa continua a ver só os quadros e
+Quem ainda não personalizou o seu Dashboard passa logo a ver esta disposição. **Atenção:** quem já o personalizou
+— também quem usou **Arrumar** — tem um Dashboard pessoal e continua a vê-lo. Nesse caso:
+
+- a página indica quantas pessoas do perfil têm um Dashboard pessoal. Para que também passem a ver o do perfil,
+  marque **Aplicar também a quem já personalizou** antes de carregar em **Gravar** e confirme. As escolhas
+  pessoais ficam guardadas no histórico;
+- cada uma dessas pessoas vê no seu Dashboard o aviso «Está a ver o seu Dashboard pessoal» e pode carregar em
+  **Usar o do meu perfil** (ou em **Personalizar → Repor o inicial**). Cada pessoa continua a ver só os quadros e
 os números a que tem acesso. **Repor de origem** volta à disposição de origem para esse perfil. As alterações
 ficam registadas na auditoria.
 

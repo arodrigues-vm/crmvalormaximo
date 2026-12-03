@@ -48,10 +48,12 @@ function Formulario({ d }: { d: DisposicaoPerfil }) {
   const qc = useQueryClient()
   const editor = useEditorPainel(d)
   const [aviso, setAviso] = useState('')
+  const [aplicarATodos, setAplicarATodos] = useState(false)
   const [erro, setErro] = useState('')
   const depois = (texto: string) => (r: DisposicaoPerfil) => {
     qc.setQueryData(['painel', 'perfil', d.perfil], r)
     editor.reiniciar(r)
+    setAplicarATodos(false)
     qc.invalidateQueries({ queryKey: ['painel', 'disposicao'] })
     setErro('')
     setAviso(texto)
@@ -61,7 +63,7 @@ function Formulario({ d }: { d: DisposicaoPerfil }) {
     setErro(e.message)
   }
   const gravar = useMutation({
-    mutationFn: () => painelApi.guardarPerfil(d.perfil, editor.escolha()),
+    mutationFn: () => painelApi.guardarPerfil(d.perfil, { ...editor.escolha(), aplicar_a_todos: aplicarATodos }),
     onSuccess: depois(`Dashboard de partida do perfil ${d.nome_perfil} gravado.`),
     onError: falhou,
   })
@@ -76,8 +78,35 @@ function Formulario({ d }: { d: DisposicaoPerfil }) {
         {d.personalizado ? 'Este perfil tem uma disposição definida.' : 'Este perfil usa a disposição de origem.'}
       </p>
       <EditorPainel d={d} editor={editor} />
+      {d.pessoais > 0 && (
+        <div className="aviso-pessoais">
+          <p>
+            {d.pessoais === 1
+              ? '1 pessoa com este perfil tem um Dashboard pessoal'
+              : `${d.pessoais} pessoas com este perfil têm um Dashboard pessoal`}{' '}
+            (personalizado ou arrumado por elas) e não veem esta disposição.
+          </p>
+          <label className="caixa">
+            <input type="checkbox" checked={aplicarATodos} onChange={(e) => setAplicarATodos(e.target.checked)} />
+            Aplicar também a quem já personalizou (as escolhas pessoais ficam guardadas no histórico)
+          </label>
+        </div>
+      )}
       <div className="ficha-acoes">
-        <button type="button" className="botao-principal" disabled={gravar.isPending} onClick={() => gravar.mutate()}>
+        <button
+          type="button"
+          className="botao-principal"
+          disabled={gravar.isPending}
+          onClick={() => {
+            if (
+              !aplicarATodos ||
+              window.confirm(
+                `Substituir o Dashboard pessoal de ${d.pessoais === 1 ? '1 pessoa' : `${d.pessoais} pessoas`} pelo do perfil?`,
+              )
+            )
+              gravar.mutate()
+          }}
+        >
           Gravar
         </button>
         {d.personalizado && (

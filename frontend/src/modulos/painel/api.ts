@@ -21,6 +21,8 @@ export interface Disposicao {
   personalizado: boolean
   /** De onde vem a disposição: escolha da pessoa, de partida do perfil, ou de origem. */
   origem?: 'pessoal' | 'perfil' | 'sistema'
+  /** O perfil da pessoa tem um Dashboard de partida definido pelo Administrador. */
+  perfil_definido?: boolean
   widgets: WidgetPref[]
   contadores: string[]
   contadores_disponiveis: { chave: string; nome: string }[]
@@ -31,6 +33,8 @@ export interface Disposicao {
 export interface DisposicaoPerfil extends Disposicao {
   perfil: string
   nome_perfil: string
+  /** Quantas pessoas deste perfil têm um Dashboard pessoal (não veem o de partida). */
+  pessoais: number
 }
 
 export interface EscolhaPainel {
@@ -107,7 +111,7 @@ export const painelApi = {
   guardar: (d: EscolhaPainel) => pedido<Disposicao>('/api/painel/', { method: 'PUT', json: d }),
   repor: () => pedido<Disposicao>('/api/painel/repor/', { method: 'POST' }),
   perfil: (perfil: string) => pedido<DisposicaoPerfil>(`/api/painel/perfis/${perfil}/`),
-  guardarPerfil: (perfil: string, d: EscolhaPainel) =>
+  guardarPerfil: (perfil: string, d: EscolhaPainel & { aplicar_a_todos?: boolean }) =>
     pedido<DisposicaoPerfil>(`/api/painel/perfis/${perfil}/`, { method: 'PUT', json: d }),
   reporPerfil: (perfil: string) => pedido<DisposicaoPerfil>(`/api/painel/perfis/${perfil}/`, { method: 'DELETE' }),
   widget: <T = DadosWidget>(chave: string, p: Record<string, string> = {}) =>

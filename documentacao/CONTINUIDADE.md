@@ -221,3 +221,7 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
 - Ecrã: grelha de 12 colunas (`.largura-*`, `.altura-*`); editor partilhado `modulos/painel/EditorPainel.tsx` +
   `estadoEditor.ts`; modo «Arrumar» no Dashboard; Configurações → Dashboard por perfil (`DashboardPerfis.tsx`).
   Manual 16.2 (capturas 113–116).
+- Correção (03/12/2026): quem tinha Dashboard pessoal (incluindo por «Arrumar») não via as alterações do perfil.
+  Agora: `pessoais` (contagem) e `aplicar_a_todos` no `/api/painel/perfis/<perfil>/` (repõe os pessoais do perfil,
+  histórico preservado, auditoria `painel_perfil.aplicado_a_todos`); `perfil_definido` no `/api/painel/` e aviso
+  «Usar o do meu perfil» no Dashboard.
