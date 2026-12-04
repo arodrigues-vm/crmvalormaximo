@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { formatarArea, formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -14,6 +16,7 @@ export function ImoveisLista() {
   const navegar = useNavigate()
   const [termo, setTermo] = useState(params.get('pesquisa') ?? '')
   const pagina = Number(params.get('page') ?? '1')
+  const cp = useCamposLista('imoveis')
 
   function mudar(novos: Record<string, string>) {
     const p = new URLSearchParams(params)
@@ -130,6 +133,7 @@ export function ImoveisLista() {
           <option value="-preco">Preço (decrescente)</option>
           <option value="referencia">Referência</option>
         </select>
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {o?.pode_criar && (
           <Link to="/imoveis/novo" className="botao-principal">
             + Novo imóvel
@@ -155,6 +159,7 @@ export function ImoveisLista() {
               <th>Preço</th>
               <th>Estado</th>
               <th>Proprietários</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -189,6 +194,7 @@ export function ImoveisLista() {
                   )}
                 </td>
                 <td data-rotulo="Proprietários">{i.proprietarios_nomes.join(', ') || '—'}</td>
+                <CelulasCp campos={cp.colunas} linha={i} />
               </tr>
             ))}
           </tbody>

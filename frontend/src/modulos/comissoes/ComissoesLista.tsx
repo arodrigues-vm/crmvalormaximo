@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -18,6 +20,7 @@ const lados = (a: boolean, v: boolean) => [a && 'Angariação', v && 'Venda'].fi
 /** Faturação e Comissões: lista das comissões apuradas a partir das transações (D-48). */
 export function ComissoesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('comissoes')
   const navegar = useNavigate()
   const vista = params.get('vista') ?? ''
   const pedidoLista: Record<string, string> = { ...consulta, ...(vista ? { vista } : {}) }
@@ -51,6 +54,7 @@ export function ComissoesLista() {
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
       </div>
       <p className="ajuda">
         As comissões apuram-se a partir das transações: abra a transação e carregue em «Apurar comissão».
@@ -66,6 +70,7 @@ export function ComissoesLista() {
               <th>Comissão total</th>
               <th>Lados nossos</th>
               <th>Valor nosso</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -88,6 +93,7 @@ export function ComissoesLista() {
                 <td data-rotulo="Comissão total">{formatarEuros(x.valor_final) ?? 'Por apurar'}</td>
                 <td data-rotulo="Lados nossos">{lados(x.lado_angariacao_nosso, x.lado_venda_nosso)}</td>
                 <td data-rotulo="Valor nosso">{formatarEuros(x.total_nosso) ?? '—'}</td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

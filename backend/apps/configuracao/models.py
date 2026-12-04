@@ -136,6 +136,7 @@ class CampoPersonalizado(models.Model):
         ("sim_nao", "Sim / Não"),
         ("relacao", "Ligação a um registo de outro módulo"),
         ("relacao_multipla", "Ligação a vários registos de outro módulo"),
+        ("calculado", "Calculado (fórmula)"),
     ]
 
     ecra = models.SlugField(max_length=40, help_text="Ecrã/módulo onde o campo aparece (igual à disposição).")
@@ -147,6 +148,11 @@ class CampoPersonalizado(models.Model):
     ativo = models.BooleanField(default=True)
     lista = models.ForeignKey(Lista, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     modulo_relacao = models.SlugField(max_length=40, blank=True)
+    # D-67: mostrar como coluna nas listas e usar nos filtros; fórmula dos campos calculados.
+    na_lista = models.BooleanField(default=False)
+    nos_filtros = models.BooleanField(default=False)
+    formula = models.CharField(max_length=500, blank=True)
+    formato = models.CharField(max_length=10, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     criado_por = models.ForeignKey("contas.Utilizador", null=True, on_delete=models.PROTECT, related_name="+")
 

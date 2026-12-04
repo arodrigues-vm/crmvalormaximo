@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type DragEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { ErroApi } from '../../api/cliente'
 import { CampoAreaTexto } from '../../componentes/campos'
@@ -32,6 +34,7 @@ const TIPOS: [string, string][] = [
 /** Tarefas (F4-01, D-52): lista central das tarefas gerais e de pós-venda, em Lista, Cartões ou Quadro. */
 export function TarefasCentral() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('tarefas')
   const navegar = useNavigate()
   const modo = params.get('modo') || 'lista'
   const vista = params.get('vista') || 'abertas'
@@ -111,6 +114,7 @@ export function TarefasCentral() {
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         <BotaoExportar
           caminho="/api/tarefas/"
           consulta={pedidoLista}
@@ -133,6 +137,7 @@ export function TarefasCentral() {
               <th>Prazo</th>
               <th>Responsável</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -155,6 +160,7 @@ export function TarefasCentral() {
                 <td data-rotulo="Estado">
                   <EtiquetaEstado t={x} />
                 </td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

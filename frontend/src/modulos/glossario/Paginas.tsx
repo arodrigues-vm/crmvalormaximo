@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { ErroApi } from '../../api/cliente'
 import { Bloco } from '../../componentes/Bloco'
@@ -28,6 +30,7 @@ const resumo = (t: string) => (t.length > 140 ? `${t.slice(0, 140)}…` : t)
 
 export function GlossarioLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('glossario')
   const navegar = useNavigate()
   const opcoes = useQuery({ queryKey: ['glossario', 'opcoes'], queryFn: glossarioApi.opcoes, staleTime: 60_000 })
   const lista = useQuery({
@@ -58,6 +61,7 @@ export function GlossarioLista() {
             </option>
           ))}
         </select>
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {opcoes.data?.pode_criar && (
           <Link to="/glossario/novo" className="botao-principal">
             + Novo termo
@@ -72,6 +76,7 @@ export function GlossarioLista() {
               <th>Termo</th>
               <th>Categoria</th>
               <th>Descrição</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -84,6 +89,7 @@ export function GlossarioLista() {
                 </td>
                 <td data-rotulo="Categoria">{r.categoria_nome ?? '—'}</td>
                 <td data-rotulo="Descrição">{resumo(r.descricao) || '—'}</td>
+                <CelulasCp campos={cp.colunas} linha={r} />
               </tr>
             ))}
           </tbody>

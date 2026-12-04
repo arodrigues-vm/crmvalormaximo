@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { dataPt, formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -9,7 +11,8 @@ import { NavegacaoFaturacao } from './NavegacaoFaturacao'
 
 /** Documentos que os consultores emitem à agência e o que falta pagar (D-49). */
 export function DocumentosLista() {
-  const { mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('documentos_consultor')
   const navegar = useNavigate()
   const lista = useQuery({
     queryKey: ['documentos-consultor', 'lista', consulta],
@@ -28,6 +31,7 @@ export function DocumentosLista() {
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
       </div>
       <p className="ajuda">
         Os documentos registam-se a partir da comissão: abra a comissão e, em «Pagamentos aos consultores», carregue em
@@ -44,6 +48,7 @@ export function DocumentosLista() {
               <th>Data</th>
               <th>A pagar</th>
               <th>Em falta</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -65,6 +70,7 @@ export function DocumentosLista() {
                 <td data-rotulo="Em falta">
                   {d.tipo_categoria === 'credito' ? '—' : formatarEuros(d.saldo.em_aberto)}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={d} />
               </tr>
             ))}
           </tbody>

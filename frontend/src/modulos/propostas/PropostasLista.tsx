@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -17,6 +19,7 @@ const SEPARADORES: [string, string][] = [
 
 export function PropostasLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('propostas')
   const navegar = useNavigate()
   const categoria = params.get('categoria') ?? 'negociacao'
   const pedidoLista: Record<string, string> = { ...consulta, categoria }
@@ -76,6 +79,7 @@ export function PropostasLista() {
             </option>
           ))}
         </select>
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {opcoes.data?.pode_criar && (
           <Link to="/propostas/nova" className="botao-principal">
             + Nova proposta
@@ -93,6 +97,7 @@ export function PropostasLista() {
               <th>Imóvel</th>
               <th>Valor atual</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -118,6 +123,7 @@ export function PropostasLista() {
                     </span>
                   )}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

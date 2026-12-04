@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -16,6 +18,7 @@ const SEPARADORES: [string, string][] = [
 /** Pós-Venda (F3-09, D-50): tarefas de acompanhamento depois da escritura / contrato. */
 export function TarefasLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('tarefas')
   const navegar = useNavigate()
   const vista = params.get('vista') || 'abertas'
   const pedidoLista: Record<string, string> = { ...consulta, vista, tipo: 'pos_venda' }
@@ -54,6 +57,7 @@ export function TarefasLista() {
             Nova tarefa
           </Link>
         )}
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
       </div>
       <p className="ajuda">
         As tarefas de pós-venda nascem quando uma transação fica «Concluída» (a partir dos modelos de tarefa) ou
@@ -71,6 +75,7 @@ export function TarefasLista() {
               <th>Prazo</th>
               <th>Responsável</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -98,6 +103,7 @@ export function TarefasLista() {
                     </span>
                   )}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+import { textoCp } from './camposLista'
 import { CampoAreaTexto, CampoMultiplo, CampoSelecao, CampoTexto, Dado } from './campos'
 import type { CampoPersonalizadoDef } from './disposicao'
 import { dataPt, formatarEuros, formatarTelefone } from './formatar'
@@ -31,6 +32,14 @@ export function EditarCampoPersonalizado({
   const opcoes = c.opcoes.filter((o) => o.ativo || ids.includes(o.id))
   let no
   switch (c.tipo) {
+    case 'calculado':
+      // Calculado no servidor ao gravar/mostrar: aqui só se explica (D-67).
+      no = (
+        <Dado rotulo={c.nome}>
+          <span className="ajuda">Calculado automaticamente: {c.formula_legivel ?? c.formula}</span>
+        </Dado>
+      )
+      break
     case 'texto_longo':
       no = <CampoAreaTexto {...comum} value={texto} onChange={(e) => mudar(c.chave, e.target.value)} />
       break
@@ -171,6 +180,9 @@ export function VerCampoPersonalizado({ c, registo }: { c: CampoPersonalizadoDef
   let conteudo: React.ReactNode = null
   if (v !== null && v !== undefined && v !== '') {
     switch (c.tipo) {
+      case 'calculado':
+        conteudo = textoCp(c, String(v))
+        break
       case 'lista':
       case 'lista_multipla':
         conteudo = nomes?.map((n) => n.titulo).join(', ')

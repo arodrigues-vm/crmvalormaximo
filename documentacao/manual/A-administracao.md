@@ -134,6 +134,61 @@ gravados. Se precisar de outro tipo, crie um campo novo.
 As alterações aos campos ficam registadas na auditoria. Os valores dos campos ficam no histórico de cada
 registo, como os outros campos.
 
+### Mostrar um campo acrescentado nas listas e nos filtros
+
+Ao criar ou editar um campo acrescentado, há duas escolhas:
+
+- **Mostrar como coluna na lista** — o campo passa a ser uma coluna da lista do módulo (no telemóvel aparece
+  em cada cartão).
+- **Usar nos filtros da lista** — aparece um filtro novo na barra da lista:
+  - texto, email, link e telefone: uma caixa onde se escreve parte do valor;
+  - listas suspensas e Sim / Não: uma lista para escolher a opção;
+  - números, valores em euros e datas: duas caixas, **desde** e **até**.
+
+As ligações a outros registos e os campos calculados não podem ser filtros.
+
+Os filtros valem também no **Quadro** e na **Exportar**. Cada pessoa só vê os registos a que tem acesso.
+
+![Colunas e filtros acrescentados na lista dos Imóveis](imagens/134-colunas-filtros-lista.png)
+
+![As mesmas colunas no telemóvel](imagens/136-colunas-telemovel.png)
+
+### Campos calculados
+
+Um campo **calculado** faz uma conta com outros campos do mesmo registo (por exemplo, *Preço com obras* =
+Preço + Valor das obras). Ninguém o preenche: o CRM calcula-o sempre que o registo é mostrado, por isso está
+sempre certo.
+
+1. Em **Acrescentar campo**, escreva o nome e escolha o tipo **Calculado (fórmula)**.
+2. Construa a **Fórmula**:
+   - para pôr um campo, escolha-o em **Inserir campo na fórmula** (aparece entre parênteses retos, por
+     exemplo `[preco]`);
+   - entre os campos escreva as operações: `+` somar, `-` subtrair, `*` multiplicar, `/` dividir; pode usar
+     números (por exemplo `0,05`) e parênteses;
+   - por baixo aparece a fórmula com os nomes, para confirmar (por exemplo *Fica: [Preço] + [Valor das obras]*).
+3. Em **Mostrar o resultado como**, escolha *Número inteiro*, *Número com 2 casas decimais* ou *Valor em euros*.
+4. Se quiser, escolha **Mostrar como coluna na lista**.
+5. Carregue em **Criar campo**. Se a fórmula tiver um erro, aparece a explicação a vermelho.
+
+![Criar um campo calculado](imagens/133-campo-calculado.png)
+
+Com datas:
+
+- uma data menos outra dá o **número de dias** entre elas;
+- `hoje` é a data de hoje (por exemplo, nas Angariações, `hoje - [data_inicio]` dá os dias desde o início do
+  contrato).
+
+Regras para não haver contas enganadas:
+
+- se faltar algum valor, o resultado fica **vazio** (nunca aparece como zero);
+- dividir por zero também dá resultado vazio;
+- um campo calculado não pode usar-se a si próprio nem a outros calculados;
+- um campo que esteja a ser usado numa fórmula não se pode remover (altere primeiro a fórmula).
+
+O resultado aparece na ficha, na lista (se escolher) e nos **Relatórios**, como coluna de valores.
+
+![Campo calculado na ficha do imóvel](imagens/135-calculado-na-ficha.png)
+
 ## A.5 Menu lateral
 
 O Administrador pode arrumar o menu do lado esquerdo à medida da empresa. As alterações valem para todos os

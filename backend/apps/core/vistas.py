@@ -9,6 +9,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.response import Response
 
+from apps.configuracao.calculos import calcular_todos
 from apps.configuracao.campos import CampoValorLista, opcoes_lista
 from apps.configuracao.personalizados import alteracoes as alteracoes_personalizados
 from apps.configuracao.personalizados import representar as representar_personalizados
@@ -53,6 +54,31 @@ class PersonalizadosMixin:
             classe = com_personalizados(classe, self.ecra_atual)
         kwargs.setdefault("context", self.get_serializer_context())
         return classe(*args, **kwargs)
+
+    def filter_queryset(self, queryset):
+        """Filtros pelos campos acrescentados (D-67), nas listas, no quadro e nas exportações."""
+        from apps.configuracao.personalizados import filtrar_personalizados
+
+        qs = super().filter_queryset(queryset)
+        if self.action in ("list", "exportar"):
+            qs = filtrar_personalizados(self.ecra_atual, qs, self.request.query_params)
+        return qs
+
+    def list(self, request, *args, **kwargs):
+        """Acrescenta a cada linha os campos marcados «mostrar na lista» (D-67), em `campos_lista`."""
+        from apps.configuracao.personalizados import textos_lista
+
+        resposta = super().list(request, *args, **kwargs)
+        linhas = resposta.data.get("results") if isinstance(resposta.data, dict) else resposta.data
+        if not isinstance(linhas, list) or not linhas or not isinstance(linhas[0], dict) or "id" not in linhas[0]:
+            return resposta
+        modelo = self.get_queryset().model
+        objs = list(modelo.objects.filter(pk__in=[x["id"] for x in linhas]))
+        textos = textos_lista(self.ecra_atual, objs, request.user)
+        if textos:
+            for x in linhas:
+                x["campos_lista"] = textos.get(x["id"], {})
+        return resposta
 
     def _personalizados(self, obj=None, criacao=False):
         from apps.configuracao.personalizados import validar_valores
@@ -165,7 +191,7 @@ class ExportarMixin:
     As permissões de exportação voltam a ser verificadas no pedido e cada exportação fica na auditoria."""
 
     def queryset_exportacao(self):
-        return self.filtros(self.get_queryset())
+        return self.filter_queryset(self.filtros(self.get_queryset()))
 
     @extend_schema(exclude=True)
     @action(detail=False, methods=["get"])
@@ -541,7 +567,8 @@ def com_personalizados(base, ecra):
             if hasattr(instance, "campos_personalizados") and isinstance(dados, dict):
                 pedido = self.context.get("request")
                 valores = instance.campos_personalizados or {}
-                dados["campos_personalizados"] = valores
+                calculados = calcular_todos(ecra, instance)
+                dados["campos_personalizados"] = {**valores, **calculados} if calculados else valores
                 dados["campos_personalizados_nomes"] = (
                     representar_personalizados(ecra, valores, pedido.user) if pedido else {}
                 )

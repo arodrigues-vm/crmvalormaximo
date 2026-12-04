@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { useSessao } from '../../app/sessao'
 import { momentoPt } from '../../componentes/formatar'
@@ -19,6 +21,7 @@ const SEPARADORES = [
 /** Comunicação (F4-07, D-57): emails individuais e campanhas, com o estado de cada um. */
 export function EnviosLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('comunicacao')
   const navegar = useNavigate()
   const { pode } = useSessao()
   const estado = params.get('estado') ?? ''
@@ -65,6 +68,7 @@ export function EnviosLista() {
             )}
           </>
         )}
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
       </div>
       {lista.data?.count === 0 && <p className="vazio-lista">Nenhum envio encontrado.</p>}
       {lista.data && lista.data.count > 0 && (
@@ -77,6 +81,7 @@ export function EnviosLista() {
               <th>Destinatários</th>
               <th>Data</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -100,6 +105,7 @@ export function EnviosLista() {
                 <td data-rotulo="Estado">
                   <span className={`etiqueta etiqueta-${ETIQUETA_ENVIO[x.estado]}`}>{x.estado_nome}</span>
                 </td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

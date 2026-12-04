@@ -70,6 +70,10 @@ ECRAS = {
 
 TIPOS_LISTA = {"lista", "lista_multipla"}
 TIPOS_RELACAO = {"relacao", "relacao_multipla"}
+TIPOS_TEXTO = {"texto", "texto_longo", "email", "url", "telefone"}
+TIPOS_INTERVALO = {"inteiro", "decimal", "moeda", "data"}
+# Tipos que podem servir de filtro nas listas (D-67). Ligações e calculados ficam de fora.
+TIPOS_FILTRAVEIS = TIPOS_TEXTO | TIPOS_INTERVALO | TIPOS_LISTA | {"sim_nao"}
 MAX_CAMPOS_POR_ECRA = 100
 
 
@@ -246,6 +250,9 @@ def validar_valores(ecra, recebidos, atuais, utilizador, criacao):
     erros = {}
     novo = dict(atuais)
     for c in defs:
+        if c.tipo == "calculado":
+            novo.pop(c.chave, None)  # calcula-se sempre no servidor; nunca se grava (D-67)
+            continue
         if not c.ativo:
             continue  # campos desativados: os valores guardados mantêm-se, sem alterações
         if c.chave not in recebidos:
@@ -316,3 +323,113 @@ def alteracoes(ecra, antes, depois):
         if a != d:
             res.append({"campo": c.nome, "antes": texto_legivel(c, a), "depois": texto_legivel(c, d)})
     return res
+
+
+def textos_lista(ecra, objs, utilizador):
+    """Valores dos campos marcados «mostrar na lista» (D-67), em texto, para cada registo: {pk: {chave: texto}}.
+
+    Os nomes das opções e dos registos ligados obtêm-se de uma vez para a página toda; registos ligados a que o
+    utilizador não tem acesso aparecem anónimos, como na ficha."""
+    from .calculos import calcular_todos, referencias
+
+    defs = [c for c in definicoes(ecra, so_ativos=True) if c.na_lista]
+    if not defs or not objs:
+        return {}
+    ids_lista, ids_rel = set(), {}
+    for o in objs:
+        for c in defs:
+            v = (o.campos_personalizados or {}).get(c.chave)
+            if v is None:
+                continue
+            ids = [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, int)]
+            if c.tipo in TIPOS_LISTA:
+                ids_lista.update(ids)
+            elif c.tipo in TIPOS_RELACAO:
+                ids_rel.setdefault(c.modulo_relacao, set()).update(ids)
+    from .models import ValorLista
+
+    nomes_lista = dict(ValorLista.objects.filter(pk__in=ids_lista).values_list("pk", "nome"))
+    titulos = {}
+    for mod, ids in ids_rel.items():
+        if mod not in ECRAS:
+            continue
+        visiveis = registos_visiveis(utilizador, mod, ids)
+        titulos[mod] = {x.pk: titulo_registo(x) for x in modelo_do_ecra(mod).objects.filter(pk__in=visiveis)}
+    refs = referencias(ecra) if any(c.tipo == "calculado" for c in defs) else {}
+    saida = {}
+    for o in objs:
+        valores = o.campos_personalizados or {}
+        calc = calcular_todos(ecra, o, defs, refs) if refs else {}
+        linha = {}
+        for c in defs:
+            v = calc.get(c.chave) if c.tipo == "calculado" else valores.get(c.chave)
+            if v is None or v == "" or v == []:
+                linha[c.chave] = None
+                continue
+            ids = v if isinstance(v, list) else [v]
+            if c.tipo in TIPOS_LISTA:
+                linha[c.chave] = ", ".join(nomes_lista.get(i, "—") for i in ids)
+            elif c.tipo in TIPOS_RELACAO:
+                mapa = titulos.get(c.modulo_relacao, {})
+                linha[c.chave] = ", ".join(mapa.get(i, "Registo a que não tem acesso") for i in ids)
+            elif c.tipo == "sim_nao":
+                linha[c.chave] = "Sim" if v else "Não"
+            else:
+                linha[c.chave] = v if isinstance(v, str) else str(v)
+        saida[o.pk] = linha
+    return saida
+
+
+def filtrar_personalizados(ecra, qs, params):
+    """Filtros das listas pelos campos marcados «usar nos filtros» (D-67).
+
+    Parâmetros: `<chave>=texto` (contém) ou `<chave>=id` (opção) ou `<chave>=sim|nao`; para números, valores e
+    datas, `<chave>__de` e `<chave>__ate`. As chaves começam sempre por «cp_», por isso não chocam com os filtros
+    de origem. Valores inválidos dão erro claro (400)."""
+    from django.db.models import DateField, DecimalField
+    from django.db.models.fields.json import KeyTextTransform
+    from django.db.models.functions import Cast
+
+    pedidos = {k for k in params if k.startswith("cp_")}
+    if not pedidos:
+        return qs
+    for c in definicoes(ecra, so_ativos=True):
+        if not c.nos_filtros or c.tipo not in TIPOS_FILTRAVEIS:
+            continue
+        k = c.chave
+        v = (params.get(k) or "").strip()
+        if c.tipo in TIPOS_TEXTO and v:
+            qs = qs.filter(**{f"campos_personalizados__{k}__icontains": v})
+        elif c.tipo in TIPOS_LISTA and v:
+            try:
+                i = int(v)
+            except ValueError as e:
+                raise serializers.ValidationError({k: ["Opção inválida."]}) from e
+            if c.tipo == "lista":
+                qs = qs.filter(campos_personalizados__contains={k: i})
+            else:
+                qs = qs.filter(campos_personalizados__contains={k: [i]})
+        elif c.tipo == "sim_nao" and v in ("sim", "nao"):
+            if v == "sim":
+                qs = qs.filter(campos_personalizados__contains={k: True})
+            else:
+                qs = qs.exclude(campos_personalizados__contains={k: True})
+        elif c.tipo in TIPOS_INTERVALO:
+            de, ate = (params.get(f"{k}__de") or "").strip(), (params.get(f"{k}__ate") or "").strip()
+            if not (de or ate):
+                continue
+            data = c.tipo == "data"
+            alvo = DateField() if data else DecimalField(max_digits=30, decimal_places=6)
+            anot = f"_filtro_{k}"
+            qs = qs.annotate(**{anot: Cast(KeyTextTransform(k, "campos_personalizados"), alvo)})
+            for lim, op in ((de, "gte"), (ate, "lte")):
+                if not lim:
+                    continue
+                try:
+                    val = datetime.date.fromisoformat(lim) if data else Decimal(lim.replace(" ", "").replace(",", "."))
+                except (ValueError, InvalidOperation) as e:
+                    raise serializers.ValidationError({k: ["Valor inválido no filtro."]}) from e
+                if not data and not val.is_finite():
+                    raise serializers.ValidationError({k: ["Valor inválido no filtro."]})
+                qs = qs.filter(**{f"{anot}__{op}": val})
+    return qs

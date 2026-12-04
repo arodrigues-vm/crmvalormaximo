@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { formatarTelefone } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -14,6 +16,7 @@ export function EntidadesLista() {
   const navegar = useNavigate()
   const [termo, setTermo] = useState(params.get('pesquisa') ?? '')
   const pagina = Number(params.get('page') ?? '1')
+  const cp = useCamposLista('entidades')
 
   // Pesquisa com atraso, para não fazer um pedido por tecla.
   useEffect(() => {
@@ -98,6 +101,7 @@ export function EntidadesLista() {
           <option value="recentes">Mais recentes</option>
           <option value="referencia">Referência</option>
         </select>
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {opcoes.data?.pode_criar && (
           <Link to="/entidades/nova" className="botao-principal">
             + Nova entidade
@@ -122,6 +126,7 @@ export function EntidadesLista() {
               <th>Contacto</th>
               <th>Tipo de cliente</th>
               <th>Responsável</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -148,6 +153,7 @@ export function EntidadesLista() {
                 </td>
                 <td data-rotulo="Tipo de cliente">{e.papeis_nomes.join(', ') || '—'}</td>
                 <td data-rotulo="Responsável">{e.responsavel_nome}</td>
+                <CelulasCp campos={cp.colunas} linha={e} />
               </tr>
             ))}
           </tbody>

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ErroApi, pedido } from '../../api/cliente'
-import { CampoSelecao, CampoTexto } from '../../componentes/campos'
+import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { Dialogo } from '../../componentes/Dialogo'
 import {
   combinar,
@@ -402,11 +402,25 @@ function DialogoCampo({
     obrigatorio: campo?.obrigatorio ? 'sim' : 'nao',
     ajuda: campo?.ajuda ?? '',
     separador: blocos[0]?.chave ?? '',
+    na_lista: campo?.na_lista ? 'sim' : 'nao',
+    nos_filtros: campo?.nos_filtros ? 'sim' : 'nao',
+    formula: campo?.formula ?? '',
+    formato: campo?.formato || 'decimal',
   })
   const [erro, setErro] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
   const mudar = (k: keyof typeof v, x: string) => setV((a) => ({ ...a, [k]: x }))
   const relacao = v.tipo === 'relacao' || v.tipo === 'relacao_multipla'
+  const calculado = v.tipo === 'calculado'
+  // D-67: ligações e calculados não servem de filtro.
+  const filtravel = !relacao && !calculado
+  const extra = {
+    na_lista: v.na_lista === 'sim',
+    ...(filtravel ? { nos_filtros: v.nos_filtros === 'sim' } : {}),
+    ...(calculado ? { formula: v.formula, formato: v.formato } : {}),
+  }
+  const nomeRef = (chave: string) => opcoes.referencias?.find((r) => r.chave === chave)?.nome ?? chave
+  const legivel = v.formula.replace(/\[([a-z0-9_]+)\]/g, (_, k: string) => `[${nomeRef(k)}]`)
 
   async function executar(acao: () => Promise<void>) {
     setAGravar(true)
@@ -425,7 +439,7 @@ function DialogoCampo({
       if (campo) {
         await pedido(`/api/campos-personalizados/${campo.id}/`, {
           method: 'PATCH',
-          json: { nome: v.nome, obrigatorio: v.obrigatorio === 'sim', ajuda: v.ajuda },
+          json: { nome: v.nome, obrigatorio: !calculado && v.obrigatorio === 'sim', ajuda: v.ajuda, ...extra },
         })
         await aoAlterar(`Campo «${v.nome}» alterado.`)
       } else {
@@ -436,8 +450,9 @@ function DialogoCampo({
             nome: v.nome,
             tipo: v.tipo,
             modulo_relacao: relacao ? v.modulo_relacao : '',
-            obrigatorio: v.obrigatorio === 'sim',
+            obrigatorio: !calculado && v.obrigatorio === 'sim',
             ajuda: v.ajuda,
+            ...extra,
           },
         })
         await aoCriar(c, v.separador)
@@ -527,13 +542,60 @@ function DialogoCampo({
             As opções editam-se em <Link to="/configuracoes/listas">Listas de valores</Link>, na lista «{campo.nome}».
           </p>
         )}
+        {calculado && (
+          <>
+            <CampoAreaTexto
+              rotulo="Fórmula"
+              rows={2}
+              maxLength={500}
+              value={v.formula}
+              onChange={(e) => mudar('formula', e.target.value)}
+              ajuda="Use + − × (*) ÷ (/), números e parênteses. Duas datas subtraídas dão os dias entre elas; «hoje» é a data de hoje. Um valor em falta dá resultado vazio (nunca zero)."
+            />
+            <CampoSelecao
+              rotulo="Inserir campo na fórmula"
+              vazio="Escolha um campo…"
+              value=""
+              onChange={(e) =>
+                e.target.value && mudar('formula', `${v.formula}${v.formula ? ' ' : ''}[${e.target.value}]`)
+              }
+              opcoes={(opcoes.referencias ?? []).map((r) => ({
+                valor: r.chave,
+                nome: `${r.nome}${r.tipo === 'data' ? ' (data)' : ''}`,
+              }))}
+            />
+            {v.formula && <p className="ajuda">Fica: {legivel}</p>}
+            <CampoSelecao
+              rotulo="Mostrar o resultado como"
+              value={v.formato}
+              onChange={(e) => mudar('formato', e.target.value)}
+              opcoes={opcoes.formatos ?? []}
+            />
+          </>
+        )}
+        {!calculado && (
+          <CampoSelecao
+            rotulo="Preenchimento obrigatório"
+            value={v.obrigatorio}
+            onChange={(e) => mudar('obrigatorio', e.target.value)}
+            opcoes={SIM_NAO}
+            ajuda="Os registos já existentes só o exigem quando forem editados."
+          />
+        )}
         <CampoSelecao
-          rotulo="Preenchimento obrigatório"
-          value={v.obrigatorio}
-          onChange={(e) => mudar('obrigatorio', e.target.value)}
+          rotulo="Mostrar como coluna na lista"
+          value={v.na_lista}
+          onChange={(e) => mudar('na_lista', e.target.value)}
           opcoes={SIM_NAO}
-          ajuda="Os registos já existentes só o exigem quando forem editados."
         />
+        {filtravel && (
+          <CampoSelecao
+            rotulo="Usar nos filtros da lista"
+            value={v.nos_filtros}
+            onChange={(e) => mudar('nos_filtros', e.target.value)}
+            opcoes={SIM_NAO}
+          />
+        )}
         <CampoTexto
           rotulo="Texto de ajuda (opcional)"
           maxLength={200}

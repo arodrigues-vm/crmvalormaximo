@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { ErroApi } from '../../api/cliente'
 import { useSessao } from '../../app/sessao'
@@ -13,6 +15,7 @@ import { inscricoesApi, planosEntidadesApi, type PlanoEntidades } from './api'
 /** Marketing de Entidades (F4-05, D-55): entidades nos planos, por plano e estado. */
 export function InscricoesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('marketing_entidades')
   const navegar = useNavigate()
   const { pode } = useSessao()
   const [aIniciar, setAIniciar] = useState<PlanoEntidades | null>(null)
@@ -69,6 +72,7 @@ export function InscricoesLista() {
             ))}
           </select>
         </label>
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
       </div>
       {planos.data?.length === 0 && (
         <p className="aviso">
@@ -97,6 +101,7 @@ export function InscricoesLista() {
               <th>Início</th>
               <th>Tarefas</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -123,6 +128,7 @@ export function InscricoesLista() {
                     {x.estado === 'ativa' ? 'Ativa' : 'Terminada'}
                   </span>
                 </td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

@@ -472,6 +472,10 @@ class CampoPersonalizadoSerializer(serializers.Serializer):
     obrigatorio = serializers.BooleanField(default=False)
     ajuda = serializers.CharField(max_length=200, allow_blank=True, default="")
     modulo_relacao = serializers.CharField(max_length=40, allow_blank=True, default="")
+    na_lista = serializers.BooleanField(default=False)
+    nos_filtros = serializers.BooleanField(default=False)
+    formula = serializers.CharField(max_length=500, allow_blank=True, default="")
+    formato = serializers.CharField(max_length=10, allow_blank=True, default="")
 
     def __init__(self, *args, **kwargs):
         from .models import CampoPersonalizado
@@ -495,7 +499,7 @@ class CampoPersonalizadoSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"modulo_relacao": "Escolha o módulo a que o campo liga."})
         else:
             d["modulo_relacao"] = ""
-        return d
+        return _validar_extra(d["ecra"], d["tipo"], d, None)
 
 
 class CampoPersonalizadoEdicaoSerializer(serializers.Serializer):
@@ -503,12 +507,44 @@ class CampoPersonalizadoEdicaoSerializer(serializers.Serializer):
     obrigatorio = serializers.BooleanField(required=False)
     ajuda = serializers.CharField(max_length=200, allow_blank=True, required=False)
     ativo = serializers.BooleanField(required=False)
+    na_lista = serializers.BooleanField(required=False)
+    nos_filtros = serializers.BooleanField(required=False)
+    formula = serializers.CharField(max_length=500, allow_blank=True, required=False)
+    formato = serializers.CharField(max_length=10, allow_blank=True, required=False)
 
     def validate_nome(self, v):
         v = v.strip()
         if not v:
             raise serializers.ValidationError("Indique o nome do campo.")
         return v
+
+
+def _validar_extra(ecra, tipo, d, campo):
+    """Regras de D-67: filtros só nos tipos que o permitem; fórmula e formato só (e sempre) nos calculados."""
+    from .calculos import FORMATOS, ErroFormula, validar_formula
+    from .personalizados import TIPOS_FILTRAVEIS
+
+    nos_filtros = d.get("nos_filtros", campo.nos_filtros if campo else False)
+    if nos_filtros and tipo not in TIPOS_FILTRAVEIS:
+        raise serializers.ValidationError(
+            {"nos_filtros": "Este tipo de campo não pode usar-se nos filtros (ligações e campos calculados)."}
+        )
+    if tipo != "calculado":
+        if d.get("formula") or d.get("formato"):
+            raise serializers.ValidationError({"formula": "Só os campos calculados têm fórmula."})
+        d.pop("formula", None)
+        d.pop("formato", None)
+        return d
+    if "formula" in d or campo is None:
+        try:
+            d["formula"] = validar_formula(ecra, d.get("formula", ""), campo.chave if campo else None)
+        except ErroFormula as e:
+            raise serializers.ValidationError({"formula": str(e)}) from e
+    if "formato" in d or campo is None:
+        if d.get("formato") not in dict(FORMATOS):
+            raise serializers.ValidationError({"formato": "Escolha como mostrar o resultado."})
+    d["obrigatorio"] = False  # o valor não se escreve: nunca é obrigatório
+    return d
 
 
 def _em_uso(c):
@@ -531,7 +567,15 @@ def _campo_json(c, admin):
         "lista": c.lista.chave if c.lista else None,
         "opcoes": [{"id": v.id, "nome": v.nome, "ativo": v.ativo} for v in c.lista.valores.all()] if c.lista else [],
         "modulo_relacao": c.modulo_relacao,
+        "na_lista": c.na_lista,
+        "nos_filtros": c.nos_filtros,
+        "formula": c.formula,
+        "formato": c.formato,
     }
+    if c.tipo == "calculado":
+        from .calculos import formula_legivel
+
+        dados["formula_legivel"] = formula_legivel(c.ecra, c.formula)
     if admin:
         dados["em_uso"] = _em_uso(c)
     return dados
@@ -562,11 +606,19 @@ def campos_personalizados(request):
     if request.method == "GET":
         ecra = request.query_params.get("ecra", "")
         qs = CampoPersonalizado.objects.filter(ecra=ecra).select_related("lista").prefetch_related("lista__valores")
+        from .calculos import FORMATOS, referencias
+
+        refs = referencias(ecra) if ecra in ECRAS else {}
         return Response(
             {
                 "campos": [_campo_json(c, admin) for c in qs],
                 "tipos": [{"valor": v, "nome": n} for v, n in CampoPersonalizado.TIPOS],
                 "modulos": [{"valor": k, "nome": v[2]} for k, v in ECRAS.items()],
+                "formatos": [{"valor": v, "nome": n} for v, n in FORMATOS],
+                "referencias": [
+                    {"chave": k, "nome": r["nome"], "tipo": "data" if r["tipo"] == "d" else "numero"}
+                    for k, r in sorted(refs.items(), key=lambda x: x[1]["nome"].lower())
+                ],
             }
         )
     _exigir_administrar(request)
@@ -594,6 +646,10 @@ def campos_personalizados(request):
             obrigatorio=d["obrigatorio"],
             ajuda=d["ajuda"],
             modulo_relacao=d["modulo_relacao"],
+            na_lista=d["na_lista"],
+            nos_filtros=d["nos_filtros"],
+            formula=d.get("formula", ""),
+            formato=d.get("formato", ""),
             lista=lista,
             criado_por=request.user,
         )
@@ -612,6 +668,14 @@ def campo_personalizado(request, pk):
     if c is None:
         return Response(status=status.HTTP_404_NOT_FOUND)
     if request.method == "DELETE":
+        usa = CampoPersonalizado.objects.filter(ecra=c.ecra, tipo="calculado", formula__contains=f"[{c.chave}]")
+        if usa.exists():
+            nomes = ", ".join(x.nome for x in usa)
+            return Response(
+                {"detail": f"Este campo é usado na fórmula de: {nomes}. Altere primeiro essa fórmula.",
+                 "codigo": "campo_em_formula"},
+                status=status.HTTP_409_CONFLICT,
+            )  # fmt: skip
         em_uso = _em_uso(c)
         if em_uso:
             return Response(
@@ -635,8 +699,9 @@ def campo_personalizado(request, pk):
         return Response(status=status.HTTP_204_NO_CONTENT)
     s = CampoPersonalizadoEdicaoSerializer(data=request.data)
     s.is_valid(raise_exception=True)
+    dados = _validar_extra(c.ecra, c.tipo, dict(s.validated_data), c)
     antes = _campo_json(c, False)
-    for k, v in s.validated_data.items():
+    for k, v in dados.items():
         setattr(c, k, v)
     c.save()
     if c.lista and c.lista.nome != c.nome:

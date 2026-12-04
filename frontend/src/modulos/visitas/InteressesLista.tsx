@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -16,6 +18,7 @@ const SEPARADORES: [string, string][] = [
 
 export function InteressesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('interesses')
   const navegar = useNavigate()
   const categoria = params.get('categoria') ?? 'ativo'
   const pedidoLista: Record<string, string> = { ...consulta, categoria }
@@ -64,6 +67,7 @@ export function InteressesLista() {
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {opcoes.data?.pode_criar && (
           <Link to="/visitas/interesses/novo" className="botao-principal">
             + Novo interesse
@@ -80,6 +84,7 @@ export function InteressesLista() {
               <th>Grau</th>
               <th>Última visita</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -100,6 +105,7 @@ export function InteressesLista() {
                     </span>
                   )}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

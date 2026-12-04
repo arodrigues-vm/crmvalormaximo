@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -18,6 +20,7 @@ const SEPARADORES: [string, string][] = [
 
 export function ProcurasLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('procuras')
   const navegar = useNavigate()
   const opcoes = useQuery({ queryKey: ['procuras', 'opcoes'], queryFn: procurasApi.opcoes, staleTime: 60_000 })
   const modo = modoVista(params)
@@ -91,6 +94,7 @@ export function ProcurasLista() {
             </option>
           ))}
         </select>
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {o?.pode_criar && (
           <Link to="/procuras/nova" className="botao-principal">
             + Nova procura
@@ -109,6 +113,7 @@ export function ProcurasLista() {
               <th>Orçamento</th>
               <th>Urgência</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -138,6 +143,7 @@ export function ProcurasLista() {
                     </span>
                   )}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={p} />
               </tr>
             ))}
           </tbody>

@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -18,6 +20,7 @@ const SEPARADORES: [string, string][] = [
 
 export function OportunidadesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('oportunidades')
   const navegar = useNavigate()
   const opcoes = useQuery({
     queryKey: ['oportunidades', 'opcoes'],
@@ -80,6 +83,7 @@ export function OportunidadesLista() {
             </option>
           ))}
         </select>
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {opcoes.data?.pode_criar && (
           <Link to="/oportunidades/nova" className="botao-principal">
             + Nova oportunidade
@@ -98,6 +102,7 @@ export function OportunidadesLista() {
               <th>Valor pretendido</th>
               <th>Prazo para vender</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -124,6 +129,7 @@ export function OportunidadesLista() {
                     </span>
                   )}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={o} />
               </tr>
             ))}
           </tbody>

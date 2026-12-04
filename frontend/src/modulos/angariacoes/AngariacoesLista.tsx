@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -23,6 +25,7 @@ export function AngariacoesLista() {
   const navegar = useNavigate()
   const [termo, setTermo] = useState(params.get('pesquisa') ?? '')
   const pagina = Number(params.get('page') ?? '1')
+  const cp = useCamposLista('angariacoes')
 
   function mudar(novos: Record<string, string>) {
     const p = new URLSearchParams(params)
@@ -82,6 +85,7 @@ export function AngariacoesLista() {
           <option value="fim">Data de fim (mais próxima)</option>
           <option value="referencia">Referência</option>
         </select>
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         <BotaoExportar caminho="/api/angariacoes/" consulta={consulta} modulo={'angariacoes'} />
       </div>
 
@@ -98,6 +102,7 @@ export function AngariacoesLista() {
               <th>Regime</th>
               <th>Vigência</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -138,6 +143,7 @@ export function AngariacoesLista() {
                     </span>
                   )}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={a} />
               </tr>
             ))}
           </tbody>

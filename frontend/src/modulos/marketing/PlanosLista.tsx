@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -9,7 +11,8 @@ import { Semanas } from './Semanas'
 
 /** Planos de Marketing de Imóveis (F4-03, D-53). */
 export function PlanosLista() {
-  const { mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('marketing_imoveis')
   const navegar = useNavigate()
   const lista = useQuery({
     queryKey: ['planos-marketing', 'lista', consulta],
@@ -27,6 +30,7 @@ export function PlanosLista() {
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
       </div>
       <p className="ajuda">
         O plano cria-se na ficha do CMI assinado, com «Criar plano inicial». Cores de cada semana: vermelho — nenhuma
@@ -43,6 +47,7 @@ export function PlanosLista() {
               <th>Início</th>
               <th>Semanas</th>
               <th>Concluídas</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -67,6 +72,7 @@ export function PlanosLista() {
                 <td data-rotulo="Concluídas">
                   {x.indicadores.concluidas} de {x.indicadores.incluidas}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

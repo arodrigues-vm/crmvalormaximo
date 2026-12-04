@@ -111,7 +111,8 @@ def colunas(ecra) -> dict[str, Coluna]:
     for c in definicoes(ecra, so_ativos=True):
         if c.tipo in TIPOS_RELACAO:
             continue  # ligações a outros registos: ficam fora (podem mostrar registos sem acesso)
-        saida[c.chave] = Coluna(c.chave, c.nome, TIPOS_CP.get(c.tipo, "texto"), cp=c)
+        tipo = ("moeda" if c.formato == "moeda" else "numero") if c.tipo == "calculado" else TIPOS_CP.get(c.tipo)
+        saida[c.chave] = Coluna(c.chave, c.nome, tipo or "texto", cp=c)
     return saida
 
 
@@ -242,9 +243,14 @@ def consultar(u, ecra, definicao, op, qs=None):
     return d, escolhidas, qs
 
 
-def _valor(o, c, nomes_listas):
+def _valor(o, c, nomes_listas, refs=None):
     if c.calcular:
         return c.calcular(o)
+    if c.cp is not None and c.cp.tipo == "calculado":
+        from apps.configuracao.calculos import calcular, referencias
+
+        r = calcular(c.cp, o, refs if refs is not None else referencias(c.cp.ecra))
+        return None if r is None else Decimal(r)
     if c.cp is not None:
         v = (o.campos_personalizados or {}).get(c.chave)
         if v is None:
@@ -284,7 +290,12 @@ def linhas(escolhidas, qs, limite):
                 v = (o.campos_personalizados or {}).get(c.chave)
                 ids_lista.update(x for x in (v if isinstance(v, list) else [v]) if isinstance(x, int))
     nomes = dict(ValorLista.objects.filter(pk__in=ids_lista).values_list("pk", "nome"))
-    return [[_valor(o, c, nomes) for c in escolhidas] for o in objs]
+    refs = None
+    if any(c.cp is not None and c.cp.tipo == "calculado" for c in escolhidas):
+        from apps.configuracao.calculos import referencias
+
+        refs = referencias(next(c.cp.ecra for c in escolhidas if c.cp is not None))
+    return [[_valor(o, c, nomes, refs) for c in escolhidas] for o in objs]
 
 
 def totais(escolhidas, dados) -> list:

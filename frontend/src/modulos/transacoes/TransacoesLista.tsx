@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 
 import { dataPt, formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
@@ -18,6 +20,7 @@ const SEPARADORES: [string, string][] = [
 
 export function TransacoesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const cp = useCamposLista('transacoes')
   const navegar = useNavigate()
   const categoria = params.get('categoria') ?? 'em_curso'
   const pedidoLista: Record<string, string> = { ...consulta, categoria }
@@ -76,6 +79,7 @@ export function TransacoesLista() {
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         <BotaoExportar caminho="/api/transacoes/" consulta={pedidoLista} modulo={'transacoes'} />
       </div>
       <p className="ajuda">
@@ -92,6 +96,7 @@ export function TransacoesLista() {
               <th>Valor</th>
               <th>Escritura / contrato</th>
               <th>Estado</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -124,6 +129,7 @@ export function TransacoesLista() {
                     </span>
                   )}
                 </td>
+                <CelulasCp campos={cp.colunas} linha={x} />
               </tr>
             ))}
           </tbody>

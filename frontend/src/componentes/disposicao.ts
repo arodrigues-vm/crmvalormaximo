@@ -40,6 +40,12 @@ export interface CampoPersonalizadoDef {
   lista: string | null
   opcoes: { id: number; nome: string; ativo: boolean }[]
   modulo_relacao: string
+  /** D-67: coluna nas listas, filtro nas listas e fórmula (campos calculados). */
+  na_lista?: boolean
+  nos_filtros?: boolean
+  formula?: string
+  formula_legivel?: string
+  formato?: string
   em_uso?: number
 }
 
@@ -47,6 +53,9 @@ export interface RespostaCampos {
   campos: CampoPersonalizadoDef[]
   tipos: { valor: string; nome: string }[]
   modulos: { valor: string; nome: string }[]
+  formatos?: { valor: string; nome: string }[]
+  /** Campos que uma fórmula pode usar (números, valores e datas). */
+  referencias?: { chave: string; nome: string; tipo: 'numero' | 'data' }[]
 }
 
 export const BLOCO_PERSONALIZADOS = { chave: 'personalizados', titulo: 'Campos adicionais' }

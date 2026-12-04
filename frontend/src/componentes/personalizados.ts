@@ -89,7 +89,9 @@ export function usePersonalizados(def: DefinicaoEcra, registo?: RegistoCp): Esta
     // Só se enviam os campos ativos; os desativados ficam guardados como estão.
     paraApi: () =>
       Object.fromEntries(
-        campos.filter((c) => c.ativo).map((c) => [c.chave, estado.valores[c.chave] ?? ''] as [string, ValorCp]),
+        campos
+          .filter((c) => c.ativo && c.tipo !== 'calculado')
+          .map((c) => [c.chave, estado.valores[c.chave] ?? ''] as [string, ValorCp]),
       ),
   }
 }

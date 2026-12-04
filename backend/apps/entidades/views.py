@@ -82,7 +82,7 @@ class EntidadeViewSet(
     nome_registo = "entidade"
 
     def queryset_exportacao(self):
-        return self._filtros(self.get_queryset())
+        return self.filter_queryset(self._filtros(self.get_queryset()))
 
     def get_serializer_class(self):
         return EntidadeListaSerializer if self.action == "list" else EntidadeSerializer
