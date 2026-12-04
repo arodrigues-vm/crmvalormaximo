@@ -6,6 +6,8 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_VISITA, hora, visitasApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
+import { modoVista } from '../../componentes/modoVista'
+import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const hojeIso = () => new Date().toLocaleDateString('sv-SE')
 
@@ -25,10 +27,25 @@ export function VisitasLista() {
   if (vista === 'proximas') Object.assign(pedidoLista, { desde: hojeIso(), ordem: 'proximas' })
   if (vista === 'realizada') pedidoLista.categoria = 'realizada'
   const opcoes = useQuery({ queryKey: ['visitas', 'opcoes'], queryFn: visitasApi.opcoes, staleTime: 60_000 })
+  const modo = modoVista(params)
   const lista = useQuery({
     queryKey: ['visitas', 'lista', pedidoLista],
     queryFn: () => visitasApi.listar(pedidoLista),
     placeholderData: keepPreviousData,
+    enabled: modo !== 'quadro',
+  })
+  type Linha = NonNullable<typeof lista.data>['results'][number]
+  const cartao = (x: Linha): DadosCartao => ({
+    caminho: `/visitas/${x.id}`,
+    nome: `${x.entidade_nome ?? 'Visita'} ${dataPt(x.data) ?? ''}`,
+    titulo: x.entidade_nome ?? 'Visita',
+    linhas: [
+      x.imovel_descricao,
+      `${dataPt(x.data) ?? ''}${x.hora_entrada ? ` ${hora(x.hora_entrada)}` : ''} · ${x.responsavel_nome ?? ''}`,
+    ],
+    etiqueta: x.estado_nome
+      ? { texto: x.estado_nome, tipo: ETIQUETA_VISITA[x.estado_categoria ?? ''] ?? 'neutra' }
+      : null,
   })
 
   return (
@@ -47,6 +64,7 @@ export function VisitasLista() {
         ))}
       </div>
       <div className="barra-lista">
+        <AlternarVista modo={modo} aoMudar={(m) => mudar({ modo: m === 'lista' ? '' : m, page: '' })} />
         <input
           type="search"
           className="pesquisa"
@@ -74,8 +92,8 @@ export function VisitasLista() {
         )}
         <BotaoExportar caminho="/api/visitas/" consulta={pedidoLista} modulo={'visitas'} />
       </div>
-      {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma visita encontrada.</p>}
-      {lista.data && lista.data.count > 0 && (
+      {modo !== 'quadro' && lista.data?.count === 0 && <p className="vazio-lista">Nenhuma visita encontrada.</p>}
+      {modo === 'lista' && lista.data && lista.data.count > 0 && (
         <table className="tabela">
           <thead>
             <tr>
@@ -112,7 +130,13 @@ export function VisitasLista() {
           </tbody>
         </table>
       )}
-      {lista.data && (
+      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
+        <Cartoes itens={lista.data.results} cartao={cartao} />
+      )}
+      {modo === 'quadro' && (
+        <QuadroRegistos<Linha> chave="visitas" base="/api/visitas/" consulta={pedidoLista} cartao={cartao} />
+      )}
+      {modo !== 'quadro' && lista.data && (
         <Paginacao
           pagina={pagina}
           total={lista.data.count}

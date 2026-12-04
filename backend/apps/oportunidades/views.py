@@ -31,6 +31,8 @@ def imoveis_visiveis(utilizador) -> set[int]:
 
 
 class OportunidadeViewSet(RegistoViewSet):
+    campo_quadro = "estado"
+    lista_quadro = "estados_oportunidade"
     modulo = "oportunidades"
     modelo = Oportunidade
     nome_registo = "oportunidade"

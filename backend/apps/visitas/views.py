@@ -41,6 +41,9 @@ class _Contexto:
 
 
 class VisitaViewSet(_Contexto, RegistoViewSet):
+    campo_quadro = "estado"
+    lista_quadro = "estados_visita"
+
     def pesquisa_extra(self, termo):
         return (
             Q(imovel_descricao__unaccent__icontains=termo)
@@ -98,6 +101,9 @@ class VisitaViewSet(_Contexto, RegistoViewSet):
 
 
 class InteresseViewSet(_Contexto, RegistoViewSet):
+    campo_quadro = "estado"
+    lista_quadro = "estados_interesse"
+
     def pesquisa_extra(self, termo):
         return Q(pk__in=[])
 

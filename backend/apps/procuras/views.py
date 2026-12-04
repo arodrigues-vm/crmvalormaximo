@@ -14,6 +14,8 @@ from .serializers import CAMPOS_QUALIFICACAO, LISTAS_QUALIFICACAO, ProcuraListaS
 
 
 class ProcuraViewSet(RegistoViewSet):
+    campo_quadro = "estado"
+    lista_quadro = "estados_procura"
     modulo = "procuras"
     modelo = Procura
     nome_registo = "procura"

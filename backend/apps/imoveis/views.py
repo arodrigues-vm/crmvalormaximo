@@ -67,6 +67,8 @@ def condicao_pesquisa(palavra: str) -> Q:
 
 
 class ImovelViewSet(RegistoViewSet):
+    campo_quadro = "estado_comercializacao"
+    lista_quadro = "estados_comercializacao"
     operacoes_extra = {
         **RegistoViewSet.operacoes_extra,
         "fotografia": Operacao.CONSULTAR,

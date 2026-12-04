@@ -47,6 +47,9 @@ def cmis_do_imovel(imovel_id) -> list[dict]:
 
 
 class TransacaoViewSet(RegistoViewSet):
+    campo_quadro = "estado"
+    lista_quadro = "estados_transacao"
+    quadro_editavel = False  # o estado muda só por «Mudar estado» (efeitos a confirmar)
     modulo = "transacoes"
     modelo = Transacao
     nome_registo = "transacao"

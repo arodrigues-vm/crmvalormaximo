@@ -29,6 +29,8 @@ def visitas_visiveis(utilizador) -> set[int]:
 
 
 class PropostaViewSet(RegistoViewSet):
+    campo_quadro = "estado"
+    lista_quadro = "estados_proposta"
     modulo = "propostas"
     modelo = Proposta
     nome_registo = "proposta"

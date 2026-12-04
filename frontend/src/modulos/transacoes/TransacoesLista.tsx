@@ -6,6 +6,8 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_TRANSACAO, transacoesApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
+import { modoVista } from '../../componentes/modoVista'
+import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const SEPARADORES: [string, string][] = [
   ['em_curso', 'Em curso'],
@@ -20,10 +22,34 @@ export function TransacoesLista() {
   const categoria = params.get('categoria') ?? 'em_curso'
   const pedidoLista: Record<string, string> = { ...consulta, categoria }
   if (categoria === 'todas') delete pedidoLista.categoria
+  const modo = modoVista(params)
   const lista = useQuery({
     queryKey: ['transacoes', 'lista', pedidoLista],
     queryFn: () => transacoesApi.listar(pedidoLista),
     placeholderData: keepPreviousData,
+    enabled: modo !== 'quadro',
+  })
+  type Linha = NonNullable<typeof lista.data>['results'][number]
+  const cartao = (x: Linha): DadosCartao => ({
+    caminho: `/transacoes/${x.id}`,
+    nome: x.entidade_nome ?? x.referencia,
+    titulo: x.entidade_nome ?? x.referencia,
+    linhas: [
+      x.imovel_descricao_completa,
+      [
+        x.referencia,
+        x.data_escritura
+          ? `Escritura: ${dataPt(x.data_escritura)}`
+          : x.data_escritura_prevista
+            ? `Escritura prevista: ${dataPt(x.data_escritura_prevista)}`
+            : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    ],
+    etiqueta: x.estado_nome
+      ? { texto: x.estado_nome, tipo: ETIQUETA_TRANSACAO[x.estado_categoria ?? ''] ?? 'neutra' }
+      : null,
   })
   return (
     <div className="pagina-lista">
@@ -41,6 +67,7 @@ export function TransacoesLista() {
         ))}
       </div>
       <div className="barra-lista">
+        <AlternarVista modo={modo} aoMudar={(m) => mudar({ modo: m === 'lista' ? '' : m, page: '' })} />
         <input
           type="search"
           className="pesquisa"
@@ -54,8 +81,8 @@ export function TransacoesLista() {
       <p className="ajuda">
         Uma transação gera-se a partir de uma proposta aceite: abra a proposta e carregue em «Gerar Transação».
       </p>
-      {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma transação encontrada.</p>}
-      {lista.data && lista.data.count > 0 && (
+      {modo !== 'quadro' && lista.data?.count === 0 && <p className="vazio-lista">Nenhuma transação encontrada.</p>}
+      {modo === 'lista' && lista.data && lista.data.count > 0 && (
         <table className="tabela">
           <thead>
             <tr>
@@ -102,7 +129,19 @@ export function TransacoesLista() {
           </tbody>
         </table>
       )}
-      {lista.data && (
+      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
+        <Cartoes itens={lista.data.results} cartao={cartao} />
+      )}
+      {modo === 'quadro' && (
+        <QuadroRegistos<Linha>
+          chave="transacoes"
+          base="/api/transacoes/"
+          consulta={pedidoLista}
+          cartao={cartao}
+          soLeitura="Aqui o quadro só mostra: para mudar o estado abra a transação e use «Mudar estado» (há datas e efeitos a confirmar)."
+        />
+      )}
+      {modo !== 'quadro' && lista.data && (
         <Paginacao
           pagina={pagina}
           total={lista.data.count}

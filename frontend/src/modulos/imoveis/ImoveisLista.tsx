@@ -6,6 +6,8 @@ import { formatarArea, formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { etiquetaStatus, imoveisApi, urlFotografia } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
+import { modoVista } from '../../componentes/modoVista'
+import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 export function ImoveisLista() {
   const [params, setParams] = useSearchParams()
@@ -32,10 +34,23 @@ export function ImoveisLista() {
 
   const opcoes = useQuery({ queryKey: ['imoveis', 'opcoes'], queryFn: imoveisApi.opcoes, staleTime: 60_000 })
   const consulta = Object.fromEntries(params.entries())
+  const modo = modoVista(params)
   const lista = useQuery({
     queryKey: ['imoveis', 'lista', consulta],
     queryFn: () => imoveisApi.listar(consulta),
     placeholderData: keepPreviousData,
+    enabled: modo !== 'quadro',
+  })
+  type Linha = NonNullable<typeof lista.data>['results'][number]
+  const cartao = (i: Linha): DadosCartao => ({
+    caminho: `/imoveis/${i.id}`,
+    nome: `${i.referencia} ${[i.tipo_nome, i.tipologia_nome].filter(Boolean).join(' ')}`,
+    titulo: [i.tipo_nome, i.tipologia_nome].filter(Boolean).join(' ') || i.referencia,
+    linhas: [
+      [i.localidade, i.concelho].filter(Boolean).join(', '),
+      [i.referencia, formatarEuros(i.preco), i.estado_comercializacao_nome].filter(Boolean).join(' · '),
+    ],
+    etiqueta: i.status_nome ? { texto: i.status_nome, tipo: etiquetaStatus(i.status_categoria) } : null,
   })
   const o = opcoes.data
   const filtro = (nome: string, rotulo: string, itens: { valor: string | number; nome: string }[], todos: string) => (
@@ -56,6 +71,7 @@ export function ImoveisLista() {
   return (
     <div className="pagina-lista">
       <div className="barra-lista">
+        <AlternarVista modo={modo} aoMudar={(m) => mudar({ modo: m === 'lista' ? '' : m, page: '' })} />
         <input
           type="search"
           className="pesquisa"
@@ -123,12 +139,12 @@ export function ImoveisLista() {
       </div>
 
       {lista.isError && <p className="erro">Não foi possível carregar os imóveis.</p>}
-      {lista.data?.count === 0 && (
+      {modo !== 'quadro' && lista.data?.count === 0 && (
         <p className="vazio-lista">
           {params.toString() ? 'Nenhum imóvel corresponde à pesquisa.' : 'Ainda não há imóveis.'}
         </p>
       )}
-      {lista.data && lista.data.count > 0 && (
+      {modo === 'lista' && lista.data && lista.data.count > 0 && (
         <table className="tabela">
           <thead>
             <tr>
@@ -178,7 +194,13 @@ export function ImoveisLista() {
           </tbody>
         </table>
       )}
-      {lista.data && (
+      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
+        <Cartoes itens={lista.data.results} cartao={cartao} />
+      )}
+      {modo === 'quadro' && (
+        <QuadroRegistos<Linha> chave="imoveis" base="/api/imoveis/" consulta={consulta} cartao={cartao} />
+      )}
+      {modo !== 'quadro' && lista.data && (
         <Paginacao
           pagina={pagina}
           total={lista.data.count}

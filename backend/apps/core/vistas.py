@@ -6,10 +6,10 @@ from django.db import transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.response import Response
 
-from apps.configuracao.campos import CampoValorLista
+from apps.configuracao.campos import CampoValorLista, opcoes_lista
 from apps.configuracao.personalizados import alteracoes as alteracoes_personalizados
 from apps.configuracao.personalizados import representar as representar_personalizados
 from apps.contas.models import Ambito, Operacao
@@ -181,6 +181,9 @@ class ExportarMixin:
                         qs=self.queryset_exportacao(), origem="lista")  # fmt: skip
 
 
+QUADRO_MAX = 300
+
+
 class RegistoViewSet(
     InteracoesMixin,
     ExportarMixin,
@@ -208,7 +211,14 @@ class RegistoViewSet(
         "anular_interacao": Operacao.EDITAR,
         "editar_interacao": Operacao.EDITAR,
         "exportar": Operacao.EXPORTAR,
+        "quadro": Operacao.CONSULTAR,
     }
+
+    # Quadro (Kanban, F2-04, D-66): campo de lista que dá as colunas; None = o módulo não tem quadro.
+    campo_quadro: str | None = None
+    lista_quadro: str | None = None
+    # False quando o estado só muda por uma ação própria com regras e efeitos (ex.: Transações).
+    quadro_editavel = True
 
     # Subclasses: base_queryset() e filtros(qs)
     def base_queryset(self):
@@ -430,6 +440,42 @@ class RegistoViewSet(
         lig.delete()
         registar(f"{self.nome_registo}.ligacao_removida", modulo=self.modulo, objeto=obj, request=request, dados=dados)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=["get"])
+    def quadro(self, request):
+        """Registos para o Quadro: os mesmos filtros, permissões e dados da lista (sem paginação, até ao limite).
+
+        Mudar de coluna faz-se pela gravação normal do registo (PATCH com a versão), por isso passa pelas mesmas
+        validações, permissões e auditoria da edição."""
+        if not self.campo_quadro:
+            raise NotFound("Este módulo não tem quadro.")
+        self.action = "list"  # mesmos filtros e serializador da lista
+        qs = self.filter_queryset(self.get_queryset())
+        total = qs.count()
+        objs = list(qs[:QUADRO_MAX])
+        editaveis = set()
+        if self.quadro_editavel:
+            base = self.modelo.objects.filter(pk__in=[o.pk for o in objs])
+            editaveis = set(
+                filtrar(request.user, self.modulo, Operacao.EDITAR, base, campo_partilhas="partilhada_com").values_list(
+                    "pk", flat=True
+                )
+            )
+        dados = self.get_serializer(objs, many=True).data
+        for d, o in zip(dados, objs, strict=True):
+            d["quadro_coluna"] = getattr(o, f"{self.campo_quadro}_id")
+            d["versao"] = o.versao
+            d["quadro_editavel"] = o.pk in editaveis
+        return Response(
+            {
+                "total": total,
+                "limite": QUADRO_MAX,
+                "campo": self.campo_quadro,
+                "editavel": self.quadro_editavel,
+                "colunas": opcoes_lista(self.lista_quadro),
+                "registos": dados,
+            }
+        )
 
     def permissoes_gerais(self, request) -> dict:
         u = request.user

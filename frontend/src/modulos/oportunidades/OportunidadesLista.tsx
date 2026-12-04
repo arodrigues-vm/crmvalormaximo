@@ -6,6 +6,8 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_CATEGORIA, oportunidadesApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
+import { modoVista } from '../../componentes/modoVista'
+import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const SEPARADORES: [string, string][] = [
   ['', 'Todas'],
@@ -22,10 +24,22 @@ export function OportunidadesLista() {
     queryFn: oportunidadesApi.opcoes,
     staleTime: 60_000,
   })
+  const modo = modoVista(params)
   const lista = useQuery({
     queryKey: ['oportunidades', 'lista', consulta],
     queryFn: () => oportunidadesApi.listar(consulta),
     placeholderData: keepPreviousData,
+    enabled: modo !== 'quadro',
+  })
+  type Linha = NonNullable<typeof lista.data>['results'][number]
+  const cartao = (o: Linha): DadosCartao => ({
+    caminho: `/oportunidades/${o.id}`,
+    nome: o.entidade_nome ?? o.referencia,
+    titulo: o.entidade_nome ?? o.referencia,
+    linhas: [o.imovel_descricao, [o.referencia, formatarEuros(o.preco_pretendido)].filter(Boolean).join(' · ')],
+    etiqueta: o.estado_nome
+      ? { texto: o.estado_nome, tipo: ETIQUETA_CATEGORIA[o.estado_categoria ?? ''] ?? 'neutra' }
+      : null,
   })
   const categoria = params.get('categoria') ?? ''
 
@@ -45,6 +59,7 @@ export function OportunidadesLista() {
         ))}
       </div>
       <div className="barra-lista">
+        <AlternarVista modo={modo} aoMudar={(m) => mudar({ modo: m === 'lista' ? '' : m, page: '' })} />
         <input
           type="search"
           className="pesquisa"
@@ -72,8 +87,8 @@ export function OportunidadesLista() {
         )}
         <BotaoExportar caminho="/api/oportunidades/" consulta={consulta} modulo={'oportunidades'} />
       </div>
-      {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma oportunidade encontrada.</p>}
-      {lista.data && lista.data.count > 0 && (
+      {modo !== 'quadro' && lista.data?.count === 0 && <p className="vazio-lista">Nenhuma oportunidade encontrada.</p>}
+      {modo === 'lista' && lista.data && lista.data.count > 0 && (
         <table className="tabela">
           <thead>
             <tr>
@@ -114,7 +129,13 @@ export function OportunidadesLista() {
           </tbody>
         </table>
       )}
-      {lista.data && (
+      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
+        <Cartoes itens={lista.data.results} cartao={cartao} />
+      )}
+      {modo === 'quadro' && (
+        <QuadroRegistos<Linha> chave="oportunidades" base="/api/oportunidades/" consulta={consulta} cartao={cartao} />
+      )}
+      {modo !== 'quadro' && lista.data && (
         <Paginacao
           pagina={pagina}
           total={lista.data.count}

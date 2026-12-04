@@ -5,6 +5,8 @@ import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_VISITA, interessesApi } from './api'
+import { modoVista } from '../../componentes/modoVista'
+import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const SEPARADORES: [string, string][] = [
   ['ativo', 'Em acompanhamento'],
@@ -19,10 +21,22 @@ export function InteressesLista() {
   const pedidoLista: Record<string, string> = { ...consulta, categoria }
   if (categoria === 'todos') delete pedidoLista.categoria
   const opcoes = useQuery({ queryKey: ['interesses', 'opcoes'], queryFn: interessesApi.opcoes, staleTime: 60_000 })
+  const modo = modoVista(params)
   const lista = useQuery({
     queryKey: ['interesses', 'lista', pedidoLista],
     queryFn: () => interessesApi.listar(pedidoLista),
     placeholderData: keepPreviousData,
+    enabled: modo !== 'quadro',
+  })
+  type Linha = NonNullable<typeof lista.data>['results'][number]
+  const cartao = (x: Linha): DadosCartao => ({
+    caminho: `/visitas/interesses/${x.id}`,
+    nome: x.entidade_nome ?? 'Interesse',
+    titulo: x.entidade_nome ?? 'Entidade a que não tem acesso',
+    linhas: [x.imovel_descricao, x.grau_nome ? `Grau: ${x.grau_nome}` : ''],
+    etiqueta: x.estado_nome
+      ? { texto: x.estado_nome, tipo: ETIQUETA_VISITA[x.estado_categoria ?? ''] ?? 'neutra' }
+      : null,
   })
 
   return (
@@ -41,6 +55,7 @@ export function InteressesLista() {
         ))}
       </div>
       <div className="barra-lista">
+        <AlternarVista modo={modo} aoMudar={(m) => mudar({ modo: m === 'lista' ? '' : m, page: '' })} />
         <input
           type="search"
           className="pesquisa"
@@ -55,8 +70,8 @@ export function InteressesLista() {
           </Link>
         )}
       </div>
-      {lista.data?.count === 0 && <p className="vazio-lista">Nenhum interesse encontrado.</p>}
-      {lista.data && lista.data.count > 0 && (
+      {modo !== 'quadro' && lista.data?.count === 0 && <p className="vazio-lista">Nenhum interesse encontrado.</p>}
+      {modo === 'lista' && lista.data && lista.data.count > 0 && (
         <table className="tabela">
           <thead>
             <tr>
@@ -90,7 +105,13 @@ export function InteressesLista() {
           </tbody>
         </table>
       )}
-      {lista.data && (
+      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
+        <Cartoes itens={lista.data.results} cartao={cartao} />
+      )}
+      {modo === 'quadro' && (
+        <QuadroRegistos<Linha> chave="interesses" base="/api/interesses/" consulta={pedidoLista} cartao={cartao} />
+      )}
+      {modo !== 'quadro' && lista.data && (
         <Paginacao
           pagina={pagina}
           total={lista.data.count}

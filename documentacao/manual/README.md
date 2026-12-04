@@ -39,6 +39,7 @@ lateral (ver [A.6](A-administracao.md#a6-manual-dentro-da-aplicação)).
 | 24 | [Documentos](24-documentos.md) | Disponível |
 | 25 | [Glossário](25-glossario.md) | Disponível |
 | 26 | [Partilhar e transferir registos](26-partilhar-transferir.md) | Disponível |
+| 27 | [Vistas Lista, Cartões e Quadro](27-vistas.md) | Disponível |
 | A | [Administração](A-administracao.md): listas de valores; parâmetros; disposição dos ecrãs; campos; menu lateral; manual na aplicação | Parcial |
 | B | Glossário do manual (termos usados neste manual) | Por escrever — os termos da agência estão no módulo [Glossário](25-glossario.md) |
 
