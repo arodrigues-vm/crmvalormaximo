@@ -22,6 +22,7 @@ import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { EmailsDaEntidade } from '../comunicacao/EmailsDaEntidade'
 import { MarketingEntidadeBloco } from '../marketing-entidades/MarketingEntidadeBloco'
 import { ProtecaoDadosEntidade } from '../rgpd/ProtecaoDadosEntidade'
+import { Titularidade } from '../../componentes/Titularidade'
 
 const dataPt = (d: string | null) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('pt-PT') : null)
 const momentoPt = (d: string) =>
@@ -302,6 +303,7 @@ export function EntidadeConsulta() {
 
       <ProtecaoDadosEntidade id={e.id} referencia={e.referencia} />
 
+      <Titularidade ecra="entidades" id={e.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

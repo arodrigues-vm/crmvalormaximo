@@ -15,6 +15,7 @@ import { ETIQUETA_TAREFA, tarefasApi, type TarefaResumo } from '../tarefas/api'
 import { NOMES_CAMPOS_PLANO, NOMES_COR, planosApi, type Plano } from './api'
 import { ECRA_PLANO } from './disposicao'
 import { Semanas } from './Semanas'
+import { Titularidade } from '../../componentes/Titularidade'
 
 const mensagem = (e: unknown) =>
   e instanceof ErroApi ? Object.values(e.campos).flat().join(' ') || e.message : e ? 'Não foi possível gravar.' : null
@@ -295,6 +296,7 @@ export function PlanoConsulta() {
         </Bloco>
       )}
 
+      <Titularidade ecra="marketing_imoveis" id={p.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

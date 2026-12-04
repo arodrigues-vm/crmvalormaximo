@@ -23,6 +23,7 @@ import {
 import { ECRA_OPORTUNIDADE } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { ReunioesDaOportunidade } from '../apoio-angariacao/Reunioes'
+import { Titularidade } from '../../componentes/Titularidade'
 
 export function OportunidadeConsulta() {
   const { id = '' } = useParams()
@@ -206,6 +207,7 @@ export function OportunidadeConsulta() {
 
       <TarefasOrigem modulo="oportunidades" id={Number(id)} />
 
+      <Titularidade ecra="oportunidades" id={o.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

@@ -34,6 +34,7 @@ import {
   type RegistoAgente,
 } from './api'
 import { ECRA_AGENCIA, ECRA_AGENTE } from './disposicao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 /** Agentes e Agências partilham as mesmas páginas (D-37), com configurações diferentes. */
 interface Config {
@@ -270,6 +271,7 @@ function Consulta({ c }: { c: Config }) {
           </ul>
         </Bloco>
       )}
+      <Titularidade ecra={c.chave} id={r.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

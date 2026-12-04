@@ -13,6 +13,7 @@ import { Interacoes } from '../../componentes/Interacoes'
 import { comoRegistoCp } from '../../componentes/personalizados'
 import { agendaApi, NOMES_CAMPOS_COMPROMISSO } from './api'
 import { ECRA_COMPROMISSO } from './disposicao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 const ETIQUETA: Record<string, 'sucesso' | 'aviso' | 'neutra'> = {
   agendado: 'aviso',
@@ -170,6 +171,7 @@ export function CompromissoConsulta() {
         />
       </Bloco>
 
+      <Titularidade ecra="agenda" id={c.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

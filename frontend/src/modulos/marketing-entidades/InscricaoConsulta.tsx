@@ -13,6 +13,7 @@ import { comoRegistoCp } from '../../componentes/personalizados'
 import { caminhoTarefa, ETIQUETA_TAREFA, tarefasApi } from '../tarefas/api'
 import { inscricoesApi, NOMES_CAMPOS_INSCRICAO } from './api'
 import { ECRA_INSCRICAO } from './disposicao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 export function InscricaoConsulta() {
   const { id = '' } = useParams()
@@ -114,6 +115,7 @@ export function InscricaoConsulta() {
           ))}
         </ul>
       </Bloco>
+      <Titularidade ecra="marketing_entidades" id={i.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <HistoricoRegisto

@@ -294,6 +294,9 @@ class RegistoViewSet(
                 alteracoes["campos_personalizados"] = [cp_antes, personalizados]
             registar(f"{self.nome_registo}.alterado", modulo=self.modulo, objeto=obj, request=request, dados=alteracoes)
             if obj.responsavel != responsavel_antes:
+                from apps.core.titularidade import registar_edicao
+
+                registar_edicao(request, obj, self.modulo, responsavel_antes)
                 registar(
                     f"{self.nome_registo}.transferido",
                     modulo=self.modulo,

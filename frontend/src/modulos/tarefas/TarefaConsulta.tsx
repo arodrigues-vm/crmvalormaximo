@@ -13,6 +13,7 @@ import { Interacoes } from '../../componentes/Interacoes'
 import { comoRegistoCp } from '../../componentes/personalizados'
 import { ETIQUETA_TAREFA, NOMES_CAMPOS_TAREFA, tarefasApi, type Tarefa } from './api'
 import { ECRA_TAREFA } from './disposicao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 export function TarefaConsulta() {
   const { id = '' } = useParams()
@@ -195,6 +196,7 @@ export function TarefaConsulta() {
         />
       </Bloco>
 
+      <Titularidade ecra="tarefas" id={x.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

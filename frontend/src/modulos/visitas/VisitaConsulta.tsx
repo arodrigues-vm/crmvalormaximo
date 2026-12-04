@@ -14,6 +14,7 @@ import { dataPt, momentoPt } from '../../componentes/formatar'
 import { ETIQUETA_VISITA, hora, NOMES_CAMPOS_VISITA, visitasApi } from './api'
 import { CRITERIOS_VISITA, ECRA_VISITA } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 export function VisitaConsulta() {
   const { id = '' } = useParams()
@@ -156,6 +157,7 @@ export function VisitaConsulta() {
 
       <TarefasOrigem modulo="visitas" id={Number(id)} />
 
+      <Titularidade ecra="visitas" id={x.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

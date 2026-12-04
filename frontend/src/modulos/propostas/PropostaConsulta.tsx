@@ -16,6 +16,7 @@ import { CamposRonda } from './CamposRonda'
 import { RONDA_VAZIA, rondaParaApi } from './ronda'
 import { ECRA_PROPOSTA } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 function sinal(r: Ronda) {
   if (r.sinal_valor === null) return null
@@ -280,6 +281,7 @@ export function PropostaConsulta() {
 
       <TarefasOrigem modulo="propostas" id={Number(id)} />
 
+      <Titularidade ecra="propostas" id={p.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

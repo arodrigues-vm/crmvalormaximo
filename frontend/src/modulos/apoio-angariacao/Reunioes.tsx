@@ -15,6 +15,7 @@ import { useGuardaSaida } from '../../componentes/useGuardaSaida'
 import { entidadesApi } from '../entidades/api'
 import { erroTexto, reunioesApi, type Reuniao } from './api'
 import { ECRA_REUNIAO } from './disposicao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 const paraLocal = (iso: string) => {
   const d = new Date(iso)
@@ -215,6 +216,7 @@ export function ReuniaoFicha() {
         </p>
       )}
       <BlocosConfiguraveis def={ECRA_REUNIAO} modo="ver" registo={comoRegistoCp(r)} campo={campo} />
+      <Titularidade ecra="reunioes_angariacao" id={r.id} />
     </div>
   )
 }

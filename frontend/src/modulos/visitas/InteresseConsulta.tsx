@@ -13,6 +13,7 @@ import { dataPt, momentoPt } from '../../componentes/formatar'
 import { Interacoes } from '../../componentes/Interacoes'
 import { ETIQUETA_VISITA, hora, interessesApi, NOMES_CAMPOS_INTERESSE, visitasApi } from './api'
 import { ECRA_INTERESSE } from './disposicao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 export function InteresseConsulta() {
   const { id = '' } = useParams()
@@ -140,6 +141,7 @@ export function InteresseConsulta() {
         />
       </Bloco>
 
+      <Titularidade ecra="interesses" id={x.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

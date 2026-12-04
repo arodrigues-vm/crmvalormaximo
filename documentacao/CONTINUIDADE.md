@@ -19,7 +19,7 @@ Estes estados não são equivalentes.
 | F1-04 Autenticação | Implementado, testado | Login por email (sessão Django, CSRF obrigatório incluindo no login), limite de 10 tentativas/min, mensagem genérica, recuperação por email com token (2 h), auditoria de entradas/saídas/falhas. MFA concluída (F1-04b). |
 | F1-04b MFA | Implementado, testado | TOTP (Google/Microsoft Authenticator) obrigatório para Administrador (configurável: `CRM_MFA_PERFIS_OBRIGATORIOS`; D-40: o Administrador pode torná-lo opcional no parâmetro `mfa_obrigatoria` e cada utilizador desligá-lo em «A minha conta»); segredo cifrado; anti-reutilização de códigos; 10 códigos de recuperação de uso único; até configurar, a API e o admin ficam bloqueados; o Administrador pode repor o MFA de um utilizador no admin. Mudar a `DJANGO_SECRET_KEY` invalida as configurações MFA. |
 | F1-05 Permissões no servidor | Implementado, testado | 4 perfis; matriz perfil × módulo × operação → âmbito (nenhum/atribuídos/equipa/todos), configurável no admin; exceções por utilizador; serviço `filtrar()` e permissão DRF `PermissaoModulo` (nega por omissão). Matriz por omissão é proposta — ver DECISOES. |
-| F1-06 Partilha, transferência, auditoria | Parcial | Registo de auditoria imutável criado. Partilha/transferência por fazer (precisam dos primeiros registos de negócio). |
+| F1-06 Partilha, transferência, auditoria | Concluída | Auditoria imutável; partilha e transferência com pedidos e autorização (D-65, 04/12/2026). |
 | F1-07 Motor no-code (âmbito D-13) | Por fazer | |
 | F1-08 Qualidade contínua | Parcial | CI ativo (ruff, pytest, eslint, vitest, build). |
 
@@ -244,3 +244,16 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
   Ecrã `modulos/documentos/Documentos.tsx`. `CAMINHOS` (personalizados.ts) passa a cobrir todos os ecrãs.
   Testes `core/tests/test_documentos.py`. Manual cap. 24 (capturas 119–123).
 - Os dois módulos passam a disponíveis no menu.
+
+### Partilhar e transferir registos (D-65, F1-06, AT-02, 04/12/2026)
+- Servidor: modelo `core.MovimentoTitularidade` (migração `core.0006`; não se apaga) e `apps/core/titularidade.py`:
+  `/api/titularidade/<ecrã>/<id>/` (GET estado e permissões; POST transferência/partilha/fim de partilha — executa
+  se tiver TRANSFERIR/PARTILHAR no registo e o destino no seu âmbito, senão cria pedido se puder EDITAR),
+  `/api/titularidade/<ecrã>/<id>/<mov>/decidir/` (aprovar/recusar/cancelar) e `/api/titularidade/pendentes/`.
+  Ecrãs de `personalizados.ECRAS` exceto `SEM_TITULARIDADE`. Avisos `aprovacao_pendente` e o tipo novo
+  `registo_recebido`. `registar_edicao` chamado no `update` do `RegistoViewSet` e das Entidades.
+  Testes `core/tests/test_titularidade.py`.
+- Ecrã: `componentes/Titularidade.tsx` (bloco «Responsável e partilhas», diálogos de pedido e decisão) em todas as
+  fichas com responsável; teste `componentes/titularidade.test.tsx`. Manual cap. 26 (capturas 124–128).
+- Por fazer, se o proprietário quiser: transferência em massa (todos os registos de uma pessoa que sai) e uma
+  lista central de pedidos pendentes (hoje chegam pelo aviso e pela ficha).

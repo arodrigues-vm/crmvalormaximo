@@ -45,7 +45,8 @@ fica quem cria (*Eu próprio*). Para passar a outra pessoa, edite o registo e es
 - o **Responsável de Equipa** escolhe entre os membros da sua equipa;
 - o **Consultor** não vê este campo (não passa registos a outros).
 
-A mudança fica no histórico do registo e na auditoria.
+A mudança fica no histórico do registo e na auditoria. Para transferir ou partilhar com motivo e pedidos de
+autorização, use o bloco **Responsável e partilhas** da ficha (capítulo [26](26-partilhar-transferir.md)).
 
 # Agentes e Agências
 

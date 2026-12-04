@@ -26,6 +26,7 @@ import { CorrespondenciasProcura } from './Correspondencias'
 import { ProprietariosQueRecusaram } from '../apoio-angariacao/Reativa'
 import { ECRA_PROCURA } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 const IMP: Record<Importancia, string> = { obrigatorio: 'obrigatório', preferencial: 'preferencial' }
 
@@ -192,6 +193,7 @@ export function ProcuraConsulta() {
 
       <TarefasOrigem modulo="procuras" id={Number(id)} />
 
+      <Titularidade ecra="procuras" id={p.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

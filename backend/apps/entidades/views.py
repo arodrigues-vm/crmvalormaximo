@@ -239,6 +239,9 @@ class EntidadeViewSet(
                 alteracoes["campos_personalizados"] = [cp_antes, personalizados]
             registar("entidade.alterada", modulo=MODULO, objeto=e, request=request, dados=alteracoes)
             if e.responsavel != responsavel_antes:
+                from apps.core.titularidade import registar_edicao
+
+                registar_edicao(request, e, MODULO, responsavel_antes)
                 registar(
                     "entidade.transferida",
                     modulo=MODULO,

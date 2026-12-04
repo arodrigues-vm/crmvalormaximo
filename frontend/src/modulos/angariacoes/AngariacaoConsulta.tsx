@@ -28,6 +28,7 @@ import { ECRA_ANGARIACAO } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { PlanoBloco } from '../marketing/PlanoBloco'
 import { FerramentasPrecoBloco } from '../apoio-angariacao/Preco'
+import { Titularidade } from '../../componentes/Titularidade'
 
 function remuneracao(a: Angariacao): string | null {
   const v = a.valor_remuneracao
@@ -371,6 +372,7 @@ export function AngariacaoConsulta() {
 
       <TarefasOrigem modulo="angariacoes" id={Number(id)} />
 
+      <Titularidade ecra="angariacoes" id={a.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <HistoricoRegisto

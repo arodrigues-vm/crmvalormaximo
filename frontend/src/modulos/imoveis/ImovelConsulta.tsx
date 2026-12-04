@@ -23,6 +23,7 @@ import { VisitasDoRegisto } from '../visitas/VisitasDoRegisto'
 import { useSessao } from '../../app/sessao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { PlanoBloco } from '../marketing/PlanoBloco'
+import { Titularidade } from '../../componentes/Titularidade'
 
 const preenchido = (x: unknown) => x !== null && x !== undefined && x !== ''
 
@@ -219,6 +220,7 @@ export function ImovelConsulta() {
 
       <TarefasOrigem modulo="imoveis" id={Number(id)} />
 
+      <Titularidade ecra="imoveis" id={i.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>

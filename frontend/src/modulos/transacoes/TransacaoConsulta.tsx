@@ -19,6 +19,7 @@ import { ECRA_TRANSACAO } from './disposicao'
 import { tarefasApi } from '../tarefas/api'
 import { DocumentosNegocio, PosVendaTransacao } from '../tarefas/PosVendaTransacao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
+import { Titularidade } from '../../componentes/Titularidade'
 
 export function TransacaoConsulta() {
   const { id = '' } = useParams()
@@ -291,6 +292,7 @@ export function TransacaoConsulta() {
 
       <TarefasOrigem modulo="transacoes" id={Number(id)} />
 
+      <Titularidade ecra="transacoes" id={x.id} />
       <Bloco titulo="Histórico" abertoInicial={false}>
         {() => (
           <>
