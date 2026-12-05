@@ -6,8 +6,8 @@ import { ErroApi, pedido } from '../api/cliente'
 import type { Modo } from './modoVista'
 
 /**
- * Vistas Lista, Cartões e Quadro (F2-04, Q11, D-66), iguais em todos os módulos com etapas.
- * Os Cartões mostram a mesma página da lista; o Quadro pede ao servidor os mesmos registos (mesmos filtros e
+ * Vistas Lista e Quadro (F2-04, Q11, D-66, D-68: sem Cartões), iguais em todos os módulos com etapas.
+ * O Quadro pede ao servidor os mesmos registos (mesmos filtros e
  * permissões) e mudar de coluna grava o registo normalmente (com a versão), passando pelas mesmas validações.
  */
 export type { Modo }
@@ -23,7 +23,6 @@ export function AlternarVista({
 }) {
   const vistas: [Modo, string][] = [
     ['lista', 'Lista'],
-    ['cartoes', 'Cartões'],
     ...(comQuadro ? ([['quadro', 'Quadro']] as [Modo, string][]) : []),
   ]
   return (
@@ -75,16 +74,6 @@ function Cartao({ c, extra }: { c: DadosCartao; extra?: ReactNode }) {
   )
 }
 
-export function Cartoes<T extends { id: number }>({ itens, cartao }: { itens: T[]; cartao: (x: T) => DadosCartao }) {
-  return (
-    <div className="cartoes-tarefas">
-      {itens.map((x) => (
-        <Cartao key={x.id} c={cartao(x)} />
-      ))}
-    </div>
-  )
-}
-
 type Coluna = { id: number; nome: string; categoria?: string }
 type ExtraQuadro = { id: number; quadro_coluna: number | null; versao: number; quadro_editavel: boolean }
 interface RespostaQuadro<T> {
@@ -92,6 +81,10 @@ interface RespostaQuadro<T> {
   limite: number
   campo: string
   editavel: boolean
+  /** D-68: campos por que se pode agrupar (mais de um = escolha no quadro). */
+  agrupamentos?: { valor: string; nome: string }[]
+  /** D-68: quando definida, mover não grava logo: abre a ação própria do módulo (ex.: «Mudar estado»). */
+  acao?: string | null
   colunas: Coluna[]
   registos: (T & ExtraQuadro)[]
 }
@@ -103,6 +96,7 @@ export function QuadroRegistos<T extends { id: number }>({
   consulta,
   cartao,
   soLeitura,
+  aoPedirMover,
 }: {
   /** Primeira chave das consultas do módulo (ex.: 'oportunidades'), para recarregar depois de mover. */
   chave: string
@@ -112,11 +106,15 @@ export function QuadroRegistos<T extends { id: number }>({
   cartao: (x: T) => DadosCartao
   /** Explicação mostrada quando o estado não se muda no quadro. */
   soLeitura?: string
+  /** Mover por uma ação própria (o servidor indica `acao`): o módulo abre a confirmação. */
+  aoPedirMover?: (r: T & ExtraQuadro, para: Coluna) => void
 }) {
   const qc = useQueryClient()
-  const filtro = { ...consulta }
+  const [agrupar, setAgrupar] = useState(consulta.agrupar ?? '')
+  const filtro: Record<string, string> = { ...consulta, ...(agrupar ? { agrupar } : {}) }
   delete filtro.page
   delete filtro.modo
+  if (!agrupar) delete filtro.agrupar
   const quadro = useQuery({
     queryKey: [chave, 'quadro', filtro],
     queryFn: () => pedido<RespostaQuadro<T>>(`${base}quadro/?${new URLSearchParams(filtro)}`),
@@ -138,12 +136,15 @@ export function QuadroRegistos<T extends { id: number }>({
   const outros = d.registos.filter((r) => r.quadro_coluna === null || !conhecidas.has(r.quadro_coluna))
   const colunas: (Coluna & { fixa?: boolean })[] = [
     ...d.colunas,
-    ...(outros.length ? [{ id: -1, nome: 'Sem estado ou estado desativado', fixa: true }] : []),
+    ...(outros.length ? [{ id: -1, nome: 'Sem valor ou valor desativado', fixa: true }] : []),
   ]
-  const podeMover = (r: T & ExtraQuadro) => d.editavel && r.quadro_editavel && !mover.isPending
+  const porAcao = !!d.acao
+  const podeMover = (r: T & ExtraQuadro) =>
+    d.editavel && r.quadro_editavel && !mover.isPending && (!porAcao || !!aoPedirMover)
   const pedir = (r: T & ExtraQuadro, para: Coluna & { fixa?: boolean }) => {
     if (para.fixa || r.quadro_coluna === para.id || !podeMover(r)) return
-    mover.mutate({ r, para })
+    if (porAcao) aoPedirMover?.(r, para)
+    else mover.mutate({ r, para })
   }
   const largar = (e: DragEvent, para: Coluna & { fixa?: boolean }) => {
     e.preventDefault()
@@ -164,7 +165,24 @@ export function QuadroRegistos<T extends { id: number }>({
           {erro}
         </p>
       )}
+      {(d.agrupamentos?.length ?? 0) > 1 && (
+        <div className="barra-lista">
+          <label className="agrupar-por">
+            Agrupar por{' '}
+            <select value={d.campo} onChange={(e) => setAgrupar(e.target.value)}>
+              {d.agrupamentos!.map((a) => (
+                <option key={a.valor} value={a.valor}>
+                  {a.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
       {(soLeitura || !d.editavel) && <p className="ajuda">{soLeitura}</p>}
+      {porAcao && aoPedirMover && (
+        <p className="ajuda">Ao mudar um cartão de coluna, abre-se a confirmação com as datas e os efeitos.</p>
+      )}
       {d.total > d.registos.length && (
         <p className="aviso">
           O quadro mostra {d.registos.length} de {d.total} registos. Use a pesquisa e os filtros para ver os restantes.

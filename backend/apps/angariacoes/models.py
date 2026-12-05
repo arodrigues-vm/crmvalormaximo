@@ -63,6 +63,8 @@ class Angariacao(RegistoBase):
 
     # Acompanhamento comercial (D-34, Excel «Imoveis»)
     prioridade = campo_lista("prioridades")
+    # D-68: status comercial escolhido à mão (o estado do contrato continua calculado pelas datas).
+    status = campo_lista("status_angariacao", verbose_name="status")
     comercializacao_prevista = campo_lista("comercializacao_prevista", verbose_name="comercialização")
     valor_acm = models.DecimalField(
         "valor ACM", max_digits=12, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)],

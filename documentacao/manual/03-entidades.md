@@ -14,7 +14,10 @@ Abra **Entidades** no menu lateral.
 
 - **Pesquisa:** escreva parte do nome, NIF, email, telefone ou a referência (ENT-…). A pesquisa ignora
   acentos e maiúsculas: «jose» encontra «José».
-- **Filtros:** tipo de cliente, tipo de pessoa (singular/coletiva) e **Status** (Ativo, Inativo…).
+- **Filtros:** tipo de cliente, tipo de pessoa (singular/coletiva), **Status** (Ativo, Inativo…), **Situação** e
+  **Classificação**.
+- **Quadro:** carregue em **Quadro** para ver as entidades em colunas por Status, Situação ou Classificação
+  (capítulo 27).
 - **Ordenar:** por nome, mais recentes ou referência.
 - Clique numa linha para abrir a ficha.
 
@@ -36,7 +39,8 @@ No telemóvel, a lista aparece em cartões:
    - **Morada:** rua, código postal, localidade, freguesia/concelho/distrito e **Zona**;
    - **Dados pessoais** (só pessoas singulares): data de nascimento, estado civil, regime de casamento,
      nacionalidade, CC/Passaporte, freguesia e concelho de naturalidade, empresa, cargo e observações;
-   - **Classificação:** **Tipo de cliente** (Proprietário, Comprador…), **Status**, **Origem do contacto**,
+   - **Classificação:** **Tipo de cliente** (Proprietário, Comprador…), **Status**, **Classificação** (Ouro,
+     Prata, Bronze, Lata), **Situação** (Novo, Seguimento, Não contactar), **Origem do contacto**,
      **Quem recomendou** (outra entidade), **Imóvel de contacto** (o imóvel pelo qual o contacto chegou),
      **Visitou o imóvel de contacto** (Sim/Não) e, se não visitou, **Porque não visitou**.
 4. Carregue em **Guardar**.
@@ -88,6 +92,12 @@ confirmação:
   Fale com o Responsável de Equipa.
 
 Nomes parecidos só geram um aviso; não impedem a gravação.
+
+**Classificação e Situação:** escolhem-se na lista suspensa e mudam-se a qualquer momento, na ficha (Editar) ou
+no Quadro. A «Situação → Não contactar» serve para organizar o trabalho; **não substitui** a oposição ao
+marketing do bloco Proteção de dados (capítulo 23), que é a que impede os envios.
+
+![Classificação e Situação na ficha](imagens/139-entidade-classificacao-situacao.png)
 
 ## 3.3 Consultar uma entidade
 
@@ -147,7 +157,7 @@ Construções Demonstração, na ficha da empresa aparece *Tem como gerente* Ana
   acesso»*, sem nome nem dados.
 - Os tipos de relação disponíveis são **Cônjuge**, **Familiar**, **Sócio de / Tem como sócio** e
   **Gerente de / Tem como gerente**. O Administrador pode criar outros.
-- Os **tipos de cliente**, o **Status**, as **origens de contacto**, os **estados civis**, os **regimes de
+- Os **tipos de cliente**, o **Status**, a **Classificação**, a **Situação**, as **origens de contacto**, os **estados civis**, os **regimes de
   casamento** e as **zonas** são listas editáveis pelo Administrador (anexo A).
 
 ## 3.6 Imóveis da entidade

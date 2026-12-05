@@ -39,6 +39,8 @@ export const ECRA_ENTIDADE: DefinicaoEcra = {
       campos: [
         'papeis',
         'status',
+        'classificacao',
+        'situacao',
         'origem',
         'responsavel',
         'quem_recomendou',
@@ -82,6 +84,8 @@ export const ECRA_ENTIDADE: DefinicaoEcra = {
     observacoes_pessoais: 'Observações (dados pessoais)',
     papeis: 'Tipo de cliente',
     status: 'Status',
+    classificacao: 'Classificação',
+    situacao: 'Situação',
     origem: 'Origem do contacto',
     responsavel: 'Responsável',
     quem_recomendou: 'Quem recomendou',

@@ -15,7 +15,6 @@ import { BotaoExportar } from '../../componentes/BotaoExportar'
 
 const VISTAS: [string, string][] = [
   ['lista', 'Lista'],
-  ['cartoes', 'Cartões'],
   ['kanban', 'Quadro'],
 ]
 const SEPARADORES: [string, string][] = [
@@ -31,7 +30,7 @@ const TIPOS: [string, string][] = [
   ['marketing', 'Marketing'],
 ]
 
-/** Tarefas (F4-01, D-52): lista central das tarefas gerais e de pós-venda, em Lista, Cartões ou Quadro. */
+/** Tarefas (F4-01, D-52): lista central das tarefas gerais e de pós-venda, em Lista ou Quadro. */
 export function TarefasCentral() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('tarefas')
@@ -165,13 +164,6 @@ export function TarefasCentral() {
             ))}
           </tbody>
         </table>
-      )}
-      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
-        <div className="cartoes-tarefas">
-          {lista.data.results.map((x) => (
-            <Cartao key={x.id} t={x} />
-          ))}
-        </div>
       )}
       {modo !== 'kanban' && lista.data && (
         <Paginacao

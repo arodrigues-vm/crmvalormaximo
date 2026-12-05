@@ -210,7 +210,66 @@ class ExportarMixin:
 QUADRO_MAX = 300
 
 
+class QuadroMixin:
+    """Vista Quadro (D-66/D-68): os mesmos registos, filtros e permissões da lista, agrupados pelos valores de uma
+    lista configurável. Mudar de coluna faz-se pela gravação normal do registo (PATCH com a versão) — mesmas
+    validações, permissões e auditoria da edição — ou, quando `quadro_acao` está definida, pela ação própria do
+    módulo (ex.: «Mudar estado» das transações), que o ecrã abre com confirmação.
+
+    `quadros` = {campo: (chave da lista, nome)}; com mais de um, escolhe-se com `?agrupar=<campo>`."""
+
+    quadros: dict | None = None
+    quadro_editavel = True
+    quadro_acao: str | None = None
+
+    def _quadros(self):
+        if self.quadros:
+            return self.quadros
+        return {self.campo_quadro: (self.lista_quadro, "Estado")} if self.campo_quadro else {}
+
+    @action(detail=False, methods=["get"])
+    def quadro(self, request):
+        quadros = self._quadros()
+        if not quadros:
+            raise NotFound("Este módulo não tem quadro.")
+        campo = request.query_params.get("agrupar") or next(iter(quadros))
+        if campo not in quadros:
+            raise serializers.ValidationError({"agrupar": "Agrupamento inválido."})
+        lista, _ = quadros[campo]
+        self.action = "list"  # mesmos filtros e serializador da lista
+        qs = self.filter_queryset(self.get_queryset())
+        modelo = qs.model
+        total = qs.count()
+        objs = list(qs[:QUADRO_MAX])
+        editaveis = set()
+        if self.quadro_editavel:
+            base = modelo.objects.filter(pk__in=[o.pk for o in objs])
+            editaveis = set(
+                filtrar(request.user, self.modulo, Operacao.EDITAR, base, campo_partilhas="partilhada_com").values_list(
+                    "pk", flat=True
+                )
+            )
+        dados = self.get_serializer(objs, many=True).data
+        for d, o in zip(dados, objs, strict=True):
+            d["quadro_coluna"] = getattr(o, f"{campo}_id")
+            d["versao"] = o.versao
+            d["quadro_editavel"] = o.pk in editaveis
+        return Response(
+            {
+                "total": total,
+                "limite": QUADRO_MAX,
+                "campo": campo,
+                "agrupamentos": [{"valor": k, "nome": v[1]} for k, v in quadros.items()],
+                "editavel": self.quadro_editavel,
+                "acao": self.quadro_acao,
+                "colunas": opcoes_lista(lista),
+                "registos": dados,
+            }
+        )
+
+
 class RegistoViewSet(
+    QuadroMixin,
     InteracoesMixin,
     ExportarMixin,
     PersonalizadosMixin,
@@ -466,42 +525,6 @@ class RegistoViewSet(
         lig.delete()
         registar(f"{self.nome_registo}.ligacao_removida", modulo=self.modulo, objeto=obj, request=request, dados=dados)
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-    @action(detail=False, methods=["get"])
-    def quadro(self, request):
-        """Registos para o Quadro: os mesmos filtros, permissões e dados da lista (sem paginação, até ao limite).
-
-        Mudar de coluna faz-se pela gravação normal do registo (PATCH com a versão), por isso passa pelas mesmas
-        validações, permissões e auditoria da edição."""
-        if not self.campo_quadro:
-            raise NotFound("Este módulo não tem quadro.")
-        self.action = "list"  # mesmos filtros e serializador da lista
-        qs = self.filter_queryset(self.get_queryset())
-        total = qs.count()
-        objs = list(qs[:QUADRO_MAX])
-        editaveis = set()
-        if self.quadro_editavel:
-            base = self.modelo.objects.filter(pk__in=[o.pk for o in objs])
-            editaveis = set(
-                filtrar(request.user, self.modulo, Operacao.EDITAR, base, campo_partilhas="partilhada_com").values_list(
-                    "pk", flat=True
-                )
-            )
-        dados = self.get_serializer(objs, many=True).data
-        for d, o in zip(dados, objs, strict=True):
-            d["quadro_coluna"] = getattr(o, f"{self.campo_quadro}_id")
-            d["versao"] = o.versao
-            d["quadro_editavel"] = o.pk in editaveis
-        return Response(
-            {
-                "total": total,
-                "limite": QUADRO_MAX,
-                "campo": self.campo_quadro,
-                "editavel": self.quadro_editavel,
-                "colunas": opcoes_lista(self.lista_quadro),
-                "registos": dados,
-            }
-        )
 
     def permissoes_gerais(self, request) -> dict:
         u = request.user

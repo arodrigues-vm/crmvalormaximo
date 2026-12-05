@@ -9,7 +9,7 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { etiquetaStatus, imoveisApi, urlFotografia } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
-import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 export function ImoveisLista() {
   const [params, setParams] = useSearchParams()
@@ -199,9 +199,6 @@ export function ImoveisLista() {
             ))}
           </tbody>
         </table>
-      )}
-      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
-        <Cartoes itens={lista.data.results} cartao={cartao} />
       )}
       {modo === 'quadro' && (
         <QuadroRegistos<Linha> chave="imoveis" base="/api/imoveis/" consulta={consulta} cartao={cartao} />

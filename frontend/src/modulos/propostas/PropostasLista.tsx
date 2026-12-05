@@ -9,7 +9,7 @@ import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_PROPOSTA, propostasApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
-import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const SEPARADORES: [string, string][] = [
   ['negociacao', 'Em negociação'],
@@ -128,9 +128,6 @@ export function PropostasLista() {
             ))}
           </tbody>
         </table>
-      )}
-      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
-        <Cartoes itens={lista.data.results} cartao={cartao} />
       )}
       {modo === 'quadro' && (
         <QuadroRegistos<Linha> chave="propostas" base="/api/propostas/" consulta={pedidoLista} cartao={cartao} />

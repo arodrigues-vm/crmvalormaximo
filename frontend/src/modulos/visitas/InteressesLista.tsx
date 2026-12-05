@@ -8,7 +8,7 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_VISITA, interessesApi } from './api'
 import { modoVista } from '../../componentes/modoVista'
-import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const SEPARADORES: [string, string][] = [
   ['ativo', 'Em acompanhamento'],
@@ -110,9 +110,6 @@ export function InteressesLista() {
             ))}
           </tbody>
         </table>
-      )}
-      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
-        <Cartoes itens={lista.data.results} cartao={cartao} />
       )}
       {modo === 'quadro' && (
         <QuadroRegistos<Linha> chave="interesses" base="/api/interesses/" consulta={pedidoLista} cartao={cartao} />

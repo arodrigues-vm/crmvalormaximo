@@ -63,6 +63,7 @@
   "sinal_unidade": "O sinal é em (só na edição)",
   "sinal_valor": "Sinal mínimo do comprador",
   "situacao": "Situação",
+  "status": "Status",
   "taxa_iva": "Taxa de IVA",
   "tempo_restante": "Tempo restante",
   "valor_acm": "Valor ACM",
@@ -123,6 +124,7 @@
  "entidades": {
   "apelido": "Apelido (só pessoas singulares)",
   "cargo": "Cargo",
+  "classificacao": "Classificação",
   "codigo_postal": "Código postal",
   "complemento": "Complemento",
   "consentimento_marketing": "Consentimento de marketing",
@@ -153,6 +155,7 @@
   "regime_casamento": "Regime de casamento",
   "responsavel": "Responsável",
   "rua": "Rua",
+  "situacao": "Situação",
   "status": "Status",
   "telefones": "Telefones",
   "tipo_pessoa": "Tipo de pessoa",

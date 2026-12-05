@@ -9,6 +9,8 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { urlFotografia } from '../imoveis/api'
 import { cmiApi, ETIQUETA_ESTADO, textoTempo } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
+import { modoVista } from '../../componentes/modoVista'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const FILTROS: [string, string][] = [
   ['', 'Todos'],
@@ -45,10 +47,20 @@ export function AngariacoesLista() {
   }, [termo])
 
   const consulta = Object.fromEntries(params.entries())
+  const modo = modoVista(params)
   const lista = useQuery({
     queryKey: ['angariacoes', 'lista', consulta],
     queryFn: () => cmiApi.listar(consulta),
     placeholderData: keepPreviousData,
+    enabled: modo !== 'quadro',
+  })
+  const opcoes = useQuery({ queryKey: ['angariacoes', 'opcoes'], queryFn: cmiApi.opcoes, staleTime: 60_000 })
+  type Linha = NonNullable<typeof lista.data>['results'][number]
+  const cartao = (a: Linha): DadosCartao => ({
+    caminho: `/angariacoes/${a.id}`,
+    nome: `${a.referencia} ${a.imovel_descricao}`,
+    titulo: a.imovel_descricao || a.imovel_referencia,
+    linhas: [a.partes.join(', '), [a.referencia, a.estado_nome].filter(Boolean).join(' · ')],
   })
   const estado = params.get('estado') ?? ''
 
@@ -68,6 +80,7 @@ export function AngariacoesLista() {
         ))}
       </div>
       <div className="barra-lista">
+        <AlternarVista modo={modo} aoMudar={(m) => mudar({ modo: m === 'lista' ? '' : m, page: '' })} />
         <input
           type="search"
           className="pesquisa"
@@ -76,6 +89,18 @@ export function AngariacoesLista() {
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
         />
+        <select
+          aria-label="Status"
+          value={params.get('status') ?? ''}
+          onChange={(e) => mudar({ status: e.target.value, page: '' })}
+        >
+          <option value="">Todos os status</option>
+          {(opcoes.data?.status ?? []).map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.nome}
+            </option>
+          ))}
+        </select>
         <select
           aria-label="Ordenar"
           value={params.get('ordenar') ?? 'recentes'}
@@ -90,8 +115,8 @@ export function AngariacoesLista() {
       </div>
 
       {lista.isError && <p className="erro">Não foi possível carregar as angariações.</p>}
-      {lista.data?.count === 0 && <p className="vazio-lista">Nenhuma angariação encontrada.</p>}
-      {lista.data && lista.data.count > 0 && (
+      {modo !== 'quadro' && lista.data?.count === 0 && <p className="vazio-lista">Nenhuma angariação encontrada.</p>}
+      {modo === 'lista' && lista.data && lista.data.count > 0 && (
         <table className="tabela">
           <thead>
             <tr>
@@ -149,7 +174,10 @@ export function AngariacoesLista() {
           </tbody>
         </table>
       )}
-      {lista.data && (
+      {modo === 'quadro' && (
+        <QuadroRegistos<Linha> chave="angariacoes" base="/api/angariacoes/" consulta={consulta} cartao={cartao} />
+      )}
+      {modo !== 'quadro' && lista.data && (
         <Paginacao
           pagina={pagina}
           total={lista.data.count}

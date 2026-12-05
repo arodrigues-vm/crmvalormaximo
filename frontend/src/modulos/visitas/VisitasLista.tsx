@@ -9,7 +9,7 @@ import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_VISITA, hora, visitasApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
-import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const hojeIso = () => new Date().toLocaleDateString('sv-SE')
 
@@ -135,9 +135,6 @@ export function VisitasLista() {
             ))}
           </tbody>
         </table>
-      )}
-      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
-        <Cartoes itens={lista.data.results} cartao={cartao} />
       )}
       {modo === 'quadro' && (
         <QuadroRegistos<Linha> chave="visitas" base="/api/visitas/" consulta={pedidoLista} cartao={cartao} />

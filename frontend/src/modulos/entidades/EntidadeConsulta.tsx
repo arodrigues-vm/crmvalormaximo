@@ -189,6 +189,10 @@ export function EntidadeConsulta() {
         return <Dado rotulo="Tipo de cliente">{ent.papeis_nomes.join(', ')}</Dado>
       case 'status':
         return <Dado rotulo="Status">{ent.status_nome}</Dado>
+      case 'classificacao':
+        return <Dado rotulo="Classificação">{ent.classificacao_nome}</Dado>
+      case 'situacao':
+        return <Dado rotulo="Situação">{ent.situacao_nome}</Dado>
       case 'origem':
         return <Dado rotulo="Origem do contacto">{ent.origem_nome}</Dado>
       case 'responsavel':

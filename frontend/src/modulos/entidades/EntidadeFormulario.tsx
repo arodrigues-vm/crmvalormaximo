@@ -35,6 +35,8 @@ interface Valores {
   papeis: number[]
   origem: string
   status: string
+  classificacao: string
+  situacao: string
   responsavel: string
   quem_recomendou: OpcaoPesquisa | null
   imovel_contacto: OpcaoPesquisa | null
@@ -75,6 +77,8 @@ const VAZIO: Valores = {
   papeis: [],
   origem: '',
   status: '',
+  classificacao: '',
+  situacao: '',
   responsavel: '',
   quem_recomendou: null,
   imovel_contacto: null,
@@ -127,6 +131,8 @@ function deEntidade(e: Entidade): Valores {
     papeis: e.papeis,
     origem: e.origem ? String(e.origem) : '',
     status: e.status ? String(e.status) : '',
+    classificacao: e.classificacao ? String(e.classificacao) : '',
+    situacao: e.situacao ? String(e.situacao) : '',
     responsavel: String(e.responsavel),
     quem_recomendou: ligado(e.quem_recomendou_dados),
     imovel_contacto: ligado(e.imovel_contacto_dados),
@@ -158,6 +164,8 @@ function paraApi(v: Valores) {
     consentimento_marketing_em: v.consentimento_marketing_em || null,
     origem: n(v.origem),
     status: n(v.status),
+    classificacao: n(v.classificacao),
+    situacao: n(v.situacao),
     responsavel: v.responsavel ? Number(v.responsavel) : undefined,
     forma_tratamento: n(v.forma_tratamento),
     estado_civil: n(v.estado_civil),
@@ -468,6 +476,18 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
             onChange={(e) => mudar('status', e.target.value)}
             opcoes={lista(o?.status)}
             erro={erro('status')}
+          />
+        )
+      case 'classificacao':
+      case 'situacao':
+        return (
+          <CampoSelecao
+            rotulo={c === 'classificacao' ? 'Classificação' : 'Situação'}
+            value={v[c]}
+            vazio="—"
+            onChange={(e) => mudar(c, e.target.value)}
+            opcoes={lista(c === 'classificacao' ? o?.classificacoes : o?.situacoes)}
+            erro={erro(c)}
           />
         )
       case 'origem':

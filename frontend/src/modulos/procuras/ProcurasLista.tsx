@@ -10,7 +10,7 @@ import { ETIQUETA_CATEGORIA } from '../oportunidades/api'
 import { procurasApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
-import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const SEPARADORES: [string, string][] = [
   ['', 'Todas'],
@@ -148,9 +148,6 @@ export function ProcurasLista() {
             ))}
           </tbody>
         </table>
-      )}
-      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
-        <Cartoes itens={lista.data.results} cartao={cartao} />
       )}
       {modo === 'quadro' && (
         <QuadroRegistos<Linha> chave="procuras" base="/api/procuras/" consulta={consulta} cartao={cartao} />

@@ -14,7 +14,7 @@ from apps.contas.models import Ambito, Operacao
 from apps.contas.permissoes import PermissaoModulo, ambito_efetivo, filtrar, pode_no_registo
 from apps.core.auditoria import registar
 from apps.core.validacao import normalizar_telefone
-from apps.core.vistas import ExportarMixin, InteracoesMixin, PersonalizadosMixin, valor_legivel
+from apps.core.vistas import ExportarMixin, InteracoesMixin, PersonalizadosMixin, QuadroMixin, valor_legivel
 
 from .models import Entidade, RelacaoEntidade, TelefoneEntidade, TipoRelacao
 from .serializers import (
@@ -53,6 +53,7 @@ def _fotografia(e: Entidade) -> dict:
 
 
 class EntidadeViewSet(
+    QuadroMixin,
     InteracoesMixin,
     ExportarMixin,
     PersonalizadosMixin,
@@ -65,7 +66,14 @@ class EntidadeViewSet(
 ):
     modulo = MODULO
     permission_classes = [PermissaoModulo]
+    # D-68: quadro agrupado à escolha; arrastar grava o campo (mesmas validações e permissões da edição).
+    quadros = {
+        "status": ("status_entidade", "Status"),
+        "situacao": ("situacoes_entidade", "Situação"),
+        "classificacao": ("classificacoes_entidade", "Classificação"),
+    }
     operacoes_extra = {
+        "quadro": Operacao.CONSULTAR,
         "restaurar": Operacao.RESTAURAR,
         "lixeira": Operacao.RESTAURAR,
         "duplicados": Operacao.CONSULTAR,
@@ -96,7 +104,7 @@ class EntidadeViewSet(
         qs = Entidade.objects.select_related(
             "responsavel", "origem", "status", "quem_recomendou", "freguesia__concelho__distrito",
             "imovel_contacto__tipo", "imovel_contacto__tipologia", "estado_civil", "regime_casamento", "zona_comercial",
-            "forma_tratamento",
+            "forma_tratamento", "classificacao", "situacao",
         )  # fmt: skip
         qs = qs.prefetch_related(
             "papeis", Prefetch("telefones", queryset=TelefoneEntidade.objects.order_by("-principal", "ordem"))
@@ -123,6 +131,9 @@ class EntidadeViewSet(
             qs = qs.filter(tipo_pessoa=p["tipo_pessoa"])
         if p.get("status"):
             qs = qs.filter(status_id=p["status"])
+        for nome in ("situacao", "classificacao"):  # D-68
+            if p.get(nome):
+                qs = qs.filter(**{f"{nome}_id": p[nome]})
         if p.get("responsavel"):
             qs = qs.filter(responsavel_id=p["responsavel"])
         return qs.order_by(ORDENACOES.get(p.get("ordenar", "nome"), "nome_completo"), "id")
@@ -343,6 +354,8 @@ class EntidadeViewSet(
                 "papeis": opcoes_lista("papeis_entidade"),
                 "origens": opcoes_lista("origens_contacto"),
                 "status": opcoes_lista("status_entidade"),
+                "situacoes": opcoes_lista("situacoes_entidade"),
+                "classificacoes": opcoes_lista("classificacoes_entidade"),
                 "estados_civis": opcoes_lista("estados_civis"),
                 "formas_tratamento": opcoes_lista("formas_tratamento"),
                 "regimes_casamento": opcoes_lista("regimes_casamento"),

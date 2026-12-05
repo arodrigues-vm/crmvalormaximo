@@ -536,6 +536,14 @@ LISTAS = {
         "",
         [("Ativo", "ativo"), ("Inativo", "inativo")],
     ),
+    # D-68: classificação e situação da entidade; status manual da angariação.
+    "classificacoes_entidade": ("Classificação da entidade", "entidades", "Ouro, prata, bronze, lata…",
+                                ["Ouro", "Prata", "Bronze", "Lata"]),
+    "situacoes_entidade": ("Situação da entidade", "entidades", "Em que ponto está o contacto com a entidade.",
+                           ["Novo", "Seguimento", "Não contactar"]),
+    "status_angariacao": ("Status da angariação", "angariacoes",
+                          "Situação comercial escolhida à mão (o estado do contrato é calculado pelas datas).",
+                          ["Em preparação", "Em divulgação", "Suspensa", "Com proposta"]),
     "origens_contacto": ("Origens de contacto", "entidades", "Como o contacto chegou à agência.", []),
     "tipos_imovel": (
         "Tipos de imóvel",

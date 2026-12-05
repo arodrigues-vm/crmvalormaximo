@@ -348,20 +348,25 @@ export function TransacaoConsulta() {
 }
 
 /** Mudar estado (F3-06): mostra as alterações propostas a outros registos e só aplica as confirmadas. */
-function DialogoEstado({
+export function DialogoEstado({
   t,
   estados,
   aoFechar,
   aoGravar,
+  estadoInicial,
 }: {
   t: Transacao
   estados: { id: number; nome: string; categoria?: string }[]
   aoFechar: () => void
   aoGravar: (t: Transacao) => void
+  /** Estado já escolhido (ao mover no quadro, D-68); pode mudar-se antes de confirmar. */
+  estadoInicial?: number
 }) {
   const arrendamento = t.operacao_categoria === 'arrendamento'
   const possiveis = estados.filter((e) => e.id !== t.estado && !(arrendamento && SO_VENDA.includes(e.categoria ?? '')))
-  const [estado, setEstado] = useState('')
+  const [estado, setEstado] = useState(
+    estadoInicial && possiveis.some((e) => e.id === estadoInicial) ? String(estadoInicial) : '',
+  )
   const [motivo, setMotivo] = useState('')
   const [datas, setDatas] = useState({
     data_cpcv: t.data_cpcv ?? '',
@@ -494,5 +499,31 @@ function DialogoEstado({
         )}
       </div>
     </Dialogo>
+  )
+}
+
+/** Quadro das transações (D-68): mover um cartão abre «Mudar estado» com o novo estado já escolhido. */
+export function MoverTransacao({
+  id,
+  estado,
+  aoFechar,
+  aoGravar,
+}: {
+  id: number
+  estado: number
+  aoFechar: () => void
+  aoGravar: () => void
+}) {
+  const t = useQuery({ queryKey: ['transacoes', id], queryFn: () => transacoesApi.obter(id) })
+  const opcoes = useQuery({ queryKey: ['transacoes', 'opcoes'], queryFn: transacoesApi.opcoes, staleTime: 60_000 })
+  if (!t.data || !opcoes.data) return null
+  return (
+    <DialogoEstado
+      t={t.data}
+      estados={opcoes.data.estados}
+      estadoInicial={estado}
+      aoFechar={aoFechar}
+      aoGravar={aoGravar}
+    />
   )
 }

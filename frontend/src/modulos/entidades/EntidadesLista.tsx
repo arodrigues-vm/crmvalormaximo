@@ -8,6 +8,8 @@ import { formatarTelefone } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { entidadesApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
+import { modoVista } from '../../componentes/modoVista'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const POR_PAGINA = 25
 
@@ -38,15 +40,49 @@ export function EntidadesLista() {
 
   const opcoes = useQuery({ queryKey: ['entidades', 'opcoes'], queryFn: entidadesApi.opcoes, staleTime: 60_000 })
   const consulta = Object.fromEntries(params.entries())
+  const modo = modoVista(params)
   const lista = useQuery({
     queryKey: ['entidades', 'lista', consulta],
     queryFn: () => entidadesApi.listar(consulta),
     placeholderData: keepPreviousData,
+    enabled: modo !== 'quadro',
   })
+  type Linha = NonNullable<typeof lista.data>['results'][number]
+  const cartao = (e: Linha): DadosCartao => ({
+    caminho: `/entidades/${e.id}`,
+    nome: e.nome_completo,
+    titulo: e.nome_completo,
+    linhas: [
+      e.papeis_nomes.join(', '),
+      [e.referencia, e.classificacao_nome, e.telefone_principal ? formatarTelefone(e.telefone_principal) : e.email]
+        .filter(Boolean)
+        .join(' · '),
+    ],
+  })
+  const filtroLista = (
+    nome: string,
+    rotulo: string,
+    itens: { id: number; nome: string }[] | undefined,
+    todos: string,
+  ) => (
+    <select
+      aria-label={rotulo}
+      value={params.get(nome) ?? ''}
+      onChange={(e) => mudar({ [nome]: e.target.value, page: '' })}
+    >
+      <option value="">{todos}</option>
+      {(itens ?? []).map((x) => (
+        <option key={x.id} value={x.id}>
+          {x.nome}
+        </option>
+      ))}
+    </select>
+  )
 
   return (
     <div className="pagina-lista">
       <div className="barra-lista">
+        <AlternarVista modo={modo} aoMudar={(m) => mudar({ modo: m === 'lista' ? '' : m, page: '' })} />
         <input
           type="search"
           className="pesquisa"
@@ -91,6 +127,8 @@ export function EntidadesLista() {
             </option>
           ))}
         </select>
+        {filtroLista('situacao', 'Situação', opcoes.data?.situacoes, 'Todas as situações')}
+        {filtroLista('classificacao', 'Classificação', opcoes.data?.classificacoes, 'Todas as classificações')}
         <select
           aria-label="Ordenar"
           value={params.get('ordenar') ?? 'nome'}
@@ -111,12 +149,12 @@ export function EntidadesLista() {
       </div>
 
       {lista.isError && <p className="erro">Não foi possível carregar as entidades.</p>}
-      {lista.data && lista.data.count === 0 && (
+      {modo !== 'quadro' && lista.data && lista.data.count === 0 && (
         <p className="vazio-lista">
           {params.toString() ? 'Nenhuma entidade corresponde à pesquisa.' : 'Ainda não há entidades.'}
         </p>
       )}
-      {lista.data && lista.data.count > 0 && (
+      {modo === 'lista' && lista.data && lista.data.count > 0 && (
         <table className="tabela">
           <thead>
             <tr>
@@ -159,7 +197,10 @@ export function EntidadesLista() {
           </tbody>
         </table>
       )}
-      {lista.data && (
+      {modo === 'quadro' && (
+        <QuadroRegistos<Linha> chave="entidades" base="/api/entidades/" consulta={consulta} cartao={cartao} />
+      )}
+      {modo !== 'quadro' && lista.data && (
         <Paginacao
           pagina={pagina}
           total={lista.data.count}

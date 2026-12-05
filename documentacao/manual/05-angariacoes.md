@@ -51,7 +51,9 @@ As angariações criam-se **sempre a partir do imóvel**: abra a ficha do imóve
    na escritura*. Em **Sinal mínimo do comprador** indique o sinal de que depende esse pagamento, em **% do
    preço** ou em **euros** (ex.: comissão paga no CPCV desde que o sinal seja de 15%). Use **Outras condições
    de pagamento** para o que não couber nestes campos.
-5. **Acompanhamento:** prioridade, comercialização prevista (Imediato, Normal, Difícil, Muito difícil),
+5. **Acompanhamento:** **Status** (Em preparação, Em divulgação, Suspensa, Com proposta — escolhe-se à mão e
+   muda-se a qualquer momento, também depois de assinado; o estado do contrato continua calculado pelas datas),
+   prioridade, comercialização prevista (Imediato, Normal, Difícil, Muito difícil),
    **valor ACM** (análise comparativa de mercado), **valor vendido** e observações da angariação.
 6. Carregue em **Guardar**.
 

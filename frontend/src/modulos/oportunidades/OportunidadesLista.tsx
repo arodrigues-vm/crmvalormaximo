@@ -9,7 +9,7 @@ import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_CATEGORIA, oportunidadesApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
-import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const SEPARADORES: [string, string][] = [
   ['', 'Todas'],
@@ -134,9 +134,6 @@ export function OportunidadesLista() {
             ))}
           </tbody>
         </table>
-      )}
-      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
-        <Cartoes itens={lista.data.results} cartao={cartao} />
       )}
       {modo === 'quadro' && (
         <QuadroRegistos<Linha> chave="oportunidades" base="/api/oportunidades/" consulta={consulta} cartao={cartao} />

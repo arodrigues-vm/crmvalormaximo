@@ -60,9 +60,51 @@ def test_quadro_nao_contorna_validacoes(api, criar_utilizador):
     assert r.status_code == 400 and "estado" in r.json()
 
 
-def test_transacoes_quadro_so_leitura(api, criar_utilizador):
+def test_transacoes_quadro_move_pela_acao_mudar_estado(api, criar_utilizador):
     api.force_authenticate(criar_utilizador(Perfil.ADMINISTRADOR))
     d = api.get(reverse("transacao-quadro")).json()
-    assert d["editavel"] is False and d["registos"] == []
+    # D-68: no quadro das transações, mover abre «Mudar estado» (datas e efeitos), nunca grava diretamente.
+    assert d["acao"] == "mudar_estado" and d["registos"] == []
     # Módulos sem estado de etapas não têm quadro.
     assert api.get("/api/agencias/quadro/").status_code == 404
+
+
+def test_entidades_quadro_agrupado_a_escolha(api, criar_utilizador):
+    ana, rui = criar_utilizador(Perfil.CONSULTOR), criar_utilizador(Perfil.CONSULTOR)
+    novo, ouro = v("situacoes_entidade", "Novo"), v("classificacoes_entidade", "Ouro")
+    e = Entidade.objects.create(nome="Cliente Ensaio", responsavel=ana, situacao=novo, classificacao=ouro)
+    Entidade.objects.create(nome="Outro Ensaio", responsavel=rui, situacao=novo)
+    api.force_authenticate(ana)
+    url = reverse("entidade-quadro")
+    d = api.get(url).json()
+    assert d["campo"] == "status" and [a["valor"] for a in d["agrupamentos"]] == ["status", "situacao",
+                                                                                     "classificacao"]  # fmt: skip
+    d = api.get(url, {"agrupar": "situacao"}).json()
+    assert [c["nome"] for c in d["colunas"]] == ["Novo", "Seguimento", "Não contactar"]
+    assert [(r["id"], r["quadro_coluna"]) for r in d["registos"]] == [(e.pk, novo.pk)]  # só as dela
+    assert api.get(url, {"agrupar": "classificacao"}).json()["registos"][0]["quadro_coluna"] == ouro.pk
+    assert api.get(url, {"agrupar": "nif"}).status_code == 400
+    # Mover = gravar o campo com a versão (mesmas validações da edição).
+    seg = v("situacoes_entidade", "Seguimento")
+    r = api.patch(reverse("entidade-detail", args=[e.pk]), {"situacao": seg.pk, "versao": e.versao}, format="json")
+    assert r.status_code == 200, r.content
+    e.refresh_from_db()
+    assert e.situacao == seg
+    assert api.get(reverse("entidade-list"), {"situacao": seg.pk}).json()["count"] == 1
+
+
+def test_angariacoes_quadro_pelo_status_manual(api, criar_utilizador):
+    from apps.angariacoes.models import Angariacao
+    from apps.imoveis.models import Imovel
+
+    u = criar_utilizador(Perfil.ADMINISTRADOR)
+    i = Imovel.objects.create(responsavel=u)
+    a = Angariacao.objects.create(imovel=i, responsavel=u)
+    api.force_authenticate(u)
+    d = api.get(reverse("angariacao-quadro")).json()
+    assert d["campo"] == "status" and d["colunas"][0]["nome"] == "Em preparação"
+    assert d["registos"][0]["quadro_coluna"] is None  # sem status: coluna à parte
+    st = v("status_angariacao", "Em divulgação")
+    r = api.patch(reverse("angariacao-detail", args=[a.pk]), {"status": st.pk, "versao": a.versao}, format="json")
+    assert r.status_code == 200, r.content
+    assert r.json()["status_nome"] == "Em divulgação"

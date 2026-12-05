@@ -37,6 +37,10 @@ export interface Entidade {
   status: number | null
   status_nome: string | null
   status_categoria: string | null
+  classificacao: number | null
+  classificacao_nome?: string | null
+  situacao: number | null
+  situacao_nome?: string | null
   quem_recomendou: number | null
   quem_recomendou_dados: RegistoLigado | null
   imovel_contacto: number | null
@@ -89,6 +93,8 @@ export interface EntidadeResumo {
   responsavel_nome: string
   status_nome: string | null
   status_categoria: string | null
+  classificacao_nome?: string | null
+  situacao_nome?: string | null
 }
 
 export interface Pagina<T> {
@@ -100,6 +106,8 @@ export interface Opcoes {
   papeis: { id: number; nome: string }[]
   origens: { id: number; nome: string }[]
   status: { id: number; nome: string; categoria: string }[]
+  situacoes?: { id: number; nome: string }[]
+  classificacoes?: { id: number; nome: string }[]
   estados_civis: { id: number; nome: string }[]
   formas_tratamento?: { id: number; nome: string }[]
   regimes_casamento: { id: number; nome: string }[]
@@ -199,6 +207,8 @@ export const NOMES_CAMPOS: Record<string, string> = {
   origem: 'Origem do contacto',
   responsavel: 'Responsável',
   status: 'Status',
+  classificacao: 'Classificação',
+  situacao: 'Situação',
   papeis: 'Tipo de cliente',
   quem_recomendou: 'Quem recomendou',
   imovel_contacto: 'Imóvel de contacto',

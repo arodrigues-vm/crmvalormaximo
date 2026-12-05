@@ -29,6 +29,9 @@ NOMES_CAMPOS = {"data_inicio": "Data de início", "prazo_meses": "Prazo"}
 
 
 class AngariacaoViewSet(RegistoViewSet):
+    # D-68: quadro pelo status manual (o estado do contrato é calculado e não se arrasta).
+    campo_quadro = "status"
+    lista_quadro = "status_angariacao"
     modulo = "angariacoes"
     modelo = Angariacao
     nome_registo = "angariacao"
@@ -59,6 +62,7 @@ class AngariacaoViewSet(RegistoViewSet):
 
     def base_queryset(self):
         return Angariacao.objects.select_related(
+            "status",
             "imovel__tipo",
             "imovel__tipologia",
             "operacao",
@@ -85,7 +89,12 @@ class AngariacaoViewSet(RegistoViewSet):
             ).distinct()
         if p.get("estado"):
             qs = filtro_estado(qs, p["estado"])
-        for parametro_, campo in (("imovel", "imovel_id"), ("regime", "regime_id"), ("operacao", "operacao_id")):
+        for parametro_, campo in (
+            ("imovel", "imovel_id"),
+            ("regime", "regime_id"),
+            ("operacao", "operacao_id"),
+            ("status", "status_id"),
+        ):
             if p.get(parametro_):
                 qs = qs.filter(**{campo: p[parametro_]})
         return qs.order_by(ORDENACOES.get(p.get("ordenar", "recentes"), "-criado_em"), "-id")
@@ -128,6 +137,7 @@ class AngariacaoViewSet(RegistoViewSet):
                 "regimes": opcoes_lista("regimes_cmi"),
                 "momentos_pagamento": opcoes_lista("momentos_pagamento_comissao"),
                 "prioridades": opcoes_lista("prioridades"),
+                "status": opcoes_lista("status_angariacao"),
                 "comercializacao_prevista": opcoes_lista("comercializacao_prevista"),
                 "papeis": opcoes_lista("papeis_interveniente_cmi"),
                 "modalidades": [{"valor": v, "nome": n} for v, n in Angariacao.Modalidade.choices],

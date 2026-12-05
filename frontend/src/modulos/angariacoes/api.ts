@@ -135,12 +135,15 @@ export interface AngariacaoResumo {
   tempo_restante: TempoRestante | null
   partes: string[]
   responsavel_nome: string
+  status?: number | null
+  status_nome?: string | null
 }
 
 export interface OpcoesCmi {
   operacoes: Opcao[]
   regimes: Opcao[]
   momentos_pagamento: Opcao[]
+  status?: Opcao[]
   papeis: Opcao[]
   modalidades: Escolha[]
   modalidades_por_operacao: Record<string, string[]>
@@ -224,6 +227,8 @@ export const NOMES_CAMPOS_CMI: Record<string, string> = {
 
 /** Acompanhamento comercial da angariação (D-34, Excel «Imoveis»). */
 export const CMI_ACOMPANHAMENTO: CampoQualificacao[] = [
+  // D-68: status escolhido à mão (o estado do contrato continua calculado pelas datas).
+  { campo: 'status', rotulo: 'Status', tipo: 'lista', lista: 'status' },
   { campo: 'prioridade', rotulo: 'Prioridade', tipo: 'lista', lista: 'prioridades' },
   { campo: 'comercializacao_prevista', rotulo: 'Comercialização', tipo: 'lista', lista: 'comercializacao_prevista' },
   { campo: 'valor_acm', rotulo: 'Valor ACM', tipo: 'euros', ajuda: 'Valor da análise comparativa de mercado.' },

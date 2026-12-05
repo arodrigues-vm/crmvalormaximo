@@ -62,13 +62,14 @@ class AngariacaoListaSerializer(serializers.ModelSerializer):
     tempo_restante = serializers.SerializerMethodField()
     responsavel_nome = serializers.CharField(source="responsavel.nome", read_only=True)
     partes = serializers.SerializerMethodField()
+    status_nome = serializers.CharField(source="status.nome", read_only=True, default=None)
 
     class Meta:
         model = Angariacao
         fields = [
             "id", "referencia", "numero_contrato", "imovel", "imovel_referencia", "imovel_descricao",
             "operacao_nome", "regime_nome", "data_inicio", "data_fim_vigente", "estado", "estado_nome", "alerta",
-            "tempo_restante", "partes", "responsavel_nome", "imovel_fotografia",
+            "tempo_restante", "partes", "responsavel_nome", "imovel_fotografia", "status", "status_nome",
         ]  # fmt: skip
 
     def get_imovel_fotografia(self, o) -> dict | None:
@@ -109,6 +110,7 @@ class AngariacaoSerializer(AngariacaoListaSerializer):
     momento_pagamento = CampoValorLista("momentos_pagamento_comissao", allow_null=True, required=False)
     momento_pagamento_nome = serializers.CharField(source="momento_pagamento.nome", read_only=True, default=None)
     prioridade = CampoValorLista("prioridades", allow_null=True, required=False)
+    status = CampoValorLista("status_angariacao", allow_null=True, required=False)
     comercializacao_prevista = CampoValorLista("comercializacao_prevista", allow_null=True, required=False)
     valor_comissao_estimado = serializers.SerializerMethodField()
     imovel_preco = serializers.DecimalField(source="imovel.preco", max_digits=12, decimal_places=2, read_only=True)
@@ -128,7 +130,8 @@ class AngariacaoSerializer(AngariacaoListaSerializer):
             "id", "referencia", "numero_contrato", "imovel", "imovel_referencia", "imovel_descricao",
             "operacao", "regime", "data_inicio", "prazo_meses", "data_fim", "data_fim_vigente",
             "situacao", "situacao_motivo", "estado", "estado_nome", "alerta", "tempo_restante", "assinado",
-            "prioridade", "comercializacao_prevista", "valor_acm", "valor_vendido", "observacoes_angariacao",
+            "status", "status_nome", "prioridade", "comercializacao_prevista", "valor_acm", "valor_vendido",
+            "observacoes_angariacao",
             "imovel_preco", "valor_comissao_estimado",
             "modalidade_remuneracao", "valor_remuneracao", "base_contratual", "valor_minimo_remuneracao",
             "taxa_iva", "remuneracao_inclui_iva", "momento_pagamento", "momento_pagamento_nome", "sinal_valor",
@@ -144,6 +147,7 @@ class AngariacaoSerializer(AngariacaoListaSerializer):
 
     def get_nomes(self, o) -> dict:
         return {
+            "status": _nome(o.status),
             "operacao": _nome(o.operacao),
             "operacao_categoria": o.operacao.categoria if o.operacao else None,
             "regime": _nome(o.regime),

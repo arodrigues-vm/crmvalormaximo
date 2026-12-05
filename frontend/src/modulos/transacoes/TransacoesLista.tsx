@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
 import { useCamposLista } from '../../componentes/camposLista'
@@ -7,9 +8,10 @@ import { dataPt, formatarEuros } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_TRANSACAO, transacoesApi } from './api'
+import { MoverTransacao } from './TransacaoConsulta'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
-import { AlternarVista, Cartoes, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
 
 const SEPARADORES: [string, string][] = [
   ['em_curso', 'Em curso'],
@@ -20,6 +22,8 @@ const SEPARADORES: [string, string][] = [
 
 export function TransacoesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
+  const qc = useQueryClient()
+  const [mover, setMover] = useState<{ id: number; estado: number } | null>(null)
   const cp = useCamposLista('transacoes')
   const navegar = useNavigate()
   const categoria = params.get('categoria') ?? 'em_curso'
@@ -135,16 +139,24 @@ export function TransacoesLista() {
           </tbody>
         </table>
       )}
-      {modo === 'cartoes' && lista.data && lista.data.count > 0 && (
-        <Cartoes itens={lista.data.results} cartao={cartao} />
-      )}
       {modo === 'quadro' && (
         <QuadroRegistos<Linha>
           chave="transacoes"
           base="/api/transacoes/"
           consulta={pedidoLista}
           cartao={cartao}
-          soLeitura="Aqui o quadro só mostra: para mudar o estado abra a transação e use «Mudar estado» (há datas e efeitos a confirmar)."
+          aoPedirMover={(r, para) => setMover({ id: r.id, estado: para.id })}
+        />
+      )}
+      {mover && (
+        <MoverTransacao
+          id={mover.id}
+          estado={mover.estado}
+          aoFechar={() => setMover(null)}
+          aoGravar={() => {
+            setMover(null)
+            void qc.invalidateQueries({ queryKey: ['transacoes'] })
+          }}
         />
       )}
       {modo !== 'quadro' && lista.data && (

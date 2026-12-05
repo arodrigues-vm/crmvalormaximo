@@ -47,13 +47,15 @@ class EntidadeListaSerializer(serializers.ModelSerializer):
     responsavel_nome = serializers.CharField(source="responsavel.nome", read_only=True)
     status_nome = serializers.CharField(source="status.nome", read_only=True, default=None)
     status_categoria = serializers.CharField(source="status.categoria", read_only=True, default=None)
+    classificacao_nome = serializers.CharField(source="classificacao.nome", read_only=True, default=None)
+    situacao_nome = serializers.CharField(source="situacao.nome", read_only=True, default=None)
 
     class Meta:
         model = Entidade
         fields = [
             "id", "referencia", "nome_completo", "tipo_pessoa", "nif", "email",
             "telefone_principal", "papeis_nomes", "responsavel", "responsavel_nome", "status_nome",
-            "status_categoria",
+            "status_categoria", "classificacao_nome", "situacao_nome",
         ]  # fmt: skip
 
     def get_telefone_principal(self, obj) -> str | None:
@@ -69,12 +71,16 @@ class EntidadeSerializer(serializers.ModelSerializer):
     papeis = CampoValorLista("papeis_entidade", many=True, required=False)
     origem = CampoValorLista("origens_contacto", allow_null=True, required=False)
     status = CampoValorLista("status_entidade", allow_null=True, required=False)  # vazio = Ativo por omissão
+    classificacao = CampoValorLista("classificacoes_entidade", allow_null=True, required=False)
+    situacao = CampoValorLista("situacoes_entidade", allow_null=True, required=False)
     estado_civil = CampoValorLista("estados_civis", allow_null=True, required=False)
     forma_tratamento = CampoValorLista("formas_tratamento", allow_null=True, required=False)
     regime_casamento = CampoValorLista("regimes_casamento", allow_null=True, required=False)
     zona_comercial = CampoValorLista("zonas_comerciais", allow_null=True, required=False)
     status_nome = serializers.CharField(source="status.nome", read_only=True, default=None)
     status_categoria = serializers.CharField(source="status.categoria", read_only=True, default=None)
+    classificacao_nome = serializers.CharField(source="classificacao.nome", read_only=True, default=None)
+    situacao_nome = serializers.CharField(source="situacao.nome", read_only=True, default=None)
     quem_recomendou = serializers.PrimaryKeyRelatedField(
         allow_null=True, required=False, queryset=Entidade.objects.filter(eliminado_em__isnull=True)
     )
@@ -107,7 +113,8 @@ class EntidadeSerializer(serializers.ModelSerializer):
             "papeis", "papeis_nomes", "cliente_externo", "origem", "origem_nome", "quem_recomendou",
             "quem_recomendou_dados",
             "imovel_contacto", "imovel_contacto_dados", "visitou_imovel_contacto", "motivo_nao_visitou",
-            "responsavel", "responsavel_nome", "status", "status_nome", "status_categoria", "observacoes",
+            "responsavel", "responsavel_nome", "status", "status_nome", "status_categoria", "classificacao",
+            "classificacao_nome", "situacao", "situacao_nome", "observacoes",
             "consentimento_marketing", "consentimento_marketing_em", "oposicao_marketing",
             "criado_em", "atualizado_em", "versao", "eliminado_em", "confirmar_duplicado", "acoes",
         ]  # fmt: skip

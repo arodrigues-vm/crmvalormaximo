@@ -31,12 +31,11 @@ Concluída, Cancelada). «Atrasada» aparece sozinha quando o prazo já passou e
    referência) — ou deixe «tarefa solta».
 3. Preencha o resto e carregue em **Guardar**.
 
-## 13B.3 Ver as tarefas: Lista, Cartões e Quadro
+## 13B.3 Ver as tarefas: Lista e Quadro
 
 No topo escolha a vista:
 
 - **Lista** — uma tabela; os separadores mostram *Por fazer*, *Atrasadas*, *Concluídas* e *Todas*;
-- **Cartões** — as mesmas tarefas em cartões;
 - **Quadro** — uma coluna por estado. Para mudar o estado, **arraste** o cartão para outra coluna ou use
   **Mover para…** no cartão (útil no telemóvel).
 

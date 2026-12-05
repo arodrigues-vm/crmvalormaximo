@@ -34,18 +34,16 @@ const OPCOES = { estados: COLUNAS, pode_criar: true }
 afterEach(() => vi.restoreAllMocks())
 
 describe('Vistas Cartões e Quadro (F2-04)', () => {
-  it('Cartões mostram a mesma página da lista', async () => {
+  it('Só há Lista e Quadro (D-68: sem Cartões)', async () => {
     simularApi({
       '/api/auth/eu/': () => json(UTILIZADOR),
       '/api/oportunidades/opcoes/': () => json(OPCOES),
       '/api/oportunidades/': () => json({ count: 1, results: [OPORTUNIDADE] }),
     })
-    desenhar('/oportunidades')
-    fireEvent.click(await screen.findByRole('button', { name: 'Cartões' }))
-    const titulo = await screen.findByRole('link', { name: 'Proprietária Ensaio' })
-    expect(titulo).toHaveAttribute('href', '/oportunidades/4')
-    expect(screen.getByText('Moradia T3 · Lisboa')).toBeInTheDocument()
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    desenhar('/oportunidades?modo=cartoes')
+    expect(await screen.findByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Quadro' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cartões' })).not.toBeInTheDocument()
   })
 
   it('Quadro: colunas da lista configurável e mover grava com a versão', async () => {
@@ -76,21 +74,27 @@ describe('Vistas Cartões e Quadro (F2-04)', () => {
     expect(await screen.findByText('Transição não permitida.')).toBeInTheDocument()
   })
 
-  it('Quadro só de leitura não deixa mover', async () => {
-    simularApi({
+  it('Transações: mover abre «Mudar estado» com o estado escolhido (D-68)', async () => {
+    const pedidos = simularApi({
       '/api/auth/eu/': () =>
         json({ ...UTILIZADOR, permissoes: { ...UTILIZADOR.permissoes, transacoes: todas('todos') } }),
       '/api/transacoes/opcoes/': () => json({ estados: COLUNAS, pode_criar: false }),
       '/api/transacoes/quadro/': () =>
         json({
-          total: 1, limite: 300, campo: 'estado', editavel: false, colunas: COLUNAS,
+          total: 1, limite: 300, campo: 'estado', editavel: true, acao: 'mudar_estado', colunas: COLUNAS,
           registos: [{ id: 9, referencia: 'TRA-000009', entidade_nome: 'Comprador Ensaio', imovel_descricao_completa: 'T2',
-                       quadro_coluna: 1, versao: 1, quadro_editavel: false }],
+                       quadro_coluna: 1, versao: 1, quadro_editavel: true }],
         }), // prettier-ignore
+      '/api/transacoes/9/': () =>
+        json({ id: 9, estado: 1, estado_nome: 'Contacto', estado_categoria: 'aberta', operacao_categoria: 'venda',
+               data_cpcv: null, data_escritura: null, data_escritura_prevista: null }), // prettier-ignore
+      '/api/transacoes/9/efeitos/': () => json([]),
     })
     desenhar('/transacoes?modo=quadro')
-    expect(await screen.findByText('Comprador Ensaio')).toBeInTheDocument()
-    expect(screen.queryByLabelText(/Mover/)).not.toBeInTheDocument()
-    expect(screen.getByText(/use «Mudar estado»/)).toBeInTheDocument()
+    fireEvent.change(await screen.findByLabelText('Mover «Comprador Ensaio» para'), { target: { value: '2' } })
+    const dialogo = await screen.findByRole('dialog', { name: 'Mudar estado da transação' })
+    expect(within(dialogo).getByLabelText('Novo estado')).toHaveValue('2')
+    // Nada se grava sem confirmar.
+    expect(pedidos.some((p) => p.metodo !== 'GET')).toBe(false)
   })
 })

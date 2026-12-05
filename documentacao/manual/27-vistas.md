@@ -1,29 +1,20 @@
-# 27. Vistas Lista, Cartões e Quadro
+# 27. Vistas Lista e Quadro
 
-As listas de **Imóveis, Oportunidades de Angariação, Procuras, Visitas, Interesses (Seguimento Compradores),
-Propostas e Transações** podem ver-se de três maneiras. Os botões **Lista**, **Cartões** e **Quadro** ficam no
-início da barra, ao lado da pesquisa.
+As listas de **Entidades, Imóveis, Angariações, Oportunidades de Angariação, Procuras, Visitas, Seguimento
+Compradores, Propostas, Transações e Tarefas** podem ver-se de duas maneiras. Os botões **Lista** e **Quadro**
+ficam no início da barra, ao lado da pesquisa.
 
 - **Lista** — a tabela de sempre.
-- **Cartões** — os mesmos registos da página, em cartões (mais fácil de ler no telemóvel).
-- **Quadro** — uma coluna por estado (por exemplo «Contacto», «Pré-angariação», «ACM apresentado»…), com os
-  registos em cartões. Serve para ver de relance em que ponto está cada um e para o mudar de estado.
+- **Quadro** — uma coluna por estado ou status (por exemplo «Contacto», «Pré-angariação», «ACM apresentado»…),
+  com os registos em cartões. Serve para ver de relance em que ponto está cada um e para o mudar.
 
-A pesquisa, os filtros e os separadores (por exemplo «Em curso») valem nas três vistas: o quadro mostra os mesmos
+A pesquisa, os filtros e os separadores (por exemplo «Em curso») valem nas duas vistas: o quadro mostra os mesmos
 registos que a lista. Cada pessoa só vê os registos a que tem acesso.
 
-## Ver em cartões
-
-1. Abra o módulo (por exemplo **Oportunidades de Angariação**).
-2. Carregue em **Cartões**.
-3. Carregue no nome de um cartão para abrir a ficha.
-
-![Vista em cartões](imagens/129-vista-cartoes.png)
-
-## Mudar o estado no quadro
+## Mudar um registo de coluna
 
 1. Carregue em **Quadro**.
-2. Para mudar um registo de estado:
+2. Para mudar um registo de coluna:
    - **no computador**, arraste o cartão para a coluna pretendida; ou
    - em qualquer aparelho, escolha a coluna em **Mover para…**, no fundo do cartão.
 3. O registo fica gravado logo, como se o tivesse editado na ficha: fica no Histórico e na auditoria.
@@ -37,12 +28,36 @@ Exemplos:
 - outra pessoa alterou o registo entretanto (recarregue a página e tente de novo);
 - não tem permissão para editar esse registo (o cartão não tem «Mover para…» e não se arrasta).
 
-## Transações: o quadro só mostra
+## Entidades: agrupar por Status, Situação ou Classificação
 
-Nas **Transações**, mudar de estado pede datas e tem efeitos (por exemplo, no imóvel e nas comissões). Por isso o
-quadro das transações serve **só para ver**: para mudar o estado, abra a transação e use **Mudar estado**.
+No quadro das **Entidades** escolha em **Agrupar por** o que dá as colunas:
 
-![Quadro das transações, só de leitura](imagens/131-quadro-so-leitura.png)
+- **Status** (Ativo, Inativo…);
+- **Situação** (Novo, Seguimento, Não contactar…);
+- **Classificação** (Ouro, Prata, Bronze, Lata…).
+
+Mover um cartão muda esse campo na entidade.
+
+![Quadro das entidades agrupado por Situação](imagens/137-quadro-entidades-agrupar.png)
+
+## Angariações: quadro pelo Status
+
+Nas **Angariações** as colunas são o **Status** (Em preparação, Em divulgação, Suspensa, Com proposta…), que se
+escolhe à mão. O **estado do contrato** (Por assinar, Ativa, Expirada…) continua a ser calculado pelas datas e
+aparece no cartão; não se muda no quadro.
+
+![Quadro das angariações pelo Status](imagens/138-quadro-angariacoes-status.png)
+
+## Transações: mover pede confirmação
+
+Nas **Transações**, mudar de estado pede datas e pode alterar outros registos (o imóvel, a angariação…). Por
+isso, ao mover um cartão abre-se a janela **Mudar estado**, já com o novo estado escolhido:
+
+1. Confirme o novo estado e preencha a data pedida (CPCV, escritura…) ou o motivo.
+2. Veja as **alterações propostas a outros registos** e desmarque as que não quer.
+3. Carregue em **Confirmar**. Se carregar em **Cancelar**, nada muda.
+
+![Mover uma transação abre «Mudar estado»](imagens/131-quadro-transacoes-mudar-estado.png)
 
 ## No telemóvel
 
@@ -52,14 +67,14 @@ No telemóvel o quadro desliza para o lado com o dedo. Use **Mover para…** par
 
 ## Mudar as colunas (Administrador)
 
-As colunas do quadro são os valores da lista de estados de cada módulo. Para mudar o nome, a ordem ou
+As colunas do quadro são os valores de uma lista configurável. Para mudar o nome, a ordem, acrescentar ou
 esconder uma coluna:
 
 1. Abra **Configurações → Listas de valores**.
-2. Escolha a lista (por exemplo «Estados da oportunidade»).
-3. Mude o nome ou a ordem, ou **desative** o valor.
+2. Escolha a lista (por exemplo «Estados da oportunidade», «Situação da entidade» ou «Status da angariação»).
+3. Acrescente um valor, mude o nome ou a ordem, ou **desative** o valor.
 
-Os registos que tenham um estado desativado aparecem numa coluna à parte, **«Sem estado ou estado
+Os registos sem valor, ou com um valor desativado, aparecem numa coluna à parte, **«Sem valor ou valor
 desativado»**, para não se perderem de vista.
 
 ## Limite
