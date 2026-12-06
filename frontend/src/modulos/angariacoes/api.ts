@@ -140,6 +140,8 @@ export interface AngariacaoResumo {
 }
 
 export interface OpcoesCmi {
+  /** Secções do relatório para os proprietários (D-70). */
+  seccoes_relatorio?: { id: number; chave: string; nome: string }[]
   operacoes: Opcao[]
   regimes: Opcao[]
   momentos_pagamento: Opcao[]

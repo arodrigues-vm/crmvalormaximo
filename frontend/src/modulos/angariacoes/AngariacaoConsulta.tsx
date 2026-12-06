@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi, pedido } from '../../api/cliente'
+import { useSessao } from '../../app/sessao'
 import { Bloco } from '../../componentes/Bloco'
 import { comoRegistoCp } from '../../componentes/personalizados'
 import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
@@ -25,6 +26,7 @@ import {
   type Renovacao,
 } from './api'
 import { ECRA_ANGARIACAO } from './disposicao'
+import { RelatorioProprietario } from './RelatorioProprietario'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { PlanoBloco } from '../marketing/PlanoBloco'
 import { FerramentasPrecoBloco } from '../apoio-angariacao/Preco'
@@ -61,8 +63,9 @@ export function AngariacaoConsulta() {
   const { id = '' } = useParams()
   const navegar = useNavigate()
   const qc = useQueryClient()
+  const { pode } = useSessao()
   const [dialogo, setDialogo] = useState<
-    null | 'renovar' | 'corrigir' | 'concluir' | 'cancelar' | 'reabrir' | 'eliminar'
+    null | 'renovar' | 'corrigir' | 'concluir' | 'cancelar' | 'reabrir' | 'eliminar' | 'relatorio'
   >(null)
   const [renovacaoEditar, setRenovacaoEditar] = useState<Renovacao | null>(null)
   const { data: a, error, isLoading } = useQuery({ queryKey: ['angariacoes', id], queryFn: () => cmiApi.obter(id) })
@@ -267,6 +270,15 @@ export function AngariacaoConsulta() {
                 Correção excecional
               </button>
             )}
+            {pode('angariacoes', 'exportar') && (opcoes.data?.seccoes_relatorio?.length ?? 0) > 0 && (
+              <button
+                className="botao-secundario"
+                onClick={() => setDialogo('relatorio')}
+                title="PDF para enviar aos proprietários: o que foi feito pelo imóvel"
+              >
+                Relatório para proprietários
+              </button>
+            )}
             {a.acoes.editar && (
               <Link to={`/angariacoes/${a.id}/editar`} className="botao-principal">
                 Editar
@@ -383,6 +395,15 @@ export function AngariacaoConsulta() {
         )}
       </Bloco>
 
+      {dialogo === 'relatorio' && (
+        <RelatorioProprietario
+          id={a.id}
+          inicio={a.data_inicio}
+          seccoes={opcoes.data?.seccoes_relatorio ?? []}
+          aberto
+          aoFechar={() => setDialogo(null)}
+        />
+      )}
       {dialogo === 'renovar' && (
         <DialogoRenovar
           a={a}

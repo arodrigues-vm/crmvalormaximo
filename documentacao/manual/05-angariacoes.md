@@ -131,7 +131,44 @@ quando) e na auditoria.
 
 Em todos os casos é pedido um motivo, que fica registado.
 
-## 5.7 Limiares de aviso (Administrador)
+## 5.7 Relatório para os proprietários
+
+Serve para mostrar aos proprietários tudo o que foi feito pelo imóvel. O CRM junta a informação num PDF, que o
+consultor revê e depois envia ou explica aos proprietários.
+
+1. Abra a angariação.
+2. Carregue em **Relatório para proprietários** (só aparece a quem pode exportar angariações).
+3. Escolha o período em **Desde** e **Até**. Por omissão vai do início do contrato até hoje.
+4. Em **Secções do relatório**, deixe marcadas as partes que quer incluir.
+5. Se quiser, escreva uma **mensagem para os proprietários**: aparece no início do relatório.
+6. Carregue em **Gerar PDF**. O ficheiro fica guardado no seu computador ou telemóvel.
+7. **Abra o PDF e leia-o antes de o enviar.**
+
+![Janela do relatório](imagens/142-relatorio-proprietarios-janela.png)
+
+O relatório pode ter estas partes:
+
+- **O imóvel**: as características principais e o preço atual.
+- **O contrato e o consultor**: as datas do contrato e o contacto do consultor.
+- **Resumo do período**: quantos contactos houve, da nossa agência e de agências parceiras (partilha), quantos
+  mantêm interesse, quantas visitas, propostas e ações de marketing houve.
+- **Ações de marketing realizadas** e **Próximas ações de marketing**: vêm do Plano de Marketing (capítulo 14).
+- **Outras tarefas**: as tarefas ligadas a esta angariação ou ao imóvel.
+- **Contactos gerados**: cada interessado com o nome, a origem (a nossa agência ou a agência parceira), a data do
+  primeiro contacto, quantas visitas fez, se fez proposta e se mantém interesse.
+- **Visitas** e **Opinião dos visitantes**: as avaliações e o que os visitantes mais e menos gostaram.
+- **Propostas recebidas**: a data, quem propôs, o último valor, a última ronda e o estado.
+
+Os interessados aparecem com o **nome completo**, mas **nunca** com telefone, email, NIF ou morada. O relatório
+também não mostra observações internas, comissões nem a avaliação (ACM). Antes de usar nomes, confirme que tem
+base legal para os partilhar com os proprietários (proteção de dados). Se não tiver, desligue as secções com
+nomes. Cada relatório gerado fica registado na auditoria.
+
+![Relatório: primeira página](imagens/143-relatorio-proprietarios-pagina1.png)
+
+![Relatório: segunda página](imagens/144-relatorio-proprietarios-pagina2.png)
+
+## 5.8 Limiares de aviso (Administrador)
 
 Em **Configurações → Parâmetros** pode alterar os dias de aviso (por omissão **120, 60, 30**).
 

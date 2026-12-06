@@ -305,3 +305,14 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   em `camposLista.ts`; Agentes/Agências (`agentes/Paginas.tsx`), Guiões, Objeções, Reuniões da oportunidade e
   Agenda (filtros, valores e aviso). Testes em `componentes/colunasPersonalizadas.test.tsx`.
 - Manual: Anexo A (capturas 140 e 141). Com isto, todos os módulos com lista mostram os campos acrescentados.
+
+### Pedido de 06/12/2026: relatório da angariação para os proprietários (D-70)
+- Servidor: `apps/relatorios/relatorio_proprietario.py` (`dados()` junta imóvel, contrato, tarefas do plano de
+  marketing e outras, contactos próprios/partilha, visitas com opinião, propostas com a última ronda; `gerar()` faz
+  o PDF com ReportLab); ação `POST /api/angariacoes/<id>/relatorio-proprietario/` (exportar; auditoria
+  `angariacao.relatorio_proprietario`); `seccoes_relatorio` nas opções das Angariações.
+  Testes em `relatorios/tests/test_relatorio_proprietario.py` (conteúdo, período, permissões, sem contactos no PDF).
+- Ecrã: `angariacoes/RelatorioProprietario.tsx` (período, secções com `CampoMultiplo`, mensagem) e botão na ficha.
+  Teste `angariacoes/relatorioProprietario.test.tsx`.
+- Manual 5.7 (capturas 142–144). **Por confirmar pelo proprietário:** a base legal para partilhar os nomes dos
+  interessados com os proprietários.

@@ -326,3 +326,20 @@ class CorrigirSerializer(serializers.Serializer):
 class SituacaoSerializer(serializers.Serializer):
     situacao = serializers.ChoiceField(choices=Angariacao.Situacao.choices)
     motivo = serializers.CharField(max_length=255)
+
+
+class RelatorioProprietarioSerializer(serializers.Serializer):
+    """Pedido do relatório para os proprietários (D-70)."""
+
+    de = serializers.DateField(required=False, allow_null=True)
+    ate = serializers.DateField(required=False, allow_null=True)
+    seccoes = serializers.ListField(child=serializers.CharField(), min_length=1, max_length=20)
+    mensagem = serializers.CharField(required=False, allow_blank=True, max_length=3000)
+
+    def validate_seccoes(self, valor):
+        from apps.relatorios.relatorio_proprietario import SECCOES
+
+        desconhecidas = [x for x in valor if x not in SECCOES]
+        if desconhecidas:
+            raise serializers.ValidationError(f"Secções desconhecidas: {', '.join(desconhecidas)}.")
+        return valor

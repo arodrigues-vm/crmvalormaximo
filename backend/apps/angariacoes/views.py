@@ -2,23 +2,29 @@ from datetime import date, timedelta
 
 from django.db import transaction
 from django.db.models import Prefetch, Q
+from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from apps.configuracao.campos import opcoes_lista
 from apps.configuracao.models import parametro
 from apps.contas.models import Operacao
+from apps.contas.permissoes import pode_no_registo
 from apps.core.auditoria import registar
 from apps.core.vistas import RegistoViewSet
 from apps.imoveis.views import entidades_visiveis
+from apps.relatorios.relatorio_proprietario import SECCOES
 
 from .models import ESTADOS, Angariacao, CorrecaoMaterial, Interveniente, Renovacao, calcular_fim
 from .serializers import (
     AngariacaoListaSerializer,
     AngariacaoSerializer,
     CorrigirSerializer,
+    RelatorioProprietarioSerializer,
     RenovarSerializer,
     SituacaoSerializer,
 )
@@ -42,6 +48,8 @@ class AngariacaoViewSet(RegistoViewSet):
         # D-28: correção excecional e reabertura por quem pode editar o CMI (com motivo e registo).
         "corrigir": Operacao.EDITAR,
         "situacao": Operacao.EDITAR,
+        # D-70: relatório para os proprietários (PDF), como a ficha do imóvel: exige poder exportar o CMI.
+        "relatorio_proprietario": Operacao.EXPORTAR,
     }
     campos_auditados = [
         "imovel_id", "numero_contrato", "operacao_id", "regime_id", "data_inicio", "prazo_meses",
@@ -145,6 +153,7 @@ class AngariacaoViewSet(RegistoViewSet):
                 "formas_renovacao": [{"valor": v, "nome": n} for v, n in Renovacao.Forma.choices],
                 "situacoes": [{"valor": v, "nome": n} for v, n in Angariacao.Situacao.choices],
                 "estados": ESTADOS,
+                "seccoes_relatorio": [{"id": i + 1, "chave": k, "nome": n} for i, (k, n) in enumerate(SECCOES.items())],
                 "alertas_dias": parametro("cmi_alertas_dias"),
                 **self.permissoes_gerais(request),
             }
@@ -298,6 +307,34 @@ class AngariacaoViewSet(RegistoViewSet):
     # Situação (concluir, cancelar, reabrir) -----------------------------------------------
 
     @extend_schema(request=SituacaoSerializer)
+    @extend_schema(request=RelatorioProprietarioSerializer, responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    @action(detail=True, methods=["post"], url_path="relatorio-proprietario")
+    def relatorio_proprietario(self, request, pk=None):
+        """Relatório para os proprietários (D-70): período, secções e mensagem escolhidos pelo consultor. Os
+        interessados aparecem com o nome, nunca com contactos. Nada é gravado; fica na auditoria."""
+        from django.http import HttpResponse
+
+        from apps.relatorios.relatorio_proprietario import dados, gerar
+
+        cmi = self.get_object()
+        if not pode_no_registo(request.user, self.modulo, Operacao.EXPORTAR, cmi, campo_partilhas="partilhada_com"):
+            raise PermissionDenied("Não tem permissão para gerar o relatório desta angariação.")
+        s = RelatorioProprietarioSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        v = s.validated_data
+        de = v.get("de") or cmi.data_inicio or timezone.localtime(cmi.criado_em).date()
+        ate = v.get("ate") or timezone.localdate()
+        if ate < de:
+            raise serializers.ValidationError({"ate": "A data final tem de ser igual ou posterior à inicial."})
+        rel = dados(cmi, de, ate, v["seccoes"], v.get("mensagem", ""))
+        conteudo = gerar(rel)
+        registar("angariacao.relatorio_proprietario", modulo=self.modulo, objeto=cmi, request=request,
+                 dados={"de": str(de), "ate": str(ate), "seccoes": rel.seccoes})  # fmt: skip
+        r = HttpResponse(conteudo, content_type="application/pdf")
+        r["Content-Disposition"] = f'attachment; filename="relatorio-{cmi.referencia}-{ate:%Y%m%d}.pdf"'
+        r["Cache-Control"] = "no-store"
+        return r
+
     @action(detail=True, methods=["post"])
     def situacao(self, request, pk=None):
         s = SituacaoSerializer(data=request.data)
