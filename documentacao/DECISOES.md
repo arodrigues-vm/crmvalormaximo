@@ -85,4 +85,5 @@ Confirmada pela decisão D-18.
 
 ## Pendentes do proprietário
 
-- Ficheiro «Tabelas Completo.xlsx» (inventário histórico de campos, Q09) — necessário na F2-06.
+- ~~Ficheiro «Tabelas Completo.xlsx» (inventário histórico de campos, Q09)~~ — **cancelado pelo proprietário a 06/12/2026**:
+  não se acrescentam os campos do Excel antigo. Campos em falta acrescentam-se como campos personalizados (D-44).

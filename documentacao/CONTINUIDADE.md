@@ -290,3 +290,7 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
 - Ecrã: `AlternarVista` só Lista/Quadro; `QuadroRegistos` com «Agrupar por» e `aoPedirMover`;
   `MoverTransacao`/`DialogoEstado` com `estadoInicial`; Entidades e Angariações com Quadro e filtros novos.
   Teste `componentes/vistas.test.tsx`. Manual cap. 27 refeito, 3, 5 e 13B (capturas 130–132, 137–139, 56).
+
+### Pedido de 06/12/2026: campos do Excel antigo cancelados
+O proprietário cancelou a integração dos campos do ficheiro «Tabelas Completo.xlsx» (Q09). Já não é pendente
+(ver `DECISOES.md`, «Pendentes do proprietário»). Campos que façam falta acrescentam-se como campos personalizados.
