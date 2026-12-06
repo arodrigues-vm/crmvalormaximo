@@ -19,6 +19,8 @@ export interface Evento {
   responsavel: number | null
   responsavel_nome: string | null
   detalhe: string
+  /** Só nos compromissos: campos acrescentados marcados «Mostrar como coluna na lista» (D-69). */
+  campos_lista?: Record<string, string | null>
 }
 
 export interface Aviso {

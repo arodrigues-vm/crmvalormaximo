@@ -1,3 +1,5 @@
+import { ValoresCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -26,6 +28,7 @@ const paraLocal = (iso: string) => {
 /** Bloco «Reuniões de angariação» na ficha da oportunidade. */
 export function ReunioesDaOportunidade({ oportunidade, podeEditar }: { oportunidade: number; podeEditar: boolean }) {
   const { pode } = useSessao()
+  const cp = useCamposLista('reunioes_angariacao')
   const { data } = useQuery({
     queryKey: ['angariacao', 'reunioes', oportunidade],
     queryFn: () => reunioesApi.listar(oportunidade),
@@ -45,6 +48,7 @@ export function ReunioesDaOportunidade({ oportunidade, podeEditar }: { oportunid
             <span className={`etiqueta etiqueta-${r.resultado_categoria?.startsWith('acordo') ? 'sucesso' : 'neutra'}`}>
               {r.resultado_nome ?? 'Por realizar'}
             </span>
+            <ValoresCp campos={cp.colunas} linha={r} />
           </li>
         ))}
       </ul>

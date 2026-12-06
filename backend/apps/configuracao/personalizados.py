@@ -380,6 +380,17 @@ def textos_lista(ecra, objs, utilizador):
     return saida
 
 
+def ha_filtros_personalizados(ecra, params) -> bool:
+    """Algum filtro de um campo marcado «usar nos filtros» do ecrã está preenchido nestes parâmetros?"""
+    if not any(k.startswith("cp_") for k in params):
+        return False
+    for c in definicoes(ecra, so_ativos=True):
+        if c.nos_filtros and c.tipo in TIPOS_FILTRAVEIS:
+            if any((params.get(k) or "").strip() for k in (c.chave, f"{c.chave}__de", f"{c.chave}__ate")):
+                return True
+    return False
+
+
 def filtrar_personalizados(ecra, qs, params):
     """Filtros das listas pelos campos marcados «usar nos filtros» (D-67).
 

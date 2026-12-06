@@ -32,6 +32,11 @@ vê o que as suas permissões deixam ver também no módulo de origem.
 Os compromissos e visitas cancelados ficam escondidos; marque **Mostrar cancelados** para os ver (aparecem
 riscados).
 
+Se o Administrador acrescentou campos aos compromissos (por exemplo «Sala») e os marcou para a lista ou para os
+filtros, os valores aparecem por baixo de cada compromisso e os filtros na barra da Agenda. Enquanto um desses
+filtros estiver preenchido, a Agenda mostra **só os compromissos** que lhe obedecem (as visitas, tarefas e
+aniversários voltam quando limpar o filtro). Veja o anexo A.
+
 ## 13.3 Criar um compromisso
 
 1. Na Agenda, carregue em **Novo compromisso**.

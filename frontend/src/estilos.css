@@ -2942,3 +2942,19 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
     grid-template-columns: 1fr;
   }
 }
+
+/* Campos acrescentados em listas que não são tabelas (D-69) */
+.valores-cp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 0.85rem;
+  color: var(--texto-suave, inherit);
+}
+.valores-cp-nome {
+  font-weight: 600;
+}
+.agenda-evento .valores-cp,
+.lista-cartoes .valores-cp {
+  flex-basis: 100%;
+}

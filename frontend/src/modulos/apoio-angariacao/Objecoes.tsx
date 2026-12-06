@@ -3,6 +3,8 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
+import { FiltrosCp, ValoresCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 import { BlocosConfiguraveis } from '../../componentes/BlocosConfiguraveis'
 import { CampoAreaTexto, CampoCaixa, CampoMultiplo, CampoSelecao, CampoTexto, Dado } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
@@ -18,6 +20,7 @@ const useOpcoes = () => useQuery({ queryKey: ['angariacao', 'opcoes'], queryFn: 
 export function ObjecoesLista() {
   const { params, mudar, termo, setTermo, consulta } = useListaFiltrada()
   const opcoes = useOpcoes()
+  const cp = useCamposLista('objecoes')
   const { data = [] } = useQuery({
     queryKey: ['angariacao', 'objecoes', consulta],
     queryFn: () => objecoesApi.listar(consulta),
@@ -55,6 +58,7 @@ export function ObjecoesLista() {
             Mostrar desativadas
           </label>
         )}
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {opcoes.data?.pode_criar && (
           <Link className="botao-principal" to="/angariacao/objecoes/nova">
             Nova objeção
@@ -70,6 +74,7 @@ export function ObjecoesLista() {
             {o.momento_nome && <span className="etiqueta etiqueta-neutra">{o.momento_nome}</span>}
             {!o.ativo && <span className="etiqueta etiqueta-neutra">Desativada</span>}
             <small className="ajuda">{o.resposta.slice(0, 160)}</small>
+            <ValoresCp campos={cp.colunas} linha={o} />
           </li>
         ))}
       </ul>

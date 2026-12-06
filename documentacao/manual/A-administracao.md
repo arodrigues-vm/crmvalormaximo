@@ -149,6 +149,21 @@ As ligações a outros registos e os campos calculados não podem ser filtros.
 
 Os filtros valem também no **Quadro** e na **Exportar**. Cada pessoa só vê os registos a que tem acesso.
 
+Onde a lista não é uma tabela, os campos aparecem assim:
+
+- **Guiões e objeções** (Apoio à Angariação): numa linha por baixo de cada cartão, por exemplo
+  «Nível: 3 · Testada: Sim». Só aparecem os campos que têm valor.
+- **Reuniões de angariação**: na lista de reuniões dentro da oportunidade (aqui não há filtros).
+- **Agenda**: por baixo de cada compromisso, nas vistas Dia, Semana e Lista. Os filtros ficam na barra da
+  Agenda. **Atenção:** como estes campos só existem nos compromissos, quando um destes filtros está preenchido
+  a Agenda mostra **só os compromissos** que lhe obedecem; as visitas, as tarefas e os aniversários voltam a
+  aparecer quando limpar o filtro.
+- **Agentes e Agências**: como nos outros módulos, em colunas da tabela e filtros na barra.
+
+![Campo acrescentado nos compromissos da Agenda, com o filtro](imagens/140-agenda-campos-acrescentados.png)
+
+![Campo acrescentado nos cartões dos guiões](imagens/141-guioes-campos-acrescentados.png)
+
 ![Colunas e filtros acrescentados na lista dos Imóveis](imagens/134-colunas-filtros-lista.png)
 
 ![As mesmas colunas no telemóvel](imagens/136-colunas-telemovel.png)

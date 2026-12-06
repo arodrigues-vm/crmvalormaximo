@@ -79,9 +79,17 @@ def _imovel(o) -> str:
     return descricao_imovel(o)
 
 
-def eventos(u, inicio: date, fim: date, pessoa=None, cancelados=False, marketing=False) -> list[dict]:
+def eventos(u, inicio: date, fim: date, pessoa=None, cancelados=False, marketing=False, params=None) -> list[dict]:
     """Acontecimentos entre `inicio` e `fim` (inclusive), ordenados. `pessoa`: id do utilizador ou None (todos
-    os que o utilizador pode ver)."""
+    os que o utilizador pode ver).
+
+    `params`: filtros dos campos acrescentados aos compromissos (D-67/D-69, `cp_…`). Esses campos só existem nos
+    compromissos, por isso, com um destes filtros preenchido, só aparecem os compromissos que lhe obedecem. Os
+    compromissos levam ainda `campos_lista` (campos marcados «Mostrar como coluna na lista»)."""
+    from apps.configuracao.personalizados import filtrar_personalizados, ha_filtros_personalizados, textos_lista
+
+    params = params or {}
+    so_compromissos = ha_filtros_personalizados("agenda", params)
     saida = []
     a, b = datetime.combine(inicio, time.min, tzinfo=LISBOA), datetime.combine(fim + timedelta(days=1), time.min,
                                                                                tzinfo=LISBOA)  # fmt: skip
@@ -92,6 +100,8 @@ def eventos(u, inicio: date, fim: date, pessoa=None, cancelados=False, marketing
             qs = qs.filter(Q(responsavel_id=pessoa) | Q(partilhada_com=pessoa)).distinct()
         if not cancelados:
             qs = qs.exclude(estado__categoria="cancelado")
+        qs = list(filtrar_personalizados("agenda", qs, params))
+        textos = textos_lista("agenda", qs, u)
         for c in qs:
             detalhe = " · ".join(filter(None, [c.tipo.nome if c.tipo else "", c.local]))
             saida.append(
@@ -108,7 +118,9 @@ def eventos(u, inicio: date, fim: date, pessoa=None, cancelados=False, marketing
                     detalhe,
                 )  # fmt: skip
             )
-    if _pode(u, "visitas"):
+            if textos:
+                saida[-1]["campos_lista"] = textos.get(c.pk, {})
+    if not so_compromissos and _pode(u, "visitas"):
         qs = filtrar(u, "visitas", Operacao.CONSULTAR, Visita.objects.ativos(), campo_partilhas="partilhada_com")
         qs = qs.filter(data__gte=inicio, data__lte=fim).select_related(
             "estado", "responsavel", "entidade", "imovel__tipo", "imovel__tipologia"
@@ -133,7 +145,7 @@ def eventos(u, inicio: date, fim: date, pessoa=None, cancelados=False, marketing
                     _imovel(v),
                 )  # fmt: skip
             )
-    if pode_algum(u, Operacao.CONSULTAR):
+    if not so_compromissos and pode_algum(u, Operacao.CONSULTAR):
         qs = visiveis(u, Operacao.CONSULTAR, Tarefa.objects.ativos().exclude(incluida=False))
         if not marketing:
             qs = qs.filter(plano__isnull=True)  # tarefas do Plano de Marketing só a pedido (D-53)
@@ -156,7 +168,7 @@ def eventos(u, inicio: date, fim: date, pessoa=None, cancelados=False, marketing
                     detalhe=cliente,
                 )  # fmt: skip
             )
-    if _pode(u, "entidades"):
+    if not so_compromissos and _pode(u, "entidades"):
         dias = [inicio + timedelta(days=i) for i in range((fim - inicio).days + 1)]
         meses = {d.month for d in dias}
         qs = filtrar(u, "entidades", Operacao.CONSULTAR, Entidade.objects.ativos(), campo_partilhas="partilhada_com")

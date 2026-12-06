@@ -104,7 +104,7 @@ class CompromissoViewSet(RegistoViewSet):
         return Response(
             eventos(
                 request.user, inicio, fim, pessoa, cancelados=p.get("cancelados") in ("1", "true"),
-                marketing=p.get("marketing") in ("1", "true"),
+                marketing=p.get("marketing") in ("1", "true"), params=p,
             )
         )  # fmt: skip
 

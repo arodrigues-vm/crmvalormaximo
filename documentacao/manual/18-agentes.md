@@ -85,6 +85,7 @@ Igual ao anterior, escolhendo o tipo **Rede** ou **Externa**.
 - Quando deixa de trabalhar com um agente ou agência, mude o **Status** para *Inativo* em vez de eliminar.
 - Na ficha da agência vê os agentes que lhe pertencem.
 - Os tipos de agente, tipos de agência e status são listas editáveis pelo Administrador (anexo A).
+- Os campos acrescentados pelo Administrador podem aparecer como colunas e filtros destas listas (anexo A).
 
 ## 18.5 Quem pode fazer o quê
 

@@ -3,6 +3,8 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
+import { FiltrosCp, ValoresCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 import { BlocosConfiguraveis } from '../../componentes/BlocosConfiguraveis'
 import { CampoAreaTexto, CampoCaixa, CampoMultiplo, CampoSelecao, CampoTexto, Dado } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
@@ -18,6 +20,7 @@ const useOpcoes = () => useQuery({ queryKey: ['angariacao', 'opcoes'], queryFn: 
 export function GuioesLista() {
   const { params, mudar, termo, setTermo, consulta } = useListaFiltrada()
   const opcoes = useOpcoes()
+  const cp = useCamposLista('guioes')
   const { data = [] } = useQuery({
     queryKey: ['angariacao', 'guioes', consulta],
     queryFn: () => guioesApi.listar(consulta),
@@ -60,6 +63,7 @@ export function GuioesLista() {
             Mostrar desativados
           </label>
         )}
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {opcoes.data?.pode_criar && (
           <Link className="botao-principal" to="/angariacao/guioes/novo">
             Novo guião
@@ -80,6 +84,7 @@ export function GuioesLista() {
                 )}
                 {!g.ativo && <span className="etiqueta etiqueta-neutra">Desativado</span>}
                 <small className="ajuda">{g.quando_usar}</small>
+                <ValoresCp campos={cp.colunas} linha={g} />
               </li>
             ))}
           </ul>

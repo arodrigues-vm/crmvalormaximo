@@ -26,3 +26,8 @@ export function textoCp(c: CampoPersonalizadoDef, v: string | null | undefined) 
   }
   return v
 }
+
+/** Há algum filtro dos campos acrescentados ativo no endereço? */
+export function temFiltroCp(params: URLSearchParams) {
+  return [...params.entries()].some(([k, v]) => k.startsWith('cp_') && v !== '')
+}

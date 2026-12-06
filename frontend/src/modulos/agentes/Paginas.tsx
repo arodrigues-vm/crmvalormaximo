@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
 import { Bloco } from '../../componentes/Bloco'
+import { CabecalhosCp, CelulasCp, FiltrosCp } from '../../componentes/ColunasPersonalizadas'
+import { useCamposLista } from '../../componentes/camposLista'
 import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
 import type { DefinicaoEcra } from '../../componentes/disposicao'
 import {
@@ -83,6 +85,7 @@ const comNomes = (r: RegistoAgente): Registo => ({
 function Lista({ c }: { c: Config }) {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const navegar = useNavigate()
+  const cp = useCamposLista(c.chave)
   const opcoes = useQuery({ queryKey: [c.chave, 'opcoes'], queryFn: c.api.opcoes, staleTime: 60_000 })
   const lista = useQuery({
     queryKey: [c.chave, 'lista', consulta],
@@ -130,6 +133,7 @@ function Lista({ c }: { c: Config }) {
             ))}
           </select>
         )}
+        <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
         {opcoes.data?.pode_criar && (
           <Link to={`${c.caminho}/novo`} className="botao-principal">
             {c.novo}
@@ -146,6 +150,7 @@ function Lista({ c }: { c: Config }) {
               <th>{c.morada ? 'Licença AMI' : 'Agência'}</th>
               <th>Contacto</th>
               <th>Status</th>
+              <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
           <tbody>
@@ -166,6 +171,7 @@ function Lista({ c }: { c: Config }) {
                 </td>
                 <td data-rotulo="Contacto">{r.telefone_e164 ? formatarTelefone(r.telefone_e164) : r.email || '—'}</td>
                 <td data-rotulo="Status">{r.status_nome ?? '—'}</td>
+                <CelulasCp campos={cp.colunas} linha={r} />
               </tr>
             ))}
           </tbody>

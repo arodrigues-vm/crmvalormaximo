@@ -117,3 +117,24 @@ export function FiltrosCp({
     </>
   )
 }
+
+/**
+ * Os mesmos campos «Mostrar como coluna na lista», para listas que não são tabelas (cartões dos guiões e
+ * objeções, acontecimentos da Agenda, reuniões): uma linha «Nome: valor». Só aparecem os que têm valor.
+ */
+export function ValoresCp({ campos, linha }: { campos: CampoPersonalizadoDef[]; linha: unknown }) {
+  const valores = (linha as { campos_lista?: Record<string, string | null> }).campos_lista ?? {}
+  const com = campos.filter(
+    (c) => valores[c.chave] !== null && valores[c.chave] !== undefined && valores[c.chave] !== '',
+  )
+  if (com.length === 0) return null
+  return (
+    <span className="valores-cp">
+      {com.map((c) => (
+        <span key={c.chave}>
+          <span className="valores-cp-nome">{c.nome}:</span> {textoCp(c, valores[c.chave])}
+        </span>
+      ))}
+    </span>
+  )
+}

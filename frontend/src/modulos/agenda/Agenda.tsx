@@ -2,6 +2,9 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { useSessao } from '../../app/sessao'
+import { FiltrosCp, ValoresCp } from '../../componentes/ColunasPersonalizadas'
+import { temFiltroCp, useCamposLista } from '../../componentes/camposLista'
+import type { CampoPersonalizadoDef } from '../../componentes/disposicao'
 import { agendaApi, NOMES_ORIGEM, type Evento } from './api'
 import {
   deslocar,
@@ -50,6 +53,10 @@ export function Agenda() {
   if (pessoa !== 'todas' && pessoa) pedidoEventos.pessoa = pessoa
   if (cancelados) pedidoEventos.cancelados = '1'
   if (marketing) pedidoEventos.marketing = '1'
+  // Filtros dos campos acrescentados aos compromissos (D-69): seguem para o servidor tal como estão.
+  for (const [k, v] of params.entries()) if (k.startsWith('cp_') && v) pedidoEventos[k] = v
+  const cp = useCamposLista('agenda')
+  const filtroCp = temFiltroCp(params)
   const eventos = useQuery({
     queryKey: ['agenda', 'eventos', pedidoEventos],
     queryFn: () => agendaApi.eventos(pedidoEventos),
@@ -126,6 +133,7 @@ export function Agenda() {
             />
             <span>Mostrar tarefas de marketing</span>
           </label>
+          <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
           {opcoes.data?.pode_criar && (
             <Link
               to={`/agenda/compromissos/novo?data=${vista === 'mes' || vista === 'semana' ? hoje : data}`}
@@ -138,6 +146,12 @@ export function Agenda() {
       </div>
 
       {eventos.isError && <p className="erro">Não foi possível carregar a agenda.</p>}
+      {filtroCp && (
+        <p className="ajuda">
+          Com os filtros dos campos acrescentados, a Agenda mostra só os compromissos que lhes obedecem: visitas,
+          tarefas e aniversários ficam escondidos enquanto estiverem preenchidos.
+        </p>
+      )}
 
       {vista === 'mes' && (
         <div className="agenda-mes" role="grid" aria-label={tituloPeriodo(vista, data)}>
@@ -194,7 +208,7 @@ export function Agenda() {
                 <ul className="agenda-eventos">
                   {(porDia.get(d) ?? []).map((e) => (
                     <li key={e.chave}>
-                      <ItemEvento e={e} />
+                      <ItemEvento e={e} colunas={cp.colunas} />
                     </li>
                   ))}
                 </ul>
@@ -218,7 +232,15 @@ export function Agenda() {
   )
 }
 
-function ItemEvento({ e, compacto = false }: { e: Evento; compacto?: boolean }) {
+function ItemEvento({
+  e,
+  compacto = false,
+  colunas = [],
+}: {
+  e: Evento
+  compacto?: boolean
+  colunas?: CampoPersonalizadoDef[]
+}) {
   const hora = e.dia_inteiro
     ? compacto
       ? ''
@@ -239,6 +261,7 @@ function ItemEvento({ e, compacto = false }: { e: Evento; compacto?: boolean }) 
           {[NOMES_ORIGEM[e.origem], e.detalhe, e.estado_nome, e.responsavel_nome].filter(Boolean).join(' · ')}
         </span>
       )}
+      {!compacto && e.campos_lista && <ValoresCp campos={colunas} linha={e} />}
     </Link>
   )
 }

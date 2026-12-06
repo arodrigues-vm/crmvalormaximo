@@ -294,3 +294,14 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
 ### Pedido de 06/12/2026: campos do Excel antigo cancelados
 O proprietário cancelou a integração dos campos do ficheiro «Tabelas Completo.xlsx» (Q09). Já não é pendente
 (ver `DECISOES.md`, «Pendentes do proprietário»). Campos que façam falta acrescentam-se como campos personalizados.
+
+### Pedido de 06/12/2026: colunas e filtros na Agenda, Apoio à Angariação e Agentes/Agências (D-69)
+- Servidor: Agentes, Agências, guiões, objeções e reuniões já tinham `campos_lista` e filtros `cp_…` pelo
+  `PersonalizadosMixin` (D-67). Agenda: `servicos.eventos(..., params=)` aplica `filtrar_personalizados("agenda")`
+  aos compromissos, junta `campos_lista` a cada compromisso e, com filtro preenchido
+  (`personalizados.ha_filtros_personalizados`), deixa de fora visitas, tarefas e aniversários.
+  Testes em `core/tests/test_colunas_outros_modulos.py`.
+- Ecrã: `ValoresCp` (linha «Nome: valor» para listas sem tabela) em `ColunasPersonalizadas.tsx`; `temFiltroCp`
+  em `camposLista.ts`; Agentes/Agências (`agentes/Paginas.tsx`), Guiões, Objeções, Reuniões da oportunidade e
+  Agenda (filtros, valores e aviso). Testes em `componentes/colunasPersonalizadas.test.tsx`.
+- Manual: Anexo A (capturas 140 e 141). Com isto, todos os módulos com lista mostram os campos acrescentados.

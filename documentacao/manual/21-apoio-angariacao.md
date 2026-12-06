@@ -44,6 +44,9 @@ Cada objeção («Não quero trabalhar com imobiliárias», «O preço é baixo�
 
 Filtre pelo **momento** em que costuma aparecer: Telefone, Reunião ou Comprador.
 
+Nos guiões e nas objeções, os campos acrescentados pelo Administrador podem aparecer em cada cartão e como
+filtros na barra (anexo A).
+
 ![Objeções](imagens/86-angariacao-objecoes.png)
 
 ## 21.4 Reunião

@@ -71,3 +71,110 @@ describe('Campos acrescentados nas listas (D-67)', () => {
     expect(screen.queryByLabelText(/Total com obras/)).not.toBeInTheDocument()
   })
 })
+
+const campo = (ecra: string, extra: Record<string, unknown>) => ({
+  ...base,
+  ecra,
+  opcoes: [],
+  modulo_relacao: '',
+  nos_filtros: true,
+  na_lista: true,
+  ...extra,
+})
+const comModulos = (...mods: string[]) => ({
+  ...UTILIZADOR_CONSULTOR,
+  permissoes: { ...UTILIZADOR_CONSULTOR.permissoes, ...Object.fromEntries(mods.map((m) => [m, todas('atribuidos')])) },
+})
+
+describe('Campos acrescentados noutros módulos (D-69)', () => {
+  it('Agentes: coluna na tabela e filtro enviado ao servidor', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(comModulos('agentes')),
+      '/api/agentes/opcoes/': () => json({ tipos: [], status: [], pode_criar: false }),
+      '/api/campos-personalizados/': () =>
+        json({
+          campos: [campo('agentes', { id: 7, chave: 'cp_zona', nome: 'Zona', tipo: 'texto' })],
+          tipos: [],
+          modulos: [],
+        }),
+      '/api/agentes/': () =>
+        json({
+          count: 1,
+          results: [{ id: 3, nome: 'Agente Ensaio', tipo_nome: 'Externo', campos_lista: { cp_zona: 'Cascais' } }],
+        }),
+    })
+    desenhar('/agentes')
+    const tabela = await screen.findByRole('table')
+    expect(await within(tabela).findByRole('columnheader', { name: 'Zona' })).toBeInTheDocument()
+    expect(within(tabela).getByText('Cascais')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Zona'), { target: { value: 'casc' } })
+    await waitFor(
+      () => {
+        const ultimo = pedidos.filter((p) => p.url.pathname === '/api/agentes/').at(-1)!
+        expect(ultimo.url.searchParams.get('cp_zona')).toBe('casc')
+      },
+      { timeout: 2000 },
+    )
+  })
+
+  it('Guiões: valores nos cartões e filtro', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(comModulos('apoio-angariacao')),
+      '/api/angariacao/opcoes/': () => json({ categorias: [], pode_criar: false, pode_editar: false }),
+      '/api/campos-personalizados/': () =>
+        json({
+          campos: [campo('guioes', { id: 8, chave: 'cp_nivel', nome: 'Nível', tipo: 'sim_nao' })],
+          tipos: [],
+          modulos: [],
+        }),
+      '/api/angariacao/guioes/': () =>
+        json([
+          { id: 1, titulo: 'Primeiro contacto', categoria_nome: 'Frio', quando_usar: '', ativo: true,
+            origem_categoria: null, campos_lista: { cp_nivel: 'Sim' } }, // prettier-ignore
+        ]),
+    })
+    desenhar('/angariacao/guioes')
+    expect(await screen.findByText('Primeiro contacto')).toBeInTheDocument()
+    expect(await screen.findByText('Nível:')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Nível'), { target: { value: 'sim' } })
+    await waitFor(() => {
+      const ultimo = pedidos.filter((p) => p.url.pathname === '/api/angariacao/guioes/').at(-1)!
+      expect(ultimo.url.searchParams.get('cp_nivel')).toBe('sim')
+    })
+  })
+
+  it('Agenda: valores nos compromissos; o filtro segue para os acontecimentos e avisa', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(comModulos('agenda')),
+      '/api/agenda/compromissos/opcoes/': () =>
+        json({ tipos: [], estados: [], tipos_interacao: [], pessoas: [], pode_criar: false }),
+      '/api/agenda/compromissos/avisos/': () => json([]),
+      '/api/notificacoes/': () => json({ count: 0, results: [] }),
+      '/api/campos-personalizados/': () =>
+        json({
+          campos: [
+            campo('agenda', { id: 9, chave: 'cp_sala', nome: 'Sala', tipo: 'lista',
+              opcoes: [{ id: 51, nome: 'Sala 1', ativo: true }] }), // prettier-ignore
+          ],
+          tipos: [],
+          modulos: [],
+        }),
+      '/api/agenda/compromissos/eventos/': () =>
+        json([
+          { chave: 'compromisso-5', origem: 'compromisso', titulo: 'Reunião de equipa', data: '2026-12-07',
+            inicio: '2026-12-07T10:00:00+00:00', fim: null, dia_inteiro: false, estado_nome: 'Agendado',
+            estado_categoria: 'agendado', caminho: '/agenda/compromissos/5', responsavel: 1,
+            responsavel_nome: 'Consultor Demo', detalhe: '', campos_lista: { cp_sala: 'Sala 1' } }, // prettier-ignore
+        ]),
+    })
+    desenhar('/agenda?vista=dia&data=2026-12-07')
+    expect(await screen.findByText('Reunião de equipa')).toBeInTheDocument()
+    expect(await screen.findByText('Sala:')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Sala'), { target: { value: '51' } })
+    await waitFor(() => {
+      const ultimo = pedidos.filter((p) => p.url.pathname === '/api/agenda/compromissos/eventos/').at(-1)!
+      expect(ultimo.url.searchParams.get('cp_sala')).toBe('51')
+    })
+    expect(screen.getByText(/mostra só os compromissos/)).toBeInTheDocument()
+  })
+})
