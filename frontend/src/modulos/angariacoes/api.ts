@@ -250,6 +250,7 @@ export function textoTempo(t: TempoRestante) {
 export interface DadosRelatorio {
   de: string
   ate: string
+  seccoes?: string[]
   titulo: {
     referencia_imovel: string
     referencia_cmi: string
@@ -281,6 +282,8 @@ export interface DadosRelatorio {
   opiniao_media: { criterio: string; media: number; respostas: number }[]
   opiniao_escala: string[]
   compraria: { sim: number; nao: number; sem_resposta: number }
+  comparacao: Comparacao | null
+  mensagem?: string
   marketing: { data: string; titulo: string }[]
   proximas: { data: string; titulo: string }[]
   tarefas: { data: string | null; titulo: string; estado: string }[]
@@ -315,9 +318,93 @@ export interface DadosRelatorio {
   }[]
 }
 
+export interface GrupoComparacao {
+  n: number
+  preco: string | null
+  preco_m2: string | null
+  dias: number | null
+}
+
+export interface Comparacao {
+  disponivel: boolean
+  motivo?: string
+  criterios?: string
+  minimo?: number
+  meses?: number
+  este?: { preco: string | null; preco_m2: string | null; dias: number | null }
+  a_venda?: GrupoComparacao
+  vendidos?: GrupoComparacao
+}
+
+export interface LigacaoRelatorio {
+  id: number
+  url: string
+  de: string | null
+  seccoes: string[]
+  nomes: string
+  mensagem: string
+  ativa: boolean
+  disponivel: boolean
+  acessos: number
+  ultimo_acesso: string | null
+  criado_em: string
+  criado_por: string
+  desligada_em: string | null
+  valida_ate: string | null
+}
+
+export interface RelatorioHistorico {
+  id: number
+  forma: string
+  forma_nome: string
+  de: string | null
+  ate: string | null
+  seccoes: string[]
+  nomes: string
+  destinatarios: string
+  criado_em: string
+  criado_por: string
+  ligacao: number | null
+  envios: { referencia: string; estado: string; estado_chave: string; nome: string }[]
+}
+
+export interface OpcoesEnvioRelatorio {
+  pode_enviar: boolean
+  destinatarios: { id: number; nome: string; email: string }[]
+  remetentes: { valor: string; nome: string }[]
+  assunto: string
+  texto: string
+  modo: string
+}
+
+export interface ConfigRelatorio {
+  de: string | null
+  ate?: string
+  seccoes: string[]
+  nomes: string
+  mensagem: string
+}
+
+const base = (id: string | number) => `/api/angariacoes/${id}/relatorio-proprietario`
+
 export const relatorioApi = {
   dados: (id: string | number, params: Record<string, string>) =>
     pedido<DadosRelatorio>(`/api/angariacoes/${id}/relatorio-proprietario/dados/?${new URLSearchParams(params)}`),
   impresso: (id: string | number, corpo: { de: string; ate: string; seccoes: string[]; nomes: string }) =>
     pedido<null>(`/api/angariacoes/${id}/relatorio-proprietario/impresso/`, { json: corpo }),
+  historico: (id: string | number) =>
+    pedido<{ historico: RelatorioHistorico[]; ligacoes: LigacaoRelatorio[] }>(`${base(id)}/historico/`),
+  opcoesEnvio: (id: string | number) => pedido<OpcoesEnvioRelatorio>(`${base(id)}/envio/`),
+  enviar: (
+    id: string | number,
+    corpo: ConfigRelatorio & { destinatarios: number[]; remetente: number; assunto: string; texto: string },
+  ) =>
+    pedido<{ historico: RelatorioHistorico; ligacao: LigacaoRelatorio; erros: string[] }>(`${base(id)}/enviar/`, {
+      json: corpo,
+    }),
+  criarLigacao: (id: string | number, corpo: ConfigRelatorio) =>
+    pedido<LigacaoRelatorio>(`${base(id)}/ligacoes/`, { json: corpo }),
+  alterarLigacao: (id: string | number, ligacao: number, corpo: Partial<ConfigRelatorio> & { ativa?: boolean }) =>
+    pedido<LigacaoRelatorio>(`${base(id)}/ligacoes/${ligacao}/`, { method: 'PATCH', json: corpo }),
+  publico: (codigo: string) => pedido<DadosRelatorio>(`/api/publico/relatorio/${encodeURIComponent(codigo)}/`),
 }

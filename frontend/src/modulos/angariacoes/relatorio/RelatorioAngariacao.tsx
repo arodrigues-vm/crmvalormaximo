@@ -1,13 +1,14 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import { descarregar, ErroApi } from '../../../api/cliente'
 import { CampoAreaTexto, CampoMultiplo, CampoSelecao, CampoTexto } from '../../../componentes/campos'
 import { dataPt } from '../../../componentes/formatar'
-import { cmiApi, relatorioApi, type DadosRelatorio } from '../api'
+import { cmiApi, relatorioApi, type Comparacao, type DadosRelatorio } from '../api'
 import { BarraRepartida, BarrasHorizontais, ColunasMensais, Medidor } from './Graficos'
-import { euros, numero } from './formato'
+import { euros, eurosInteiros, numero } from './formato'
+import { Partilhar } from './Partilhar'
 
 /*
  * Relatório da angariação para os proprietários no ecrã (D-71). Os números e as listas vêm já calculados do
@@ -69,15 +70,21 @@ export function RelatorioAngariacao() {
       },
       { replace: true },
     )
+  const qc = useQueryClient()
+  const historicoMudou = () => qc.invalidateQueries({ queryKey: ['angariacoes', id, 'relatorio-historico'] })
   const imprimir = useMutation({
     mutationFn: () => relatorioApi.impresso(id, { de, ate, seccoes: ativas, nomes }),
-    onSettled: () => window.print(),
+    onSettled: () => {
+      historicoMudou()
+      window.print()
+    },
   })
   const pdfSimples = useMutation({
     mutationFn: () =>
       descarregar(`/api/angariacoes/${id}/relatorio-proprietario/`, {
         json: { de, ate, seccoes: ativas, mensagem, nomes },
       }),
+    onSuccess: historicoMudou,
   })
   const erros = dados.error?.campos ?? {}
 
@@ -146,13 +153,28 @@ export function RelatorioAngariacao() {
           Em «Imprimir», escolha a impressora ou <strong>Guardar como PDF</strong>. Leia o relatório antes de o enviar.
         </p>
         {pdfSimples.error && <p className="erro">{pdfSimples.error.message}</p>}
+        <Partilhar
+          id={id}
+          config={{
+            de: params.get('de') || null,
+            ate: params.get('ate') || undefined,
+            seccoes: ativas,
+            nomes,
+            mensagem,
+          }}
+        />
       </aside>
 
       <div className="relatorio-previsao">
         {dados.isError && !Object.keys(erros).length && <p className="erro">{dados.error.message}</p>}
         {!dados.data && !dados.isError && <p className="ajuda">A preparar o relatório…</p>}
         {dados.data && (
-          <Folha d={dados.data} seccoes={ativas} mensagem={mensagem} imovelId={dados.data.titulo.imovel_id} />
+          <Folha
+            d={dados.data}
+            seccoes={ativas}
+            mensagem={mensagem}
+            fotografia={`/api/imoveis/${dados.data.titulo.imovel_id}/fotografia/?tamanho=miniatura`}
+          />
         )}
       </div>
     </div>
@@ -197,12 +219,13 @@ export function Folha({
   d,
   seccoes,
   mensagem,
-  imovelId,
+  fotografia,
 }: {
   d: DadosRelatorio
   seccoes: string[]
   mensagem: string
-  imovelId: number
+  /** Endereço da fotografia (no CRM ou na ligação pública). */
+  fotografia: string
 }) {
   const i = d.indicadores
   const tem = (s: string) => seccoes.includes(s)
@@ -222,12 +245,7 @@ export function Folha({
           {d.titulo.proprietarios.length > 0 && <p>Para: {d.titulo.proprietarios.join(', ')}</p>}
         </div>
         {d.titulo.tem_fotografia && !semFoto && (
-          <img
-            className="rel-foto"
-            src={`/api/imoveis/${imovelId}/fotografia/?tamanho=miniatura`}
-            alt="Fotografia do imóvel"
-            onError={() => setSemFoto(true)}
-          />
+          <img className="rel-foto" src={fotografia} alt="Fotografia do imóvel" onError={() => setSemFoto(true)} />
         )}
       </header>
 
@@ -312,6 +330,8 @@ export function Folha({
           </div>
         </Seccao>
       )}
+
+      {tem('comparacao') && d.comparacao && <SeccaoComparacao c={d.comparacao} />}
 
       {tem('imovel') && (
         <Seccao titulo="O imóvel">
@@ -449,6 +469,65 @@ export function Folha({
       )}
       <footer className="rel-rodape">Valor Máximo — Soluções Imobiliárias · {dataPt(hoje())}</footer>
     </article>
+  )
+}
+
+function SeccaoComparacao({ c }: { c: Comparacao }) {
+  if (!c.disponivel || !c.este || !c.a_venda || !c.vendidos)
+    return (
+      <Seccao titulo="Comparação com imóveis semelhantes">
+        <p className="ajuda">{c.motivo}</p>
+      </Seccao>
+    )
+  const { este, a_venda: venda, vendidos } = c
+  const m2 = (v: string | null) => (v ? `${eurosInteiros(v)}/m²` : 'Dados insuficientes')
+  const precos = [
+    { nome: 'Este imóvel', valor: este.preco_m2 },
+    { nome: `À venda agora (${venda.n})`, valor: venda.preco_m2 },
+    { nome: `Vendidos (${vendidos.n})`, valor: vendidos.preco_m2 },
+  ]
+  const dias = [
+    { nome: 'Este imóvel', valor: este.dias },
+    { nome: `Vendidos (${vendidos.n})`, valor: vendidos.dias },
+  ]
+  return (
+    <Seccao titulo="Comparação com imóveis semelhantes">
+      <div className="rel-indicadores">
+        <Indicador tom={1} valor={m2(este.preco_m2)} nome="preço por m² deste imóvel" />
+        <Indicador tom={2} valor={m2(venda.preco_m2)} nome="semelhantes à venda agora" detalhe={`${venda.n} imóveis`} />
+        <Indicador
+          tom={3}
+          valor={m2(vendidos.preco_m2)}
+          nome={`semelhantes vendidos (${c.meses} meses)`}
+          detalhe={`${vendidos.n} imóveis`}
+        />
+        <Indicador
+          tom={3}
+          valor={vendidos.dias === null ? '—' : numero(vendidos.dias)}
+          nome="dias típicos até vender"
+          detalhe={este.dias === null ? undefined : `este imóvel: ${este.dias} dias no mercado`}
+        />
+      </div>
+      <div className="rel-grelha-graficos rel-espaco">
+        <BarrasHorizontais
+          titulo="Preço por m²"
+          linhas={precos
+            .filter((x) => x.valor)
+            .map((x) => ({ nome: x.nome, valor: Number(x.valor), texto: m2(x.valor) }))}
+        />
+        <BarrasHorizontais
+          titulo="Dias no mercado (este) e até vender (vendidos)"
+          cor={3}
+          linhas={dias
+            .filter((x) => x.valor !== null)
+            .map((x) => ({ nome: x.nome, valor: x.valor ?? 0, texto: `${x.valor} dias` }))}
+        />
+      </div>
+      <p className="rel-nota">
+        Imóveis semelhantes do nosso CRM: {c.criterios}. Valores típicos (metade dos imóveis está acima e metade
+        abaixo), só quando há pelo menos {c.minimo} imóveis; nunca se mostra o preço de um imóvel concreto.
+      </p>
+    </Seccao>
   )
 }
 

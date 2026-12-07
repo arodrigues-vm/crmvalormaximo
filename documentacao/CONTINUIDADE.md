@@ -327,3 +327,15 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   `@media print` (A4) em `estilos.css`. Saiu a janela `RelatorioProprietario.tsx`. Teste
   `relatorio/relatorioAngariacao.test.tsx`.
 - Manual 5.7 reescrito (capturas 142–144 novas).
+
+### Pedido de 07/12/2026: enviar, histórico, ligação e comparação do relatório (D-72)
+- Servidor: modelos `angariacoes.LigacaoRelatorio` (com histórico) e `RelatorioEnviado` (só acréscimo);
+  `Envio.relatorio` (o PDF vai em anexo, gerado em `comunicacao.servicos._anexos`; fornecedor com `anexos`;
+  ligações clicáveis no HTML). `angariacoes/relatorio_envio.py` (ligação, histórico, envio); ações
+  `relatorio-proprietario/{historico,envio,enviar,ligacoes,ligacoes/<id>}` (exportar; enviar exige criar em
+  Comunicação); página pública `angariacoes/publico.py` (`/api/publico/relatorio/<codigo>/` e `/fotografia/`,
+  limite `relatorio_publico`). Comparação `relatorio_proprietario.comparacao()` e parâmetros `comparacao_*`.
+  Testes no fim de `relatorios/tests/test_relatorio_proprietario.py`; rotas públicas em `test_seguranca_global`.
+- Ecrã: `relatorio/Partilhar.tsx` (email, ligação, histórico), `relatorio/RelatorioPublico.tsx` (rota pública
+  `/relatorio/:codigo`), secção de comparação na `Folha`. Testes em `relatorio/relatorioAngariacao.test.tsx`.
+- Manual 5.7 (capturas 145–148). Migrações novas: angariacoes 0006 e comunicacao 0003.

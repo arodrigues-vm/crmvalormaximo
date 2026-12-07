@@ -345,3 +345,25 @@ class RelatorioProprietarioSerializer(serializers.Serializer):
         if desconhecidas:
             raise serializers.ValidationError(f"Secções desconhecidas: {', '.join(desconhecidas)}.")
         return valor
+
+
+class LigacaoRelatorioSerializer(RelatorioProprietarioSerializer):
+    """Criar ou corrigir a ligação de consulta (D-72). `de` vazio = desde o início do contrato; o fim é sempre o
+    dia em que o proprietário abre a ligação."""
+
+    ate = None
+    ativa = serializers.BooleanField(required=False)
+
+
+class EnviarRelatorioSerializer(RelatorioProprietarioSerializer):
+    """Envio do relatório por email aos proprietários (D-72)."""
+
+    destinatarios = serializers.ListField(child=serializers.IntegerField(), min_length=1, max_length=20)
+    remetente = serializers.IntegerField()
+    assunto = serializers.CharField(max_length=200)
+    texto = serializers.CharField(max_length=5000)
+
+    def validate_assunto(self, v):
+        if "\n" in v or "\r" in v:
+            raise serializers.ValidationError("O assunto não pode ter mudanças de linha.")
+        return v.strip()

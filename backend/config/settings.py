@@ -148,6 +148,7 @@ REST_FRAMEWORK = {
         "entrar": env("CRM_LIMITE_ENTRAR", default="10/min"),
         "recuperar": env("CRM_LIMITE_RECUPERAR", default="5/hour"),
         "mfa": env("CRM_LIMITE_MFA", default="10/min"),
+        "relatorio_publico": env("CRM_LIMITE_RELATORIO_PUBLICO", default="60/min"),
     },
 }
 

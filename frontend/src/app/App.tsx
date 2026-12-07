@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- ficheiro de definição de rotas */
 import { RelatorioAngariacao } from '../modulos/angariacoes/relatorio/RelatorioAngariacao'
+import { RelatorioPublico } from '../modulos/angariacoes/relatorio/RelatorioPublico'
 import { Navigate, Outlet, useLocation, type RouteObject } from 'react-router-dom'
 
 import type { Operacao } from '../api/cliente'
@@ -124,6 +125,7 @@ export const rotas: RouteObject[] = [
   { path: '/entrar', element: <Entrar /> },
   { path: '/recuperar', element: <PedirRecuperacao /> },
   { path: '/recuperar/:uid/:token', element: <DefinirPassword /> },
+  { path: '/relatorio/:codigo', element: <RelatorioPublico /> },
   {
     element: <AreaProtegida />,
     children: [

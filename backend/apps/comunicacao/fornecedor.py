@@ -5,6 +5,7 @@ responde como o Brevo mas **nunca envia nada**. A chave fica só no ficheiro de 
 (.env.producao), nunca no código nem na base de dados.
 """
 
+import base64
 import json
 import urllib.error
 import urllib.request
@@ -44,10 +45,11 @@ class Simulador:
     modo = "simulacao"
     enviados: list = []  # só para os testes verem o que «seria» enviado
 
-    def enviar(self, *, remetente, para_email, para_nome, assunto, texto, html, etiqueta) -> Resposta:
+    def enviar(self, *, remetente, para_email, para_nome, assunto, texto, html, etiqueta, anexos=()) -> Resposta:
         if para_email.endswith(".invalid"):
             return Resposta(False, erro="Endereço rejeitado (simulação).")
-        Simulador.enviados.append({"de": remetente.email, "para": para_email, "assunto": assunto})
+        Simulador.enviados.append({"de": remetente.email, "para": para_email, "assunto": assunto, "texto": texto,
+                                   "anexos": [n for n, _ in anexos]})  # fmt: skip
         return Resposta(True, id_mensagem=f"<sim-{uuid.uuid4().hex}@crm.local>")
 
     def remetentes(self) -> dict:
@@ -76,12 +78,14 @@ class Brevo:
             texto = r.read().decode() or "{}"
             return json.loads(texto)
 
-    def enviar(self, *, remetente, para_email, para_nome, assunto, texto, html, etiqueta) -> Resposta:
+    def enviar(self, *, remetente, para_email, para_nome, assunto, texto, html, etiqueta, anexos=()) -> Resposta:
         corpo = {
             "sender": {"name": remetente.nome, "email": remetente.email},
             "to": [{"email": para_email, "name": para_nome}],
             "subject": assunto, "textContent": texto, "htmlContent": html, "tags": [etiqueta],
         }  # fmt: skip
+        if anexos:  # [(nome, bytes)] — o Brevo recebe o conteúdo em base64
+            corpo["attachment"] = [{"name": n, "content": base64.b64encode(c).decode()} for n, c in anexos]
         if remetente.responder_para:
             corpo["replyTo"] = {"email": remetente.responder_para}
         try:

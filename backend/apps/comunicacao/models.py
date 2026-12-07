@@ -106,6 +106,10 @@ class Envio(RegistoBase):
         "marketing_entidades.PlanoEntidades", null=True, blank=True, on_delete=models.PROTECT, related_name="envios"
     )
     fundamento = models.CharField(max_length=30, blank=True, help_text="Fundamento RGPD no momento da preparação.")
+    # D-72: relatório para os proprietários enviado por este email (o PDF vai em anexo).
+    relatorio = models.ForeignKey(
+        "angariacoes.RelatorioEnviado", null=True, blank=True, on_delete=models.PROTECT, related_name="envios"
+    )
     modo = models.CharField(max_length=10, blank=True, help_text="simulacao ou brevo, no momento do envio.")
 
     # Autorização para exceder um limite interno.

@@ -111,7 +111,10 @@ def test_individual_preparado_nao_e_enviado(api, u, individual):
     assert r.json()["estado"] == "submetido" and r.json()["modo"] == "simulacao"
     d = Destinatario.objects.get(envio_id=env["id"])
     assert d.estado == D.ACEITE and d.id_mensagem.startswith("<sim-") and d.contabilizado
-    assert Simulador.enviados == [{"de": "ana@exemplo.pt", "para": "bruno@exemplo.pt", "assunto": "Visita"}]
+    assert [{k: x[k] for k in ("de", "para", "assunto")} for x in Simulador.enviados] == [
+        {"de": "ana@exemplo.pt", "para": "bruno@exemplo.pt", "assunto": "Visita"}
+    ]
+    assert Simulador.enviados[0]["anexos"] == []
     assert Tentativa.objects.filter(destinatario=d, sucesso=True).count() == 1
     # Repetir o envio não volta a enviar (proteção contra envios repetidos).
     r = enviar(api, env, 1)

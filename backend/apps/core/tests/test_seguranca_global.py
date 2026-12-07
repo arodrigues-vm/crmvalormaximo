@@ -13,10 +13,12 @@ from rest_framework.test import APIClient
 
 pytestmark = pytest.mark.django_db
 
-# Rotas públicas aprovadas (entrar, recuperar a palavra-passe, saúde para monitorização, avisos do Brevo com código).
+# Rotas públicas aprovadas (entrar, recuperar a palavra-passe, saúde, avisos do Brevo e relatório com código).
 PUBLICAS = {
     "api/saude/", "api/auth/csrf/", "api/auth/entrar/", "api/auth/mfa/verificar/", "api/auth/recuperar/",
     "api/auth/recuperar/confirmar/", "api/comunicacao/brevo/avisos/",
+    # D-72: relatório para os proprietários por ligação com código aleatório (código inválido → 404).
+    "api/publico/relatorio/1/", "api/publico/relatorio/1/fotografia/",
 }  # fmt: skip
 
 

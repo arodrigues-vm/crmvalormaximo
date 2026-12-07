@@ -183,3 +183,147 @@ def test_impressao_fica_na_auditoria_e_exige_permissao(api, u, cenario, criar_ut
     assert r.status_code == 204
     reg = RegistoAuditoria.objects.filter(acao="angariacao.relatorio_proprietario").latest("id")
     assert reg.dados["forma"] == "ecra" and reg.dados["seccoes"] == ["resumo", "graficos"]
+
+
+# D-72: histórico, ligação de consulta, envio por email e comparação ------------------------------------------
+
+
+def _url(nome, cmi, *extra):
+    return reverse(f"angariacao-{nome}", args=[cmi.pk, *extra])
+
+
+def test_historico_regista_pdf_e_impressao(api, u, cenario):
+    api.force_authenticate(u)
+    assert api.post(_url("relatorio-proprietario", cenario), {"seccoes": TODAS}, format="json").status_code == 200
+    r = api.post(_url("relatorio-proprietario-impresso", cenario), {"seccoes": ["resumo"], "nomes": "anonimo"},
+                 format="json")  # fmt: skip
+    assert r.status_code == 204
+    h = api.get(_url("relatorio-proprietario-historico", cenario)).json()["historico"]
+    assert [x["forma"] for x in h] == ["impresso", "pdf"]
+    assert h[0]["nomes"] == "anonimo" and h[0]["seccoes"] == ["resumo"]
+
+
+def test_ligacao_publica_so_de_leitura_e_ate_ao_fim_do_contrato(api, u, cenario):
+    from rest_framework.test import APIClient
+
+    api.force_authenticate(u)
+    r = api.post(_url("relatorio-proprietario-ligacoes", cenario),
+                 {"seccoes": ["contactos", "comparacao"], "mensagem": "Bom dia", "nomes": "anonimo"},
+                 format="json")  # fmt: skip
+    assert r.status_code == 201, r.content
+    lig = r.json()
+    codigo = lig["url"].rsplit("/", 1)[-1]
+    assert len(codigo) >= 40 and lig["disponivel"]
+    anonimo = APIClient()
+    pub = anonimo.get(reverse("relatorio-publico", args=[codigo]))
+    assert pub.status_code == 200 and pub["Cache-Control"] == "no-store"
+    texto = pub.content.decode()
+    assert "Bom dia" in texto and "Interessado 1" in texto
+    assert "Bruno" not in texto and "bruno@exemplo.pt" not in texto and "912345678" not in texto
+    assert anonimo.get(reverse("relatorio-publico", args=["x" * 43])).status_code == 404
+    hist = api.get(_url("relatorio-proprietario-historico", cenario)).json()
+    assert hist["ligacoes"][0]["acessos"] == 1 and hist["historico"][0]["forma"] == "ligacao"
+
+    # Desligar e voltar a ligar (D-42), com auditoria.
+    url = _url("relatorio-proprietario-ligacao", cenario, lig["id"])
+    assert api.patch(url, {"ativa": False}, format="json").json()["disponivel"] is False
+    assert anonimo.get(reverse("relatorio-publico", args=[codigo])).status_code == 404
+    assert api.patch(url, {"ativa": True, "nomes": "completo"}, format="json").status_code == 200
+    assert "Bruno Comprador" in anonimo.get(reverse("relatorio-publico", args=[codigo])).content.decode()
+    assert RegistoAuditoria.objects.filter(acao="angariacao.relatorio_ligacao_alterada").count() == 2
+
+    # Contrato terminado: a ligação deixa de abrir e não se criam novas.
+    Angariacao.objects.filter(pk=cenario.pk).update(data_fim_vigente=HOJE - timedelta(days=1))
+    assert anonimo.get(reverse("relatorio-publico", args=[codigo])).status_code == 404
+    r = api.post(_url("relatorio-proprietario-ligacoes", cenario), {"seccoes": ["resumo"]}, format="json")
+    assert r.status_code == 400
+
+
+def test_ligacao_exige_permissao_de_exportar(api, cenario, criar_utilizador, equipa_norte):
+    api.force_authenticate(criar_utilizador(Perfil.CONSULTOR, equipa_norte))
+    r = api.post(_url("relatorio-proprietario-ligacoes", cenario), {"seccoes": ["resumo"]}, format="json")
+    assert r.status_code in (403, 404)
+
+
+def test_enviar_por_email_com_ligacao_e_pdf_anexo(api, u, cenario):
+    from apps.angariacoes.relatorio_envio import TEXTO_EMAIL
+    from apps.comunicacao.fornecedor import Simulador
+    from apps.comunicacao.models import Remetente
+
+    dona = cenario.intervenientes.get().entidade
+    Entidade.objects.filter(pk=dona.pk).update(email="ana@exemplo.pt")
+    rem = Remetente.objects.create(tipo="central", nome="Valor Máximo", email="geral@exemplo.pt", todos=True)
+    api.force_authenticate(u)
+    opcoes = api.get(_url("relatorio-proprietario-envio", cenario)).json()
+    assert [d["email"] for d in opcoes["destinatarios"]] == ["ana@exemplo.pt"]
+    assert opcoes["pode_enviar"] and "{ligacao}" in opcoes["texto"]
+    base = {"seccoes": ["resumo", "contactos"], "mensagem": "Recebemos uma proposta.", "remetente": rem.pk,
+            "assunto": opcoes["assunto"], "texto": TEXTO_EMAIL}  # fmt: skip
+    bruno = Entidade.objects.get(nome="Bruno Comprador")
+    url = _url("relatorio-proprietario-enviar", cenario)
+    assert api.post(url, {**base, "destinatarios": [bruno.pk]}, format="json").status_code == 400
+    sem = {**base, "destinatarios": [dona.pk], "texto": "Olá"}
+    assert "texto" in api.post(url, sem, format="json").json()
+    Simulador.enviados.clear()
+    r = api.post(url, {**base, "destinatarios": [dona.pk]}, format="json")
+    assert r.status_code == 201, r.content
+    corpo = r.json()
+    assert corpo["erros"] == [] and corpo["historico"]["forma"] == "email"
+    assert corpo["historico"]["envios"][0]["estado_chave"] == "aceite"
+    enviado = Simulador.enviados[-1]
+    assert enviado["para"] == "ana@exemplo.pt" and enviado["anexos"][0].endswith(".pdf")
+    assert "Recebemos uma proposta." in enviado["texto"] and corpo["ligacao"]["url"] in enviado["texto"]
+    assert "{" not in enviado["texto"]
+
+
+def test_comparacao_com_semelhantes(u, cenario):
+    from apps.localizacao.models import Concelho, Distrito, Freguesia
+    from apps.transacoes.models import Transacao
+
+    d = Distrito.objects.create(codigo="98", nome="Distrito Ensaio")
+    conc = Concelho.objects.create(codigo="9801", nome="Concelho Ensaio", distrito=d)
+    freg = Freguesia.objects.create(codigo="980101", nome="Freguesia Ensaio", concelho=conc)
+    outro = Concelho.objects.create(codigo="9802", nome="Longe", distrito=d)
+    freg_longe = Freguesia.objects.create(codigo="980201", nome="Longe", concelho=outro)
+    tipo = ValorLista.objects.filter(lista__chave="tipos_imovel").first()
+    venda = v("operacoes", categoria="venda")
+    im = cenario.imovel
+    Imovel.objects.filter(pk=im.pk).update(tipo=tipo, operacao=venda, freguesia=freg, area_bruta_privativa=100)
+    im.refresh_from_db()
+
+    sem = dados(cenario, cenario.data_inicio, HOJE, ["comparacao"]).comparacao
+    assert sem["disponivel"] and sem["vendidos"]["n"] == 0 and sem["vendidos"]["preco_m2"] is None
+
+    def semelhante(area, preco, freguesia=freg, vendido_ha=None, inicio_ha=200):
+        x = Imovel.objects.create(responsavel=u, tipo=tipo, operacao=venda, freguesia=freguesia,
+                                  area_bruta_privativa=area, preco=Decimal(preco))  # fmt: skip
+        a = Angariacao.objects.create(imovel=x, responsavel=u, data_inicio=HOJE - timedelta(days=inicio_ha),
+                                      prazo_meses=12)  # fmt: skip
+        a.recalcular_datas()
+        a.save()
+        if vendido_ha is not None:
+            comprador = Entidade.objects.create(nome="Comprador Ensaio", responsavel=u)
+            prop = Proposta.objects.create(imovel=x, entidade=comprador, responsavel=u)
+            Transacao.objects.create(proposta=prop, imovel=x, entidade=comprador, angariacao=a, operacao=venda,
+                                     responsavel=u,
+                                     estado=v("estados_transacao", categoria="cpcv"), valor=Decimal(preco),
+                                     data_cpcv=HOJE - timedelta(days=vendido_ha))  # fmt: skip
+        return x
+
+    semelhante(110, "220000", vendido_ha=100)  # 2000 €/m², 100 dias
+    semelhante(90, "198000", vendido_ha=60)  # 2200 €/m², 140 dias
+    # 2 vendidos: abaixo do mínimo (3) → sem média.
+    c = dados(cenario, cenario.data_inicio, HOJE, ["comparacao"]).comparacao
+    assert c["vendidos"]["n"] == 2 and c["vendidos"]["preco_m2"] is None
+    semelhante(100, "240000", vendido_ha=30)  # 2400 €/m², 170 dias
+    semelhante(300, "900000", vendido_ha=30)  # área fora da margem: não conta
+    semelhante(100, "500000", freguesia=freg_longe, vendido_ha=30)  # outro concelho: não conta
+    c = dados(cenario, cenario.data_inicio, HOJE, ["comparacao"]).comparacao
+    assert c["vendidos"]["n"] == 3 and c["vendidos"]["preco_m2"] == "2200" and c["vendidos"]["dias"] == 140
+    assert c["este"]["preco_m2"] == "2500" and c["este"]["dias"] == 60
+    assert "concelho de Concelho Ensaio" in c["criterios"] and "entre 75 e 125 m²" in c["criterios"]
+    # À venda: contrato em vigor e sem venda (as vendidas não contam).
+    assert c["a_venda"]["n"] == 0
+    semelhante(100, "260000")
+    c = dados(cenario, cenario.data_inicio, HOJE, ["comparacao"]).comparacao
+    assert c["a_venda"]["n"] == 1 and c["a_venda"]["preco_m2"] is None  # 1 < mínimo: nunca o preço de um imóvel

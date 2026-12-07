@@ -188,6 +188,56 @@ ou gerado em PDF fica registado na auditoria.
 
 ![Relatório impresso: última página](imagens/144-relatorio-proprietarios-pagina2.png)
 
+### Comparação com imóveis semelhantes
+
+A secção **Comparação com imóveis semelhantes** mostra o preço por m² deste imóvel ao lado do preço típico dos
+imóveis parecidos que estão à venda e dos que se venderam, e quantos dias costumam demorar a vender.
+
+- **Semelhante** = mesmo tipo de imóvel e operação, no mesmo concelho, com área até 25% maior ou menor.
+- Usa só imóveis do próprio CRM. Mostra valores típicos (metade dos imóveis está acima e metade abaixo) e só
+  quando há pelo menos 3 imóveis, para nunca revelar o preço de um imóvel concreto.
+- Se aparecer «Dados insuficientes», ainda não há imóveis parecidos suficientes no CRM.
+- O imóvel precisa de ter o tipo, a freguesia e a área preenchidos.
+- O Administrador pode mudar os meses de vendas, a margem de área e o mínimo em **Configurações → Parâmetros**.
+
+![Comparação com imóveis semelhantes](imagens/145-relatorio-comparacao.png)
+
+### Enviar por email aos proprietários
+
+1. No ecrã do relatório, escolha o período, as secções, os nomes e escreva a mensagem.
+2. Em **Partilhar com os proprietários**, carregue em **Enviar por email…**.
+3. Em **Para**, deixe marcados os proprietários a quem quer enviar (só aparecem os que têm email na ficha).
+4. Escolha o remetente em **De**, reveja o **Assunto** e o **Texto do email**. O texto tem marcadores que o CRM
+   troca: `{nome}` (primeiro nome), `{mensagem}`, `{ligacao}` (obrigatório) e `{consultor}`.
+5. Carregue em **Enviar**. Cada proprietário recebe a mensagem, uma **ligação de consulta** nova e o **PDF
+   simples em anexo**.
+
+O envio usa o módulo Comunicação: conta para os limites de emails e o estado de entrega aparece no Histórico.
+
+![Enviar por email](imagens/146-relatorio-enviar-email.png)
+
+### Ligação de consulta (sempre atualizada)
+
+A ligação abre o relatório **sem entrar no CRM**, sempre com os dados do dia, com as secções, os nomes e a
+mensagem escolhidos quando foi criada.
+
+1. Em **Partilhar com os proprietários**, carregue em **Criar ligação de consulta…** e depois em **Criar ligação**.
+2. Carregue em **Copiar ligação** e envie-a aos proprietários (por exemplo, por WhatsApp).
+
+- Funciona **até ao fim do contrato** (também deixa de funcionar se o contrato for concluído ou cancelado).
+- Pode **desligá-la** a qualquer momento (e voltar a ligá-la). Quem tiver a ligação vê o relatório: envie-a só aos
+  proprietários.
+- Vê quantas vezes foi aberta e quando.
+
+![Partilhar e histórico](imagens/147-relatorio-partilhar.png)
+
+![O relatório aberto pela ligação, no telemóvel](imagens/148-relatorio-ligacao-telemovel.png)
+
+### Histórico
+
+Em **Histórico** fica cada relatório impresso, descarregado em PDF, enviado por email ou partilhado por ligação:
+quem o fez, quando, o período e, nos emails, o estado de entrega a cada proprietário. O histórico não se altera.
+
 ## 5.8 Limiares de aviso (Administrador)
 
 Em **Configurações → Parâmetros** pode alterar os dias de aviso (por omissão **120, 60, 30**).

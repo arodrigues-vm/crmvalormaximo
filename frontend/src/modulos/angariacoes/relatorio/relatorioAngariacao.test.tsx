@@ -12,6 +12,7 @@ const SECCOES = [
   { id: 2, chave: 'graficos', nome: 'Gráficos da atividade' },
   { id: 3, chave: 'contactos', nome: 'Contactos gerados' },
   { id: 4, chave: 'propostas', nome: 'Propostas recebidas' },
+  { id: 5, chave: 'comparacao', nome: 'Comparação com imóveis semelhantes' },
 ]
 
 const DADOS: DadosRelatorio = {
@@ -54,6 +55,15 @@ const DADOS: DadosRelatorio = {
   opiniao_media: [],
   opiniao_escala: [],
   compraria: { sim: 1, nao: 0, sem_resposta: 1 },
+  comparacao: {
+    disponivel: true,
+    criterios: 'Moradia · Venda · concelho de Ensaio · área entre 75 e 125 m²',
+    minimo: 3,
+    meses: 24,
+    este: { preco: '250000.00', preco_m2: '2500', dias: 60 },
+    a_venda: { n: 1, preco: null, preco_m2: null, dias: null },
+    vendidos: { n: 3, preco: '220000', preco_m2: '2200', dias: 140 },
+  },
   marketing: [],
   proximas: [],
   tarefas: [],
@@ -83,6 +93,39 @@ const DADOS: DadosRelatorio = {
   ],
 }
 
+const HISTORICO = [
+  {
+    id: 1,
+    forma: 'pdf',
+    forma_nome: 'PDF simples descarregado',
+    de: '2026-10-01',
+    ate: '2026-12-01',
+    seccoes: ['resumo'],
+    nomes: 'completo',
+    destinatarios: '',
+    criado_em: '2026-12-01T10:00:00Z',
+    criado_por: 'Consultor Demo',
+    ligacao: null,
+    envios: [],
+  },
+]
+const LIGACAO = {
+  id: 9,
+  url: 'http://localhost/relatorio/abc',
+  de: null,
+  seccoes: ['resumo'],
+  nomes: 'completo',
+  mensagem: '',
+  ativa: true,
+  disponivel: true,
+  acessos: 0,
+  ultimo_acesso: null,
+  criado_em: '2026-12-07T10:00:00Z',
+  criado_por: 'Consultor Demo',
+  desligada_em: null,
+  valida_ate: '2027-06-01',
+}
+
 function desenhar(caminho = '/angariacoes/7/relatorio') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const router = createMemoryRouter([{ path: '/angariacoes/:id/relatorio', element: <RelatorioAngariacao /> }], {
@@ -101,6 +144,32 @@ function simular(dados: (url: URL) => Response = () => json(DADOS)) {
     'GET /api/angariacoes/opcoes/': () => json({ seccoes_relatorio: SECCOES }),
     'GET /api/angariacoes/7/relatorio-proprietario/dados/': dados,
     'POST /api/angariacoes/7/relatorio-proprietario/impresso/': () => new Response(null, { status: 204 }),
+    'GET /api/angariacoes/7/relatorio-proprietario/historico/': () => json({ historico: HISTORICO, ligacoes: [] }),
+    'GET /api/angariacoes/7/relatorio-proprietario/envio/': () =>
+      json({
+        pode_enviar: true,
+        destinatarios: [{ id: 21, nome: 'Ana Ensaio', email: 'ana@exemplo.pt' }],
+        remetentes: [{ valor: '3', nome: 'Valor Máximo <geral@exemplo.pt>' }],
+        assunto: 'Relatório da angariação do seu imóvel (IMO-000001)',
+        texto: 'Olá {nome},\n{mensagem}\n{ligacao}',
+        modo: 'simulacao',
+      }),
+    'POST /api/angariacoes/7/relatorio-proprietario/enviar/': () =>
+      json(
+        {
+          historico: {
+            ...HISTORICO[0],
+            forma: 'email',
+            envios: [
+              { referencia: 'EML-1', nome: 'Ana Ensaio', estado: 'Aceite pelo fornecedor', estado_chave: 'aceite' },
+            ],
+          },
+          ligacao: LIGACAO,
+          erros: [],
+        },
+        201,
+      ),
+    'POST /api/angariacoes/7/relatorio-proprietario/ligacoes/': () => json(LIGACAO, 201),
   })
 }
 
@@ -162,7 +231,7 @@ describe('Ecrã do relatório para os proprietários (D-71)', () => {
     expect(p.corpo).toEqual({
       de: '2026-10-01',
       ate: expect.any(String),
-      seccoes: ['resumo', 'graficos', 'contactos', 'propostas'],
+      seccoes: ['resumo', 'graficos', 'contactos', 'propostas', 'comparacao'],
       nomes: 'completo',
     })
   })
@@ -185,5 +254,69 @@ describe('Ecrã do relatório para os proprietários (D-71)', () => {
     simular(() => json({ ate: ['A data final tem de ser igual ou posterior à inicial.'] }, 400))
     desenhar('/angariacoes/7/relatorio?de=2026-12-01&ate=2026-10-01')
     expect(await screen.findByText(/A data final tem de ser igual/)).toBeInTheDocument()
+  })
+})
+
+describe('Partilhar e comparar (D-72)', () => {
+  it('mostra a comparação com imóveis semelhantes e o histórico', async () => {
+    simular()
+    desenhar()
+    const folha = await screen.findByRole('article')
+    expect(within(folha).getByText('Comparação com imóveis semelhantes')).toBeInTheDocument()
+    expect(within(folha).getByText('semelhantes à venda agora')).toBeInTheDocument()
+    expect(within(folha).getAllByText('Dados insuficientes').length).toBeGreaterThan(0)
+    expect(within(folha).getByText(/concelho de Ensaio/)).toBeInTheDocument()
+    expect(await screen.findByText('PDF simples')).toBeInTheDocument()
+  })
+
+  it('envia por email com as secções escolhidas', async () => {
+    const pedidos = simular()
+    desenhar()
+    await screen.findByRole('article')
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar por email…' }))
+    const botao = await screen.findByRole('button', { name: 'Enviar a 1 proprietário(s)' })
+    fireEvent.click(botao)
+    expect(await screen.findByText(/Email enviado com o PDF em anexo/)).toBeInTheDocument()
+    const p = pedidos.find((x) => x.url.pathname.endsWith('/enviar/'))!
+    expect(p.corpo).toMatchObject({
+      destinatarios: [21],
+      remetente: 3,
+      seccoes: ['resumo', 'graficos', 'contactos', 'propostas', 'comparacao'],
+      nomes: 'completo',
+      texto: 'Olá {nome},\n{mensagem}\n{ligacao}',
+    })
+  })
+
+  it('cria a ligação de consulta e mostra-a para copiar', async () => {
+    const pedidos = simular()
+    desenhar()
+    await screen.findByRole('article')
+    fireEvent.click(screen.getByRole('button', { name: 'Criar ligação de consulta…' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar ligação' }))
+    expect(await screen.findByDisplayValue('http://localhost/relatorio/abc')).toBeInTheDocument()
+    const p = pedidos.find((x) => x.url.pathname.endsWith('/ligacoes/'))!
+    expect(p.corpo).toMatchObject({ de: null, nomes: 'completo' })
+  })
+
+  it('a página pública mostra o relatório ou avisa que a ligação já não funciona', async () => {
+    const { RelatorioPublico } = await import('./RelatorioPublico')
+    simularApi({
+      'GET /api/publico/relatorio/bom/': () => json({ ...DADOS, seccoes: ['resumo'], mensagem: 'Olá a todos' }),
+    })
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const router = createMemoryRouter([{ path: '/relatorio/:codigo', element: <RelatorioPublico /> }], {
+      initialEntries: ['/relatorio/bom'],
+    })
+    render(
+      <QueryClientProvider client={qc}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    )
+    const folha = await screen.findByRole('article')
+    expect(within(folha).getByText('Olá a todos')).toBeInTheDocument()
+    expect(within(folha).getByText('dias no mercado')).toBeInTheDocument()
+    expect(within(folha).queryByText('Contactos gerados')).not.toBeInTheDocument()
+    await router.navigate('/relatorio/mau')
+    expect(await screen.findByText(/Esta ligação já não está disponível/)).toBeInTheDocument()
   })
 })

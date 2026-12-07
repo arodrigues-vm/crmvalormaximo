@@ -1,5 +1,6 @@
 """Regras dos envios de email: destinatários (RGPD), limites e submissão ao fornecedor (D-57)."""
 
+import re
 from datetime import datetime, time
 from html import escape
 
@@ -204,7 +205,9 @@ def _texto(envio, d):
     corpo = envio.corpo.replace("{nome}", (e.nome if e else "") or d.nome)
     if envio.tipo == Envio.Tipo.CAMPANHA and parametro("email_rodape_campanhas"):
         corpo += "\n\n--\n" + parametro("email_rodape_campanhas")
-    html = "<div>" + escape(corpo).replace("\n", "<br>") + "</div>"
+    # Ligações (https://…) ficam clicáveis no email.
+    html_corpo = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', escape(corpo))
+    html = "<div>" + html_corpo.replace("\n", "<br>") + "</div>"
     return corpo, html
 
 
@@ -283,14 +286,24 @@ def reservar(envio_id, u, *, confirmar_n=None, exceder=False, motivo="", repetir
     return reservados
 
 
+def _anexos(envio) -> list:
+    """Anexos do envio: o PDF do relatório para os proprietários (D-72), gerado no momento do envio."""
+    if not envio.relatorio_id:
+        return []
+    from apps.angariacoes.relatorio_envio import pdf_anexo
+
+    return [pdf_anexo(envio.relatorio)]
+
+
 def submeter(envio_id, ids):
     """Passo 2 (fora da transação da reserva): pede ao fornecedor, um a um, e regista cada tentativa."""
     envio = Envio.objects.select_related("remetente").get(pk=envio_id)
     f = forn.fornecedor()
+    anexos = _anexos(envio)
     for d in Destinatario.objects.filter(pk__in=ids, estado=E.SUBMETIDO):
         texto, html = _texto(envio, d)
         r = f.enviar(remetente=envio.remetente, para_email=d.email, para_nome=d.nome, assunto=envio.assunto,
-                     texto=texto, html=html, etiqueta=envio.referencia)  # fmt: skip
+                     texto=texto, html=html, etiqueta=envio.referencia, anexos=anexos)  # fmt: skip
         Tentativa.objects.create(destinatario=d, modo=f.modo, sucesso=r.sucesso, detalhe=r.erro or r.id_mensagem)
         agora = timezone.now()
         if r.sucesso:

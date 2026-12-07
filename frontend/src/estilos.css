@@ -3357,6 +3357,72 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   }
 }
 
+.rel-espaco {
+  margin-top: 14px;
+}
+.relatorio-partilhar {
+  border-top: 1px solid var(--borda);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.relatorio-partilhar h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--azul-marinho);
+}
+.relatorio-partilhar h3 {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--azul-marinho);
+}
+.relatorio-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.relatorio-lista li {
+  border-left: 3px solid var(--serie-1, #2f6bbf);
+  padding: 2px 0 2px 8px;
+}
+.relatorio-lista li.relatorio-inativa {
+  border-left-color: var(--borda);
+  color: var(--texto-suave);
+}
+.relatorio-lista small {
+  display: block;
+  color: var(--texto-suave);
+}
+.relatorio-acoes-linha {
+  display: flex;
+  gap: 12px;
+}
+.relatorio-publico {
+  min-height: 100vh;
+  background: var(--fundo, #f4f6f9);
+  padding: 16px;
+}
+.relatorio-publico-barra {
+  max-width: 210mm;
+  margin: 0 auto 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+.relatorio-indisponivel {
+  max-width: 420px;
+  margin: 15vh auto 0;
+  text-align: center;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 24px 16px;
+}
+
 /* Impressão: só a folha do relatório, em A4, com as cores. */
 @page {
   size: A4;
@@ -3367,10 +3433,11 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   body:has(.relatorio-folha) {
     background: #fff;
   }
-  body:has(.relatorio-folha) :is(.lateral, .cabecalho, .relatorio-config, .sombra, .rel-tabela-numeros) {
+  body:has(.relatorio-folha)
+    :is(.lateral, .cabecalho, .relatorio-config, .sombra, .rel-tabela-numeros, .relatorio-publico-barra) {
     display: none !important;
   }
-  body:has(.relatorio-folha) :is(.estrutura, .conteudo, .principal, .relatorio-pagina) {
+  body:has(.relatorio-folha) :is(.estrutura, .conteudo, .principal, .relatorio-pagina, .relatorio-publico) {
     display: block;
     padding: 0;
     margin: 0;

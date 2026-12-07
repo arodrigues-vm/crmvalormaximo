@@ -256,3 +256,76 @@ class CorrecaoMaterial(models.Model):
 
     def __str__(self):
         return f"{self.angariacao}: {self.campo}"
+
+
+class LigacaoRelatorio(models.Model):
+    """Ligação de consulta do relatório para os proprietários (D-72): uma página só de leitura, sem entrar no CRM,
+    sempre com os dados do dia. Funciona até ao fim do contrato (enquanto o CMI estiver ativo) ou até ser
+    desligada pelo consultor. O código é aleatório e longo (impossível de adivinhar)."""
+
+    angariacao = models.ForeignKey(Angariacao, on_delete=models.PROTECT, related_name="ligacoes_relatorio")
+    codigo = models.CharField(max_length=64, unique=True, editable=False)
+    # Configuração (editável): None em `de` = desde o início do contrato.
+    de = models.DateField("desde", null=True, blank=True)
+    seccoes = models.JSONField(default=list)
+    nomes = models.CharField(max_length=10, default="completo")
+    mensagem = models.TextField(blank=True)
+    ativa = models.BooleanField(default=True)
+    desligada_em = models.DateTimeField(null=True, blank=True)
+    desligada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    acessos = models.PositiveIntegerField(default=0)
+    ultimo_acesso = models.DateTimeField(null=True, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    criado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    historico = HistoricalRecords(excluded_fields=["acessos", "ultimo_acesso"])
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]
+        verbose_name = "ligação do relatório"
+        verbose_name_plural = "ligações do relatório"
+
+    def __str__(self):
+        return f"{self.angariacao} · ligação {self.pk}"
+
+    def disponivel(self, hoje: date) -> bool:
+        """Só funciona enquanto o contrato está em vigor (D-72: «até ao fim do contrato»)."""
+        return self.ativa and self.angariacao.eliminado_em is None and self.angariacao.estado(hoje) in (
+            "ativa", "renovada", "por_iniciar"
+        )  # fmt: skip
+
+
+class RelatorioEnviado(models.Model):
+    """Histórico dos relatórios para os proprietários (D-72): cada impressão, PDF, email ou ligação criada.
+    Só se acrescenta; nunca se altera nem apaga (é histórico)."""
+
+    class Forma(models.TextChoices):
+        IMPRESSO = "impresso", "Impresso / guardado em PDF no ecrã"
+        PDF = "pdf", "PDF simples descarregado"
+        EMAIL = "email", "Enviado por email"
+        LIGACAO = "ligacao", "Ligação de consulta criada"
+
+    angariacao = models.ForeignKey(Angariacao, on_delete=models.PROTECT, related_name="relatorios_enviados")
+    forma = models.CharField(max_length=10, choices=Forma.choices)
+    de = models.DateField(null=True, blank=True)
+    ate = models.DateField(null=True, blank=True)
+    seccoes = models.JSONField(default=list)
+    nomes = models.CharField(max_length=10, default="completo")
+    mensagem = models.TextField(blank=True)
+    # Email: a quem foi (nomes; os estados de entrega estão nos envios ligados).
+    destinatarios = models.TextField(blank=True)
+    ligacao = models.ForeignKey(
+        LigacaoRelatorio, null=True, blank=True, on_delete=models.PROTECT, related_name="relatorios"
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    criado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        ordering = ["-criado_em", "-id"]
+        verbose_name = "relatório para os proprietários"
+        verbose_name_plural = "relatórios para os proprietários"
+
+    def __str__(self):
+        return f"{self.angariacao} · {self.get_forma_display()} · {self.criado_em:%d/%m/%Y}"

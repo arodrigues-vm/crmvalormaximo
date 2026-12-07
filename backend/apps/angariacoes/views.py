@@ -24,6 +24,8 @@ from .serializers import (
     AngariacaoListaSerializer,
     AngariacaoSerializer,
     CorrigirSerializer,
+    EnviarRelatorioSerializer,
+    LigacaoRelatorioSerializer,
     RelatorioProprietarioSerializer,
     RenovarSerializer,
     SituacaoSerializer,
@@ -52,6 +54,12 @@ class AngariacaoViewSet(RegistoViewSet):
         "relatorio_proprietario": Operacao.EXPORTAR,
         "relatorio_proprietario_dados": Operacao.EXPORTAR,
         "relatorio_proprietario_impresso": Operacao.EXPORTAR,
+        # D-72: histórico, ligação de consulta e envio por email.
+        "relatorio_proprietario_historico": Operacao.EXPORTAR,
+        "relatorio_proprietario_envio": Operacao.EXPORTAR,
+        "relatorio_proprietario_enviar": Operacao.EXPORTAR,
+        "relatorio_proprietario_ligacoes": Operacao.EXPORTAR,
+        "relatorio_proprietario_ligacao": Operacao.EXPORTAR,
     }
     campos_auditados = [
         "imovel_id", "numero_contrato", "operacao_id", "regime_id", "data_inicio", "prazo_meses",
@@ -319,7 +327,7 @@ class AngariacaoViewSet(RegistoViewSet):
 
         cmi, rel, v = self._relatorio(request, request.data)
         conteudo = gerar(rel)
-        self._auditar_relatorio(request, cmi, rel, "pdf")
+        self._auditar_relatorio(request, cmi, rel, "pdf", v)
         r = HttpResponse(conteudo, content_type="application/pdf")
         r["Content-Disposition"] = f'attachment; filename="relatorio-{cmi.referencia}-{rel.ate:%Y%m%d}.pdf"'
         r["Cache-Control"] = "no-store"
@@ -344,8 +352,8 @@ class AngariacaoViewSet(RegistoViewSet):
     @action(detail=True, methods=["post"], url_path="relatorio-proprietario/impresso")
     def relatorio_proprietario_impresso(self, request, pk=None):
         """Regista na auditoria que o relatório foi impresso / guardado em PDF a partir do ecrã (D-71)."""
-        cmi, rel, _ = self._relatorio(request, request.data)
-        self._auditar_relatorio(request, cmi, rel, "ecra")
+        cmi, rel, v = self._relatorio(request, request.data)
+        self._auditar_relatorio(request, cmi, rel, "ecra", v)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def _relatorio(self, request, entrada):
@@ -366,9 +374,118 @@ class AngariacaoViewSet(RegistoViewSet):
         rel = dados(cmi, de, ate, v["seccoes"], v.get("mensagem", ""), anonimo=v.get("nomes") == "anonimo")
         return cmi, rel, v
 
-    def _auditar_relatorio(self, request, cmi, rel, forma):
+    def _auditar_relatorio(self, request, cmi, rel, forma, v):
+        from .models import RelatorioEnviado
+        from .relatorio_envio import registar_historico
+
         registar("angariacao.relatorio_proprietario", modulo=self.modulo, objeto=cmi, request=request,
                  dados={"de": str(rel.de), "ate": str(rel.ate), "seccoes": rel.seccoes, "forma": forma})  # fmt: skip
+        registar_historico(cmi, request.user, RelatorioEnviado.Forma.PDF if forma == "pdf" else
+                           RelatorioEnviado.Forma.IMPRESSO, de=rel.de, ate=rel.ate, seccoes=rel.seccoes,
+                           nomes=v.get("nomes", "completo"), mensagem=rel.mensagem)  # fmt: skip
+
+    # D-72: histórico, ligação de consulta e envio por email ------------------------------
+
+    def _cmi_exportavel(self, request):
+        cmi = self.get_object()
+        if not pode_no_registo(request.user, self.modulo, Operacao.EXPORTAR, cmi, campo_partilhas="partilhada_com"):
+            raise PermissionDenied("Não tem permissão para o relatório desta angariação.")
+        return cmi
+
+    @action(detail=True, methods=["get"], url_path="relatorio-proprietario/historico")
+    def relatorio_proprietario_historico(self, request, pk=None):
+        """Relatórios já impressos, descarregados ou enviados, e as ligações de consulta (D-72)."""
+        from .relatorio_envio import historico_json, ligacao_json
+
+        cmi = self._cmi_exportavel(request)
+        hist = cmi.relatorios_enviados.select_related("criado_por").prefetch_related("envios__destinatarios")
+        ligs = cmi.ligacoes_relatorio.select_related("criado_por", "angariacao")
+        return Response({"historico": [historico_json(h) for h in hist[:200]],
+                         "ligacoes": [ligacao_json(x) for x in ligs]})  # fmt: skip
+
+    @action(detail=True, methods=["get"], url_path="relatorio-proprietario/envio")
+    def relatorio_proprietario_envio(self, request, pk=None):
+        """O que é preciso para enviar por email: proprietários com email, remetentes e o texto proposto."""
+        from apps.comunicacao import fornecedor as forn
+        from apps.comunicacao.models import Remetente
+        from apps.contas.permissoes import pode
+
+        from .relatorio_envio import TEXTO_EMAIL, proprietarios_com_email
+
+        cmi = self._cmi_exportavel(request)
+        u = request.user
+        return Response({
+            "pode_enviar": pode(u, "comunicacao", Operacao.CRIAR),
+            "destinatarios": proprietarios_com_email(cmi),
+            "remetentes": [{"valor": str(r.pk), "nome": str(r)}
+                           for r in Remetente.objects.filter(ativo=True) if r.pode_usar(u)],
+            "assunto": f"Relatório da angariação do seu imóvel ({cmi.imovel.referencia})",
+            "texto": TEXTO_EMAIL,
+            "modo": forn.modo(),
+        })  # fmt: skip
+
+    @extend_schema(request=EnviarRelatorioSerializer)
+    @action(detail=True, methods=["post"], url_path="relatorio-proprietario/enviar")
+    def relatorio_proprietario_enviar(self, request, pk=None):
+        """Envia o relatório por email aos proprietários escolhidos (ação expressa, D-72): mensagem, ligação de
+        consulta e PDF simples em anexo. Usa o módulo Comunicação (limites, estados e registos)."""
+        from apps.comunicacao.servicos import Conflito
+        from apps.contas.permissoes import pode
+
+        from .relatorio_envio import enviar_email
+
+        if not pode(request.user, "comunicacao", Operacao.CRIAR):
+            raise PermissionDenied("Não tem permissão para enviar emails (módulo Comunicação).")
+        s = EnviarRelatorioSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        cmi, rel, v = self._relatorio(request, request.data)
+        v = {**s.validated_data, "de_efetivo": rel.de, "ate_efetivo": rel.ate}
+        try:
+            resultado = enviar_email(cmi, request.user, v, request=request)
+        except Conflito as e:
+            return Response({"detail": e.mensagem, "codigo": e.codigo, **e.dados}, status=status.HTTP_409_CONFLICT)
+        return Response(resultado, status=status.HTTP_201_CREATED)
+
+    @extend_schema(request=LigacaoRelatorioSerializer)
+    @action(detail=True, methods=["post"], url_path="relatorio-proprietario/ligacoes")
+    def relatorio_proprietario_ligacoes(self, request, pk=None):
+        """Cria uma ligação de consulta para os proprietários (D-72)."""
+        from .relatorio_envio import criar_ligacao, ligacao_json
+
+        cmi = self._cmi_exportavel(request)
+        s = LigacaoRelatorioSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        v = s.validated_data
+        lig = criar_ligacao(cmi, request.user, de=v.get("de"), seccoes=v["seccoes"], nomes=v["nomes"],
+                            mensagem=v.get("mensagem", ""), request=request)  # fmt: skip
+        return Response(ligacao_json(lig), status=status.HTTP_201_CREATED)
+
+    @extend_schema(request=LigacaoRelatorioSerializer)
+    @action(detail=True, methods=["patch"], url_path=r"relatorio-proprietario/ligacoes/(?P<ligacao_id>\d+)")
+    def relatorio_proprietario_ligacao(self, request, pk=None, ligacao_id=None):
+        """Corrige a configuração de uma ligação, desliga-a ou volta a ligá-la (D-42; fica no histórico)."""
+        from .relatorio_envio import ligacao_json
+
+        cmi = self._cmi_exportavel(request)
+        lig = cmi.ligacoes_relatorio.filter(pk=ligacao_id).first()
+        if lig is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        s = LigacaoRelatorioSerializer(data=request.data, partial=True)
+        s.is_valid(raise_exception=True)
+        v = s.validated_data
+        antes = ligacao_json(lig)
+        for campo in ("de", "seccoes", "nomes", "mensagem"):
+            if campo in v:
+                setattr(lig, campo, v[campo])
+        if "ativa" in v and v["ativa"] != lig.ativa:
+            lig.ativa = v["ativa"]
+            lig.desligada_em, lig.desligada_por = (None, None) if lig.ativa else (timezone.now(), request.user)
+        lig.save()
+        depois = ligacao_json(lig)
+        registar("angariacao.relatorio_ligacao_alterada", modulo=self.modulo, objeto=cmi, request=request,
+                 dados={"ligacao": lig.pk, "antes": {k: str(antes[k]) for k in ("de", "seccoes", "nomes", "ativa")},
+                        "depois": {k: str(depois[k]) for k in ("de", "seccoes", "nomes", "ativa")}})  # fmt: skip
+        return Response(depois)
 
     @extend_schema(request=SituacaoSerializer)
     @action(detail=True, methods=["post"])

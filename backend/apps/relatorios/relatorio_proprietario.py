@@ -23,6 +23,7 @@ SECCOES = {
     "contrato": "O contrato e o consultor",
     "resumo": "Resumo em números",
     "graficos": "Gráficos da atividade",
+    "comparacao": "Comparação com imóveis semelhantes",
     "marketing": "Ações de marketing realizadas",
     "proximas": "Próximas ações de marketing",
     "tarefas": "Outras tarefas",
@@ -76,6 +77,7 @@ class Relatorio:
     opiniao_media: list = field(default_factory=list)
     compraria: dict = field(default_factory=dict)
     preco: object = None
+    comparacao: dict = field(default_factory=dict)
 
 
 def _d(m):
@@ -241,6 +243,8 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False) 
     realizadas = [v for v in r.visitas if v["realizada"]]
     _extras(r, c, im, mk, realizadas, hoje)
     r.indicadores["visitas_agendadas"] = agendadas
+    if "comparacao" in r.seccoes:
+        r.comparacao = comparacao(im, c, hoje)
     if anonimo:
         _anonimizar(r)
     r.resumo = [
@@ -327,6 +331,107 @@ def _extras(r, c, im, mk, realizadas, hoje):
     r.compraria = {"sim": sim, "nao": nao, "sem_resposta": len(realizadas) - sim - nao}
 
 
+def _mediana(valores):
+    from statistics import median
+
+    return median(valores) if valores else None
+
+
+def _m2(preco, area):
+    return preco / area if preco is not None and area else None
+
+
+def comparacao(im, cmi, hoje) -> dict:
+    """Comparação com imóveis semelhantes do próprio CRM (D-72). Semelhante = mesmo tipo de imóvel e operação, no
+    mesmo concelho, com área bruta privativa até ±`comparacao_margem_area` % (decisão de 07/12/2026). Só valores
+    típicos (mediana) de grupos com pelo menos `comparacao_minimo` imóveis: nunca o preço de um imóvel concreto.
+    Usa todos os imóveis do CRM (são números agregados, sem identificar ninguém)."""
+    from datetime import timedelta
+    from decimal import Decimal
+
+    from apps.angariacoes.models import Angariacao
+    from apps.configuracao.models import parametro
+    from apps.imoveis.models import Imovel
+    from apps.transacoes.models import Transacao
+
+    minimo = max(3, int(parametro("comparacao_minimo")))
+    meses = int(parametro("comparacao_meses"))
+    margem = Decimal(int(parametro("comparacao_margem_area"))) / 100
+    concelho = im.freguesia.concelho if im.freguesia_id else None
+    if not im.tipo_id or concelho is None:
+        return {"disponivel": False,
+                "motivo": "Para comparar, o imóvel precisa de ter o tipo e a freguesia preenchidos."}  # fmt: skip
+    area = im.area_bruta_privativa
+    qs = Imovel.objects.ativos().exclude(pk=im.pk).filter(tipo_id=im.tipo_id, freguesia__concelho=concelho)
+    criterios = [im.tipo.nome]
+    if im.operacao_id:
+        qs = qs.filter(operacao__categoria=im.operacao.categoria) if im.operacao.categoria else qs
+        criterios.append(im.operacao.nome)
+    criterios.append(f"concelho de {concelho.nome}")
+    if area:
+        lo, hi = area * (1 - margem), area * (1 + margem)
+        qs = qs.filter(area_bruta_privativa__gte=lo, area_bruta_privativa__lte=hi)
+        criterios.append(f"área entre {lo:.0f} e {hi:.0f} m²")
+    ids = list(qs.values_list("pk", flat=True))
+
+    vendas = Transacao.objects.ativos().filter(imovel_id__in=ids, estado__categoria__in=("cpcv", "escritura",
+                                                                                      "concluida"))  # fmt: skip
+    # À venda agora: imóveis semelhantes com um contrato em vigor hoje e ainda sem venda.
+    em_vigor = (
+        Angariacao.objects.ativos()
+        .filter(
+            imovel_id__in=ids, situacao=Angariacao.Situacao.EM_CURSO, data_inicio__lte=hoje, data_fim_vigente__gte=hoje
+        )
+        .exclude(imovel_id__in=vendas.values("imovel_id"))
+    )
+    a_venda = Imovel.objects.filter(pk__in=em_vigor.values("imovel_id"))
+    precos = [x.preco for x in a_venda if x.preco is not None]
+    por_m2 = [v for v in (_m2(x.preco, x.area_bruta_privativa) for x in a_venda) if v is not None]
+    dias_mercado = [(hoje - a.data_inicio).days for a in em_vigor]
+
+    # Vendidos nos últimos meses: transações com CPCV, escritura ou concluídas.
+    desde = hoje - timedelta(days=round(meses * 30.44))
+    vendidos = []
+    for t in vendas.select_related("imovel", "angariacao"):
+        acordo = t.data_cpcv or t.data_escritura
+        if acordo is None or not (desde <= acordo <= hoje):
+            continue
+        a = t.angariacao
+        if a is None or not a.data_inicio:
+            a = (Angariacao.objects.ativos().filter(imovel_id=t.imovel_id, data_inicio__lte=acordo)
+                 .order_by("-data_inicio").first())  # fmt: skip
+        dias = (acordo - a.data_inicio).days if a and a.data_inicio else None
+        vendidos.append({"valor": t.valor, "m2": _m2(t.valor, t.imovel.area_bruta_privativa), "dias": dias})
+
+    def tipico(valores, casas=0):
+        if len(valores) < minimo:
+            return None
+        v = _mediana(valores)
+        return str(Decimal(v).quantize(Decimal(1) if casas == 0 else Decimal("0.01")))
+
+    def tipico_dias(valores):
+        return round(_mediana(valores)) if len(valores) >= minimo else None
+
+    v_m2 = [v["m2"] for v in vendidos if v["m2"] is not None]
+    v_dias = [v["dias"] for v in vendidos if v["dias"] is not None]
+    este_m2 = _m2(im.preco, area)
+    return {
+        "disponivel": True,
+        "criterios": " · ".join(criterios),
+        "minimo": minimo,
+        "meses": meses,
+        "este": {
+            "preco": str(im.preco) if im.preco is not None else None,
+            "preco_m2": str(Decimal(este_m2).quantize(Decimal(1))) if este_m2 is not None else None,
+            "dias": (hoje - cmi.data_inicio).days if cmi.data_inicio and cmi.data_inicio <= hoje else None,
+        },
+        "a_venda": {"n": a_venda.count(), "preco": tipico(precos), "preco_m2": tipico(por_m2),
+                    "dias": tipico_dias(dias_mercado)},
+        "vendidos": {"n": len(vendidos), "preco": tipico([v["valor"] for v in vendidos]), "preco_m2": tipico(v_m2),
+                     "dias": tipico_dias(v_dias)},
+    }  # fmt: skip
+
+
 def _anonimizar(r):
     nomes = {}
     for k in sorted(r.contactos, key=lambda x: x.primeiro):
@@ -360,6 +465,7 @@ def para_json(r: Relatorio) -> dict:
         "opiniao_media": r.opiniao_media,
         "opiniao_escala": getattr(r, "opiniao_escala", []),
         "compraria": r.compraria,
+        "comparacao": r.comparacao or None,
         "marketing": [{"data": d, "titulo": t} for d, t in r.marketing],
         "proximas": [{"data": d, "titulo": t} for d, t in r.proximas],
         "tarefas": [{"data": d, "titulo": t, "estado": e} for d, t, e in r.tarefas],
@@ -448,6 +554,8 @@ def gerar(r: Relatorio) -> bytes:
             bloco.append(pares(r.contrato))
         elif s == "resumo":
             bloco.append(pares([(n, str(v)) for n, v in r.resumo]))
+        elif s == "comparacao":
+            bloco.append(pares(_pares_comparacao(r.comparacao)))
         elif s == "marketing":
             bloco.append(tabela(["Data", "Ação"], [(f"{d:%d/%m/%Y}", t) for d, t in r.marketing], (0.15, 0.85))
                          if r.marketing else vazio("Nenhuma ação concluída neste período."))  # fmt: skip
@@ -504,3 +612,28 @@ def gerar(r: Relatorio) -> bytes:
                             author="Valor Máximo", **margens)  # fmt: skip
     doc.build(e, onFirstPage=rodape, onLaterPages=rodape)
     return saida.getvalue()
+
+
+def _pares_comparacao(c: dict) -> list:
+    """Linhas (rótulo, valor) da comparação para o PDF simples."""
+    if not c.get("disponivel"):
+        return [("Comparação", c.get("motivo") or "Sem dados.")]
+
+    from decimal import Decimal
+
+    def eur(v, sufixo=""):
+        return (_texto(Decimal(v), "moeda") + sufixo) if v is not None else "Dados insuficientes"
+
+    def dias(v):
+        return f"{v} dias" if v is not None else "Dados insuficientes"
+
+    e, av, vd = c["este"], c["a_venda"], c["vendidos"]
+    return [
+        ("Critérios", c["criterios"]),
+        ("Este imóvel: preço por m²", eur(e["preco_m2"], "/m²") if e["preco_m2"] is not None else "—"),
+        ("Este imóvel: dias no mercado", dias(e["dias"]) if e["dias"] is not None else "—"),
+        (f"Semelhantes à venda ({av['n']}): preço por m² típico", eur(av["preco_m2"], "/m²")),
+        (f"Semelhantes vendidos em {c['meses']} meses ({vd['n']}): preço por m² típico", eur(vd["preco_m2"], "/m²")),
+        ("Tempo típico até vender", dias(vd["dias"])),
+        ("Nota", f"Valores típicos (mediana) só com {c['minimo']} ou mais imóveis do CRM."),
+    ]

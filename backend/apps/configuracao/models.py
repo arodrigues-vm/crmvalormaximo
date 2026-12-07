@@ -367,6 +367,26 @@ PARAMETROS = {
         "De onde vem a taxa (ex.: INE, índice de preços da habitação, 3.º trimestre). Aparece junto ao cálculo.",
         "",
     ),
+    "comparacao_meses": (
+        "Relatório para proprietários: meses de vendas usados na comparação",
+        "angariacoes",
+        "A comparação com imóveis semelhantes conta as vendas (CPCV, escritura ou concluídas) destes últimos meses. "
+        "Valor inicial: 24.",
+        24,
+    ),
+    "comparacao_margem_area": (
+        "Relatório para proprietários: margem de área dos imóveis semelhantes (%)",
+        "angariacoes",
+        "Semelhante = mesmo tipo de imóvel e operação, no mesmo concelho, com área bruta privativa até esta "
+        "percentagem maior ou menor (decisão de 07/12/2026: 25%).",
+        25,
+    ),
+    "comparacao_minimo": (
+        "Relatório para proprietários: mínimo de imóveis para mostrar uma média",
+        "angariacoes",
+        "Abaixo deste número a média não aparece, para nunca revelar o preço de um imóvel concreto. Mínimo 3.",
+        3,
+    ),
     "rgpd_anonimizacao_ativa": (
         "Proteção de dados: permitir anonimizar entidades",
         "configuracoes",

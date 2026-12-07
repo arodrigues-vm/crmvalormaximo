@@ -9,3 +9,7 @@ export const euros = (v: string | null | undefined) => (v ? (formatarEuros(v) ??
 
 export const numero = (v: number | string | null | undefined) =>
   v === null || v === undefined || v === '' ? '—' : Number(v).toLocaleString('pt-PT')
+
+/** Euros sem cêntimos (preço por m²): «2533» → «2 533 €». */
+export const eurosInteiros = (v: string | null | undefined) =>
+  v ? `${Math.round(Number(v)).toLocaleString('pt-PT')} €` : '—'

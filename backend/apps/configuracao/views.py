@@ -178,6 +178,9 @@ VALIDADORES_PARAMETROS = {
     "preco_alvo_pct_nenhuma": lambda v: _faixa_pct(v),
     "preco_valorizacao_anual": lambda v: _pct_ou_vazio(v),
     "preco_valorizacao_fonte": lambda v: _texto(v, 200),
+    "comparacao_meses": lambda v: _inteiro(v, 1, 120),
+    "comparacao_margem_area": lambda v: _inteiro(v, 0, 100),
+    "comparacao_minimo": lambda v: _inteiro(v, 3, 50),
 }
 
 
