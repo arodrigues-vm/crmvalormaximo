@@ -8,16 +8,65 @@ import type { DadosRelatorio } from '../api'
 import { RelatorioAngariacao } from './RelatorioAngariacao'
 
 const SECCOES = [
-  { id: 1, chave: 'resumo', nome: 'Resumo em números' },
+  { id: 1, chave: 'resumo', nome: 'Resumo' },
   { id: 2, chave: 'graficos', nome: 'Gráficos da atividade' },
   { id: 3, chave: 'contactos', nome: 'Contactos gerados' },
   { id: 4, chave: 'propostas', nome: 'Propostas recebidas' },
   { id: 5, chave: 'comparacao', nome: 'Comparação com imóveis semelhantes' },
 ]
 
+const APRESENTACAO = {
+  quadros: [
+    { chave: 'dias_no_mercado', cor: 41 },
+    { chave: 'melhor_proposta', cor: 42 },
+  ],
+  extensao: 'completo' as const,
+}
+const OPCOES = {
+  seccoes_relatorio: SECCOES,
+  quadros_relatorio: [
+    { chave: 'dias_no_mercado', nome: 'Dias no mercado' },
+    { chave: 'melhor_proposta', nome: 'Melhor proposta' },
+    { chave: 'preco', nome: 'Preço atual' },
+  ],
+  cores_relatorio: [
+    { id: 41, nome: 'Azul-marinho', categoria: 'marinho' },
+    { id: 42, nome: 'Dourado claro', categoria: 'dourado_claro' },
+  ],
+  apresentacao_relatorio: APRESENTACAO,
+  extensoes_relatorio: [
+    { valor: 'completo', nome: 'Síntese e anexos' },
+    { valor: 'sintese', nome: 'Só a síntese (1.ª página)' },
+  ],
+}
+
 const DADOS: DadosRelatorio = {
   de: '2026-10-01',
   ate: '2026-12-01',
+  nome_relatorio: 'Relatório de atividade',
+  apresentacao: APRESENTACAO,
+  quadros: [
+    {
+      chave: 'dias_no_mercado',
+      nome: 'Dias no mercado',
+      valor: '60',
+      detalhe: '',
+      cor: 41,
+      fundo: '#0b1f3a',
+      texto: '#ffffff',
+    },
+    {
+      chave: 'melhor_proposta',
+      nome: 'Melhor proposta',
+      valor: '242 000 €',
+      detalhe: '96,8% do preço pedido',
+      cor: 42,
+      fundo: '#fbf1da',
+      texto: '#5a420a',
+    },
+  ],
+  grupos: { propostas: [{ nome: 'Em negociação', total: 2 }] },
+  recentes: 1,
   titulo: {
     referencia_imovel: 'IMO-000001',
     referencia_cmi: 'CMI-000001',
@@ -29,7 +78,6 @@ const DADOS: DadosRelatorio = {
   contrato: [],
   indicadores: {
     dias_no_mercado: 60,
-    dias_para_fim: 120,
     preco: '250000.00',
     contactos: 3,
     proprios: 2,
@@ -81,6 +129,15 @@ const DADOS: DadosRelatorio = {
   ],
   visitas: [],
   propostas: [
+    {
+      data: '2026-10-20',
+      nome: 'Carla Ensaio',
+      estado: 'Em negociação',
+      estado_categoria: 'negociacao',
+      valor: '230000.00',
+      ultima: '1',
+      rondas: 1,
+    },
     {
       data: '2026-11-10',
       nome: 'Bruno Ensaio',
@@ -141,7 +198,7 @@ function desenhar(caminho = '/angariacoes/7/relatorio') {
 function simular(dados: (url: URL) => Response = () => json(DADOS)) {
   return simularApi({
     'GET /api/angariacoes/7/': () => json({ id: 7, data_inicio: '2026-10-01' }),
-    'GET /api/angariacoes/opcoes/': () => json({ seccoes_relatorio: SECCOES }),
+    'GET /api/angariacoes/opcoes/': () => json(OPCOES),
     'GET /api/angariacoes/7/relatorio-proprietario/dados/': dados,
     'POST /api/angariacoes/7/relatorio-proprietario/impresso/': () => new Response(null, { status: 204 }),
     'GET /api/angariacoes/7/relatorio-proprietario/historico/': () => json({ historico: HISTORICO, ligacoes: [] }),
@@ -183,13 +240,16 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('Ecrã do relatório para os proprietários (D-71)', () => {
-  it('mostra o resumo em números, os gráficos e as tabelas com os dados do servidor', async () => {
+  it('mostra o Resumo com os quadros do servidor, os gráficos e as tabelas', async () => {
     const pedidos = simular()
     desenhar()
     const folha = await screen.findByRole('article', { name: 'Relatório para os proprietários' })
-    expect(within(folha).getByText('dias no mercado')).toBeInTheDocument()
-    expect(within(folha).getByText(/2 da nossa agência · 1 de parceiras/)).toBeInTheDocument()
-    expect(within(folha).getByText(/96,8% do preço/)).toBeInTheDocument()
+    expect(within(folha).getByRole('heading', { name: 'Relatório de atividade' })).toBeInTheDocument()
+    expect(within(folha).getByRole('heading', { name: 'Resumo' })).toBeInTheDocument()
+    expect(within(folha).queryByText(/01\/10\/2026 a/)).not.toBeInTheDocument()
+    const quadro = within(folha).getByText('Dias no mercado').closest('.rel-quadro') as HTMLElement
+    expect(quadro.style.background).toBe('rgb(11, 31, 58)')
+    expect(within(folha).getByText('96,8% do preço pedido')).toBeInTheDocument()
     expect(within(folha).getByText('Atividade mês a mês')).toBeInTheDocument()
     expect(within(folha).getByText('Do contacto à proposta')).toBeInTheDocument()
     expect(within(folha).getAllByText('Bruno Ensaio').length).toBeGreaterThan(0)
@@ -233,6 +293,7 @@ describe('Ecrã do relatório para os proprietários (D-71)', () => {
       ate: expect.any(String),
       seccoes: ['resumo', 'graficos', 'contactos', 'propostas', 'comparacao'],
       nomes: 'completo',
+      apresentacao: APRESENTACAO,
     })
   })
 
@@ -246,7 +307,7 @@ describe('Ecrã do relatório para os proprietários (D-71)', () => {
     desenhar()
     const folha = await screen.findByRole('article')
     expect(within(folha).getByText('Contactos gerados')).toBeInTheDocument()
-    expect(within(folha).queryByText('Resumo em números')).not.toBeInTheDocument()
+    expect(within(folha).queryByText('Resumo')).not.toBeInTheDocument()
     expect(within(folha).queryByText('Atividade mês a mês')).not.toBeInTheDocument()
   })
 
@@ -314,9 +375,79 @@ describe('Partilhar e comparar (D-72)', () => {
     )
     const folha = await screen.findByRole('article')
     expect(within(folha).getByText('Olá a todos')).toBeInTheDocument()
-    expect(within(folha).getByText('dias no mercado')).toBeInTheDocument()
+    expect(within(folha).getByText('Dias no mercado')).toBeInTheDocument()
     expect(within(folha).queryByText('Contactos gerados')).not.toBeInTheDocument()
     await router.navigate('/relatorio/mau')
     expect(await screen.findByText(/Esta ligação já não está disponível/)).toBeInTheDocument()
+  })
+})
+
+describe('Relatório de atividade: Resumo configurável, síntese e anexos (D-73)', () => {
+  it('muda a cor e a ordem dos quadros e pede-os ao servidor', async () => {
+    const pedidos = simular()
+    desenhar()
+    await screen.findByRole('article')
+    fireEvent.change(screen.getByLabelText('Cor de «Melhor proposta»'), { target: { value: '41' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Subir «Melhor proposta»' }))
+    await waitFor(() => {
+      const p = pedidos.filter((x) => x.url.pathname.endsWith('/dados/')).at(-1)!
+      expect(JSON.parse(p.url.searchParams.get('apresentacao') ?? '{}')).toEqual({
+        quadros: [
+          { chave: 'melhor_proposta', cor: 41 },
+          { chave: 'dias_no_mercado', cor: 41 },
+        ],
+        extensao: 'completo',
+      })
+    })
+    expect(screen.getByRole('button', { name: 'Repor os quadros iniciais' })).toBeInTheDocument()
+  })
+
+  it('a síntese agrupa as propostas e mostra só as mais recentes; o resto fica nos anexos', async () => {
+    simular()
+    desenhar()
+    const folha = await screen.findByRole('article')
+    const cartao = within(folha).getByRole('heading', { name: 'Propostas recebidas', level: 3 }).parentElement!
+    expect(within(cartao).getByText('Por estado')).toBeInTheDocument()
+    expect(within(cartao).getByText(/Bruno Ensaio · 242/)).toBeInTheDocument()
+    expect(within(cartao).queryByText(/Carla Ensaio/)).not.toBeInTheDocument()
+    expect(within(cartao).getByText(/e mais 1\s+nos anexos/)).toBeInTheDocument()
+    expect(within(folha).getByRole('heading', { name: 'Anexos — registos completos' })).toBeInTheDocument()
+  })
+
+  it('«Só a síntese» marca os anexos como não impressos e segue para o servidor', async () => {
+    const pedidos = simular((url) =>
+      json({ ...DADOS, apresentacao: JSON.parse(url.searchParams.get('apresentacao') ?? 'null') ?? APRESENTACAO }),
+    )
+    desenhar()
+    await screen.findByRole('article')
+    fireEvent.change(screen.getByLabelText('Ao imprimir ou no PDF'), { target: { value: 'sintese' } })
+    expect(await screen.findByText(/os anexos não são impressos/)).toBeInTheDocument()
+    expect(screen.getByRole('article')).toHaveClass('so-sintese')
+    vi.spyOn(window, 'print').mockImplementation(() => {})
+    fireEvent.click(screen.getByRole('button', { name: 'Imprimir ou guardar em PDF' }))
+    await waitFor(() => expect(pedidos.some((x) => x.url.pathname.endsWith('/impresso/'))).toBe(true))
+    const p = pedidos.find((x) => x.url.pathname.endsWith('/impresso/'))!
+    expect((p.corpo as { apresentacao: { extensao: string } }).apresentacao.extensao).toBe('sintese')
+  })
+
+  it('na ligação de consulta os anexos aparecem fechados', async () => {
+    const { RelatorioPublico } = await import('./RelatorioPublico')
+    simularApi({
+      'GET /api/publico/relatorio/bom/': () => json({ ...DADOS, seccoes: ['resumo', 'contactos'], mensagem: '' }),
+    })
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const router = createMemoryRouter([{ path: '/relatorio/:codigo', element: <RelatorioPublico /> }], {
+      initialEntries: ['/relatorio/bom'],
+    })
+    render(
+      <QueryClientProvider client={qc}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    )
+    const folha = await screen.findByRole('article')
+    const anexos = folha.querySelector('details.rel-anexos') as HTMLDetailsElement
+    expect(anexos).not.toBeNull()
+    expect(anexos.open).toBe(false)
+    expect(within(anexos).getByText('Contactos gerados')).toBeInTheDocument()
   })
 })

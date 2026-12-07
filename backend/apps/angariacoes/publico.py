@@ -50,7 +50,8 @@ class RelatorioPublicoView(APIView):
         hoje = timezone.localdate()
         de = lig.de or cmi.data_inicio or timezone.localtime(cmi.criado_em).date()
         ate = max(de, hoje)
-        rel = dados(cmi, de, ate, lig.seccoes, lig.mensagem, anonimo=lig.nomes == "anonimo")
+        rel = dados(cmi, de, ate, lig.seccoes, lig.mensagem, anonimo=lig.nomes == "anonimo",
+                    apresentacao=lig.apresentacao or None)  # fmt: skip
         LigacaoRelatorio.objects.filter(pk=lig.pk).update(acessos=F("acessos") + 1, ultimo_acesso=timezone.now())
         corpo = para_json(rel)
         corpo["mensagem"] = rel.mensagem

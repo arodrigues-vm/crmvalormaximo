@@ -337,6 +337,16 @@ class RelatorioProprietarioSerializer(serializers.Serializer):
     mensagem = serializers.CharField(required=False, allow_blank=True, max_length=3000)
     # D-71: nomes dos interessados — completo (por omissão, D-70) ou anónimo («Interessado 1»…).
     nomes = serializers.ChoiceField(choices=["completo", "anonimo"], required=False, default="completo")
+    # D-73: quadros do Resumo (por ordem, só os visíveis, cada um com a cor) e a extensão (síntese / completo).
+    apresentacao = serializers.JSONField(required=False, allow_null=True)
+
+    def validate_apresentacao(self, valor):
+        from apps.relatorios.relatorio_proprietario import normalizar_apresentacao
+
+        try:
+            return normalizar_apresentacao(valor)
+        except ValueError as e:
+            raise serializers.ValidationError(str(e)) from e
 
     def validate_seccoes(self, valor):
         from apps.relatorios.relatorio_proprietario import SECCOES

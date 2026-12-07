@@ -32,6 +32,23 @@ CAT_ESTADO_PROCURA = [
     {"valor": "inativa", "nome": "Inativa"},
 ]
 
+# Cores dos quadros do relatório para proprietários (D-73). A categoria é a cor real (fundo e texto validados para
+# leitura, ver `relatorio_proprietario.CORES`); o Administrador muda os nomes, a ordem e desativa as que não quer.
+CAT_CORES_RELATORIO = [
+    {"valor": "marinho", "nome": "Azul-marinho"},
+    {"valor": "azul", "nome": "Azul"},
+    {"valor": "verde", "nome": "Verde"},
+    {"valor": "dourado", "nome": "Dourado"},
+    {"valor": "bordeaux", "nome": "Bordeaux"},
+    {"valor": "roxo", "nome": "Roxo"},
+    {"valor": "cinzento", "nome": "Cinzento"},
+    {"valor": "azul_claro", "nome": "Azul claro"},
+    {"valor": "verde_claro", "nome": "Verde claro"},
+    {"valor": "dourado_claro", "nome": "Dourado claro"},
+    {"valor": "rosa_claro", "nome": "Rosa claro"},
+    {"valor": "branco", "nome": "Branco"},
+]
+
 CAT_ESTADO_VISITA = [
     {"valor": "agendada", "nome": "Agendada"},
     {"valor": "confirmada", "nome": "Confirmada"},
@@ -172,6 +189,7 @@ CATEGORIAS = {
     "papeis_entidade": CAT_TIPO_CLIENTE,
     "status_agentes": CAT_STATUS,
     "estados_interesse": CAT_ESTADO_INTERESSE,
+    "cores_relatorio": CAT_CORES_RELATORIO,
 }
 
 LISTAS = {
@@ -611,6 +629,12 @@ LISTAS = {
         "imoveis",
         "",
         ["A+", "A", "B", "B-", "C", "D", "E", "F", "Isento"],
+    ),
+    "cores_relatorio": (
+        "Cores dos quadros do relatório",
+        "angariacoes",
+        "Cores que se podem escolher para o fundo dos quadros do Resumo do relatório para proprietários.",
+        [(c["nome"], c["valor"]) for c in CAT_CORES_RELATORIO],
     ),
     "zonas_comerciais": ("Zonas comerciais", "imoveis", "Zonas de atuação comercial (diferentes da CAOP).", []),
     "categorias_glossario": ("Categorias do glossário", "glossario", "Para agrupar os termos do glossário.",

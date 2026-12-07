@@ -21,7 +21,7 @@ from .ficheiros import LOGOTIPO, _texto
 SECCOES = {
     "imovel": "O imóvel",
     "contrato": "O contrato e o consultor",
-    "resumo": "Resumo em números",
+    "resumo": "Resumo",
     "graficos": "Gráficos da atividade",
     "comparacao": "Comparação com imóveis semelhantes",
     "marketing": "Ações de marketing realizadas",
@@ -32,6 +32,35 @@ SECCOES = {
     "opiniao": "Opinião dos visitantes",
     "propostas": "Propostas recebidas",
 }
+# D-73: secções da síntese (1.ª página); as restantes, e as listas completas, vão para os anexos.
+SINTESE = ("resumo", "graficos", "comparacao", "marketing", "proximas", "tarefas", "visitas", "propostas")
+LISTAS_DESTAQUE = ("marketing", "proximas", "tarefas", "visitas", "propostas")
+EXTENSOES = {"completo": "Síntese e anexos", "sintese": "Só a síntese (1.ª página)"}
+# Quadros do Resumo (D-73): o consultor escolhe quais aparecem, a ordem e a cor de fundo.
+QUADROS = {
+    "dias_no_mercado": "Dias no mercado",
+    "contactos": "Contactos gerados",
+    "mantem_interesse": "Mantêm interesse",
+    "visitas": "Visitas realizadas",
+    "propostas": "Propostas",
+    "melhor_proposta": "Melhor proposta",
+    "marketing": "Ações de marketing",
+    "proximas": "Próximas ações de marketing",
+    "preco": "Preço atual",
+}
+QUADROS_PADRAO = [
+    ("dias_no_mercado", "marinho"), ("contactos", "azul"), ("visitas", "verde"), ("propostas", "dourado"),
+    ("mantem_interesse", "verde_claro"), ("melhor_proposta", "dourado_claro"), ("marketing", "azul_claro"),
+    ("preco", "branco"),
+]  # fmt: skip
+# Cor real de cada categoria da lista «Cores dos quadros do relatório»: (fundo, texto). Contraste ≥ 4,5:1.
+CORES = {
+    "marinho": ("#0b1f3a", "#ffffff"), "azul": ("#2f6bbf", "#ffffff"), "verde": ("#0f7a60", "#ffffff"),
+    "dourado": ("#8f6a0e", "#ffffff"), "bordeaux": ("#9b2c3a", "#ffffff"), "roxo": ("#5b4a9e", "#ffffff"),
+    "cinzento": ("#4b5563", "#ffffff"), "azul_claro": ("#e6eefa", "#0b1f3a"), "verde_claro": ("#e2f3ee", "#0b3d30"),
+    "dourado_claro": ("#fbf1da", "#5a420a"), "rosa_claro": ("#fbe7ea", "#6b1d28"), "branco": ("#ffffff", "#0b1f3a"),
+}  # fmt: skip
+MAX_GRUPOS = 5
 MAX_MENSAGEM = 3000
 MAX_PROXIMAS = 15
 CRITERIOS = [
@@ -78,6 +107,12 @@ class Relatorio:
     compraria: dict = field(default_factory=dict)
     preco: object = None
     comparacao: dict = field(default_factory=dict)
+    # D-73: apresentação (quadros, cores, extensão), quadros já calculados e agrupamentos das listas.
+    apresentacao: dict = field(default_factory=dict)
+    quadros: list = field(default_factory=list)
+    grupos: dict = field(default_factory=dict)
+    recentes: int = 5
+    titulo: str = "Relatório de atividade"
 
 
 def _d(m):
@@ -91,6 +126,124 @@ def _no_periodo(d, de, ate):
     return d is not None and de <= d <= ate
 
 
+def _cores():
+    """{id do valor: categoria} da lista «Cores dos quadros do relatório» (também os desativados, para os relatórios
+    já configurados continuarem iguais)."""
+    from apps.configuracao.models import ValorLista
+
+    return dict(ValorLista.objects.filter(lista__chave="cores_relatorio").values_list("pk", "categoria"))
+
+
+def apresentacao_padrao() -> dict:
+    from apps.configuracao.models import ValorLista
+
+    por_cat = {}
+    for pk, cat in (
+        ValorLista.objects.filter(lista__chave="cores_relatorio", ativo=True).order_by("ordem", "id").values_list(
+            "pk", "categoria")
+    ):  # fmt: skip
+        por_cat.setdefault(cat, pk)
+    return {"quadros": [{"chave": k, "cor": por_cat.get(c)} for k, c in QUADROS_PADRAO], "extensao": "completo"}
+
+
+def normalizar_apresentacao(entrada) -> dict:
+    """Valida a apresentação escolhida pelo consultor (D-73): quadros do Resumo (por ordem, só os visíveis, cada um
+    com a cor da lista configurável) e a extensão do PDF/impressão. Levanta ValueError com a mensagem."""
+    if entrada in (None, ""):
+        return apresentacao_padrao()
+    if not isinstance(entrada, dict):
+        raise ValueError("Apresentação inválida.")
+    padrao = apresentacao_padrao()
+    extensao = entrada.get("extensao", "completo")
+    if extensao not in EXTENSOES:
+        raise ValueError("Escolha uma extensão válida.")
+    quadros = entrada.get("quadros", padrao["quadros"])
+    if not isinstance(quadros, list) or len(quadros) > len(QUADROS):
+        raise ValueError("Lista de quadros inválida.")
+    cores, vistos, saida = _cores(), set(), []
+    for q in quadros:
+        chave = q.get("chave") if isinstance(q, dict) else None
+        if chave not in QUADROS or chave in vistos:
+            raise ValueError("Quadro desconhecido ou repetido.")
+        cor = q.get("cor")
+        if cor is not None and (not isinstance(cor, int) or isinstance(cor, bool) or cor not in cores):
+            raise ValueError("Escolha a cor na lista «Cores dos quadros do relatório».")
+        vistos.add(chave)
+        saida.append({"chave": chave, "cor": cor})
+    return {"quadros": saida, "extensao": extensao}
+
+
+def _inteiro(n):
+    return "—" if n is None else f"{n:,}".replace(",", "\u00a0")
+
+
+def _euros(v):
+    from decimal import ROUND_HALF_UP, Decimal
+
+    if v is None:
+        return "—"
+    return _inteiro(int(Decimal(v).quantize(Decimal(1), rounding=ROUND_HALF_UP))) + "\u00a0€"
+
+
+def _quadros(r) -> list:
+    """Os quadros do Resumo, já com o valor, o pormenor e as cores (D-73)."""
+    i = r.indicadores
+    pct = i.get("melhor_proposta_pct")
+    textos = {
+        "dias_no_mercado": (_inteiro(i.get("dias_no_mercado")), ""),
+        "contactos": (_inteiro(i["contactos"]), f"{i['proprios']} da nossa agência · {i['partilha']} de parceiras"),
+        "mantem_interesse": (_inteiro(i["mantem_interesse"]), "dos contactos gerados"),
+        "visitas": (_inteiro(i["visitas_realizadas"]),
+                    f"{i['visitas_agendadas']} agendadas" if i.get("visitas_agendadas") else ""),
+        "propostas": (_inteiro(i["propostas"]),
+                      f"melhor: {_euros(i['melhor_proposta'])}" if i.get("melhor_proposta") else ""),
+        "melhor_proposta": (_euros(i.get("melhor_proposta")),
+                            f"{pct.replace('.', ',')}% do preço pedido" if pct else ""),
+        "marketing": (_inteiro(i["marketing_realizadas"]),
+                      f"{i['marketing_previstas_feitas']} de {i['marketing_previstas']} previstas"
+                      if i["marketing_previstas"] else ""),
+        "proximas": (_inteiro(len(r.proximas)), "já planeadas"),
+        "preco": (_euros(i.get("preco")), ""),
+    }  # fmt: skip
+    cores = _cores()
+    saida = []
+    for q in r.apresentacao["quadros"]:
+        fundo, texto = CORES.get(cores.get(q["cor"]) or "branco", CORES["branco"])
+        valor, detalhe = textos[q["chave"]]
+        saida.append({"chave": q["chave"], "nome": QUADROS[q["chave"]], "valor": valor, "detalhe": detalhe,
+                      "cor": q["cor"], "fundo": fundo, "texto": texto})  # fmt: skip
+    return saida
+
+
+MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
+         "novembro", "dezembro"]  # fmt: skip
+
+
+def _por_mes(datas) -> list:
+    """Totais por mês, pela ordem do calendário (próximas ações: quando vão acontecer)."""
+    contagem = {}
+    for d in datas:
+        if d:
+            contagem[(d.year, d.month)] = contagem.get((d.year, d.month), 0) + 1
+    return [{"nome": f"{MESES[m - 1]} {a}", "total": n} for (a, m), n in sorted(contagem.items())]
+
+
+def _agrupar(nomes) -> list:
+    """Totais por nome (sem distinguir maiúsculas nem espaços), do maior para o menor; acima de MAX_GRUPOS, o resto
+    junta-se em «Outras» (D-73: agrupar em vez de listar)."""
+    contagem, rotulo = {}, {}
+    for n in nomes:
+        k = " ".join(str(n or "—").split()).casefold()
+        contagem[k] = contagem.get(k, 0) + 1
+        rotulo.setdefault(k, " ".join(str(n or "—").split()))
+    ordem = sorted(contagem, key=lambda k: (-contagem[k], rotulo[k]))
+    grupos = [{"nome": rotulo[k], "total": contagem[k]} for k in ordem[:MAX_GRUPOS]]
+    resto = sum(contagem[k] for k in ordem[MAX_GRUPOS:])
+    if resto:
+        grupos.append({"nome": "Outras", "total": resto})
+    return grupos
+
+
 def _origem(agente):
     """(texto, é partilha?) do lado do comprador: agente de outra agência = partilha."""
     if agente is None or not agente.agencia_id:
@@ -101,7 +254,7 @@ def _origem(agente):
     return f"Partilha — {ag.nome}", True
 
 
-def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False) -> Relatorio:
+def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False, apresentacao=None) -> Relatorio:
     """`anonimo=True` troca os nomes dos interessados por «Interessado 1», «Interessado 2»… (pela ordem do
     primeiro contacto), iguais em todas as secções (D-71)."""
     from apps.propostas.models import Proposta
@@ -113,7 +266,12 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False) 
 
     im = angariacao.imovel
     hoje = timezone.localdate()
+    from apps.configuracao.models import parametro
+
     r = Relatorio(angariacao, de, ate, [s for s in SECCOES if s in seccoes], (mensagem or "").strip())
+    r.apresentacao = normalizar_apresentacao(apresentacao)
+    r.titulo = str(parametro("relatorio_titulo") or "Relatório de atividade")
+    r.recentes = int(parametro("relatorio_recentes"))
 
     # O imóvel
     nomes = {k: c.nome for k, c in colunas("imoveis").items()}
@@ -247,6 +405,14 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False) 
         r.comparacao = comparacao(im, c, hoje)
     if anonimo:
         _anonimizar(r)
+    r.quadros = _quadros(r)
+    r.grupos = {
+        "marketing": _agrupar(t for _, t in r.marketing),
+        "proximas": _por_mes(d for d, _ in r.proximas),
+        "tarefas": _agrupar(e for _, _, e in r.tarefas),
+        "visitas": _agrupar(v["estado"] for v in r.visitas),
+        "propostas": _agrupar(p["estado"] for p in r.propostas),
+    }
     r.resumo = [
         ("Contactos gerados", len(r.contactos)),
         ("… da nossa agência", sum(1 for k in r.contactos if not k.partilha)),
@@ -281,7 +447,6 @@ def _extras(r, c, im, mk, realizadas, hoje):
     feitas_prev = [t for t in previstas if t.estado_id and t.estado.categoria == "concluida"]
     r.indicadores = {
         "dias_no_mercado": (hoje - c.data_inicio).days if c.data_inicio and c.data_inicio <= hoje else None,
-        "dias_para_fim": (c.data_fim_vigente - hoje).days if c.data_fim_vigente else None,
         "preco": str(im.preco) if im.preco is not None else None,
         "contactos": len(contactos),
         "proprios": sum(1 for k in contactos if not k.partilha),
@@ -449,8 +614,10 @@ def para_json(r: Relatorio) -> dict:
     """O relatório em JSON para o ecrã (D-71)."""
     a, im = r.angariacao, r.angariacao.imovel
     return {
-        "de": r.de, "ate": r.ate, "seccoes": r.seccoes,
+        "de": r.de, "ate": r.ate, "seccoes": r.seccoes, "nome_relatorio": r.titulo, "apresentacao": r.apresentacao,
+        "quadros": r.quadros, "grupos": r.grupos, "recentes": r.recentes,
         "titulo": {
+            "designacao": dict(r.imovel).get("Imóvel", ""), "local": dict(r.imovel).get("Localização", ""),
             "referencia_imovel": im.referencia, "referencia_cmi": a.referencia,
             "proprietarios": [i.entidade.nome_completo
                               for i in a.intervenientes.select_related("entidade").order_by("ordem")],
@@ -489,31 +656,52 @@ def para_json(r: Relatorio) -> dict:
     }  # fmt: skip
 
 
+SERIES = ("#2f6bbf", "#c08a12", "#0f8a6c")
+FUNDO_CABECALHO = "#000e29"  # o mesmo azul do fundo do logótipo
+
+
 def gerar(r: Relatorio) -> bytes:
+    """PDF do relatório (D-73): 1.ª parte «síntese» (Resumo com quadros coloridos, gráficos, comparação e os
+    destaques de cada lista: totais agrupados e os registos mais recentes); depois, com a extensão «completo», os
+    anexos com os registos todos."""
+    from reportlab.graphics.shapes import Drawing, Rect, String
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm
-    from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import (
+        Image,
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )  # fmt: skip
 
-    azul, dourado, cinza = colors.HexColor("#0B1F3A"), colors.HexColor("#9A7B2F"), colors.HexColor("#D0D5DD")
-    base = ParagraphStyle("b", fontName="Helvetica", fontSize=9, leading=12)
-    peq = ParagraphStyle("p", parent=base, fontSize=8, leading=10.5, textColor=colors.HexColor("#5B6676"))
+    cor = colors.HexColor
+    azul, dourado, cinza, suave = cor("#0B1F3A"), cor("#9A7B2F"), cor("#E3E7ED"), cor("#5B6676")
+    base = ParagraphStyle("b", fontName="Helvetica", fontSize=9, leading=12, textColor=cor("#1d2939"))
+    peq = ParagraphStyle("p", parent=base, fontSize=8, leading=10.5, textColor=suave)
     neg = ParagraphStyle("n", parent=base, fontName="Helvetica-Bold")
-    titulo = ParagraphStyle("t", parent=base, fontName="Helvetica-Bold", fontSize=16, leading=20, textColor=azul)
-    sub = ParagraphStyle("s", parent=base, fontName="Helvetica-Bold", fontSize=11.5, leading=15, textColor=azul,
-                         spaceBefore=10, spaceAfter=4)  # fmt: skip
+    sub = ParagraphStyle("s", parent=base, fontName="Helvetica-Bold", fontSize=12.5, leading=16, textColor=azul,
+                         spaceBefore=12, spaceAfter=5)  # fmt: skip
     largura = A4[0] - 24 * mm
     e = []
 
     def P(t, estilo=base):  # noqa: N802
         return Paragraph(escape(str(t if t not in (None, "") else "—")).replace("\n", "<br/>"), estilo)
 
+    def titulo(texto, anexo=False):
+        return [Paragraph(escape(texto), sub)]
+
     def tabela(cabecalho, linhas, larguras):
         t = Table([[P(c, neg) for c in cabecalho], *[[P(x) for x in ln] for ln in linhas]],
                   colWidths=[largura * f for f in larguras], repeatRows=1)  # fmt: skip
         t.setStyle(TableStyle([
             ("LINEBELOW", (0, 0), (-1, -1), 0.25, cinza), ("LINEBELOW", (0, 0), (-1, 0), 0.8, azul),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, cor("#F7F8FA")]),
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ]))  # fmt: skip
         return t
@@ -527,76 +715,257 @@ def gerar(r: Relatorio) -> bytes:
         t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.25, cinza), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
         return t
 
-    def vazio(texto):
-        return P(texto, peq)
+    def barras(linhas, w, cor_barra=SERIES[0], maximo=None):
+        """Barras horizontais: [(nome, valor, texto)]."""
+        alt = 15
+        d = Drawing(w, alt * max(len(linhas), 1))
+        topo = max([maximo or 0, *[v for _, v, _ in linhas]]) or 1
+        rot = w * 0.45
+        for n, (nome, valor, texto) in enumerate(linhas):
+            y = d.height - (n + 1) * alt + 4
+            caber = max(int((rot - 6) / 3.7), 8)  # Helvetica 7,5 pt: ~3,7 pt por letra
+            nome = nome if len(nome) <= caber else nome[: caber - 1] + "…"
+            d.add(String(0, y + 1, nome, fontName="Helvetica", fontSize=7.5, fillColor=cor("#1d2939")))
+            pista = w - rot - 30
+            d.add(Rect(rot, y, pista, 7, rx=3.5, ry=3.5, fillColor=cor("#EEF1F5"), strokeColor=None))
+            if valor:
+                d.add(Rect(rot, y, max(pista * valor / topo, 4), 7, rx=3.5, ry=3.5, fillColor=cor(cor_barra),
+                           strokeColor=None))  # fmt: skip
+            d.add(String(w, y + 1, texto, fontName="Helvetica-Bold", fontSize=7.5, textAnchor="end"))
+        return d
 
-    a = r.angariacao
-    cab = [Image(str(LOGOTIPO), width=30 * mm, height=23.7 * mm)] if LOGOTIPO.exists() else [""]
-    cab.append(Paragraph(
-        f"Relatório da angariação<br/><font size=9 color='#5B6676'>{escape(a.imovel.referencia or '')} · "
-        f"de {r.de:%d/%m/%Y} a {r.ate:%d/%m/%Y}</font>", titulo))  # fmt: skip
-    t = Table([cab], colWidths=[36 * mm, None])
-    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-    e += [t, Spacer(1, 4 * mm)]
+    def colunas(meses, w, h=110):
+        """Atividade mês a mês: contactos, visitas e propostas em colunas lado a lado."""
+        d = Drawing(w, h)
+        chaves = (("contactos", "Contactos"), ("visitas", "Visitas"), ("propostas", "Propostas"))
+        topo = max([1, *[m[k] for m in meses for k, _ in chaves]])
+        base_y, alto = 16, h - 34
+        x = 0
+        for n, (_, nome) in enumerate(chaves):
+            d.add(Rect(x, h - 8, 6, 6, fillColor=cor(SERIES[n]), strokeColor=None))
+            d.add(String(x + 9, h - 7.5, nome, fontName="Helvetica", fontSize=7))
+            x += 60
+        for k in range(4):
+            y = base_y + alto * k / 3
+            d.add(Rect(0, y, w, 0.3, fillColor=cinza, strokeColor=None))
+        passo = w / max(len(meses), 1)
+        larg = min(7, passo / 4)
+        meses_pt = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+        for i, m in enumerate(meses):
+            x0 = i * passo + (passo - 3 * larg - 2) / 2
+            for n, (k, _) in enumerate(chaves):
+                if m[k]:
+                    d.add(Rect(x0 + n * (larg + 1), base_y, larg, alto * m[k] / topo, fillColor=cor(SERIES[n]),
+                               strokeColor=None))  # fmt: skip
+            if len(meses) <= 12 or i % 2 == 0:
+                a, mm_ = m["mes"].split("-")
+                d.add(String(i * passo + passo / 2, 4, f"{meses_pt[int(mm_) - 1]} {a[2:]}", fontName="Helvetica",
+                             fontSize=6.5, textAnchor="middle", fillColor=suave))  # fmt: skip
+        return d
+
+    def lado_a_lado(esq, dir_):
+        t = Table([[esq, dir_]], colWidths=[largura / 2, largura / 2])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (0, -1), 10),
+                    ("RIGHTPADDING", (1, 0), (1, -1), 0),
+                ]
+            )
+        )
+        return t
+
+    def cartao(conteudo):
+        t = Table([[conteudo]], colWidths=[largura])
+        t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.6, cinza), ("LEFTPADDING", (0, 0), (-1, -1), 9),
+                               ("RIGHTPADDING", (0, 0), (-1, -1), 9), ("TOPPADDING", (0, 0), (-1, -1), 7),
+                               ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))  # fmt: skip
+        return t
+
+    a, im = r.angariacao, r.angariacao.imovel
+    meia = largura / 2 - 6
+
+    # Cabeçalho: faixa azul com o logótipo, o título, o imóvel e os proprietários (sem datas, D-73).
     proprietarios = [i.entidade.nome_completo for i in a.intervenientes.select_related("entidade").order_by("ordem")]
+    branco = ParagraphStyle("w", parent=base, textColor=colors.white, fontSize=9)
+    linhas_cab = [Paragraph(escape(r.titulo), ParagraphStyle("t", parent=branco, fontName="Helvetica-Bold",
+                                                            fontSize=19, leading=23))]  # fmt: skip
+    imovel = dict(r.imovel)
+    detalhe = " · ".join(x for x in [imovel.get("Imóvel"), imovel.get("Localização"), im.referencia] if x and x != "—")
+    linhas_cab.append(Paragraph(escape(detalhe), ParagraphStyle("d", parent=branco, textColor=cor("#E9D9A8"))))
     if proprietarios:
-        e.append(P("Para: " + ", ".join(proprietarios), base))
+        linhas_cab.append(Paragraph("Para: " + escape(", ".join(proprietarios)), branco))
+    logo = Image(str(LOGOTIPO), width=30 * mm, height=23.7 * mm) if LOGOTIPO.exists() else ""
+    foto = ""
+    if im.fotografia_miniatura:
+        try:
+            with im.fotografia_miniatura.open("rb") as f:
+                foto = Image(io.BytesIO(f.read()), width=34 * mm, height=25 * mm)
+        except Exception:  # noqa: BLE001 — sem fotografia legível, o cabeçalho continua sem ela
+            foto = ""
+    cab = Table([[logo, linhas_cab, foto]], colWidths=[36 * mm, None, 38 * mm])
+    cab.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), cor(FUNDO_CABECALHO)), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LINEBELOW", (0, 0), (-1, -1), 2.5, cor("#c08a12")), ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8), ("LEFTPADDING", (0, 0), (0, -1), 8),
+    ]))  # fmt: skip
+    e += [cab, Spacer(1, 4 * mm)]
     if r.mensagem:
-        e += [Spacer(1, 3 * mm), P(r.mensagem, base)]
+        m = Table([[P(r.mensagem, base)]], colWidths=[largura])
+        m.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), cor("#FBF6EA")),
+                               ("LINEBEFORE", (0, 0), (0, -1), 3, cor("#c08a12")),
+                               ("LEFTPADDING", (0, 0), (-1, -1), 10), ("TOPPADDING", (0, 0), (-1, -1), 7),
+                               ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))  # fmt: skip
+        e += [m, Spacer(1, 2 * mm)]
 
-    for s in r.seccoes:
-        if s == "graficos":  # os gráficos só existem no ecrã (D-71); o PDF simples mostra o resumo em números
+    tem = set(r.seccoes)
+    i = r.indicadores
+    if "resumo" in tem and r.quadros:
+        celulas, estilos = [], []
+        for n, q in enumerate(r.quadros):
+            fundo, texto = cor(q["fundo"]), cor(q["texto"])
+            grande = ParagraphStyle(f"v{n}", parent=base, fontName="Helvetica-Bold", fontSize=17 if len(q["valor"]) < 10
+                                    else 12.5, leading=21, textColor=texto)  # fmt: skip
+            nome = ParagraphStyle(f"q{n}", parent=base, fontSize=8.5, leading=10.5, textColor=texto)
+            det = ParagraphStyle(f"x{n}", parent=nome, fontSize=7, leading=9)
+            conteudo = [Paragraph(escape(q["valor"]), grande), Paragraph(escape(q["nome"]), nome)]
+            if q["detalhe"]:
+                conteudo.append(Paragraph(escape(q["detalhe"]), det))
+            celulas.append(conteudo)
+            linha, coluna = divmod(n, 4)
+            estilos.append(("BACKGROUND", (coluna, linha), (coluna, linha), fundo))
+            if q["fundo"].lower() == "#ffffff":
+                estilos.append(("BOX", (coluna, linha), (coluna, linha), 0.6, cinza))
+        grelha = [celulas[k : k + 4] + [""] * (4 - len(celulas[k : k + 4])) for k in range(0, len(celulas), 4)]
+        t = Table(grelha, colWidths=[largura / 4] * 4, rowHeights=[21 * mm] * len(grelha))
+        t.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, -1), 6), ("GRID", (0, 0), (-1, -1), 3, colors.white), *estilos,
+        ]))  # fmt: skip
+        e.append(KeepTogether([*titulo(SECCOES["resumo"]), t]))
+
+    if "graficos" in tem:
+        funil = barras([(n, v, str(v)) for n, v in r.funil], meia)
+        origem = barras([("Nossa agência", i["proprios"], str(i["proprios"])),
+                         ("Agências parceiras", i["partilha"], str(i["partilha"]))], meia, SERIES[1])  # fmt: skip
+        e.append(KeepTogether([
+            *titulo(SECCOES["graficos"]),
+            lado_a_lado([P("Atividade mês a mês", neg), Spacer(1, 2), colunas(r.mensal, meia)],
+                        [P("Do contacto à proposta", neg), Spacer(1, 4), funil, Spacer(1, 8),
+                         P("De onde vieram os contactos", neg), Spacer(1, 4), origem]),
+        ]))  # fmt: skip
+
+    # Destaques das listas: total, agrupamento e os mais recentes; o resto fica nos anexos.
+    n_recentes = r.recentes
+    destaques = {
+        "marketing": (len(r.marketing), "ações realizadas",
+                      [(f"{d:%d/%m/%Y}", t) for d, t in reversed(r.marketing)]),
+        "proximas": (len(r.proximas), "ações previstas", [(f"{d:%d/%m/%Y}", t) for d, t in r.proximas]),
+        "tarefas": (len(r.tarefas), "tarefas",
+                    [(f"{d:%d/%m/%Y}" if d else "—", f"{t} ({e_})") for d, t, e_ in reversed(r.tarefas)]),
+        "visitas": (len(r.visitas), "visitas no período",
+                    [(f"{v['data']:%d/%m/%Y}", f"{v['nome']} · {v['estado']}") for v in reversed(r.visitas)]),
+        "propostas": (len(r.propostas), "propostas no período",
+                      [(f"{p['data']:%d/%m/%Y}", f"{p['nome']} · {p['valor']} · {p['estado']}")
+                       for p in reversed(r.propostas)]),
+    }  # fmt: skip
+    pequeno = ParagraphStyle("pq", parent=base, fontSize=7.5, leading=9.5)
+    titulo_cartao = ParagraphStyle("tc", parent=neg, fontSize=10, leading=13, textColor=azul)
+    cartoes = []
+    for s in LISTAS_DESTAQUE:
+        if s not in tem:
             continue
-        bloco = [Paragraph(escape(SECCOES[s]), sub)]
-        if s == "imovel":
-            bloco.append(pares(r.imovel))
-        elif s == "contrato":
-            bloco.append(pares(r.contrato))
-        elif s == "resumo":
-            bloco.append(pares([(n, str(v)) for n, v in r.resumo]))
-        elif s == "comparacao":
-            bloco.append(pares(_pares_comparacao(r.comparacao)))
-        elif s == "marketing":
-            bloco.append(tabela(["Data", "Ação"], [(f"{d:%d/%m/%Y}", t) for d, t in r.marketing], (0.15, 0.85))
-                         if r.marketing else vazio("Nenhuma ação concluída neste período."))  # fmt: skip
-        elif s == "proximas":
-            bloco.append(tabela(["Prevista para", "Ação"], [(f"{d:%d/%m/%Y}", t) for d, t in r.proximas], (0.15, 0.85))
-                         if r.proximas else vazio("Sem ações previstas."))  # fmt: skip
-        elif s == "tarefas":
-            linhas = [(f"{d:%d/%m/%Y}" if d else "—", t, est) for d, t, est in r.tarefas]
-            bloco.append(tabela(["Data", "Tarefa", "Estado"], linhas, (0.15, 0.65, 0.2))
-                         if linhas else vazio("Sem outras tarefas neste período."))  # fmt: skip
-        elif s == "contactos":
-            linhas = [(k.nome, k.origem, f"{k.primeiro:%d/%m/%Y}", str(k.visitas), "Sim" if k.proposta else "Não",
-                       k.interesse + (f" ({k.grau})" if k.grau and k.interesse == "Sim" else ""))
-                      for k in r.contactos]  # fmt: skip
-            bloco.append(tabela(["Nome", "Origem", "1.º contacto", "Visitas", "Proposta", "Mantém interesse"],
-                                linhas, (0.25, 0.22, 0.13, 0.09, 0.1, 0.21))
-                         if linhas else vazio("Nenhum contacto novo neste período."))  # fmt: skip
-        elif s == "visitas":
-            linhas = [(f"{v['data']:%d/%m/%Y}", v["nome"], v["estado"], v["compraria"] or "—") for v in r.visitas]
-            bloco.append(tabela(["Data", "Visitante", "Estado", "Compraria"], linhas, (0.15, 0.45, 0.2, 0.2))
-                         if linhas else vazio("Nenhuma visita neste período."))  # fmt: skip
-        elif s == "opiniao":
-            com = [v for v in r.visitas if v["realizada"] and (v["avaliacao"] or v["mais"] or v["menos"])]
-            if not com:
-                bloco.append(vazio("Sem opiniões registadas neste período."))
-            for v in com:
-                partes = [f"<b>{v['data']:%d/%m/%Y} · {escape(v['nome'])}</b>"]
-                if v["avaliacao"]:
-                    partes.append(escape(" · ".join(f"{n}: {x}" for n, x in v["avaliacao"])))
-                if v["mais"]:
-                    partes.append(f"<b>Mais gostou:</b> {escape(v['mais'])}")
-                if v["menos"]:
-                    partes.append(f"<b>Menos gostou:</b> {escape(v['menos'])}")
-                bloco += [Paragraph("<br/>".join(partes), base), Spacer(1, 2 * mm)]
-        elif s == "propostas":
-            linhas = [(f"{p['data']:%d/%m/%Y}", p["nome"], p["valor"], p["ultima"], p["estado"]) for p in r.propostas]
-            bloco.append(tabela(["Data", "Proponente", "Último valor", "Última ronda", "Estado"], linhas,
-                                (0.13, 0.3, 0.17, 0.22, 0.18))
-                         if linhas else vazio("Nenhuma proposta neste período."))  # fmt: skip
-        e.append(KeepTogether(bloco[:2]))
-        e += bloco[2:]
+        total, legenda, linhas = destaques[s]
+        grupos = r.grupos.get(s, [])
+        c = [Paragraph(escape(SECCOES[s]), titulo_cartao),
+             Paragraph(f"<font size=18><b>{total}</b></font>&nbsp;&nbsp;{escape(legenda)}",
+                       ParagraphStyle("tt", parent=base, leading=22, textColor=azul))]  # fmt: skip
+        if not total:
+            c.append(P(VAZIOS[s], peq))
+        if grupos and total:
+            c += [Spacer(1, 2), barras([(g["nome"], g["total"], str(g["total"])) for g in grupos], meia - 18,
+                                       SERIES[LISTAS_DESTAQUE.index(s) % 3])]  # fmt: skip
+        if linhas and n_recentes:
+            c += [Spacer(1, 4), P("Próximas" if s == "proximas" else "Mais recentes", peq)]
+            for d, t in linhas[:n_recentes]:
+                c.append(Paragraph(f"<font color='#5B6676'>{d}</font>&nbsp; {escape(t)}", pequeno))
+            if len(linhas) > n_recentes:
+                mais = len(linhas) - n_recentes
+                c.append(P(f"… e mais {mais}" + (" nos anexos." if r.apresentacao["extensao"] == "completo"
+                                                  else "."), peq))  # fmt: skip
+        cartoes.append(c)
+    if cartoes:
+        grelha = [cartoes[k : k + 2] + [""] * (2 - len(cartoes[k : k + 2])) for k in range(0, len(cartoes), 2)]
+        t = Table(grelha, colWidths=[largura / 2] * 2)
+        estilos = [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 9),
+                   ("RIGHTPADDING", (0, 0), (-1, -1), 9), ("TOPPADDING", (0, 0), (-1, -1), 7),
+                   ("BOTTOMPADDING", (0, 0), (-1, -1), 9)]  # fmt: skip
+        for k in range(len(cartoes)):
+            linha, coluna = divmod(k, 2)
+            estilos += [("BOX", (coluna, linha), (coluna, linha), 0.6, cinza),
+                        ("LINEABOVE", (coluna, linha), (coluna, linha), 2.5, cor(SERIES[k % 3]))]  # fmt: skip
+        t.setStyle(TableStyle(estilos))
+        e += [Paragraph("Atividade em destaque", sub), t]
+
+    if "comparacao" in tem and r.comparacao:
+        e.append(KeepTogether([*titulo(SECCOES["comparacao"]), pares(_pares_comparacao(r.comparacao))]))
+
+    # Anexos: as listas completas e as secções de consulta.
+    if r.apresentacao["extensao"] == "completo":
+        anexos = [s for s in SECCOES if s in tem and (s not in SINTESE or s in LISTAS_DESTAQUE)]
+        if anexos:
+            e.append(PageBreak())
+            e.append(Paragraph("Anexos — registos completos", ParagraphStyle(
+                "ax", parent=sub, fontSize=15, leading=19, spaceBefore=0)))  # fmt: skip
+        for s in anexos:
+            bloco = titulo(SECCOES[s], anexo=True)
+            if s == "imovel":
+                bloco.append(pares(r.imovel))
+            elif s == "contrato":
+                bloco.append(pares(r.contrato))
+            elif s == "marketing":
+                bloco.append(tabela(["Data", "Ação"], [(f"{d:%d/%m/%Y}", t) for d, t in r.marketing], (0.15, 0.85))
+                             if r.marketing else P(VAZIOS[s], peq))  # fmt: skip
+            elif s == "proximas":
+                bloco.append(tabela(["Prevista para", "Ação"], [(f"{d:%d/%m/%Y}", t) for d, t in r.proximas],
+                                    (0.15, 0.85)) if r.proximas else P(VAZIOS[s], peq))  # fmt: skip
+            elif s == "tarefas":
+                linhas = [(f"{d:%d/%m/%Y}" if d else "—", t, est) for d, t, est in r.tarefas]
+                bloco.append(tabela(["Data", "Tarefa", "Estado"], linhas, (0.15, 0.65, 0.2))
+                             if linhas else P(VAZIOS[s], peq))  # fmt: skip
+            elif s == "contactos":
+                linhas = [(k.nome, k.origem, f"{k.primeiro:%d/%m/%Y}", str(k.visitas), "Sim" if k.proposta else "Não",
+                           k.interesse + (f" ({k.grau})" if k.grau and k.interesse == "Sim" else ""))
+                          for k in r.contactos]  # fmt: skip
+                bloco.append(tabela(["Nome", "Origem", "1.º contacto", "Visitas", "Proposta", "Mantém interesse"],
+                                    linhas, (0.25, 0.22, 0.13, 0.09, 0.1, 0.21))
+                             if linhas else P(VAZIOS[s], peq))  # fmt: skip
+            elif s == "visitas":
+                linhas = [(f"{v['data']:%d/%m/%Y}", v["nome"], v["estado"], v["compraria"] or "—") for v in r.visitas]
+                bloco.append(tabela(["Data", "Visitante", "Estado", "Compraria"], linhas, (0.15, 0.45, 0.2, 0.2))
+                             if linhas else P(VAZIOS[s], peq))  # fmt: skip
+            elif s == "opiniao":
+                com = [v for v in r.visitas if v["realizada"] and (v["avaliacao"] or v["mais"] or v["menos"])]
+                if not com:
+                    bloco.append(P(VAZIOS[s], peq))
+                for v in com:
+                    partes = [f"<b>{v['data']:%d/%m/%Y} · {escape(v['nome'])}</b>"]
+                    if v["avaliacao"]:
+                        partes.append(escape(" · ".join(f"{n}: {x}" for n, x in v["avaliacao"])))
+                    if v["mais"]:
+                        partes.append(f"<b>Mais gostou:</b> {escape(v['mais'])}")
+                    if v["menos"]:
+                        partes.append(f"<b>Menos gostou:</b> {escape(v['menos'])}")
+                    bloco += [Paragraph("<br/>".join(partes), base), Spacer(1, 2 * mm)]
+            elif s == "propostas":
+                linhas = [(f"{p['data']:%d/%m/%Y}", p["nome"], p["valor"], p["ultima"], p["estado"])
+                          for p in r.propostas]  # fmt: skip
+                bloco.append(tabela(["Data", "Proponente", "Último valor", "Última ronda", "Estado"], linhas,
+                                    (0.13, 0.3, 0.17, 0.22, 0.18)) if linhas else P(VAZIOS[s], peq))  # fmt: skip
+            e.append(KeepTogether(bloco[:2]))
+            e += bloco[2:]
 
     def rodape(canvas, doc):
         canvas.saveState()
@@ -608,10 +977,21 @@ def gerar(r: Relatorio) -> bytes:
 
     saida = io.BytesIO()
     margens = {"leftMargin": 12 * mm, "rightMargin": 12 * mm, "topMargin": 12 * mm, "bottomMargin": 16 * mm}
-    doc = SimpleDocTemplate(saida, pagesize=A4, title=f"Relatório da angariação {a.referencia}",
-                            author="Valor Máximo", **margens)  # fmt: skip
+    doc = SimpleDocTemplate(saida, pagesize=A4, title=f"{r.titulo} {a.referencia}", author="Valor Máximo",
+                            **margens)  # fmt: skip
     doc.build(e, onFirstPage=rodape, onLaterPages=rodape)
     return saida.getvalue()
+
+
+VAZIOS = {
+    "marketing": "Nenhuma ação concluída neste período.",
+    "proximas": "Sem ações previstas.",
+    "tarefas": "Sem outras tarefas neste período.",
+    "contactos": "Nenhum contacto novo neste período.",
+    "visitas": "Nenhuma visita neste período.",
+    "opiniao": "Sem opiniões registadas neste período.",
+    "propostas": "Nenhuma proposta neste período.",
+}
 
 
 def _pares_comparacao(c: dict) -> list:

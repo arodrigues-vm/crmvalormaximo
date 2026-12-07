@@ -3016,34 +3016,50 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 .relatorio-folha .cor-3 {
   background: var(--serie-3);
 }
+/* D-73: capa com faixa azul (o mesmo azul do logótipo), título grande e a fotografia do imóvel. */
 .rel-cabecalho {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   align-items: center;
-  background: var(--azul-logotipo);
+  background: linear-gradient(120deg, #000e29 0%, #000e29 55%, #0b2a52 100%);
   color: #fff;
-  border-radius: 8px;
-  padding: 12px 16px;
-  border-bottom: 4px solid var(--dourado);
+  border-radius: 14px;
+  padding: 16px 18px;
+  border-bottom: 5px solid var(--dourado);
 }
 .rel-cabecalho h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.9rem;
+  line-height: 1.15;
   color: #fff;
+  letter-spacing: -0.01em;
 }
-.rel-cabecalho p {
-  margin: 2px 0 0;
-  color: #d7deea;
-}
-.rel-cabecalho > div {
+.rel-titulos {
   flex: 1;
+  min-width: 0;
+}
+.rel-imovel {
+  margin: 6px 0 0;
+  color: #e9d9a8;
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+.rel-ref {
+  margin: 4px 0 0;
+  color: #c9d3e3;
+  font-size: 0.85rem;
+}
+.rel-logo {
+  flex: none;
 }
 .rel-foto {
-  width: 150px;
-  height: 100px;
+  flex: none;
+  width: 190px;
+  height: 128px;
   object-fit: cover;
-  border-radius: 6px;
-  border: 2px solid var(--dourado);
+  border-radius: 10px;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 .rel-mensagem {
   white-space: pre-line;
@@ -3054,15 +3070,244 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   border-radius: 0 6px 6px 0;
 }
 .rel-seccao {
-  margin-top: 18px;
+  margin-top: 22px;
   break-inside: avoid-page;
 }
 .rel-seccao h2 {
-  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
   color: var(--azul-marinho);
-  border-bottom: 2px solid var(--azul-marinho);
-  padding-bottom: 4px;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+}
+.rel-seccao h2 {
+  break-after: avoid;
+}
+.rel-seccao h2::before {
+  content: '';
+  width: 5px;
+  height: 1.1em;
+  border-radius: 3px;
+  background: var(--dourado);
+}
+/* Resumo (D-73): quadros com fundo colorido escolhido pelo consultor (cores validadas para leitura). */
+.rel-quadros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.rel-quadro {
+  border-radius: 12px;
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 96px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.rel-quadro.claro {
+  border: 1px solid var(--borda);
+}
+.rel-quadro strong {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rel-quadro.longo strong {
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.rel-quadro span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.rel-quadro small {
+  font-size: 0.74rem;
+  opacity: 0.88;
+}
+.rel-cartao {
+  background: #fff;
+  border: 1px solid var(--grelha);
+  border-radius: 12px;
+  padding: 14px 16px;
+  break-inside: avoid;
+}
+/* Destaques (D-73): uma lista por cartão, com o total, o agrupamento e os registos mais recentes. */
+.rel-seccao:has(.rel-destaques) {
+  break-inside: auto;
+}
+.rel-destaques {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rel-destaque {
+  border: 1px solid var(--grelha);
+  border-top: 4px solid var(--serie-1);
+  border-radius: 12px;
+  padding: 12px 16px 14px;
+  break-inside: avoid;
+}
+.rel-destaque.destaque-2 {
+  border-top-color: var(--serie-2);
+}
+.rel-destaque.destaque-3 {
+  border-top-color: var(--serie-3);
+}
+.rel-destaque h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--azul-marinho);
+}
+.rel-destaque-total {
+  margin: 2px 0 10px;
+  color: var(--texto-suave);
+}
+.rel-destaque-total strong {
+  font-size: 1.8rem;
+  color: var(--azul-marinho);
+  margin-right: 4px;
+}
+.rel-destaque .rel-hlinha {
+  grid-template-columns: minmax(0, 58%) 1fr auto;
+}
+.rel-destaque .rel-grafico figcaption {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+.rel-destaque-sub {
+  margin: 12px 0 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+.rel-recentes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.82rem;
+}
+.rel-recentes li {
+  padding: 3px 0 3px 14px;
+  position: relative;
+  border-bottom: 1px dashed var(--grelha);
+}
+.rel-recentes li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.75em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dourado);
+}
+.rel-recentes time {
+  color: var(--texto-suave);
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.rel-mais {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  font-style: italic;
+}
+/* Anexos (D-73): registos completos, a partir de uma página nova. */
+.rel-anexos {
+  margin-top: 28px;
+  border-top: 2px dashed var(--borda);
+  padding-top: 14px;
+}
+.rel-anexos-titulo,
+.rel-anexos summary span {
+  font-size: 1.25rem;
+  color: var(--azul-marinho);
+  margin: 0;
+  font-weight: 700;
+}
+.rel-anexos summary {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  background: #f4f6fa;
+  border-radius: 10px;
+}
+.rel-anexos summary small {
+  color: var(--texto-suave);
+}
+.rel-aviso-anexos {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  background: #fff7e0;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.so-sintese .rel-anexos {
+  opacity: 0.55;
+}
+.rel-anexo h2 {
+  font-size: 1rem;
+}
+/* Editor dos quadros do Resumo no painel de configuração. */
+.relatorio-quadros {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 10px 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.relatorio-quadros summary {
+  font-weight: 600;
+  color: var(--azul-marinho);
+  cursor: pointer;
+}
+.relatorio-quadros[open] summary {
+  margin-bottom: 4px;
+}
+.relatorio-quadros-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.relatorio-quadros-lista li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 6px;
+  align-items: end;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--borda);
+}
+.relatorio-quadros-lista .campo {
+  margin: 0;
+}
+.relatorio-quadros-lista .campo label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.relatorio-quadro-nome {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.relatorio-quadro-ordem {
+  display: flex;
+  gap: 4px;
 }
 .rel-indicadores {
   display: grid;
@@ -3341,12 +3586,25 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   .relatorio-folha {
     padding: 12px;
   }
-  .rel-indicadores {
+  .rel-indicadores,
+  .rel-quadros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .rel-grelha-graficos,
+  .rel-destaques,
   .rel-pares {
     grid-template-columns: 1fr;
+  }
+  .rel-cabecalho h1 {
+    font-size: 1.45rem;
+  }
+  .rel-logo {
+    width: 72px;
+    height: auto;
+  }
+  .rel-foto {
+    width: 100%;
+    height: 160px;
   }
   .rel-cabecalho {
     flex-wrap: wrap;
@@ -3456,7 +3714,27 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   .rel-indicadores {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .rel-grelha-graficos {
+  .rel-grelha-graficos,
+  .rel-destaques {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rel-quadros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rel-anexos {
+    break-before: page;
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .so-sintese .rel-anexos,
+  .rel-aviso-anexos {
+    display: none;
+  }
+  .rel-cabecalho,
+  .rel-destaque,
+  .rel-cartao {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }

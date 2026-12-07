@@ -1,5 +1,6 @@
 """Relatório da angariação para os proprietários (D-70)."""
 
+import json
 from datetime import timedelta
 from decimal import Decimal
 
@@ -327,3 +328,81 @@ def test_comparacao_com_semelhantes(u, cenario):
     semelhante(100, "260000")
     c = dados(cenario, cenario.data_inicio, HOJE, ["comparacao"]).comparacao
     assert c["a_venda"]["n"] == 1 and c["a_venda"]["preco_m2"] is None  # 1 < mínimo: nunca o preço de um imóvel
+
+
+# D-73: título, quadros do Resumo configuráveis, agrupamentos e síntese / anexos --------------------------------
+
+
+def _cor(categoria):
+    return ValorLista.objects.get(lista__chave="cores_relatorio", categoria=categoria).pk
+
+
+def test_resumo_quadros_ordem_cor_e_visiveis(api, u, cenario):
+    api.force_authenticate(u)
+    url = reverse("angariacao-relatorio-proprietario-dados", args=[cenario.pk])
+    d = api.get(url).json()
+    assert d["nome_relatorio"] == "Relatório de atividade"
+    assert "dias_para_fim" not in d["indicadores"]
+    assert [q["chave"] for q in d["quadros"]][:2] == ["dias_no_mercado", "contactos"]
+    assert d["quadros"][0]["fundo"] == "#0b1f3a" and d["quadros"][0]["texto"] == "#ffffff"
+    melhor = next(q for q in d["quadros"] if q["chave"] == "melhor_proposta")
+    assert melhor["valor"] == "242 000 €" and melhor["detalhe"] == "96,8% do preço pedido"
+
+    escolha = {"quadros": [{"chave": "preco", "cor": _cor("rosa_claro")}, {"chave": "visitas", "cor": None}],
+               "extensao": "sintese"}  # fmt: skip
+    d = api.get(url, {"apresentacao": json.dumps(escolha)}).json()
+    assert [(q["chave"], q["fundo"]) for q in d["quadros"]] == [("preco", "#fbe7ea"), ("visitas", "#ffffff")]
+    assert d["apresentacao"]["extensao"] == "sintese"
+    # Só valores da lista configurável, sem quadros repetidos nem desconhecidos.
+    for errada in ({"quadros": [{"chave": "preco", "cor": 999999}]},
+                   {"quadros": [{"chave": "preco"}, {"chave": "preco"}]},
+                   {"quadros": [{"chave": "dias_para_fim"}]}, {"extensao": "tudo"}):  # fmt: skip
+        assert api.get(url, {"apresentacao": json.dumps(errada)}).status_code == 400
+    outra = ValorLista.objects.filter(lista__chave="estados_tarefa").first().pk
+    r = api.get(url, {"apresentacao": json.dumps({"quadros": [{"chave": "preco", "cor": outra}]})})
+    assert r.status_code == 400
+
+
+def test_titulo_configuravel_e_agrupamentos(api, u, cenario):
+    from apps.configuracao.models import Parametro
+
+    Parametro.objects.update_or_create(chave="relatorio_titulo", defaults={"valor": "Ponto de situação"})
+    Parametro.objects.update_or_create(chave="relatorio_recentes", defaults={"valor": 2})
+    plano = PlanoMarketing.objects.get(angariacao=cenario)
+    for _ in range(3):
+        t = Tarefa.objects.create(titulo="Partilha  com outras agências", plano=plano, responsavel=u,
+                                  estado=v("estados_tarefa", categoria="concluida"))  # fmt: skip
+        Tarefa.objects.filter(pk=t.pk).update(concluida_em=timezone.now() - timedelta(days=2))
+    api.force_authenticate(u)
+    d = api.get(reverse("angariacao-relatorio-proprietario-dados", args=[cenario.pk])).json()
+    assert d["nome_relatorio"] == "Ponto de situação" and d["recentes"] == 2
+    assert d["grupos"]["marketing"][0] == {"nome": "Partilha com outras agências", "total": 3}
+    assert sum(g["total"] for g in d["grupos"]["visitas"]) == len(d["visitas"])
+    envio = api.get(reverse("angariacao-relatorio-proprietario-envio", args=[cenario.pk])).json()
+    assert envio["assunto"].startswith("Ponto de situação do seu imóvel")
+
+
+def test_pdf_sintese_sem_anexos_e_completo_com_anexos(api, u, cenario):
+    api.force_authenticate(u)
+    url = reverse("angariacao-relatorio-proprietario", args=[cenario.pk])
+    completo = api.post(url, {"seccoes": TODAS}, format="json")
+    sintese = api.post(url, {"seccoes": TODAS, "apresentacao": {"extensao": "sintese"}}, format="json")
+    assert completo.status_code == sintese.status_code == 200
+    t_completo, t_sintese = _texto_pdf(completo.content), _texto_pdf(sintese.content)
+    assert "Relat" in t_completo and "Anexos" in t_completo and "Anexos" not in t_sintese
+    assert "Resumo" in t_sintese and "Dias no mercado" in t_sintese
+    assert "bruno@exemplo.pt" not in t_completo
+    h = api.get(_url("relatorio-proprietario-historico", cenario)).json()["historico"]
+    assert h[0]["apresentacao"]["extensao"] == "sintese"
+
+
+def test_ligacao_guarda_a_apresentacao(api, u, cenario):
+    api.force_authenticate(u)
+    escolha = {"quadros": [{"chave": "visitas", "cor": _cor("verde")}], "extensao": "completo"}
+    r = api.post(_url("relatorio-proprietario-ligacoes", cenario), {"seccoes": TODAS, "apresentacao": escolha},
+                 format="json")  # fmt: skip
+    assert r.status_code == 201
+    codigo = r.json()["url"].rsplit("/", 1)[1]
+    api.force_authenticate(None)
+    d = api.get(reverse("relatorio-publico", args=[codigo])).json()
+    assert [(q["chave"], q["fundo"]) for q in d["quadros"]] == [("visitas", "#0f7a60")]

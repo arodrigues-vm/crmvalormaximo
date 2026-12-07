@@ -339,3 +339,18 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - Ecrã: `relatorio/Partilhar.tsx` (email, ligação, histórico), `relatorio/RelatorioPublico.tsx` (rota pública
   `/relatorio/:codigo`), secção de comparação na `Folha`. Testes em `relatorio/relatorioAngariacao.test.tsx`.
 - Manual 5.7 (capturas 145–148). Migrações novas: angariacoes 0006 e comunicacao 0003.
+
+### Pedido de 07/12/2026: relatório de atividade — desenho, Resumo configurável, síntese e anexos (D-73)
+- Servidor (`relatorios/relatorio_proprietario.py`): `QUADROS`, `QUADROS_PADRAO`, `CORES`, `EXTENSOES`,
+  `normalizar_apresentacao()`, `_quadros()` (valores e cores já calculados), `_agrupar()`/`_por_mes()`;
+  `para_json` com `nome_relatorio`, `apresentacao`, `quadros`, `grupos`, `recentes`; `gerar()` reescrito
+  (síntese + anexos com `PageBreak`). Lista `cores_relatorio` (`listas_sistema.py`), parâmetros
+  `relatorio_titulo` e `relatorio_recentes`. Campo `apresentacao` em `LigacaoRelatorio` e `RelatorioEnviado`
+  (migração angariacoes 0007); `apresentacao` no `RelatorioProprietarioSerializer` (JSON na query de `dados/`).
+  Opções do CMI com `quadros_relatorio`, `cores_relatorio`, `apresentacao_relatorio`, `extensoes_relatorio`.
+  Testes D-73 no fim de `relatorios/tests/test_relatorio_proprietario.py`.
+- Ecrã (`relatorio/RelatorioAngariacao.tsx`): capa nova, quadros coloridos, cartões «Atividade em destaque»,
+  `Anexos` (fechados em `<details>` na página pública), editor `EditorResumo`, campo «Ao imprimir ou no PDF»;
+  CSS `rel-quadro*`, `rel-destaque*`, `rel-anexos`, `relatorio-quadros*` e regras de impressão. Testes D-73 em
+  `relatorio/relatorioAngariacao.test.tsx`.
+- Manual 5.7 reescrito (capturas 142–144 e 148 atualizadas; 149–152 novas).

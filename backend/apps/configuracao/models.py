@@ -387,6 +387,19 @@ PARAMETROS = {
         "Abaixo deste número a média não aparece, para nunca revelar o preço de um imóvel concreto. Mínimo 3.",
         3,
     ),
+    "relatorio_titulo": (
+        "Relatório para proprietários: título",
+        "angariacoes",
+        "Título no topo do relatório, na ligação de consulta e no PDF (decisão de 07/12/2026).",
+        "Relatório de atividade",
+    ),
+    "relatorio_recentes": (
+        "Relatório para proprietários: registos mais recentes na síntese",
+        "angariacoes",
+        "Quantos registos de cada lista (marketing, tarefas, visitas…) aparecem na síntese; os restantes ficam nos "
+        "anexos. Valor inicial: 5. Com 0 aparecem só os totais e os gráficos.",
+        5,
+    ),
     "rgpd_anonimizacao_ativa": (
         "Proteção de dados: permitir anonimizar entidades",
         "configuracoes",

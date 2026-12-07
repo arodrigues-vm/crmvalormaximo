@@ -181,6 +181,8 @@ VALIDADORES_PARAMETROS = {
     "comparacao_meses": lambda v: _inteiro(v, 1, 120),
     "comparacao_margem_area": lambda v: _inteiro(v, 0, 100),
     "comparacao_minimo": lambda v: _inteiro(v, 3, 50),
+    "relatorio_titulo": lambda v: _texto_obrigatorio(v, 80),
+    "relatorio_recentes": lambda v: _inteiro(v, 0, 20),
 }
 
 
@@ -223,6 +225,13 @@ def _texto(v, maximo):
     if not isinstance(v, str) or len(v) > maximo:
         raise serializers.ValidationError(f"Escreva um texto com até {maximo} caracteres.")
     return v.strip()
+
+
+def _texto_obrigatorio(v, maximo):
+    v = _texto(v, maximo)
+    if not v:
+        raise serializers.ValidationError("Este texto não pode ficar vazio.")
+    return v
 
 
 def _inteiro(v, minimo, maximo):

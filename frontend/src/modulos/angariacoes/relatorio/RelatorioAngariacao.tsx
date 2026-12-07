@@ -5,16 +5,16 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { descarregar, ErroApi } from '../../../api/cliente'
 import { CampoAreaTexto, CampoMultiplo, CampoSelecao, CampoTexto } from '../../../componentes/campos'
 import { dataPt } from '../../../componentes/formatar'
-import { cmiApi, relatorioApi, type Comparacao, type DadosRelatorio } from '../api'
+import { cmiApi, relatorioApi, type Apresentacao, type Comparacao, type DadosRelatorio, type OpcoesCmi } from '../api'
 import { BarraRepartida, BarrasHorizontais, ColunasMensais, Medidor } from './Graficos'
 import { euros, eurosInteiros, numero } from './formato'
 import { Partilhar } from './Partilhar'
 
 /*
- * Relatório da angariação para os proprietários no ecrã (D-71). Os números e as listas vêm já calculados do
- * servidor (`relatorio-proprietario/dados/`), com as mesmas regras do PDF simples (D-70): nunca contactos dos
- * interessados. O consultor configura à esquerda e vê o resultado à direita; «Imprimir» usa a impressão do
- * browser (escolher «Guardar como PDF») e fica registado na auditoria.
+ * Relatório de atividade para os proprietários (D-71, D-73). Os números, os quadros do Resumo (com as cores) e os
+ * agrupamentos vêm já calculados do servidor (`relatorio-proprietario/dados/`), com as mesmas regras do PDF (D-70):
+ * nunca contactos dos interessados. A folha tem a síntese (1.ª parte: Resumo, gráficos, destaques de cada lista com
+ * os registos mais recentes) e os anexos (registos completos); «Só a síntese» deixa os anexos de fora da impressão.
  */
 
 const hoje = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' })
@@ -23,8 +23,22 @@ const NOMES = [
   { valor: 'completo', nome: 'Nome completo' },
   { valor: 'anonimo', nome: 'Anónimos («Interessado 1»…)' },
 ]
+const LISTAS = ['marketing', 'proximas', 'tarefas', 'visitas', 'propostas'] as const
+const ANEXOS = [
+  'imovel',
+  'contrato',
+  'contactos',
+  'marketing',
+  'proximas',
+  'tarefas',
+  'visitas',
+  'opiniao',
+  'propostas',
+]
 
-function lerGuardado(): { seccoes?: string[]; nomes?: string } {
+type Guardado = { seccoes?: string[]; nomes?: string; apresentacao?: Apresentacao }
+
+function lerGuardado(): Guardado {
   try {
     return JSON.parse(localStorage.getItem(GUARDADO) ?? '{}')
   } catch {
@@ -40,12 +54,15 @@ export function RelatorioAngariacao() {
   const opcoes = useQuery({ queryKey: ['angariacoes', 'opcoes'], queryFn: cmiApi.opcoes, staleTime: 60_000 })
   const todas = opcoes.data?.seccoes_relatorio ?? []
   const [escolhidas, setEscolhidas] = useState<string[] | null>(guardado.seccoes ?? null)
+  const [escolhaApresentacao, setApresentacao] = useState<Apresentacao | null>(guardado.apresentacao ?? null)
   const [mensagem, setMensagem] = useState('')
   const de = params.get('de') ?? cmi.data?.data_inicio ?? ''
   const ate = params.get('ate') ?? hoje()
   const nomes = params.get('nomes') ?? guardado.nomes ?? 'completo'
   const ativas = escolhidas ?? todas.map((s) => s.chave)
-  const consulta = { de, ate, nomes }
+  const apresentacao = escolhaApresentacao ?? opcoes.data?.apresentacao_relatorio
+  const consulta: Record<string, string> = { de, ate, nomes }
+  if (escolhaApresentacao) consulta.apresentacao = JSON.stringify(escolhaApresentacao)
   const dados = useQuery<DadosRelatorio, ErroApi>({
     queryKey: ['angariacoes', id, 'relatorio', consulta],
     queryFn: () => relatorioApi.dados(id, consulta),
@@ -53,12 +70,16 @@ export function RelatorioAngariacao() {
     placeholderData: keepPreviousData,
     retry: false,
   })
-  const guardar = (novo: { seccoes?: string[]; nomes?: string }) => {
+  const guardar = (novo: Guardado) => {
     try {
       localStorage.setItem(GUARDADO, JSON.stringify({ ...lerGuardado(), ...novo }))
     } catch {
       /* sem armazenamento: a escolha vale só nesta página */
     }
+  }
+  const mudarApresentacao = (a: Apresentacao | null) => {
+    setApresentacao(a)
+    guardar({ apresentacao: a ?? undefined })
   }
   const mudar = (k: string, v: string) =>
     setParams(
@@ -73,16 +94,16 @@ export function RelatorioAngariacao() {
   const qc = useQueryClient()
   const historicoMudou = () => qc.invalidateQueries({ queryKey: ['angariacoes', id, 'relatorio-historico'] })
   const imprimir = useMutation({
-    mutationFn: () => relatorioApi.impresso(id, { de, ate, seccoes: ativas, nomes }),
+    mutationFn: () => relatorioApi.impresso(id, { de, ate, seccoes: ativas, nomes, apresentacao }),
     onSettled: () => {
       historicoMudou()
       window.print()
     },
   })
-  const pdfSimples = useMutation({
+  const pdf = useMutation({
     mutationFn: () =>
       descarregar(`/api/angariacoes/${id}/relatorio-proprietario/`, {
-        json: { de, ate, seccoes: ativas, mensagem, nomes },
+        json: { de, ate, seccoes: ativas, mensagem, nomes, apresentacao },
       }),
     onSuccess: historicoMudou,
   })
@@ -129,14 +150,34 @@ export function RelatorioAngariacao() {
             guardar({ seccoes: novas })
           }}
         />
+        {apresentacao && opcoes.data && (
+          <EditorResumo
+            opcoes={opcoes.data}
+            valor={apresentacao}
+            aoMudar={mudarApresentacao}
+            alterado={!!escolhaApresentacao}
+            erro={erros.apresentacao?.join(' ')}
+          />
+        )}
         <CampoAreaTexto
           rotulo="Mensagem para os proprietários"
-          rows={6}
+          rows={5}
           maxLength={3000}
           value={mensagem}
           onChange={(e) => setMensagem(e.target.value)}
           ajuda="Aparece no início. Por exemplo, um resumo e o próximo passo que sugere."
         />
+        {apresentacao && (
+          <CampoSelecao
+            rotulo="Ao imprimir ou no PDF"
+            value={apresentacao.extensao}
+            opcoes={opcoes.data?.extensoes_relatorio ?? []}
+            onChange={(e) =>
+              mudarApresentacao({ ...apresentacao, extensao: e.target.value as Apresentacao['extensao'] })
+            }
+            ajuda="«Só a síntese» imprime a 1.ª parte (Resumo, gráficos e destaques). Os anexos continuam na ligação de consulta."
+          />
+        )}
         <div className="relatorio-botoes">
           <button
             className="botao-principal"
@@ -145,14 +186,14 @@ export function RelatorioAngariacao() {
           >
             Imprimir ou guardar em PDF
           </button>
-          <button className="botao-secundario" disabled={pdfSimples.isPending} onClick={() => pdfSimples.mutate()}>
-            {pdfSimples.isPending ? 'A preparar…' : 'PDF simples (sem gráficos)'}
+          <button className="botao-secundario" disabled={pdf.isPending} onClick={() => pdf.mutate()}>
+            {pdf.isPending ? 'A preparar…' : 'Descarregar PDF (o que segue no email)'}
           </button>
         </div>
         <p className="ajuda">
           Em «Imprimir», escolha a impressora ou <strong>Guardar como PDF</strong>. Leia o relatório antes de o enviar.
         </p>
-        {pdfSimples.error && <p className="erro">{pdfSimples.error.message}</p>}
+        {pdf.error && <p className="erro">{pdf.error.message}</p>}
         <Partilhar
           id={id}
           config={{
@@ -161,6 +202,7 @@ export function RelatorioAngariacao() {
             seccoes: ativas,
             nomes,
             mensagem,
+            apresentacao,
           }}
         />
       </aside>
@@ -181,9 +223,97 @@ export function RelatorioAngariacao() {
   )
 }
 
-function Seccao({ titulo, children, quebra = false }: { titulo: string; children: ReactNode; quebra?: boolean }) {
+/** Quadros do Resumo (D-73): quais aparecem, por que ordem e com que cor de fundo (lista configurável). */
+function EditorResumo({
+  opcoes,
+  valor,
+  aoMudar,
+  alterado,
+  erro,
+}: {
+  opcoes: OpcoesCmi
+  valor: Apresentacao
+  aoMudar: (a: Apresentacao | null) => void
+  alterado: boolean
+  erro?: string
+}) {
+  const catalogo = (opcoes.quadros_relatorio ?? []).map((q, i) => ({ id: i + 1, ...q }))
+  const cores = (opcoes.cores_relatorio ?? []).map((c) => ({ valor: c.id, nome: c.nome }))
+  const nome = (chave: string) => catalogo.find((q) => q.chave === chave)?.nome ?? chave
+  const quadros = valor.quadros
+  const alterar = (novos: Apresentacao['quadros']) => aoMudar({ ...valor, quadros: novos })
+  const mover = (i: number, passo: number) => {
+    const novos = [...quadros]
+    ;[novos[i], novos[i + passo]] = [novos[i + passo], novos[i]]
+    alterar(novos)
+  }
   return (
-    <section className={`rel-seccao${quebra ? ' rel-quebra' : ''}`}>
+    <details className="relatorio-quadros">
+      <summary>Quadros do Resumo: quais, ordem e cores</summary>
+      <CampoMultiplo
+        rotulo="Quadros visíveis"
+        opcoes={catalogo}
+        valores={catalogo.filter((q) => quadros.some((x) => x.chave === q.chave)).map((q) => q.id)}
+        aoMudar={(ids) => {
+          const escolhidos = catalogo.filter((q) => ids.includes(q.id)).map((q) => q.chave)
+          const ficam = quadros.filter((q) => escolhidos.includes(q.chave))
+          const novos = escolhidos
+            .filter((c) => !ficam.some((q) => q.chave === c))
+            .map((c) => ({ chave: c, cor: null }))
+          alterar([...ficam, ...novos])
+        }}
+        erro={erro}
+      />
+      <ol className="relatorio-quadros-lista">
+        {quadros.map((q, i) => (
+          <li key={q.chave}>
+            <span className="relatorio-quadro-nome">{nome(q.chave)}</span>
+            <CampoSelecao
+              rotulo={`Cor de «${nome(q.chave)}»`}
+              value={q.cor ?? ''}
+              vazio="Sem cor"
+              opcoes={cores}
+              onChange={(e) =>
+                alterar(
+                  quadros.map((x, k) => (k === i ? { ...x, cor: e.target.value ? Number(e.target.value) : null } : x)),
+                )
+              }
+            />
+            <span className="relatorio-quadro-ordem">
+              <button
+                type="button"
+                className="botao-icone"
+                aria-label={`Subir «${nome(q.chave)}»`}
+                disabled={i === 0}
+                onClick={() => mover(i, -1)}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                className="botao-icone"
+                aria-label={`Descer «${nome(q.chave)}»`}
+                disabled={i === quadros.length - 1}
+                onClick={() => mover(i, 1)}
+              >
+                ↓
+              </button>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {alterado && (
+        <button type="button" className="ligacao-secundaria" onClick={() => aoMudar(null)}>
+          Repor os quadros iniciais
+        </button>
+      )}
+    </details>
+  )
+}
+
+function Seccao({ titulo, children, classe = '' }: { titulo: string; children: ReactNode; classe?: string }) {
+  return (
+    <section className={`rel-seccao ${classe}`}>
       <h2>{titulo}</h2>
       {children}
     </section>
@@ -215,34 +345,63 @@ function Indicador({ valor, nome, detalhe, tom }: { valor: string; nome: string;
 
 const sim = (b: boolean) => (b ? 'Sim' : 'Não')
 
+const TITULOS: Record<string, string> = {
+  imovel: 'O imóvel',
+  contrato: 'O contrato e o consultor',
+  marketing: 'Ações de marketing realizadas',
+  proximas: 'Próximas ações de marketing',
+  tarefas: 'Outras tarefas',
+  contactos: 'Contactos gerados',
+  visitas: 'Visitas',
+  opiniao: 'Opinião dos visitantes',
+  propostas: 'Propostas recebidas',
+}
+
 export function Folha({
   d,
   seccoes,
   mensagem,
   fotografia,
+  publico = false,
 }: {
   d: DadosRelatorio
   seccoes: string[]
   mensagem: string
   /** Endereço da fotografia (no CRM ou na ligação pública). */
   fotografia: string
+  /** Na ligação de consulta os anexos aparecem fechados; o proprietário abre-os se quiser. */
+  publico?: boolean
 }) {
   const i = d.indicadores
   const tem = (s: string) => seccoes.includes(s)
   const [semFoto, setSemFoto] = useState(false)
-  const escala = d.opiniao_escala.length || 5
-  const preco = i.preco ? Number(i.preco) : null
-  const comValor = d.propostas.filter((p) => p.valor)
+  const soSintese = d.apresentacao?.extensao === 'sintese'
+  const recentes = d.recentes ?? 5
+  const anexos = ANEXOS.filter(tem)
+  const destaques = LISTAS.filter(tem)
+  const designacao = [d.titulo.designacao, d.titulo.local].filter((x) => x && x !== '—').join(' · ')
+
+  const conteudoAnexos = <Anexos d={d} anexos={anexos} />
   return (
-    <article className="relatorio-folha" aria-label="Relatório para os proprietários">
+    <article
+      className={`relatorio-folha${soSintese ? ' so-sintese' : ''}`}
+      aria-label="Relatório para os proprietários"
+    >
       <header className="rel-cabecalho">
-        <img src="/marca/logotipo-320.webp" alt="Valor Máximo — Soluções Imobiliárias" width={120} height={94} />
-        <div>
-          <h1>Relatório da angariação</h1>
-          <p>
-            {d.titulo.referencia_imovel} · de {dataPt(d.de)} a {dataPt(d.ate)}
+        <img
+          className="rel-logo"
+          src="/marca/logotipo-320.webp"
+          alt="Valor Máximo — Soluções Imobiliárias"
+          width={120}
+          height={94}
+        />
+        <div className="rel-titulos">
+          <h1>{d.nome_relatorio ?? 'Relatório de atividade'}</h1>
+          <p className="rel-imovel">{designacao || d.titulo.referencia_imovel}</p>
+          <p className="rel-ref">
+            {d.titulo.referencia_imovel}
+            {d.titulo.proprietarios.length > 0 && <> · Para: {d.titulo.proprietarios.join(', ')}</>}
           </p>
-          {d.titulo.proprietarios.length > 0 && <p>Para: {d.titulo.proprietarios.join(', ')}</p>}
         </div>
         {d.titulo.tem_fotografia && !semFoto && (
           <img className="rel-foto" src={fotografia} alt="Fotografia do imóvel" onError={() => setSemFoto(true)} />
@@ -251,49 +410,20 @@ export function Folha({
 
       {mensagem.trim() && <p className="rel-mensagem">{mensagem}</p>}
 
-      {tem('resumo') && (
-        <Seccao titulo="Resumo em números">
-          <div className="rel-indicadores">
-            <Indicador tom={1} valor={numero(i.dias_no_mercado)} nome="dias no mercado" />
-            <Indicador
-              tom={1}
-              valor={numero(i.contactos)}
-              nome="contactos gerados"
-              detalhe={`${i.proprios} da nossa agência · ${i.partilha} de parceiras`}
-            />
-            <Indicador tom={3} valor={numero(i.mantem_interesse)} nome="mantêm interesse" />
-            <Indicador
-              tom={1}
-              valor={numero(i.visitas_realizadas)}
-              nome="visitas realizadas"
-              detalhe={i.visitas_agendadas ? `${i.visitas_agendadas} agendadas` : undefined}
-            />
-            <Indicador
-              tom={2}
-              valor={numero(i.propostas)}
-              nome="propostas"
-              detalhe={
-                i.melhor_proposta
-                  ? `melhor: ${euros(i.melhor_proposta)}${i.melhor_proposta_pct ? ` (${i.melhor_proposta_pct.replace('.', ',')}% do preço)` : ''}`
-                  : undefined
-              }
-            />
-            <Indicador
-              tom={3}
-              valor={numero(i.marketing_realizadas)}
-              nome="ações de marketing"
-              detalhe={
-                i.marketing_previstas
-                  ? `${i.marketing_previstas_feitas} de ${i.marketing_previstas} previstas`
-                  : undefined
-              }
-            />
-            <Indicador tom={2} valor={euros(i.preco)} nome="preço atual" />
-            <Indicador
-              tom={1}
-              valor={i.dias_para_fim === null ? '—' : numero(Math.max(i.dias_para_fim, 0))}
-              nome="dias até ao fim do contrato"
-            />
+      {tem('resumo') && d.quadros?.length > 0 && (
+        <Seccao titulo="Resumo">
+          <div className="rel-quadros">
+            {d.quadros.map((q) => (
+              <div
+                key={q.chave}
+                className={`rel-quadro${q.valor.length > 6 ? ' longo' : ''}${q.fundo === '#ffffff' ? ' claro' : ''}`}
+                style={{ background: q.fundo, color: q.texto }}
+              >
+                <strong>{q.valor}</strong>
+                <span>{q.nome}</span>
+                {q.detalhe && <small>{q.detalhe}</small>}
+              </div>
+            ))}
           </div>
         </Seccao>
       )}
@@ -301,174 +431,313 @@ export function Folha({
       {tem('graficos') && (
         <Seccao titulo="Gráficos da atividade">
           <div className="rel-grelha-graficos">
-            <ColunasMensais
-              titulo="Atividade mês a mês"
-              linhas={d.mensal}
-              series={[
-                { chave: 'contactos', nome: 'Contactos', cor: 1 },
-                { chave: 'visitas', nome: 'Visitas', cor: 2 },
-                { chave: 'propostas', nome: 'Propostas', cor: 3 },
-              ]}
-            />
-            <BarrasHorizontais
-              titulo="Do contacto à proposta"
-              linhas={d.funil.map((f) => ({ nome: f.etapa, valor: f.total, texto: String(f.total) }))}
-            />
-            <BarraRepartida
-              titulo="De onde vieram os contactos"
-              partes={[
-                { nome: 'Nossa agência', valor: i.proprios, cor: 1 },
-                { nome: 'Agências parceiras', valor: i.partilha, cor: 2 },
-              ]}
-            />
-            <Medidor
-              titulo="Plano de marketing no período"
-              feito={i.marketing_previstas_feitas}
-              total={i.marketing_previstas}
-              texto={`das ${i.marketing_previstas} ações previstas para o período estão feitas`}
-            />
+            <div className="rel-cartao">
+              <ColunasMensais
+                titulo="Atividade mês a mês"
+                linhas={d.mensal}
+                series={[
+                  { chave: 'contactos', nome: 'Contactos', cor: 1 },
+                  { chave: 'visitas', nome: 'Visitas', cor: 2 },
+                  { chave: 'propostas', nome: 'Propostas', cor: 3 },
+                ]}
+              />
+              {i.marketing_previstas > 0 && (
+                <>
+                  <div className="rel-espaco" />
+                  <Medidor
+                    titulo="Plano de marketing no período"
+                    feito={i.marketing_previstas_feitas}
+                    total={i.marketing_previstas}
+                    texto={`das ${i.marketing_previstas} ações previstas para o período estão feitas`}
+                  />
+                </>
+              )}
+            </div>
+            <div className="rel-cartao">
+              <BarrasHorizontais
+                titulo="Do contacto à proposta"
+                linhas={d.funil.map((f) => ({ nome: f.etapa, valor: f.total, texto: String(f.total) }))}
+              />
+              <div className="rel-espaco" />
+              <BarraRepartida
+                titulo="De onde vieram os contactos"
+                partes={[
+                  { nome: 'Nossa agência', valor: i.proprios, cor: 1 },
+                  { nome: 'Agências parceiras', valor: i.partilha, cor: 2 },
+                ]}
+              />
+            </div>
+          </div>
+        </Seccao>
+      )}
+
+      {destaques.length > 0 && (
+        <Seccao titulo="Atividade em destaque">
+          <div className="rel-destaques">
+            {destaques.map((s, n) => (
+              <Destaque
+                key={s}
+                d={d}
+                lista={s}
+                cor={((n % 3) + 1) as 1 | 2 | 3}
+                recentes={recentes}
+                soSintese={soSintese}
+              />
+            ))}
           </div>
         </Seccao>
       )}
 
       {tem('comparacao') && d.comparacao && <SeccaoComparacao c={d.comparacao} />}
 
-      {tem('imovel') && (
-        <Seccao titulo="O imóvel">
-          <Pares linhas={d.imovel} />
-        </Seccao>
-      )}
-      {tem('contrato') && (
-        <Seccao titulo="O contrato e o consultor">
-          <Pares linhas={d.contrato} />
-        </Seccao>
-      )}
-
-      {tem('marketing') && (
-        <Seccao titulo="Ações de marketing realizadas">
-          <Lista
-            vazio="Nenhuma ação concluída neste período."
-            linhas={d.marketing.map((m) => [dataPt(m.data) ?? '', m.titulo])}
-            cabecalho={['Data', 'Ação']}
-          />
-        </Seccao>
-      )}
-      {tem('proximas') && (
-        <Seccao titulo="Próximas ações de marketing">
-          <Lista
-            vazio="Sem ações previstas."
-            linhas={d.proximas.map((m) => [dataPt(m.data) ?? '', m.titulo])}
-            cabecalho={['Prevista para', 'Ação']}
-          />
-        </Seccao>
-      )}
-      {tem('tarefas') && (
-        <Seccao titulo="Outras tarefas">
-          <Lista
-            vazio="Sem outras tarefas neste período."
-            linhas={d.tarefas.map((t) => [dataPt(t.data) ?? '—', t.titulo, t.estado])}
-            cabecalho={['Data', 'Tarefa', 'Estado']}
-          />
-        </Seccao>
-      )}
-
-      {tem('contactos') && (
-        <Seccao titulo="Contactos gerados">
-          <Lista
-            vazio="Nenhum contacto novo neste período."
-            cabecalho={['Nome', 'Origem', '1.º contacto', 'Visitas', 'Proposta', 'Mantém interesse']}
-            linhas={d.contactos.map((k) => [
-              k.nome,
-              k.origem,
-              dataPt(k.primeiro) ?? '',
-              String(k.visitas),
-              sim(k.proposta),
-              k.interesse + (k.grau && k.interesse === 'Sim' ? ` (${k.grau})` : ''),
-            ])}
-            marcas={d.contactos.map((k) => (k.interesse === 'Sim' ? 'positivo' : ''))}
-          />
-        </Seccao>
-      )}
-      {tem('visitas') && (
-        <Seccao titulo="Visitas">
-          <Lista
-            vazio="Nenhuma visita neste período."
-            cabecalho={['Data', 'Visitante', 'Estado', 'Compraria']}
-            linhas={d.visitas.map((v) => [dataPt(v.data) ?? '', v.nome, v.estado, v.compraria || '—'])}
-          />
-        </Seccao>
-      )}
-      {tem('opiniao') && (
-        <Seccao titulo="Opinião dos visitantes">
-          <div className="rel-grelha-graficos">
-            <BarrasHorizontais
-              titulo="Avaliação média por critério"
-              maximo={escala}
-              cor={2}
-              linhas={d.opiniao_media.map((o) => ({
-                nome: o.criterio,
-                valor: o.media,
-                texto: `${String(o.media).replace('.', ',')} · ${d.opiniao_escala[Math.round(o.media) - 1] ?? ''}`,
-              }))}
-              nota={
-                d.opiniao_escala.length
-                  ? `Escala de 1 (${d.opiniao_escala[0]}) a ${escala} (${d.opiniao_escala[escala - 1]}).`
-                  : undefined
-              }
-            />
-            <BarraRepartida
-              titulo="Compraria este imóvel?"
-              partes={[
-                { nome: 'Sim', valor: d.compraria.sim, cor: 3 },
-                { nome: 'Não', valor: d.compraria.nao, cor: 2 },
-                { nome: 'Sem resposta', valor: d.compraria.sem_resposta, cor: 1 },
-              ]}
-            />
-          </div>
-          {d.visitas
-            .filter((v) => v.realizada && (v.avaliacao.length || v.mais || v.menos))
-            .map((v, n) => (
-              <div key={n} className="rel-opiniao">
-                <strong>
-                  {dataPt(v.data)} · {v.nome}
-                </strong>
-                {v.avaliacao.length > 0 && <p>{v.avaliacao.map((a) => `${a.criterio}: ${a.valor}`).join(' · ')}</p>}
-                {v.mais && (
-                  <p>
-                    <b>Mais gostou:</b> {v.mais}
-                  </p>
-                )}
-                {v.menos && (
-                  <p>
-                    <b>Menos gostou:</b> {v.menos}
-                  </p>
-                )}
-              </div>
-            ))}
-        </Seccao>
-      )}
-      {tem('propostas') && (
-        <Seccao titulo="Propostas recebidas">
-          {comValor.length > 0 && (
-            <BarrasHorizontais
-              titulo="Último valor de cada proposta"
-              linhas={comValor.map((p) => ({
-                nome: `${p.nome} (${dataPt(p.data)})`,
-                valor: Number(p.valor),
-                texto: `${euros(p.valor)}${preco ? ` · ${Math.round((Number(p.valor) / preco) * 1000) / 10}%`.replace('.', ',') : ''}`,
-              }))}
-              referencia={preco ? { valor: preco, texto: `preço atual, ${euros(i.preco)}` } : undefined}
-            />
-          )}
-          <Lista
-            vazio="Nenhuma proposta neste período."
-            cabecalho={['Data', 'Proponente', 'Último valor', 'Última ronda', 'Estado']}
-            linhas={d.propostas.map((p) => [dataPt(p.data) ?? '', p.nome, euros(p.valor), p.ultima, p.estado])}
-          />
-        </Seccao>
-      )}
+      {anexos.length > 0 &&
+        (publico ? (
+          <details className="rel-anexos">
+            <summary>
+              <span>Anexos — registos completos</span>
+              <small>Toque para abrir o detalhe de cada lista.</small>
+            </summary>
+            {conteudoAnexos}
+          </details>
+        ) : (
+          <section className="rel-anexos" aria-label="Anexos">
+            <h2 className="rel-anexos-titulo">Anexos — registos completos</h2>
+            {soSintese && (
+              <p className="rel-aviso-anexos">
+                Com «Só a síntese», os anexos não são impressos nem vão no PDF; continuam disponíveis na ligação de
+                consulta.
+              </p>
+            )}
+            {conteudoAnexos}
+          </section>
+        ))}
       <footer className="rel-rodape">Valor Máximo — Soluções Imobiliárias · {dataPt(hoje())}</footer>
     </article>
+  )
+}
+
+const LEGENDAS: Record<(typeof LISTAS)[number], string> = {
+  marketing: 'ações realizadas',
+  proximas: 'ações previstas',
+  tarefas: 'tarefas',
+  visitas: 'visitas no período',
+  propostas: 'propostas no período',
+}
+
+const VAZIOS: Record<string, string> = {
+  marketing: 'Nenhuma ação concluída neste período.',
+  proximas: 'Sem ações previstas.',
+  tarefas: 'Sem outras tarefas neste período.',
+  contactos: 'Nenhum contacto novo neste período.',
+  visitas: 'Nenhuma visita neste período.',
+  opiniao: 'Sem opiniões registadas neste período.',
+  propostas: 'Nenhuma proposta neste período.',
+}
+
+/** Cartão de uma lista na síntese (D-73): total, agrupamento em barras e os registos mais recentes. */
+function Destaque({
+  d,
+  lista,
+  cor,
+  recentes,
+  soSintese,
+}: {
+  d: DadosRelatorio
+  lista: (typeof LISTAS)[number]
+  cor: 1 | 2 | 3
+  recentes: number
+  soSintese: boolean
+}) {
+  const linhas: { data: string | null; texto: string }[] = {
+    marketing: [...d.marketing].reverse().map((m) => ({ data: m.data, texto: m.titulo })),
+    proximas: d.proximas.map((m) => ({ data: m.data, texto: m.titulo })),
+    tarefas: [...d.tarefas].reverse().map((t) => ({ data: t.data, texto: `${t.titulo} · ${t.estado}` })),
+    visitas: [...d.visitas].reverse().map((v) => ({ data: v.data, texto: `${v.nome} · ${v.estado}` })),
+    propostas: [...d.propostas]
+      .reverse()
+      .map((p) => ({ data: p.data, texto: `${p.nome} · ${euros(p.valor)} · ${p.estado}` })),
+  }[lista]
+  const grupos = d.grupos?.[lista] ?? []
+  const mais = linhas.length - recentes
+  return (
+    <div className={`rel-destaque destaque-${cor}`}>
+      <h3>{TITULOS[lista]}</h3>
+      <p className="rel-destaque-total">
+        <strong>{numero(linhas.length)}</strong> {LEGENDAS[lista]}
+      </p>
+      {linhas.length === 0 ? (
+        <p className="ajuda">{VAZIOS[lista]}</p>
+      ) : (
+        <>
+          {grupos.length > 0 && (
+            <BarrasHorizontais
+              titulo={
+                {
+                  marketing: 'Por tipo',
+                  proximas: 'Por mês',
+                  tarefas: 'Por estado',
+                  visitas: 'Por estado',
+                  propostas: 'Por estado',
+                }[lista]
+              }
+              cor={cor}
+              linhas={grupos.map((g) => ({ nome: g.nome, valor: g.total, texto: String(g.total) }))}
+            />
+          )}
+          {recentes > 0 && (
+            <>
+              <p className="rel-destaque-sub">{lista === 'proximas' ? 'Próximas' : 'Mais recentes'}</p>
+              <ul className="rel-recentes">
+                {linhas.slice(0, recentes).map((l, k) => (
+                  <li key={k}>
+                    <time>{dataPt(l.data) ?? '—'}</time> {l.texto}
+                  </li>
+                ))}
+              </ul>
+              {mais > 0 && (
+                <p className="rel-mais">
+                  … e mais {mais}
+                  {soSintese ? ' (na ligação de consulta).' : ' nos anexos.'}
+                </p>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Registos completos de cada secção escolhida (D-73). */
+function Anexos({ d, anexos }: { d: DadosRelatorio; anexos: string[] }) {
+  const escala = d.opiniao_escala.length || 5
+  return (
+    <>
+      {anexos.map((s) => (
+        <Seccao key={s} titulo={TITULOS[s]} classe="rel-anexo">
+          {s === 'imovel' && <Pares linhas={d.imovel} />}
+          {s === 'contrato' && <Pares linhas={d.contrato} />}
+          {s === 'marketing' && (
+            <Lista
+              vazio={VAZIOS.marketing}
+              linhas={d.marketing.map((m) => [dataPt(m.data) ?? '', m.titulo])}
+              cabecalho={['Data', 'Ação']}
+            />
+          )}
+          {s === 'proximas' && (
+            <Lista
+              vazio={VAZIOS.proximas}
+              linhas={d.proximas.map((m) => [dataPt(m.data) ?? '', m.titulo])}
+              cabecalho={['Prevista para', 'Ação']}
+            />
+          )}
+          {s === 'tarefas' && (
+            <Lista
+              vazio={VAZIOS.tarefas}
+              linhas={d.tarefas.map((t) => [dataPt(t.data) ?? '—', t.titulo, t.estado])}
+              cabecalho={['Data', 'Tarefa', 'Estado']}
+            />
+          )}
+          {s === 'contactos' && (
+            <Lista
+              vazio={VAZIOS.contactos}
+              cabecalho={['Nome', 'Origem', '1.º contacto', 'Visitas', 'Proposta', 'Mantém interesse']}
+              linhas={d.contactos.map((k) => [
+                k.nome,
+                k.origem,
+                dataPt(k.primeiro) ?? '',
+                String(k.visitas),
+                sim(k.proposta),
+                k.interesse + (k.grau && k.interesse === 'Sim' ? ` (${k.grau})` : ''),
+              ])}
+              marcas={d.contactos.map((k) => (k.interesse === 'Sim' ? 'positivo' : ''))}
+            />
+          )}
+          {s === 'visitas' && (
+            <Lista
+              vazio={VAZIOS.visitas}
+              cabecalho={['Data', 'Visitante', 'Estado', 'Compraria']}
+              linhas={d.visitas.map((v) => [dataPt(v.data) ?? '', v.nome, v.estado, v.compraria || '—'])}
+            />
+          )}
+          {s === 'opiniao' && (
+            <>
+              <div className="rel-grelha-graficos">
+                <BarrasHorizontais
+                  titulo="Avaliação média por critério"
+                  maximo={escala}
+                  cor={2}
+                  linhas={d.opiniao_media.map((o) => ({
+                    nome: o.criterio,
+                    valor: o.media,
+                    texto: `${String(o.media).replace('.', ',')} · ${d.opiniao_escala[Math.round(o.media) - 1] ?? ''}`,
+                  }))}
+                  nota={
+                    d.opiniao_escala.length
+                      ? `Escala de 1 (${d.opiniao_escala[0]}) a ${escala} (${d.opiniao_escala[escala - 1]}).`
+                      : undefined
+                  }
+                />
+                <BarraRepartida
+                  titulo="Compraria este imóvel?"
+                  partes={[
+                    { nome: 'Sim', valor: d.compraria.sim, cor: 3 },
+                    { nome: 'Não', valor: d.compraria.nao, cor: 2 },
+                    { nome: 'Sem resposta', valor: d.compraria.sem_resposta, cor: 1 },
+                  ]}
+                />
+              </div>
+              {d.visitas
+                .filter((v) => v.realizada && (v.avaliacao.length || v.mais || v.menos))
+                .map((v, n) => (
+                  <div key={n} className="rel-opiniao">
+                    <strong>
+                      {dataPt(v.data)} · {v.nome}
+                    </strong>
+                    {v.avaliacao.length > 0 && <p>{v.avaliacao.map((a) => `${a.criterio}: ${a.valor}`).join(' · ')}</p>}
+                    {v.mais && (
+                      <p>
+                        <b>Mais gostou:</b> {v.mais}
+                      </p>
+                    )}
+                    {v.menos && (
+                      <p>
+                        <b>Menos gostou:</b> {v.menos}
+                      </p>
+                    )}
+                  </div>
+                ))}
+            </>
+          )}
+          {s === 'propostas' && <AnexoPropostas d={d} />}
+        </Seccao>
+      ))}
+    </>
+  )
+}
+
+function AnexoPropostas({ d }: { d: DadosRelatorio }) {
+  const preco = d.indicadores.preco ? Number(d.indicadores.preco) : null
+  const comValor = d.propostas.filter((p) => p.valor)
+  return (
+    <>
+      {comValor.length > 0 && (
+        <BarrasHorizontais
+          titulo="Último valor de cada proposta"
+          linhas={comValor.map((p) => ({
+            nome: `${p.nome} (${dataPt(p.data)})`,
+            valor: Number(p.valor),
+            texto: `${euros(p.valor)}${preco ? ` · ${Math.round((Number(p.valor) / preco) * 1000) / 10}%`.replace('.', ',') : ''}`,
+          }))}
+          referencia={preco ? { valor: preco, texto: `preço atual, ${euros(d.indicadores.preco)}` } : undefined}
+        />
+      )}
+      <Lista
+        vazio={VAZIOS.propostas}
+        cabecalho={['Data', 'Proponente', 'Último valor', 'Última ronda', 'Estado']}
+        linhas={d.propostas.map((p) => [dataPt(p.data) ?? '', p.nome, euros(p.valor), p.ultima, p.estado])}
+      />
+    </>
   )
 }
 

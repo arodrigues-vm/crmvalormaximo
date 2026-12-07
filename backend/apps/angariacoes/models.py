@@ -270,6 +270,8 @@ class LigacaoRelatorio(models.Model):
     seccoes = models.JSONField(default=list)
     nomes = models.CharField(max_length=10, default="completo")
     mensagem = models.TextField(blank=True)
+    # D-73: quadros do Resumo (ordem, visíveis, cores) e extensão; vazio = apresentação inicial.
+    apresentacao = models.JSONField(default=dict, blank=True)
     ativa = models.BooleanField(default=True)
     desligada_em = models.DateTimeField(null=True, blank=True)
     desligada_por = models.ForeignKey(
@@ -314,6 +316,7 @@ class RelatorioEnviado(models.Model):
     seccoes = models.JSONField(default=list)
     nomes = models.CharField(max_length=10, default="completo")
     mensagem = models.TextField(blank=True)
+    apresentacao = models.JSONField(default=dict, blank=True)
     # Email: a quem foi (nomes; os estados de entrega estão nos envios ligados).
     destinatarios = models.TextField(blank=True)
     ligacao = models.ForeignKey(

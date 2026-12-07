@@ -142,6 +142,11 @@ export interface AngariacaoResumo {
 export interface OpcoesCmi {
   /** Secções do relatório para os proprietários (D-70). */
   seccoes_relatorio?: { id: number; chave: string; nome: string }[]
+  /** D-73: quadros do Resumo, cores (lista configurável), apresentação inicial e extensões. */
+  quadros_relatorio?: { chave: string; nome: string }[]
+  cores_relatorio?: { id: number; nome: string; categoria: string }[]
+  apresentacao_relatorio?: Apresentacao
+  extensoes_relatorio?: { valor: string; nome: string }[]
   operacoes: Opcao[]
   regimes: Opcao[]
   momentos_pagamento: Opcao[]
@@ -247,11 +252,36 @@ export function textoTempo(t: TempoRestante) {
 }
 
 /** Relatório para os proprietários no ecrã (D-71): dados já calculados no servidor. */
+/** D-73: quadros do Resumo (por ordem, só os visíveis, com a cor) e a extensão da impressão / PDF. */
+export interface Apresentacao {
+  quadros: { chave: string; cor: number | null }[]
+  extensao: 'completo' | 'sintese'
+}
+
+export interface QuadroResumo {
+  chave: string
+  nome: string
+  valor: string
+  detalhe: string
+  cor: number | null
+  fundo: string
+  texto: string
+}
+
+export type Grupo = { nome: string; total: number }
+
 export interface DadosRelatorio {
   de: string
   ate: string
   seccoes?: string[]
+  nome_relatorio: string
+  apresentacao: Apresentacao
+  quadros: QuadroResumo[]
+  grupos: Partial<Record<'marketing' | 'proximas' | 'tarefas' | 'visitas' | 'propostas', Grupo[]>>
+  recentes: number
   titulo: {
+    designacao?: string
+    local?: string
     referencia_imovel: string
     referencia_cmi: string
     proprietarios: string[]
@@ -262,7 +292,6 @@ export interface DadosRelatorio {
   contrato: { rotulo: string; valor: string }[]
   indicadores: {
     dias_no_mercado: number | null
-    dias_para_fim: number | null
     preco: string | null
     contactos: number
     proprios: number
@@ -383,6 +412,7 @@ export interface ConfigRelatorio {
   seccoes: string[]
   nomes: string
   mensagem: string
+  apresentacao?: Apresentacao
 }
 
 const base = (id: string | number) => `/api/angariacoes/${id}/relatorio-proprietario`
@@ -390,8 +420,10 @@ const base = (id: string | number) => `/api/angariacoes/${id}/relatorio-propriet
 export const relatorioApi = {
   dados: (id: string | number, params: Record<string, string>) =>
     pedido<DadosRelatorio>(`/api/angariacoes/${id}/relatorio-proprietario/dados/?${new URLSearchParams(params)}`),
-  impresso: (id: string | number, corpo: { de: string; ate: string; seccoes: string[]; nomes: string }) =>
-    pedido<null>(`/api/angariacoes/${id}/relatorio-proprietario/impresso/`, { json: corpo }),
+  impresso: (
+    id: string | number,
+    corpo: { de: string; ate: string; seccoes: string[]; nomes: string; apresentacao?: Apresentacao },
+  ) => pedido<null>(`/api/angariacoes/${id}/relatorio-proprietario/impresso/`, { json: corpo }),
   historico: (id: string | number) =>
     pedido<{ historico: RelatorioHistorico[]; ligacoes: LigacaoRelatorio[] }>(`${base(id)}/historico/`),
   opcoesEnvio: (id: string | number) => pedido<OpcoesEnvioRelatorio>(`${base(id)}/envio/`),

@@ -22,8 +22,9 @@ from .models import Angariacao, LigacaoRelatorio, RelatorioEnviado
 
 MODULO = "angariacoes"
 TEXTO_EMAIL = (
-    "Olá {nome},\n\n{mensagem}\n\nPode consultar o relatório da angariação do seu imóvel, sempre atualizado, nesta "
-    "ligação:\n{ligacao}\n\nEm anexo segue também o relatório em PDF.\n\nCom os melhores cumprimentos,\n{consultor}"
+    "Olá {nome},\n\n{mensagem}\n\nPode consultar o relatório de atividade do seu imóvel, sempre atualizado, "
+    "nesta ligação:\n{ligacao}\n\nEm anexo segue também o relatório em PDF.\n\nCom os melhores cumprimentos,\n"
+    "{consultor}"
 )
 
 
@@ -31,14 +32,15 @@ def url_ligacao(lig: LigacaoRelatorio) -> str:
     return f"{settings.CRM_URL_FRONTEND.rstrip('/')}/relatorio/{lig.codigo}"
 
 
-def registar_historico(cmi, u, forma, *, de=None, ate=None, seccoes=(), nomes="completo", mensagem="", **extra):
+def registar_historico(cmi, u, forma, *, de=None, ate=None, seccoes=(), nomes="completo", mensagem="",
+                       apresentacao=None, **extra):  # fmt: skip
     return RelatorioEnviado.objects.create(
         angariacao=cmi, forma=forma, de=de, ate=ate, seccoes=list(seccoes), nomes=nomes, mensagem=mensagem or "",
-        criado_por=u, **extra,
+        apresentacao=apresentacao or {}, criado_por=u, **extra,
     )  # fmt: skip
 
 
-def criar_ligacao(cmi, u, *, de, seccoes, nomes, mensagem, request=None) -> LigacaoRelatorio:
+def criar_ligacao(cmi, u, *, de, seccoes, nomes, mensagem, apresentacao=None, request=None) -> LigacaoRelatorio:
     hoje = timezone.localdate()
     if cmi.estado(hoje) not in ("ativa", "renovada", "por_iniciar"):
         raise serializers.ValidationError(
@@ -46,10 +48,10 @@ def criar_ligacao(cmi, u, *, de, seccoes, nomes, mensagem, request=None) -> Liga
         )
     lig = LigacaoRelatorio.objects.create(
         angariacao=cmi, codigo=secrets.token_urlsafe(32), de=de, seccoes=list(seccoes), nomes=nomes,
-        mensagem=mensagem or "", criado_por=u,
+        mensagem=mensagem or "", apresentacao=apresentacao or {}, criado_por=u,
     )  # fmt: skip
     registar_historico(cmi, u, RelatorioEnviado.Forma.LIGACAO, de=de, seccoes=seccoes, nomes=nomes,
-                       mensagem=mensagem, ligacao=lig)  # fmt: skip
+                       mensagem=mensagem, apresentacao=apresentacao, ligacao=lig)  # fmt: skip
     registar("angariacao.relatorio_ligacao_criada", modulo=MODULO, objeto=cmi, request=request,
              dados={"ligacao": lig.pk, "seccoes": lig.seccoes, "nomes": nomes})  # fmt: skip
     return lig
@@ -59,7 +61,8 @@ def ligacao_json(lig: LigacaoRelatorio, hoje=None) -> dict:
     hoje = hoje or timezone.localdate()
     return {
         "id": lig.pk, "url": url_ligacao(lig), "de": lig.de, "seccoes": lig.seccoes, "nomes": lig.nomes,
-        "mensagem": lig.mensagem, "ativa": lig.ativa, "disponivel": lig.disponivel(hoje),
+        "mensagem": lig.mensagem, "apresentacao": lig.apresentacao, "ativa": lig.ativa,
+        "disponivel": lig.disponivel(hoje),
         "acessos": lig.acessos, "ultimo_acesso": lig.ultimo_acesso, "criado_em": lig.criado_em,
         "criado_por": lig.criado_por.nome if lig.criado_por_id else "",
         "desligada_em": lig.desligada_em,
@@ -74,7 +77,8 @@ def historico_json(h: RelatorioEnviado) -> dict:
     ]  # fmt: skip
     return {
         "id": h.pk, "forma": h.forma, "forma_nome": h.get_forma_display(), "de": h.de, "ate": h.ate,
-        "seccoes": h.seccoes, "nomes": h.nomes, "destinatarios": h.destinatarios, "criado_em": h.criado_em,
+        "seccoes": h.seccoes, "nomes": h.nomes, "apresentacao": h.apresentacao,
+        "destinatarios": h.destinatarios, "criado_em": h.criado_em,
         "criado_por": h.criado_por.nome if h.criado_por_id else "", "ligacao": h.ligacao_id, "envios": envios,
     }  # fmt: skip
 
@@ -113,11 +117,11 @@ def enviar_email(cmi: Angariacao, u, v: dict, request=None) -> dict:
     with transaction.atomic():
         lig = LigacaoRelatorio.objects.create(
             angariacao=cmi, codigo=secrets.token_urlsafe(32), de=v.get("de"), seccoes=v["seccoes"],
-            nomes=v["nomes"], mensagem=v.get("mensagem", ""), criado_por=u,
+            nomes=v["nomes"], mensagem=v.get("mensagem", ""), apresentacao=v.get("apresentacao") or {}, criado_por=u,
         )  # fmt: skip
         hist = registar_historico(
             cmi, u, RelatorioEnviado.Forma.EMAIL, de=v["de_efetivo"], ate=v["ate_efetivo"], seccoes=v["seccoes"],
-            nomes=v["nomes"], mensagem=v.get("mensagem", ""), ligacao=lig,
+            nomes=v["nomes"], mensagem=v.get("mensagem", ""), apresentacao=v.get("apresentacao"), ligacao=lig,
             destinatarios=", ".join(f"{validos[x]['nome']} <{validos[x]['email']}>" for x in ids),
         )  # fmt: skip
         corpo = (
@@ -148,8 +152,9 @@ def enviar_email(cmi: Angariacao, u, v: dict, request=None) -> dict:
 
 
 def pdf_anexo(hist: RelatorioEnviado) -> tuple[str, bytes]:
-    """O PDF simples do relatório enviado por email (gerado no momento do envio, com o período guardado)."""
+    """O PDF do relatório enviado por email (gerado no momento do envio, com o período guardado)."""
     from apps.relatorios.relatorio_proprietario import dados, gerar
 
-    rel = dados(hist.angariacao, hist.de, hist.ate, hist.seccoes, hist.mensagem, anonimo=hist.nomes == "anonimo")
+    rel = dados(hist.angariacao, hist.de, hist.ate, hist.seccoes, hist.mensagem, anonimo=hist.nomes == "anonimo",
+                apresentacao=hist.apresentacao or None)  # fmt: skip
     return f"relatorio-{hist.angariacao.referencia}-{hist.ate:%Y%m%d}.pdf", gerar(rel)

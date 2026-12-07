@@ -1,3 +1,4 @@
+import json
 from datetime import date, timedelta
 
 from django.db import transaction
@@ -17,7 +18,7 @@ from apps.contas.permissoes import pode_no_registo
 from apps.core.auditoria import registar
 from apps.core.vistas import RegistoViewSet
 from apps.imoveis.views import entidades_visiveis
-from apps.relatorios.relatorio_proprietario import SECCOES
+from apps.relatorios.relatorio_proprietario import EXTENSOES, QUADROS, SECCOES, apresentacao_padrao
 
 from .models import ESTADOS, Angariacao, CorrecaoMaterial, Interveniente, Renovacao, calcular_fim
 from .serializers import (
@@ -164,6 +165,11 @@ class AngariacaoViewSet(RegistoViewSet):
                 "situacoes": [{"valor": v, "nome": n} for v, n in Angariacao.Situacao.choices],
                 "estados": ESTADOS,
                 "seccoes_relatorio": [{"id": i + 1, "chave": k, "nome": n} for i, (k, n) in enumerate(SECCOES.items())],
+                # D-73: quadros do Resumo, cores (lista configurável), apresentação inicial e extensões.
+                "quadros_relatorio": [{"chave": k, "nome": n} for k, n in QUADROS.items()],
+                "cores_relatorio": opcoes_lista("cores_relatorio"),
+                "apresentacao_relatorio": apresentacao_padrao(),
+                "extensoes_relatorio": [{"valor": k, "nome": n} for k, n in EXTENSOES.items()],
                 "alertas_dias": parametro("cmi_alertas_dias"),
                 **self.permissoes_gerais(request),
             }
@@ -343,6 +349,11 @@ class AngariacaoViewSet(RegistoViewSet):
         p = request.query_params
         entrada = {"de": p.get("de") or None, "ate": p.get("ate") or None, "seccoes": list(SECCOES),
                    "nomes": p.get("nomes") or "completo"}  # fmt: skip
+        if p.get("apresentacao"):
+            try:
+                entrada["apresentacao"] = json.loads(p["apresentacao"])
+            except ValueError as e:
+                raise serializers.ValidationError({"apresentacao": "Apresentação inválida."}) from e
         _, rel, _ = self._relatorio(request, entrada)
         r = Response(para_json(rel))
         r["Cache-Control"] = "no-store"
@@ -371,7 +382,8 @@ class AngariacaoViewSet(RegistoViewSet):
             raise serializers.ValidationError({"ate": "A data final tem de ser igual ou posterior à inicial."})
         if (ate - de).days > 3660:
             raise serializers.ValidationError({"de": "O período não pode ter mais de 10 anos."})
-        rel = dados(cmi, de, ate, v["seccoes"], v.get("mensagem", ""), anonimo=v.get("nomes") == "anonimo")
+        rel = dados(cmi, de, ate, v["seccoes"], v.get("mensagem", ""), anonimo=v.get("nomes") == "anonimo",
+                    apresentacao=v.get("apresentacao"))  # fmt: skip
         return cmi, rel, v
 
     def _auditar_relatorio(self, request, cmi, rel, forma, v):
@@ -382,7 +394,8 @@ class AngariacaoViewSet(RegistoViewSet):
                  dados={"de": str(rel.de), "ate": str(rel.ate), "seccoes": rel.seccoes, "forma": forma})  # fmt: skip
         registar_historico(cmi, request.user, RelatorioEnviado.Forma.PDF if forma == "pdf" else
                            RelatorioEnviado.Forma.IMPRESSO, de=rel.de, ate=rel.ate, seccoes=rel.seccoes,
-                           nomes=v.get("nomes", "completo"), mensagem=rel.mensagem)  # fmt: skip
+                           nomes=v.get("nomes", "completo"), mensagem=rel.mensagem,
+                           apresentacao=rel.apresentacao)  # fmt: skip
 
     # D-72: histórico, ligação de consulta e envio por email ------------------------------
 
@@ -419,7 +432,7 @@ class AngariacaoViewSet(RegistoViewSet):
             "destinatarios": proprietarios_com_email(cmi),
             "remetentes": [{"valor": str(r.pk), "nome": str(r)}
                            for r in Remetente.objects.filter(ativo=True) if r.pode_usar(u)],
-            "assunto": f"Relatório da angariação do seu imóvel ({cmi.imovel.referencia})",
+            "assunto": f"{parametro('relatorio_titulo')} do seu imóvel ({cmi.imovel.referencia})",
             "texto": TEXTO_EMAIL,
             "modo": forn.modo(),
         })  # fmt: skip
@@ -457,7 +470,8 @@ class AngariacaoViewSet(RegistoViewSet):
         s.is_valid(raise_exception=True)
         v = s.validated_data
         lig = criar_ligacao(cmi, request.user, de=v.get("de"), seccoes=v["seccoes"], nomes=v["nomes"],
-                            mensagem=v.get("mensagem", ""), request=request)  # fmt: skip
+                            mensagem=v.get("mensagem", ""), apresentacao=v.get("apresentacao"),
+                            request=request)  # fmt: skip
         return Response(ligacao_json(lig), status=status.HTTP_201_CREATED)
 
     @extend_schema(request=LigacaoRelatorioSerializer)
@@ -474,7 +488,7 @@ class AngariacaoViewSet(RegistoViewSet):
         s.is_valid(raise_exception=True)
         v = s.validated_data
         antes = ligacao_json(lig)
-        for campo in ("de", "seccoes", "nomes", "mensagem"):
+        for campo in ("de", "seccoes", "nomes", "mensagem", "apresentacao"):
             if campo in v:
                 setattr(lig, campo, v[campo])
         if "ativa" in v and v["ativa"] != lig.ativa:

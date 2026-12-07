@@ -42,6 +42,7 @@ export function RelatorioPublico() {
             seccoes={d.seccoes ?? []}
             mensagem={d.mensagem ?? ''}
             fotografia={`/api/publico/relatorio/${encodeURIComponent(codigo)}/fotografia/`}
+            publico
           />
         </>
       )}

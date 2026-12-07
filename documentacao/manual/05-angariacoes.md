@@ -131,62 +131,92 @@ quando) e na auditoria.
 
 Em todos os casos é pedido um motivo, que fica registado.
 
-## 5.7 Relatório para os proprietários
+## 5.7 Relatório de atividade para os proprietários
 
-Serve para mostrar aos proprietários tudo o que foi feito pelo imóvel, com números, cores e gráficos. O relatório
-aparece no ecrã, o consultor ajusta-o e depois imprime-o ou guarda-o em PDF para enviar ou explicar aos
-proprietários.
+Serve para mostrar aos proprietários tudo o que foi feito pelo imóvel. O relatório tem duas partes:
+
+- a **síntese** (1.ª parte): o Resumo em quadros coloridos, os gráficos e um cartão por cada lista (marketing,
+  tarefas, visitas, propostas) com o total, um gráfico com os totais agrupados e só os registos mais recentes;
+- os **anexos**: os registos completos de cada lista, a partir de uma página nova.
+
+Assim, mesmo um imóvel com muitas visitas ou muitas ações tem uma síntese curta, e o detalhe fica para quem o quiser
+consultar.
 
 1. Abra a angariação.
 2. Carregue em **Relatório para proprietários** (só aparece a quem pode exportar angariações). Abre-se o ecrã do
    relatório: à esquerda a configuração, à direita o relatório tal como vai ser impresso.
 3. Escolha o período em **Desde** e **Até**. Por omissão vai do início do contrato até hoje. O relatório
-   atualiza-se sozinho.
+   atualiza-se sozinho. (As datas servem para escolher os registos; não aparecem no cabeçalho do relatório.)
 4. Em **Nomes dos interessados**, escolha **Nome completo** ou **Anónimos** (aparecem como «Interessado 1»,
    «Interessado 2»…, sempre o mesmo número para a mesma pessoa em todo o relatório).
-5. Em **Secções**, escolha as partes que quer incluir. O CRM lembra-se da sua escolha da próxima vez (neste
-   computador).
-6. Se quiser, escreva uma **mensagem para os proprietários**: aparece no início, numa caixa destacada.
-7. **Leia o relatório no ecrã.**
-8. Carregue em **Imprimir ou guardar em PDF**. Abre-se a janela de impressão do browser:
-   - para papel, escolha a impressora;
-   - para PDF, em «Destino» escolha **Guardar como PDF** e carregue em **Guardar**.
+5. Em **Secções**, escolha as partes que quer incluir.
+6. Se quiser, mude os **quadros do Resumo** (ver abaixo).
+7. Se quiser, escreva uma **mensagem para os proprietários**: aparece no início, numa caixa destacada.
+8. Em **Ao imprimir ou no PDF**, escolha:
+   - **Síntese e anexos**: imprime tudo;
+   - **Só a síntese (1.ª página)**: imprime só a 1.ª parte. Os anexos ficam a cinzento no ecrã, com o aviso de que
+     não são impressos, e continuam disponíveis na ligação de consulta.
+9. **Leia o relatório no ecrã.**
+10. Carregue em **Imprimir ou guardar em PDF**. Abre-se a janela de impressão do browser:
+    - para papel, escolha a impressora;
+    - para PDF, em «Destino» escolha **Guardar como PDF** e carregue em **Guardar**.
 
-   Se as cores não aparecerem, ligue a opção «Gráficos de fundo» («Background graphics») nas opções da
-   impressão.
+    Se as cores não aparecerem, ligue a opção «Gráficos de fundo» («Background graphics») nas opções da
+    impressão.
+
+O CRM lembra-se das secções, dos nomes, dos quadros e da extensão escolhidos da próxima vez (neste computador).
 
 ![Ecrã do relatório](imagens/142-relatorio-proprietarios-ecra.png)
 
-O botão **PDF simples (sem gráficos)** continua a fazer o PDF antigo, só com texto e tabelas (útil para enviar
-um ficheiro pequeno).
+O botão **Descarregar PDF (o que segue no email)** faz, no servidor, o PDF que vai anexado quando envia por email,
+com o mesmo Resumo colorido, gráficos simples, os destaques e (se escolheu «Síntese e anexos») os anexos.
 
-O relatório pode ter estas partes:
+### Quadros do Resumo: quais aparecem, ordem e cores
 
-- **Resumo em números**: cartões como os do Dashboard: dias no mercado, contactos gerados (da nossa agência e de
-  agências parceiras), quantos mantêm interesse, visitas realizadas e agendadas, propostas e a melhor (com a
-  percentagem do preço), ações de marketing, preço atual e dias até ao fim do contrato.
-- **Gráficos da atividade**: a atividade mês a mês (contactos, visitas e propostas), o caminho «do contacto à
-  proposta», de onde vieram os contactos e quanto do plano de marketing do período está feito. Por baixo do
-  gráfico mensal, «Ver os números» mostra a tabela (não sai na impressão).
-- **O imóvel**: as características principais e o preço atual.
-- **O contrato e o consultor**: as datas do contrato e o contacto do consultor.
-- **Ações de marketing realizadas** e **Próximas ações de marketing**: vêm do Plano de Marketing (capítulo 14).
-- **Outras tarefas**: as tarefas ligadas a esta angariação ou ao imóvel.
-- **Contactos gerados**: cada interessado com a origem, a data do primeiro contacto, quantas visitas fez, se fez
-  proposta e se mantém interesse (quem mantém interesse aparece a verde).
-- **Visitas** e **Opinião dos visitantes**: a média de cada critério de avaliação em barras, quantos
-  responderam que comprariam, e o que cada visitante mais e menos gostou.
-- **Propostas recebidas**: um gráfico com o último valor de cada proposta e uma linha tracejada no preço atual, e
-  a tabela com a data, quem propôs, o último valor, a última ronda e o estado.
+1. Abra **Quadros do Resumo: quais, ordem e cores**.
+2. Em **Quadros visíveis**, marque os quadros que quer ver (dias no mercado, contactos gerados, mantêm interesse,
+   visitas realizadas, propostas, melhor proposta, ações de marketing, próximas ações de marketing, preço atual).
+3. Em cada quadro, escolha a **cor de fundo** na lista. Use **↑** e **↓** para mudar a ordem.
+4. Para voltar ao desenho inicial, carregue em **Repor os quadros iniciais**.
+
+As cores vêm da lista **Cores dos quadros do relatório** (Configurações → Listas): o Administrador pode mudar os
+nomes, a ordem e desativar as que não quer. Todas as cores foram escolhidas para o texto se ler bem.
+
+![Editor dos quadros do Resumo](imagens/149-relatorio-quadros-editor.png)
+
+![O Resumo com quadros coloridos](imagens/150-relatorio-resumo.png)
+
+### As partes do relatório
+
+- **Resumo**: os quadros escolhidos.
+- **Gráficos da atividade**: a atividade mês a mês (contactos, visitas e propostas), quanto do plano de marketing
+  do período está feito, o caminho «do contacto à proposta» e de onde vieram os contactos. Por baixo do gráfico
+  mensal, «Ver os números» mostra a tabela (não sai na impressão).
+- **Atividade em destaque**: um cartão por cada lista escolhida (ações de marketing realizadas, próximas ações,
+  outras tarefas, visitas, propostas) com o total, os totais agrupados (por tipo, por mês ou por estado) e os
+  registos mais recentes. Por baixo diz «… e mais N nos anexos».
+- **Comparação com imóveis semelhantes** (ver abaixo).
+- **Anexos**: o imóvel, o contrato e o consultor, os contactos gerados, as listas completas, a opinião dos
+  visitantes e as propostas recebidas (com o gráfico do último valor de cada proposta face ao preço atual).
+
+![Atividade em destaque](imagens/151-relatorio-destaques.png)
+
+![Só a síntese: os anexos não são impressos](imagens/152-relatorio-so-sintese.png)
+
+O Administrador pode mudar em **Configurações → Parâmetros**:
+
+- o **título** do relatório (inicial: «Relatório de atividade»), que aparece também no assunto do email;
+- quantos **registos mais recentes** aparecem em cada cartão da síntese (inicial: 5; com 0 aparecem só os totais e
+  os gráficos).
 
 Os interessados **nunca** aparecem com telefone, email, NIF ou morada. O relatório também não mostra observações
 internas, comissões nem a avaliação (ACM). Antes de usar nomes completos, confirme que tem base legal para os
 partilhar com os proprietários (proteção de dados); se não tiver, escolha **Anónimos**. Cada relatório impresso
-ou gerado em PDF fica registado na auditoria.
+ou gerado em PDF fica registado na auditoria e no Histórico.
 
-![Relatório impresso: primeira página](imagens/143-relatorio-proprietarios-pagina1.png)
+![Relatório impresso: primeira página (síntese)](imagens/143-relatorio-proprietarios-pagina1.png)
 
-![Relatório impresso: última página](imagens/144-relatorio-proprietarios-pagina2.png)
+![Relatório impresso: início dos anexos](imagens/144-relatorio-proprietarios-pagina2.png)
 
 ### Comparação com imóveis semelhantes
 
@@ -204,13 +234,13 @@ imóveis parecidos que estão à venda e dos que se venderam, e quantos dias cos
 
 ### Enviar por email aos proprietários
 
-1. No ecrã do relatório, escolha o período, as secções, os nomes e escreva a mensagem.
+1. No ecrã do relatório, escolha o período, as secções, os nomes, os quadros, a extensão e escreva a mensagem.
 2. Em **Partilhar com os proprietários**, carregue em **Enviar por email…**.
 3. Em **Para**, deixe marcados os proprietários a quem quer enviar (só aparecem os que têm email na ficha).
 4. Escolha o remetente em **De**, reveja o **Assunto** e o **Texto do email**. O texto tem marcadores que o CRM
    troca: `{nome}` (primeiro nome), `{mensagem}`, `{ligacao}` (obrigatório) e `{consultor}`.
-5. Carregue em **Enviar**. Cada proprietário recebe a mensagem, uma **ligação de consulta** nova e o **PDF
-   simples em anexo**.
+5. Carregue em **Enviar**. Cada proprietário recebe a mensagem, uma **ligação de consulta** nova e o **PDF em
+   anexo** (só a síntese ou síntese e anexos, conforme escolheu em «Ao imprimir ou no PDF»).
 
 O envio usa o módulo Comunicação: conta para os limites de emails e o estado de entrega aparece no Histórico.
 
@@ -218,8 +248,9 @@ O envio usa o módulo Comunicação: conta para os limites de emails e o estado 
 
 ### Ligação de consulta (sempre atualizada)
 
-A ligação abre o relatório **sem entrar no CRM**, sempre com os dados do dia, com as secções, os nomes e a
-mensagem escolhidos quando foi criada.
+A ligação abre o relatório **sem entrar no CRM**, sempre com os dados do dia, com as secções, os nomes, os quadros
+e a mensagem escolhidos quando foi criada. Os anexos aparecem fechados no fim: o proprietário toca em «Anexos —
+registos completos» para ver o detalhe.
 
 1. Em **Partilhar com os proprietários**, carregue em **Criar ligação de consulta…** e depois em **Criar ligação**.
 2. Carregue em **Copiar ligação** e envie-a aos proprietários (por exemplo, por WhatsApp).
