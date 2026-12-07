@@ -50,6 +50,8 @@ class AngariacaoViewSet(RegistoViewSet):
         "situacao": Operacao.EDITAR,
         # D-70: relatório para os proprietários (PDF), como a ficha do imóvel: exige poder exportar o CMI.
         "relatorio_proprietario": Operacao.EXPORTAR,
+        "relatorio_proprietario_dados": Operacao.EXPORTAR,
+        "relatorio_proprietario_impresso": Operacao.EXPORTAR,
     }
     campos_auditados = [
         "imovel_id", "numero_contrato", "operacao_id", "regime_id", "data_inicio", "prazo_meses",
@@ -306,35 +308,69 @@ class AngariacaoViewSet(RegistoViewSet):
 
     # Situação (concluir, cancelar, reabrir) -----------------------------------------------
 
-    @extend_schema(request=SituacaoSerializer)
     @extend_schema(request=RelatorioProprietarioSerializer, responses={(200, "application/pdf"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["post"], url_path="relatorio-proprietario")
     def relatorio_proprietario(self, request, pk=None):
-        """Relatório para os proprietários (D-70): período, secções e mensagem escolhidos pelo consultor. Os
-        interessados aparecem com o nome, nunca com contactos. Nada é gravado; fica na auditoria."""
+        """Relatório para os proprietários em PDF simples (D-70): período, secções e mensagem escolhidos pelo
+        consultor. Os interessados nunca aparecem com contactos. Nada é gravado; fica na auditoria."""
         from django.http import HttpResponse
 
-        from apps.relatorios.relatorio_proprietario import dados, gerar
+        from apps.relatorios.relatorio_proprietario import gerar
+
+        cmi, rel, v = self._relatorio(request, request.data)
+        conteudo = gerar(rel)
+        self._auditar_relatorio(request, cmi, rel, "pdf")
+        r = HttpResponse(conteudo, content_type="application/pdf")
+        r["Content-Disposition"] = f'attachment; filename="relatorio-{cmi.referencia}-{rel.ate:%Y%m%d}.pdf"'
+        r["Cache-Control"] = "no-store"
+        return r
+
+    @extend_schema(parameters=[OpenApiParameter("de", str), OpenApiParameter("ate", str),
+                               OpenApiParameter("nomes", str)])  # fmt: skip
+    @action(detail=True, methods=["get"], url_path="relatorio-proprietario/dados")
+    def relatorio_proprietario_dados(self, request, pk=None):
+        """Dados do relatório para o ecrã (D-71): números, gráficos e listas, já calculados no servidor."""
+        from apps.relatorios.relatorio_proprietario import SECCOES, para_json
+
+        p = request.query_params
+        entrada = {"de": p.get("de") or None, "ate": p.get("ate") or None, "seccoes": list(SECCOES),
+                   "nomes": p.get("nomes") or "completo"}  # fmt: skip
+        _, rel, _ = self._relatorio(request, entrada)
+        r = Response(para_json(rel))
+        r["Cache-Control"] = "no-store"
+        return r
+
+    @extend_schema(request=RelatorioProprietarioSerializer)
+    @action(detail=True, methods=["post"], url_path="relatorio-proprietario/impresso")
+    def relatorio_proprietario_impresso(self, request, pk=None):
+        """Regista na auditoria que o relatório foi impresso / guardado em PDF a partir do ecrã (D-71)."""
+        cmi, rel, _ = self._relatorio(request, request.data)
+        self._auditar_relatorio(request, cmi, rel, "ecra")
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def _relatorio(self, request, entrada):
+        from apps.relatorios.relatorio_proprietario import dados
 
         cmi = self.get_object()
         if not pode_no_registo(request.user, self.modulo, Operacao.EXPORTAR, cmi, campo_partilhas="partilhada_com"):
             raise PermissionDenied("Não tem permissão para gerar o relatório desta angariação.")
-        s = RelatorioProprietarioSerializer(data=request.data)
+        s = RelatorioProprietarioSerializer(data=entrada)
         s.is_valid(raise_exception=True)
         v = s.validated_data
         de = v.get("de") or cmi.data_inicio or timezone.localtime(cmi.criado_em).date()
         ate = v.get("ate") or timezone.localdate()
         if ate < de:
             raise serializers.ValidationError({"ate": "A data final tem de ser igual ou posterior à inicial."})
-        rel = dados(cmi, de, ate, v["seccoes"], v.get("mensagem", ""))
-        conteudo = gerar(rel)
-        registar("angariacao.relatorio_proprietario", modulo=self.modulo, objeto=cmi, request=request,
-                 dados={"de": str(de), "ate": str(ate), "seccoes": rel.seccoes})  # fmt: skip
-        r = HttpResponse(conteudo, content_type="application/pdf")
-        r["Content-Disposition"] = f'attachment; filename="relatorio-{cmi.referencia}-{ate:%Y%m%d}.pdf"'
-        r["Cache-Control"] = "no-store"
-        return r
+        if (ate - de).days > 3660:
+            raise serializers.ValidationError({"de": "O período não pode ter mais de 10 anos."})
+        rel = dados(cmi, de, ate, v["seccoes"], v.get("mensagem", ""), anonimo=v.get("nomes") == "anonimo")
+        return cmi, rel, v
 
+    def _auditar_relatorio(self, request, cmi, rel, forma):
+        registar("angariacao.relatorio_proprietario", modulo=self.modulo, objeto=cmi, request=request,
+                 dados={"de": str(rel.de), "ate": str(rel.ate), "seccoes": rel.seccoes, "forma": forma})  # fmt: skip
+
+    @extend_schema(request=SituacaoSerializer)
     @action(detail=True, methods=["post"])
     def situacao(self, request, pk=None):
         s = SituacaoSerializer(data=request.data)

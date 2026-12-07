@@ -335,6 +335,8 @@ class RelatorioProprietarioSerializer(serializers.Serializer):
     ate = serializers.DateField(required=False, allow_null=True)
     seccoes = serializers.ListField(child=serializers.CharField(), min_length=1, max_length=20)
     mensagem = serializers.CharField(required=False, allow_blank=True, max_length=3000)
+    # D-71: nomes dos interessados — completo (por omissão, D-70) ou anónimo («Interessado 1»…).
+    nomes = serializers.ChoiceField(choices=["completo", "anonimo"], required=False, default="completo")
 
     def validate_seccoes(self, valor):
         from apps.relatorios.relatorio_proprietario import SECCOES

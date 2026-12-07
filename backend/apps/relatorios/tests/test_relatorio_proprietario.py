@@ -144,3 +144,42 @@ def _texto_pdf(conteudo):
             pass
         partes += re.findall(rb"\(((?:[^()\\]|\\.)*)\)", bloco)
     return " ".join(x.decode("latin-1") for x in partes)
+
+
+def test_dados_para_o_ecra_numeros_graficos_e_anonimo(api, u, cenario):
+    api.force_authenticate(u)
+    url = reverse("angariacao-relatorio-proprietario-dados", args=[cenario.pk])
+    d = api.get(url).json()
+    ind = d["indicadores"]
+    assert ind["contactos"] == 3 and ind["partilha"] == 1 and ind["mantem_interesse"] == 1
+    assert ind["visitas_realizadas"] == 2 and ind["propostas"] == 1
+    assert ind["melhor_proposta"] == "242000.00" and ind["melhor_proposta_pct"] == "96.8"
+    assert ind["dias_no_mercado"] == 60 and ind["marketing_realizadas"] == 1
+    assert sum(m["visitas"] for m in d["mensal"]) == 2 and d["mensal"][-1]["mes"] == f"{HOJE:%Y-%m}"
+    assert [f["total"] for f in d["funil"]] == [3, 2, 1, 1]
+    opiniao = {o["criterio"]: o for o in d["opiniao_media"]}
+    escala = d["opiniao_escala"]
+    assert opiniao["Localização"]["media"] == escala.index("Bom") + 1 and opiniao["Localização"]["respostas"] == 1
+    assert d["compraria"] == {"sim": 1, "nao": 0, "sem_resposta": 1}
+    assert d["titulo"]["proprietarios"] == ["Ana Proprietária"]
+    # Anónimo: nomes trocados de forma coerente em todas as listas; nunca contactos.
+    a = api.get(url, {"nomes": "anonimo"}).json()
+    nomes = (
+        {k["nome"] for k in a["contactos"]} | {v["nome"] for v in a["visitas"]} | {p["nome"] for p in a["propostas"]}
+    )
+    assert nomes == {"Interessado 1", "Interessado 2", "Interessado 3"}
+    texto = str(d)
+    assert "bruno@exemplo.pt" not in texto and "912345678" not in texto
+    assert api.get(url, {"nomes": "outro"}).status_code == 400
+
+
+def test_impressao_fica_na_auditoria_e_exige_permissao(api, u, cenario, criar_utilizador, equipa_norte):
+    url = reverse("angariacao-relatorio-proprietario-impresso", args=[cenario.pk])
+    dados_url = reverse("angariacao-relatorio-proprietario-dados", args=[cenario.pk])
+    api.force_authenticate(criar_utilizador(Perfil.CONSULTOR, equipa_norte))
+    assert api.get(dados_url).status_code in (403, 404)
+    api.force_authenticate(u)
+    r = api.post(url, {"seccoes": ["resumo", "graficos"], "nomes": "anonimo"}, format="json")
+    assert r.status_code == 204
+    reg = RegistoAuditoria.objects.filter(acao="angariacao.relatorio_proprietario").latest("id")
+    assert reg.dados["forma"] == "ecra" and reg.dados["seccoes"] == ["resumo", "graficos"]

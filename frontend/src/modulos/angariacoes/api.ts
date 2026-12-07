@@ -245,3 +245,79 @@ export function textoTempo(t: TempoRestante) {
   if (t.dias === 0) return 'Termina hoje'
   return `Faltam ${t.dias} dia${t.dias === 1 ? '' : 's'}`
 }
+
+/** Relatório para os proprietários no ecrã (D-71): dados já calculados no servidor. */
+export interface DadosRelatorio {
+  de: string
+  ate: string
+  titulo: {
+    referencia_imovel: string
+    referencia_cmi: string
+    proprietarios: string[]
+    tem_fotografia: boolean
+    imovel_id: number
+  }
+  imovel: { rotulo: string; valor: string }[]
+  contrato: { rotulo: string; valor: string }[]
+  indicadores: {
+    dias_no_mercado: number | null
+    dias_para_fim: number | null
+    preco: string | null
+    contactos: number
+    proprios: number
+    partilha: number
+    mantem_interesse: number
+    visitas_realizadas: number
+    visitas_agendadas: number
+    propostas: number
+    melhor_proposta: string | null
+    melhor_proposta_pct: string | null
+    marketing_realizadas: number
+    marketing_previstas: number
+    marketing_previstas_feitas: number
+  }
+  mensal: { mes: string; contactos: number; visitas: number; propostas: number; marketing: number }[]
+  funil: { etapa: string; total: number }[]
+  opiniao_media: { criterio: string; media: number; respostas: number }[]
+  opiniao_escala: string[]
+  compraria: { sim: number; nao: number; sem_resposta: number }
+  marketing: { data: string; titulo: string }[]
+  proximas: { data: string; titulo: string }[]
+  tarefas: { data: string | null; titulo: string; estado: string }[]
+  contactos: {
+    nome: string
+    origem: string
+    partilha: boolean
+    primeiro: string
+    visitas: number
+    proposta: boolean
+    interesse: string
+    grau: string
+  }[]
+  visitas: {
+    data: string
+    nome: string
+    estado: string
+    compraria: string
+    realizada: boolean
+    avaliacao: { criterio: string; valor: string }[]
+    mais: string
+    menos: string
+  }[]
+  propostas: {
+    data: string
+    nome: string
+    estado: string
+    estado_categoria: string | null
+    valor: string | null
+    ultima: string
+    rondas: number
+  }[]
+}
+
+export const relatorioApi = {
+  dados: (id: string | number, params: Record<string, string>) =>
+    pedido<DadosRelatorio>(`/api/angariacoes/${id}/relatorio-proprietario/dados/?${new URLSearchParams(params)}`),
+  impresso: (id: string | number, corpo: { de: string; ate: string; seccoes: string[]; nomes: string }) =>
+    pedido<null>(`/api/angariacoes/${id}/relatorio-proprietario/impresso/`, { json: corpo }),
+}

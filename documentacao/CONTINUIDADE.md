@@ -316,3 +316,14 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   Teste `angariacoes/relatorioProprietario.test.tsx`.
 - Manual 5.7 (capturas 142–144). **Por confirmar pelo proprietário:** a base legal para partilhar os nomes dos
   interessados com os proprietários.
+
+### Pedido de 07/12/2026: ecrã do relatório com gráficos e impressão (D-71)
+- Servidor: `relatorio_proprietario.py` ganhou `indicadores`, `mensal`, `funil`, `opiniao_media`, `compraria`
+  (`_extras`), `_anonimizar` e `para_json`; secções novas `resumo` («Resumo em números») e `graficos` (o PDF
+  simples salta `graficos`). Ações novas `GET relatorio-proprietario/dados/` (de, ate, nomes) e
+  `POST relatorio-proprietario/impresso/` (auditoria, forma «ecrã»), ambas com exportar. Testes no mesmo ficheiro.
+- Ecrã: `angariacoes/relatorio/` (`RelatorioAngariacao.tsx`, `Graficos.tsx` com colunas, barras, barra repartida
+  e medidor em HTML/CSS, `formato.ts`); rota `/angariacoes/:id/relatorio`; estilos `relatorio-*`/`rel-*` e
+  `@media print` (A4) em `estilos.css`. Saiu a janela `RelatorioProprietario.tsx`. Teste
+  `relatorio/relatorioAngariacao.test.tsx`.
+- Manual 5.7 reescrito (capturas 142–144 novas).

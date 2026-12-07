@@ -21,7 +21,8 @@ from .ficheiros import LOGOTIPO, _texto
 SECCOES = {
     "imovel": "O imóvel",
     "contrato": "O contrato e o consultor",
-    "resumo": "Resumo do período",
+    "resumo": "Resumo em números",
+    "graficos": "Gráficos da atividade",
     "marketing": "Ações de marketing realizadas",
     "proximas": "Próximas ações de marketing",
     "tarefas": "Outras tarefas",
@@ -49,6 +50,7 @@ class Contacto:
     proposta: bool = False
     interesse: str = "—"  # Sim / Não / —
     grau: str = ""
+    chave: int = 0
 
 
 @dataclass
@@ -67,6 +69,13 @@ class Relatorio:
     contactos: list = field(default_factory=list)  # [Contacto]
     visitas: list = field(default_factory=list)  # [dict]
     propostas: list = field(default_factory=list)  # [dict]
+    # Para o ecrã (D-71): números do resumo, atividade mês a mês, funil e opinião média.
+    indicadores: dict = field(default_factory=dict)
+    mensal: list = field(default_factory=list)
+    funil: list = field(default_factory=list)
+    opiniao_media: list = field(default_factory=list)
+    compraria: dict = field(default_factory=dict)
+    preco: object = None
 
 
 def _d(m):
@@ -90,7 +99,9 @@ def _origem(agente):
     return f"Partilha — {ag.nome}", True
 
 
-def dados(angariacao, de: date, ate: date, seccoes, mensagem="") -> Relatorio:
+def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False) -> Relatorio:
+    """`anonimo=True` troca os nomes dos interessados por «Interessado 1», «Interessado 2»… (pela ordem do
+    primeiro contacto), iguais em todas as secções (D-71)."""
     from apps.propostas.models import Proposta
     from apps.tarefas.models import Tarefa
     from apps.visitas.models import Interesse, Visita
@@ -170,11 +181,13 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="") -> Relatorio:
         .prefetch_related("rondas")
     )
     pessoas: dict[int, Contacto] = {}
+    agendadas = 0
 
     def pessoa(ent, quando, agente=None):
         k = pessoas.get(ent.pk)
         if k is None:
             k = pessoas[ent.pk] = Contacto(ent.nome_completo, quando)
+            k.chave = ent.pk
         k.primeiro = min(k.primeiro, quando)
         texto, partilha = _origem(agente)
         if partilha and not k.partilha:
@@ -189,13 +202,19 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="") -> Relatorio:
     for v in visitas:
         k = pessoa(v.entidade, v.data, v.agente_comprador)
         realizada = v.estado_id and v.estado.categoria == "realizada"
+        if v.estado_id and v.estado.categoria in ("agendada", "confirmada") and v.data >= hoje:
+            agendadas += 1
         if realizada:
             k.visitas += 1
         if _no_periodo(v.data, de, ate):
             r.visitas.append({
-                "data": v.data, "nome": v.entidade.nome_completo, "estado": v.estado.nome if v.estado_id else "—",
+                "data": v.data, "nome": v.entidade.nome_completo, "entidade": v.entidade_id,
+                "estado": v.estado.nome if v.estado_id else "—",
+                "estado_cat": v.estado.categoria if v.estado_id else None,
                 "compraria": v.compraria.nome if v.compraria_id else "",
                 "avaliacao": [(n, getattr(v, a).nome) for a, n in CRITERIOS if getattr(v, f"{a}_id")],
+                "notas": {n: getattr(v, f"{a}_id") for a, n in CRITERIOS if getattr(v, f"{a}_id")},
+                "compraria_cat": v.compraria.nome if v.compraria_id else "",
                 "mais": v.mais_gostou, "menos": v.menos_gostou, "realizada": bool(realizada),
             })  # fmt: skip
     for p in propostas:
@@ -208,8 +227,11 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="") -> Relatorio:
         ultima = rondas[-1] if rondas else None
         if _no_periodo(inicio, de, ate) or any(_no_periodo(x.data, de, ate) for x in rondas):
             r.propostas.append({
-                "data": inicio, "nome": p.entidade.nome_completo, "estado": p.estado.nome if p.estado_id else "—",
+                "data": inicio, "nome": p.entidade.nome_completo, "entidade": p.entidade_id,
+                "estado": p.estado.nome if p.estado_id else "—",
+                "estado_categoria": p.estado.categoria if p.estado_id else None,
                 "valor": _texto(ultima.valor, "moeda") if ultima else "—",
+                "valor_num": ultima.valor if ultima else None,
                 "ultima": (f"{ultima.get_autor_display()}, {ultima.data:%d/%m/%Y}" if ultima else ""),
                 "rondas": len(rondas),
             })  # fmt: skip
@@ -217,6 +239,10 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="") -> Relatorio:
     r.propostas.sort(key=lambda x: x["data"])
 
     realizadas = [v for v in r.visitas if v["realizada"]]
+    _extras(r, c, im, mk, realizadas, hoje)
+    r.indicadores["visitas_agendadas"] = agendadas
+    if anonimo:
+        _anonimizar(r)
     r.resumo = [
         ("Contactos gerados", len(r.contactos)),
         ("… da nossa agência", sum(1 for k in r.contactos if not k.partilha)),
@@ -227,6 +253,134 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="") -> Relatorio:
         ("Ações de marketing realizadas", len(r.marketing)),
     ]
     return r
+
+
+def _meses(de: date, ate: date, maximo=24):
+    """Meses (AAAA-MM) do período; com mais de `maximo`, só os últimos."""
+    saida, a, m = [], de.year, de.month
+    while (a, m) <= (ate.year, ate.month):
+        saida.append(f"{a:04d}-{m:02d}")
+        a, m = (a + 1, 1) if m == 12 else (a, m + 1)
+    return saida[-maximo:]
+
+
+def _extras(r, c, im, mk, realizadas, hoje):
+    """Indicadores, atividade mês a mês, funil e opinião média para o ecrã (D-71). Valores em falta ficam None
+    (desconhecido), nunca zero."""
+    from apps.configuracao.models import ValorLista
+
+    r.preco = im.preco
+    contactos = r.contactos
+    valores = [p["valor_num"] for p in r.propostas if p["valor_num"] is not None]
+    melhor = max(valores) if valores else None
+    previstas = [t for t in mk if t.prazo and r.de <= t.prazo <= r.ate]
+    feitas_prev = [t for t in previstas if t.estado_id and t.estado.categoria == "concluida"]
+    r.indicadores = {
+        "dias_no_mercado": (hoje - c.data_inicio).days if c.data_inicio and c.data_inicio <= hoje else None,
+        "dias_para_fim": (c.data_fim_vigente - hoje).days if c.data_fim_vigente else None,
+        "preco": str(im.preco) if im.preco is not None else None,
+        "contactos": len(contactos),
+        "proprios": sum(1 for k in contactos if not k.partilha),
+        "partilha": sum(1 for k in contactos if k.partilha),
+        "mantem_interesse": sum(1 for k in contactos if k.interesse == "Sim"),
+        "visitas_realizadas": len(realizadas),
+        "propostas": len(r.propostas),
+        "melhor_proposta": str(melhor) if melhor is not None else None,
+        "melhor_proposta_pct": (str(round(melhor / im.preco * 100, 1)) if melhor is not None and im.preco else None),
+        "marketing_realizadas": len(r.marketing),
+        "marketing_previstas": len(previstas),
+        "marketing_previstas_feitas": len(feitas_prev),
+    }
+    meses = {m: {"mes": m, "contactos": 0, "visitas": 0, "propostas": 0, "marketing": 0} for m in _meses(r.de, r.ate)}
+
+    def soma(d, chave):
+        m = meses.get(f"{d:%Y-%m}") if d else None
+        if m:
+            m[chave] += 1
+
+    for k in contactos:
+        soma(k.primeiro, "contactos")
+    for v in realizadas:
+        soma(v["data"], "visitas")
+    for p in r.propostas:
+        soma(p["data"], "propostas")
+    for d, _ in r.marketing:
+        soma(d, "marketing")
+    r.mensal = list(meses.values())
+    r.funil = [
+        ("Contactos", len(contactos)),
+        ("Visitaram", sum(1 for k in contactos if k.visitas)),
+        ("Fizeram proposta", sum(1 for k in contactos if k.proposta)),
+        ("Mantêm interesse", sum(1 for k in contactos if k.interesse == "Sim")),
+    ]
+    # Opinião: posição de cada valor na lista configurável «Avaliações da visita» (1 = pior … N = melhor).
+    escala = list(ValorLista.objects.filter(lista__chave="avaliacoes_visita").order_by("ordem", "id"))
+    pos = {x.pk: i + 1 for i, x in enumerate(escala)}
+    for _, nome in CRITERIOS:
+        notas = [pos[v["notas"][nome]] for v in realizadas if nome in v["notas"] and v["notas"][nome] in pos]
+        if notas:
+            media = sum(notas) / len(notas)
+            r.opiniao_media.append({"criterio": nome, "media": round(media, 1), "respostas": len(notas)})
+    r.opiniao_escala = [x.nome for x in escala]
+    sim = sum(1 for v in realizadas if v["compraria_cat"].lower() == "sim")
+    nao = sum(1 for v in realizadas if v["compraria_cat"].lower() in ("não", "nao"))
+    r.compraria = {"sim": sim, "nao": nao, "sem_resposta": len(realizadas) - sim - nao}
+
+
+def _anonimizar(r):
+    nomes = {}
+    for k in sorted(r.contactos, key=lambda x: x.primeiro):
+        nomes[k.chave] = f"Interessado {len(nomes) + 1}"
+    for v in [*r.visitas, *r.propostas]:
+        if v["entidade"] not in nomes:
+            nomes[v["entidade"]] = f"Interessado {len(nomes) + 1}"
+    for k in r.contactos:
+        k.nome = nomes[k.chave]
+    for v in [*r.visitas, *r.propostas]:
+        v["nome"] = nomes[v["entidade"]]
+
+
+def para_json(r: Relatorio) -> dict:
+    """O relatório em JSON para o ecrã (D-71)."""
+    a, im = r.angariacao, r.angariacao.imovel
+    return {
+        "de": r.de, "ate": r.ate, "seccoes": r.seccoes,
+        "titulo": {
+            "referencia_imovel": im.referencia, "referencia_cmi": a.referencia,
+            "proprietarios": [i.entidade.nome_completo
+                              for i in a.intervenientes.select_related("entidade").order_by("ordem")],
+            "tem_fotografia": bool(im.fotografia),
+            "imovel_id": im.pk,
+        },
+        "imovel": [{"rotulo": n, "valor": v} for n, v in r.imovel],
+        "contrato": [{"rotulo": n, "valor": v} for n, v in r.contrato],
+        "indicadores": r.indicadores,
+        "mensal": r.mensal,
+        "funil": [{"etapa": n, "total": v} for n, v in r.funil],
+        "opiniao_media": r.opiniao_media,
+        "opiniao_escala": getattr(r, "opiniao_escala", []),
+        "compraria": r.compraria,
+        "marketing": [{"data": d, "titulo": t} for d, t in r.marketing],
+        "proximas": [{"data": d, "titulo": t} for d, t in r.proximas],
+        "tarefas": [{"data": d, "titulo": t, "estado": e} for d, t, e in r.tarefas],
+        "contactos": [
+            {"nome": k.nome, "origem": k.origem, "partilha": k.partilha, "primeiro": k.primeiro,
+             "visitas": k.visitas, "proposta": k.proposta, "interesse": k.interesse, "grau": k.grau}
+            for k in r.contactos
+        ],
+        "visitas": [
+            {"data": v["data"], "nome": v["nome"], "estado": v["estado"], "compraria": v["compraria"],
+             "realizada": v["realizada"], "avaliacao": [{"criterio": n, "valor": x} for n, x in v["avaliacao"]],
+             "mais": v["mais"], "menos": v["menos"]}
+            for v in r.visitas
+        ],
+        "propostas": [
+            {"data": p["data"], "nome": p["nome"], "estado": p["estado"], "estado_categoria": p["estado_categoria"],
+             "valor": str(p["valor_num"]) if p["valor_num"] is not None else None, "ultima": p["ultima"],
+             "rondas": p["rondas"]}
+            for p in r.propostas
+        ],
+    }  # fmt: skip
 
 
 def gerar(r: Relatorio) -> bytes:
@@ -285,6 +439,8 @@ def gerar(r: Relatorio) -> bytes:
         e += [Spacer(1, 3 * mm), P(r.mensagem, base)]
 
     for s in r.seccoes:
+        if s == "graficos":  # os gráficos só existem no ecrã (D-71); o PDF simples mostra o resumo em números
+            continue
         bloco = [Paragraph(escape(SECCOES[s]), sub)]
         if s == "imovel":
             bloco.append(pares(r.imovel))

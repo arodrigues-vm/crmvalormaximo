@@ -133,40 +133,60 @@ Em todos os casos é pedido um motivo, que fica registado.
 
 ## 5.7 Relatório para os proprietários
 
-Serve para mostrar aos proprietários tudo o que foi feito pelo imóvel. O CRM junta a informação num PDF, que o
-consultor revê e depois envia ou explica aos proprietários.
+Serve para mostrar aos proprietários tudo o que foi feito pelo imóvel, com números, cores e gráficos. O relatório
+aparece no ecrã, o consultor ajusta-o e depois imprime-o ou guarda-o em PDF para enviar ou explicar aos
+proprietários.
 
 1. Abra a angariação.
-2. Carregue em **Relatório para proprietários** (só aparece a quem pode exportar angariações).
-3. Escolha o período em **Desde** e **Até**. Por omissão vai do início do contrato até hoje.
-4. Em **Secções do relatório**, deixe marcadas as partes que quer incluir.
-5. Se quiser, escreva uma **mensagem para os proprietários**: aparece no início do relatório.
-6. Carregue em **Gerar PDF**. O ficheiro fica guardado no seu computador ou telemóvel.
-7. **Abra o PDF e leia-o antes de o enviar.**
+2. Carregue em **Relatório para proprietários** (só aparece a quem pode exportar angariações). Abre-se o ecrã do
+   relatório: à esquerda a configuração, à direita o relatório tal como vai ser impresso.
+3. Escolha o período em **Desde** e **Até**. Por omissão vai do início do contrato até hoje. O relatório
+   atualiza-se sozinho.
+4. Em **Nomes dos interessados**, escolha **Nome completo** ou **Anónimos** (aparecem como «Interessado 1»,
+   «Interessado 2»…, sempre o mesmo número para a mesma pessoa em todo o relatório).
+5. Em **Secções**, escolha as partes que quer incluir. O CRM lembra-se da sua escolha da próxima vez (neste
+   computador).
+6. Se quiser, escreva uma **mensagem para os proprietários**: aparece no início, numa caixa destacada.
+7. **Leia o relatório no ecrã.**
+8. Carregue em **Imprimir ou guardar em PDF**. Abre-se a janela de impressão do browser:
+   - para papel, escolha a impressora;
+   - para PDF, em «Destino» escolha **Guardar como PDF** e carregue em **Guardar**.
 
-![Janela do relatório](imagens/142-relatorio-proprietarios-janela.png)
+   Se as cores não aparecerem, ligue a opção «Gráficos de fundo» («Background graphics») nas opções da
+   impressão.
+
+![Ecrã do relatório](imagens/142-relatorio-proprietarios-ecra.png)
+
+O botão **PDF simples (sem gráficos)** continua a fazer o PDF antigo, só com texto e tabelas (útil para enviar
+um ficheiro pequeno).
 
 O relatório pode ter estas partes:
 
+- **Resumo em números**: cartões como os do Dashboard: dias no mercado, contactos gerados (da nossa agência e de
+  agências parceiras), quantos mantêm interesse, visitas realizadas e agendadas, propostas e a melhor (com a
+  percentagem do preço), ações de marketing, preço atual e dias até ao fim do contrato.
+- **Gráficos da atividade**: a atividade mês a mês (contactos, visitas e propostas), o caminho «do contacto à
+  proposta», de onde vieram os contactos e quanto do plano de marketing do período está feito. Por baixo do
+  gráfico mensal, «Ver os números» mostra a tabela (não sai na impressão).
 - **O imóvel**: as características principais e o preço atual.
 - **O contrato e o consultor**: as datas do contrato e o contacto do consultor.
-- **Resumo do período**: quantos contactos houve, da nossa agência e de agências parceiras (partilha), quantos
-  mantêm interesse, quantas visitas, propostas e ações de marketing houve.
 - **Ações de marketing realizadas** e **Próximas ações de marketing**: vêm do Plano de Marketing (capítulo 14).
 - **Outras tarefas**: as tarefas ligadas a esta angariação ou ao imóvel.
-- **Contactos gerados**: cada interessado com o nome, a origem (a nossa agência ou a agência parceira), a data do
-  primeiro contacto, quantas visitas fez, se fez proposta e se mantém interesse.
-- **Visitas** e **Opinião dos visitantes**: as avaliações e o que os visitantes mais e menos gostaram.
-- **Propostas recebidas**: a data, quem propôs, o último valor, a última ronda e o estado.
+- **Contactos gerados**: cada interessado com a origem, a data do primeiro contacto, quantas visitas fez, se fez
+  proposta e se mantém interesse (quem mantém interesse aparece a verde).
+- **Visitas** e **Opinião dos visitantes**: a média de cada critério de avaliação em barras, quantos
+  responderam que comprariam, e o que cada visitante mais e menos gostou.
+- **Propostas recebidas**: um gráfico com o último valor de cada proposta e uma linha tracejada no preço atual, e
+  a tabela com a data, quem propôs, o último valor, a última ronda e o estado.
 
-Os interessados aparecem com o **nome completo**, mas **nunca** com telefone, email, NIF ou morada. O relatório
-também não mostra observações internas, comissões nem a avaliação (ACM). Antes de usar nomes, confirme que tem
-base legal para os partilhar com os proprietários (proteção de dados). Se não tiver, desligue as secções com
-nomes. Cada relatório gerado fica registado na auditoria.
+Os interessados **nunca** aparecem com telefone, email, NIF ou morada. O relatório também não mostra observações
+internas, comissões nem a avaliação (ACM). Antes de usar nomes completos, confirme que tem base legal para os
+partilhar com os proprietários (proteção de dados); se não tiver, escolha **Anónimos**. Cada relatório impresso
+ou gerado em PDF fica registado na auditoria.
 
-![Relatório: primeira página](imagens/143-relatorio-proprietarios-pagina1.png)
+![Relatório impresso: primeira página](imagens/143-relatorio-proprietarios-pagina1.png)
 
-![Relatório: segunda página](imagens/144-relatorio-proprietarios-pagina2.png)
+![Relatório impresso: última página](imagens/144-relatorio-proprietarios-pagina2.png)
 
 ## 5.8 Limiares de aviso (Administrador)
 

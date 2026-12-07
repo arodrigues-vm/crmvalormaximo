@@ -26,7 +26,6 @@ import {
   type Renovacao,
 } from './api'
 import { ECRA_ANGARIACAO } from './disposicao'
-import { RelatorioProprietario } from './RelatorioProprietario'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { PlanoBloco } from '../marketing/PlanoBloco'
 import { FerramentasPrecoBloco } from '../apoio-angariacao/Preco'
@@ -65,7 +64,7 @@ export function AngariacaoConsulta() {
   const qc = useQueryClient()
   const { pode } = useSessao()
   const [dialogo, setDialogo] = useState<
-    null | 'renovar' | 'corrigir' | 'concluir' | 'cancelar' | 'reabrir' | 'eliminar' | 'relatorio'
+    null | 'renovar' | 'corrigir' | 'concluir' | 'cancelar' | 'reabrir' | 'eliminar'
   >(null)
   const [renovacaoEditar, setRenovacaoEditar] = useState<Renovacao | null>(null)
   const { data: a, error, isLoading } = useQuery({ queryKey: ['angariacoes', id], queryFn: () => cmiApi.obter(id) })
@@ -271,13 +270,13 @@ export function AngariacaoConsulta() {
               </button>
             )}
             {pode('angariacoes', 'exportar') && (opcoes.data?.seccoes_relatorio?.length ?? 0) > 0 && (
-              <button
+              <Link
+                to={`/angariacoes/${a.id}/relatorio`}
                 className="botao-secundario"
-                onClick={() => setDialogo('relatorio')}
-                title="PDF para enviar aos proprietários: o que foi feito pelo imóvel"
+                title="Relatório com números e gráficos para enviar aos proprietários"
               >
                 Relatório para proprietários
-              </button>
+              </Link>
             )}
             {a.acoes.editar && (
               <Link to={`/angariacoes/${a.id}/editar`} className="botao-principal">
@@ -395,15 +394,6 @@ export function AngariacaoConsulta() {
         )}
       </Bloco>
 
-      {dialogo === 'relatorio' && (
-        <RelatorioProprietario
-          id={a.id}
-          inicio={a.data_inicio}
-          seccoes={opcoes.data?.seccoes_relatorio ?? []}
-          aberto
-          aoFechar={() => setDialogo(null)}
-        />
-      )}
       {dialogo === 'renovar' && (
         <DialogoRenovar
           a={a}
