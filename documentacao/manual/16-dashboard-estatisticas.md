@@ -83,6 +83,13 @@ Pode misturar à vontade: por exemplo, um quadro em tom forte com os campos em t
 sozinho a cada cor e continua sempre legível. A cor escolhida para um contador prevalece sobre a cor dos campos do
 quadro «Contadores».
 
+**As cores vêm de uma lista configurável.** O Administrador pode, em **Configurações → Listas de valores →
+Cores do Dashboard**, mudar o nome de cada cor, a ordem em que aparecem e **desativar** as que não quer que se
+escolham. A cor real de cada valor vem da sua categoria (não se altera). Uma cor desativada deixa de aparecer na
+lista, mas os quadros que já a usam mantêm-na.
+
+![Lista «Cores do Dashboard»](imagens/158-lista-cores-dashboard.png)
+
 ![Dashboard com cores de fundo](imagens/118-dashboard-fundos.png)
 
 ![Dashboard com tons suaves e fortes misturados](imagens/155-dashboard-paleta-alargada.png)

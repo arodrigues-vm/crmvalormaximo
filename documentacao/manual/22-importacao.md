@@ -27,12 +27,25 @@ Valores Separados por Vírgulas (CSV) → Contactos**. O CRM reconhece as coluna
 próprio numa coluna (ex.: «ID» = C001) e use o mesmo código na coluna «Proprietário» do ficheiro dos imóveis. Também
 pode indicar o proprietário pela referência do CRM (ENT-…), pelo NIF ou pelo email.
 
-**Ordem recomendada:** primeiro **Entidades**, depois **Imóveis**, depois **Oportunidades** e **Procuras**.
+**Ordem recomendada:** primeiro **Entidades**, depois **Imóveis**, depois **Oportunidades** e **Procuras**, e por
+fim **Angariações (CMI)**, **Visitas** e **Propostas** (estas três precisam de encontrar o imóvel e, nas visitas e
+propostas, o cliente).
+
+**Colunas próprias destes três destinos:**
+- **Angariações (CMI):** *Imóvel* (obrigatório — id externo ou referência IMO-…). Os proprietários vêm do imóvel.
+- **Visitas:** *Cliente que visitou* e *Imóvel*, além da data e dos restantes campos da visita.
+- **Propostas:** *Comprador* (obrigatório), *Imóvel*, *Valor da proposta (€)* (obrigatório), *Data da proposta*,
+  *Proposta feita por* (Comprador ou Proprietário; por omissão Comprador) e *Condições da proposta*. Cada linha
+  cria a proposta com a sua primeira ronda.
+
+Possíveis duplicados nestes destinos: uma angariação em curso para o mesmo imóvel; uma visita do mesmo cliente ao
+mesmo imóvel no mesmo dia; uma proposta ativa do mesmo comprador para o mesmo imóvel.
 
 ## 22.2 Carregar
 
 1. Menu **Sistema → Importação de dados**.
-2. Em **Importar para**, escolha Entidades, Imóveis, Oportunidades ou Procuras.
+2. Em **Importar para**, escolha Entidades, Imóveis, Oportunidades, Procuras, Angariações (CMI), Visitas ou
+   Propostas.
 3. Em **Origem dos dados**, escreva de onde vêm (ex.: «Excel de clientes 2019-2024»).
 4. Escolha o ficheiro e carregue em **Carregar**.
 

@@ -93,7 +93,8 @@ são campos: aparecem sempre no fim da ficha.
 1. Em **Configurações → Disposição dos ecrãs**, escolha o módulo.
 2. Cada campo tem uma caixa com o nome de origem em cinzento. Escreva lá o nome que prefere
    (por exemplo, *Correio eletrónico* em vez de *Email*).
-3. Carregue em **Guardar**. O novo nome aparece na edição e na ficha de consulta, para todos.
+3. Carregue em **Guardar**. O novo nome aparece na edição, na ficha de consulta, nos **títulos das colunas das
+   listas** e no **histórico de alterações**, para todos.
 
 Para voltar ao nome de origem, apague o texto da caixa e guarde. Mudar o nome **não mexe nos dados**: só muda o
 que se lê no ecrã. Nos campos compostos (por exemplo, *Proprietários* ou *Partes*), o nome novo aparece como

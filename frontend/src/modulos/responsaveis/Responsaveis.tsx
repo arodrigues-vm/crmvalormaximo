@@ -23,8 +23,7 @@ interface OpcoesMassa {
  */
 export function Responsaveis() {
   return (
-    <section>
-      <h2>Pedidos e transferências</h2>
+    <section className="pagina-responsaveis">
       <PedidosPendentes />
       <TransferirTudo />
     </section>

@@ -71,6 +71,32 @@ No telemóvel o bloco aparece igual, em coluna.
 
 ![No telemóvel](imagens/128-partilha-telemovel.png)
 
+## Pedidos e transferências (lista central)
+
+No menu **Organização → Pedidos e transferências** encontra, num só sítio:
+
+- **Pedidos por decidir** — os pedidos de transferência ou de partilha que pode autorizar ou recusar, e os que fez
+  e ainda não foram decididos. Carregue em **Autorizar** ou **Recusar** (o CRM pede confirmação, como na ficha).
+
+### Transferir todos os registos de uma pessoa (Administrador ou Responsável de Equipa)
+
+Útil quando alguém sai da empresa ou fica muito tempo ausente.
+
+1. Em **De**, escolha a pessoa que deixa os registos.
+2. Em **Para**, escolha quem fica com eles (só aparecem pessoas do seu âmbito).
+3. Em **Tipos de registo a transferir**, veja quantos registos há de cada tipo e retire os que não quer passar.
+4. Escreva o **Motivo** (obrigatório).
+5. Se quiser que a pessoa anterior continue a ver os registos, marque **Manter a pessoa anterior com acesso**.
+6. Carregue em **Transferir N registos**. Aparece o resumo por tipo; confirme em **Confirmar e transferir**.
+
+![Pedidos e transferências](imagens/156-pedidos-transferencias.png)
+
+![Confirmar a transferência](imagens/157-transferir-confirmar.png)
+
+Só passam os registos de que a pessoa é responsável e que pode transferir. Cada registo fica com o seu
+**Registo de transferências e partilhas** (com o motivo) e a operação fica na auditoria. Quem recebe os registos
+tem um único aviso no sino. Se, entretanto, o número de registos mudar, o CRM pede para rever antes de transferir.
+
 ## Onde não existe
 
 Não há partilha nem transferência no Glossário, nos guiões e objeções do Apoio à Angariação (todos consultam),

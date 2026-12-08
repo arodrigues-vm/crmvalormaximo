@@ -3988,3 +3988,14 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Pedidos e transferências (D-76) */
+.pagina-responsaveis {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+}
+.pagina-responsaveis .cartao h3 {
+  margin-top: 0;
+}

@@ -40,7 +40,7 @@ Estes estados não são equivalentes.
 | F2-05 Equipa, Agentes e Agências | Implementado, testado | D-37, D-41 (Equipa: membros, equipas, responsável nos formulários de Imóveis e Entidades). Agências (AGC-) e Agentes (AGT-) com tipos/status configuráveis, contactos validados, morada CAOP, pesquisa por agência, ligação opcional a utilizador. Visitas: imóvel não registado, agentes obrigatórios. **Falta da F2-05:** Glossário; campo Responsável nos restantes módulos. |
 | F3-04 Propostas | Implementado, testado | D-39. Propostas (PRP-) com rondas de negociação, participantes em fotografia, Gerar Proposta a partir de visita (prévia sem gravar, sem duplicados), imóveis não registados, uma aceite por imóvel. AT-08 testado. **Próximo:** F3-05 Gerar Transação a partir de proposta aceite. |
 | Disposição dos ecrãs (D-43) | Implementado, testado | Servidor (`Disposicao`, `/api/disposicoes/<módulo>/`, só o Administrador altera, auditado), ecrã Configurações → Disposição dos ecrãs, componente `BlocosConfiguraveis`. Aplicado à edição e à consulta de Entidades, Imóveis, Angariações, Oportunidades, Procuras, Visitas, Interesses, Propostas, Agentes, Agências e Equipa (membros). Secções de registos ligados (angariações, visitas, rondas, ligações, histórico…) ficam fixas no fim. **Falta:** verificação pelo proprietário. |
-| Campos acrescentados e nomes configuráveis (D-44) | Implementado, testado | Princípio do proprietário: tudo configurável sem pôr em risco o funcionamento. `CampoPersonalizado` (14 tipos da Especificação §3.2, exceto «calculado»), valores em `RegistoBase.campos_personalizados` (JSON, sem mudar a base de dados), validados no servidor por tipo; listas criadas automaticamente em Listas de valores; ligações a registos de outros módulos com respeito pelas permissões; obrigatório; desativar/reativar; remover só sem dados; histórico e auditoria. Nomes de campos alterados na Disposição dos ecrãs (`Disposicao.rotulos`), aplicados na edição e na consulta. Em todos os módulos exceto Equipa. Colunas nas listas, filtros e campos calculados: D-67 (04/12/2026). **Por fazer:** colunas/filtros nas listas da Agenda, Apoio à Angariação e Agentes/Agências; nomes alterados também no histórico e nas listagens. |
+| Campos acrescentados e nomes configuráveis (D-44) | Implementado, testado | Princípio do proprietário: tudo configurável sem pôr em risco o funcionamento. `CampoPersonalizado` (14 tipos da Especificação §3.2, exceto «calculado»), valores em `RegistoBase.campos_personalizados` (JSON, sem mudar a base de dados), validados no servidor por tipo; listas criadas automaticamente em Listas de valores; ligações a registos de outros módulos com respeito pelas permissões; obrigatório; desativar/reativar; remover só sem dados; histórico e auditoria. Nomes de campos alterados na Disposição dos ecrãs (`Disposicao.rotulos`), aplicados na edição e na consulta. Em todos os módulos exceto Equipa. Colunas nas listas, filtros e campos calculados: D-67 (04/12/2026). Nomes alterados também no histórico e nos títulos das colunas: D-76. |
 | Seguimento Compradores (D-45) | Implementado, testado | Interesses com entrada própria no menu («Seguimento Compradores», caminho `/visitas/interesses`, permissões de Visitas); separadores Visitas/Interesses retirados; títulos e Configurações com o novo nome; manual capítulo 8. |
 | Responsáveis (D-46) | Implementado, testado | Imóvel: Angariação (Própria/Rede/Externa) e Responsável da Equipa ou de Agentes; Responsável sempre visível (só leitura quando não se pode mudar) em Imóveis, Entidades, Oportunidades e Procuras; Visitas e Propostas com responsáveis vindos das fichas (`consultor_imovel`/`consultor_comprador` ou agentes), «Cliente externo» como categoria de Tipo de cliente. **Falta:** verificação pelo proprietário; registar os agentes reais na VPS. |
 | F3-05/F3-06 Transações (D-47) | Implementado, testado | Módulo Transações (TRA-): gerar a partir de proposta aceite (prévia sem gravar, CMI expresso, sem duplicados), participantes em fotografia, estados configuráveis (venda: preparação/CPCV/escritura marcada/concluída/cancelada; arrendamento sem CPCV/escritura), datas previstas/efetivas, mudar estado com efeitos sugeridos confirmáveis (imóvel Vendido/Arrendado, CMI concluído) e desfazer ao reabrir, ligações, contactos, histórico, disposição configurável e campos acrescentados. AT-09 aprovado (testes). **A seguir:** F3-07 Comissões (a partir do CMI escolhido). |
@@ -154,8 +154,7 @@ blocos só com confirmação; filtros por categoria e período; valores fixos; r
 apagar dados brutos depois. Módulo de permissões «importacao» (por omissão só o Administrador). Ecrã: menu Sistema →
 Importação de dados (lotes, carregar, colunas, prévia com separadores por estado e decisões, confirmação, progresso,
 resultado). Ensaio de 2 100 entidades fictícias (~3 min, prévia + importação). Manual cap. 22.
-**Falta (por decisão do proprietário):** ensaio com os ficheiros reais; CMI, visitas e propostas como destinos se forem
-precisos.
+**Falta (por decisão do proprietário):** ensaio com os ficheiros reais. CMI, visitas e propostas como destinos: D-76.
 
 ### F5-02 Segurança e carga (Cap. 29)
 `core/tests/test_seguranca_global.py`: percorre todas as rotas da API sem sessão (GET/POST/PATCH/DELETE) — só 7
@@ -256,8 +255,7 @@ automático (02/12/2026): varrimento de 60 páginas no PC e telemóvel (2 corre�
   Testes `core/tests/test_titularidade.py`.
 - Ecrã: `componentes/Titularidade.tsx` (bloco «Responsável e partilhas», diálogos de pedido e decisão) em todas as
   fichas com responsável; teste `componentes/titularidade.test.tsx`. Manual cap. 26 (capturas 124–128).
-- Por fazer, se o proprietário quiser: transferência em massa (todos os registos de uma pessoa que sai) e uma
-  lista central de pedidos pendentes (hoje chegam pelo aviso e pela ficha).
+- Transferência em massa e lista central de pedidos pendentes: D-76 (menu Pedidos e transferências).
 
 ### Vistas Lista, Cartões e Quadro (D-66, F2-04, AT-03, 04/12/2026)
 - Servidor: ação `quadro` no `RegistoViewSet` (`apps/core/vistas.py`, `GET /api/<módulo>/quadro/`), configurada por
@@ -373,3 +371,20 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   `--campo-texto`); a cor do contador prevalece sobre a dos campos. `EditorPainel.tsx` — `OpcoesFundo` com
   `<optgroup>` «Tons suaves»/«Tons fortes». Teste D-75 em `painel/painel.test.tsx`.
 - Manual 16 («Cores de fundo», captura 155). Sem migrações.
+
+### Pedido de 08/12/2026: pequenas melhorias (D-76)
+- (a) Colunas/filtros de campos acrescentados na Agenda, Apoio e Agentes/Agências: já feitos em D-69.
+- (b) `configuracao/personalizados.py`: `rotulos_ecra()` e `nomear_alteracoes()` (acrescenta `nome` aos campos
+  renomeados no histórico de `core/vistas.py` e `entidades/views.py`). Ecrã: `useNomesLista()` em
+  `componentes/disposicao.ts`, usado nos títulos das colunas de 17 listas; `Ficha.tsx`/`EntidadeConsulta.tsx`
+  mostram `a.nome`. Testes `test_historico_usa_os_nomes_alterados` e `colunasPersonalizadas.test.tsx`.
+- (c) `core/titularidade.py`: `em_massa` (`/api/titularidade/em-massa/`; GET pessoas/destinos/prévia, POST atómico
+  com `confirmar_total`, âmbito, auditoria `titularidade.transferencia_em_massa`, um aviso). Ecrã
+  `modulos/responsaveis/Responsaveis.tsx` (menu Organização → Pedidos e transferências, chave `responsaveis`).
+  Testes `test_transferencia_em_massa_*` e `responsaveis.test.tsx`. Manual cap. 26 (capturas 156–157).
+- (d) `importacao/destinos.py`: destinos `angariacoes`, `visitas`, `propostas` (ronda inicial via `ronda_*`);
+  duplicados em `servicos._duplicados_outros`. Migração só de `choices`. Teste
+  `test_cmi_visitas_e_propostas_como_destinos`. Manual cap. 22.
+- (e) `painel/cores.py` + lista de sistema `cores_dashboard` (categorias = chaves das cores); `_opcoes()` segue a
+  ordem/ativos da lista e mantém cores já guardadas; `_validar_cores()` recusa cores inativas novas. Teste
+  `test_cores_vem_da_lista_configuravel`. Manual 16 (captura 158).
