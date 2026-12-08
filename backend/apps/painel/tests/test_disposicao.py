@@ -139,9 +139,34 @@ def test_cada_cor_tem_estilo_no_ecra():
     """Cada cor do servidor tem a sua regra no CSS do ecrã (para quadros e para campos)."""
     from pathlib import Path
 
-    from apps.painel.views import FUNDOS
+    from apps.painel.cores import FUNDOS
 
     css = (Path(__file__).resolve().parents[4] / "frontend" / "src" / "estilos.css").read_text()
     for k in FUNDOS:
         if k != "normal":
             assert f".fundo-{k} {{" in css and f".campos-{k} {{" in css, k
+
+
+def test_cores_vem_da_lista_configuravel(api, pessoas):  # noqa: F811
+    """D-76: nomes, ordem e cores disponíveis vêm da lista «Cores do Dashboard»; desativar não estraga o que já
+    estava guardado, mas deixa de se poder escolher."""
+    from django.db import models
+
+    from apps.configuracao.models import ValorLista
+
+    api.force_authenticate(pessoas.ana)
+    escolha = [{"chave": "alertas", "ativo": True, "fundo": "rosa"}]
+    assert api.put(reverse("painel"), {"widgets": escolha, "contadores": []}, format="json").status_code == 200
+    cores = ValorLista.objects.filter(lista__chave="cores_dashboard")
+    cores.update(ordem=models.F("ordem") + 1)
+    cores.filter(categoria="lima").update(nome="Pistáchio", ordem=0)
+    cores.filter(categoria__in=["rosa", "grafite"]).update(ativo=False)
+    fundos = api.get(reverse("painel")).json()["fundos"]
+    assert [f["valor"] for f in fundos[:2]] == ["normal", "lima"] and fundos[1]["nome"] == "Pistáchio"
+    valores = {f["valor"] for f in fundos}
+    assert "grafite" not in valores and "rosa" in valores  # a já guardada continua a aparecer
+    # Manter a guardada é permitido; escolher uma desativada não.
+    assert api.put(reverse("painel"), {"widgets": escolha, "contadores": []}, format="json").status_code == 200
+    mau = [{"chave": "alertas", "ativo": True, "fundo": "rosa", "fundo_campos": "grafite"}]
+    r = api.put(reverse("painel"), {"widgets": mau, "contadores": []}, format="json")
+    assert r.status_code == 400 and "Grafite" in str(r.json())

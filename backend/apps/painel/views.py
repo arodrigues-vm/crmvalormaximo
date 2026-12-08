@@ -10,10 +10,12 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.configuracao.models import ValorLista
 from apps.contas.models import Operacao, Perfil
 from apps.contas.permissoes import pode
 from apps.core.auditoria import registar
 
+from .cores import FUNDOS, FUNDOS_FORTES, LISTA_CORES
 from .metricas import evolucao, filtro_pessoas, metricas
 from .models import PainelPerfil, PainelUtilizador
 from .servicos import (
@@ -31,16 +33,7 @@ LARGURAS = {"1/4": "¼ da largura", "1/3": "⅓ da largura", "1/2": "Metade", "2
             "3/4": "¾ da largura", "1": "Largura toda"}  # fmt: skip
 ALTURAS = {"auto": "Automática", "pequena": "Pequena", "media": "Média", "grande": "Grande"}
 LARGURA_OMISSAO = {"o_meu_dia": "1", "resumo_financeiro": "1"}
-# Cores de fundo para realçar quadros e campos (D-62, alargada em D-75). Chaves estáveis (guardadas nas preferências);
-# os tons suaves levam texto escuro e os fortes texto branco — contraste sempre ≥ 4,5:1 (as cores estão no CSS).
-FUNDOS_SUAVES = {"dourado": "Dourado", "amarelo": "Amarelo", "laranja": "Laranja", "vermelho": "Vermelho",
-                 "rosa": "Rosa", "roxo": "Roxo", "azul": "Azul", "ceu": "Azul-céu", "turquesa": "Turquesa",
-                 "verde": "Verde", "lima": "Verde-lima", "areia": "Areia", "cinzento": "Cinzento"}  # fmt: skip
-FUNDOS_FORTES = {"marinho": "Azul-marinho (forte)", "azul_forte": "Azul (forte)", "petroleo": "Azul-petróleo (forte)",
-                 "verde_forte": "Verde (forte)", "dourado_forte": "Dourado (forte)", "laranja_forte": "Laranja (forte)",
-                 "vermelho_forte": "Vermelho (forte)", "bordeaux": "Bordeaux (forte)", "roxo_forte": "Roxo (forte)",
-                 "grafite": "Grafite (forte)"}  # fmt: skip
-FUNDOS = {"normal": "Normal", **FUNDOS_SUAVES, **FUNDOS_FORTES}
+# Cores de fundo (D-62, D-75): chaves estáveis em `cores.py`; nomes, ordem e ativas na lista configurável (D-76).
 MODULO_CONFIG = "configuracoes"
 
 
@@ -74,12 +67,47 @@ def _combinar(guardados, disponivel) -> list[dict]:
     return [{**w, "nome": WIDGETS[w["chave"]][0], "descricao": WIDGETS[w["chave"]][1]} for w in widgets]
 
 
-def _opcoes() -> dict:
+def _cores_ativas() -> list[tuple[str, str]]:
+    """(chave, nome) das cores que se podem escolher, pela ordem da lista configurável."""
+    valores = ValorLista.objects.filter(lista__chave=LISTA_CORES, ativo=True, categoria__in=FUNDOS).order_by(
+        "ordem", "id"
+    )
+    vistos, saida = set(), []
+    for v in valores:
+        if v.categoria not in vistos and v.categoria != "normal":
+            vistos.add(v.categoria)
+            saida.append((v.categoria, v.nome))
+    return saida
+
+
+def _opcoes(guardadas=()) -> dict:
+    """Opções dos menus. As cores já guardadas mantêm-se na lista, mesmo que entretanto desativadas (D-34)."""
+    ativas = _cores_ativas()
+    chaves = {k for k, _ in ativas}
+    nomes = dict(ValorLista.objects.filter(lista__chave=LISTA_CORES).values_list("categoria", "nome"))
+    extra = [(k, nomes.get(k, FUNDOS[k])) for k in dict.fromkeys(guardadas) if k in FUNDOS and k != "normal"
+             and k not in chaves]  # fmt: skip
     return {
         "larguras": [{"valor": k, "nome": n} for k, n in LARGURAS.items()],
         "alturas": [{"valor": k, "nome": n} for k, n in ALTURAS.items()],
-        "fundos": [{"valor": k, "nome": n, "forte": k in FUNDOS_FORTES} for k, n in FUNDOS.items()],
+        "fundos": [{"valor": "normal", "nome": FUNDOS["normal"], "forte": False}]
+        + [{"valor": k, "nome": n, "forte": k in FUNDOS_FORTES} for k, n in ativas + extra],
     }
+
+
+def _cores_usadas(widgets) -> list[str]:
+    usadas = []
+    for w in widgets or []:
+        usadas += [w.get("fundo"), w.get("fundo_campos"), *(w.get("fundos") or {}).values()]
+    return [c for c in usadas if c]
+
+
+def _validar_cores(widgets, anteriores):
+    """Só se escolhem cores ativas na lista; as que já estavam guardadas podem ficar (D-34)."""
+    permitidas = {k for k, _ in _cores_ativas()} | {"normal"} | set(_cores_usadas(anteriores))
+    fora = sorted(set(_cores_usadas(widgets)) - permitidas)
+    if fora:
+        raise ValidationError({"widgets": f"Cor indisponível: {', '.join(FUNDOS.get(c, c) for c in fora)}."})
 
 
 def disposicao(u) -> dict:
@@ -96,7 +124,7 @@ def disposicao(u) -> dict:
         "widgets": _combinar(base.widgets if base else [], lambda k: widget_disponivel(u, k)),
         "contadores": [k for k in escolhidos if k in disponiveis],
         "contadores_disponiveis": contadores_disponiveis(u),
-        **_opcoes(),
+        **_opcoes(_cores_usadas(base.widgets if base else [])),
     }
 
 
@@ -150,6 +178,10 @@ def painel(request):
         s.is_valid(raise_exception=True)
         with transaction.atomic():
             pref, _ = PainelUtilizador.objects.select_for_update().get_or_create(utilizador=u)
+            anteriores = pref.widgets or (
+                PainelPerfil.objects.filter(perfil=u.perfil).values_list("widgets", flat=True).first() or []
+            )
+            _validar_cores(s.validated_data["widgets"], anteriores)
             pref.widgets = _limpos(s.validated_data)
             pref.contadores = s.validated_data["contadores"]
             pref.save()
@@ -192,7 +224,7 @@ def _perfil_json(perfil: str) -> dict:
         "widgets": _combinar(d.widgets if d else [], lambda k: True),
         "contadores": d.contadores if d else CONTADORES_OMISSAO,
         "contadores_disponiveis": [{"chave": k, "nome": c["nome"]} for k, c in CONTADORES.items()],
-        **_opcoes(),
+        **_opcoes(_cores_usadas(d.widgets if d else [])),
     }
 
 
@@ -218,6 +250,7 @@ def painel_perfil(request, perfil):
         s.is_valid(raise_exception=True)
         with transaction.atomic():
             d, _ = PainelPerfil.objects.select_for_update().get_or_create(perfil=perfil)
+            _validar_cores(s.validated_data["widgets"], d.widgets)
             antes = {"widgets": d.widgets, "contadores": d.contadores}
             d.widgets = _limpos(s.validated_data)
             d.contadores = s.validated_data["contadores"]

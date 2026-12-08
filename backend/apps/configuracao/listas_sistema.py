@@ -3,6 +3,8 @@
 Os valores são apenas o ponto de partida: o Administrador altera-os na aplicação.
 """
 
+from apps.painel.cores import FUNDOS
+
 CAT_OPERACAO = [{"valor": "venda", "nome": "Venda"}, {"valor": "arrendamento", "nome": "Arrendamento"}]
 CAT_STATUS = [
     {"valor": "ativo", "nome": "Ativo"},
@@ -190,6 +192,7 @@ CATEGORIAS = {
     "status_agentes": CAT_STATUS,
     "estados_interesse": CAT_ESTADO_INTERESSE,
     "cores_relatorio": CAT_CORES_RELATORIO,
+    "cores_dashboard": [{"valor": k, "nome": n} for k, n in FUNDOS.items() if k != "normal"],
 }
 
 LISTAS = {
@@ -629,6 +632,13 @@ LISTAS = {
         "imoveis",
         "",
         ["A+", "A", "B", "B-", "C", "D", "E", "F", "Isento"],
+    ),
+    "cores_dashboard": (
+        "Cores do Dashboard",
+        "dashboard",
+        "Cores que se podem escolher para o fundo dos quadros, dos campos e dos contadores do Dashboard. A cor real "
+        "vem da categoria; pode mudar o nome, a ordem e desativar as que não quer.",
+        [(n, k) for k, n in FUNDOS.items() if k != "normal"],
     ),
     "cores_relatorio": (
         "Cores dos quadros do relatório",
