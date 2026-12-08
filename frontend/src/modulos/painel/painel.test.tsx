@@ -22,7 +22,10 @@ const DISPOSICAO = {
   ],
   larguras: ['1/4', '1/3', '1/2', '2/3', '3/4', '1'].map((valor) => ({ valor, nome: valor })),
   alturas: ['auto', 'pequena', 'media', 'grande'].map((valor) => ({ valor, nome: valor })),
-  fundos: ['normal', 'dourado', 'verde', 'marinho'].map((valor) => ({ valor, nome: valor })),
+  fundos: [
+    ...['normal', 'dourado', 'verde', 'turquesa'].map((valor) => ({ valor, nome: valor, forte: false })),
+    ...['marinho', 'bordeaux'].map((valor) => ({ valor, nome: valor, forte: true })),
+  ],
 }
 
 const METRICAS = {
@@ -228,6 +231,24 @@ describe('Fundos do Dashboard (D-62)', () => {
     expect(cont.fundo).toBe('marinho')
     expect(cont.fundos).toEqual({ tarefas: 'dourado' })
     expect(corpo.widgets.find((w) => w.chave === 'alertas')!.fundo_campos).toBe('marinho')
+  })
+
+  it('mostra as cores em dois grupos, tons suaves e tons fortes (D-75)', async () => {
+    simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/saude/': () => json({ estado: 'ok', ambiente: 'dev' }),
+      'GET /api/painel/': () => json(DISPOSICAO),
+      '/api/painel/widgets/alertas/': () => json({ itens: [] }),
+      '/api/painel/widgets/contadores/': () => json({ contadores: [] }),
+    })
+    desenhar('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'Personalizar' }))
+    const lista = await screen.findByLabelText('Fundo de Alertas')
+    const grupos = lista.querySelectorAll('optgroup')
+    expect([...grupos].map((g) => g.label)).toEqual(['Tons suaves', 'Tons fortes'])
+    expect(within(grupos[0] as HTMLElement).getByRole('option', { name: 'Fundo: turquesa' })).toBeInTheDocument()
+    expect(within(grupos[1] as HTMLElement).getByRole('option', { name: 'Fundo: bordeaux' })).toBeInTheDocument()
+    expect(lista.querySelector('option')!.textContent).toBe('Fundo: normal')
   })
 })
 

@@ -33,7 +33,8 @@ export interface Disposicao {
   contadores_disponiveis: { chave: string; nome: string }[]
   larguras: Opcao[]
   alturas: Opcao[]
-  fundos: Opcao[]
+  /** Cores de fundo; `forte` = tom forte, com texto branco (D-75). */
+  fundos: (Opcao & { forte?: boolean })[]
 }
 
 export interface DisposicaoPerfil extends Disposicao {

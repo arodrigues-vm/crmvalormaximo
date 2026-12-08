@@ -72,11 +72,20 @@ Para ver o resultado enquanto arruma:
 
 ### Cores de fundo
 
-As cores disponíveis são *Normal*, *Dourado*, *Azul*, *Verde*, *Vermelho*, *Laranja*, *Roxo*, *Cinzento* (tons
-suaves, com o texto escuro) e *Azul-marinho (forte)*, com o texto em branco, para o que quer mesmo destacar. São
-cores da marca escolhidas para o texto continuar sempre legível.
+Na lista das cores, além de *Normal*, há dois grupos:
+
+- **Tons suaves** (texto escuro): *Dourado*, *Amarelo*, *Laranja*, *Vermelho*, *Rosa*, *Roxo*, *Azul*,
+  *Azul-céu*, *Turquesa*, *Verde*, *Verde-lima*, *Areia* e *Cinzento*;
+- **Tons fortes** (texto branco), para o que quer mesmo destacar: *Azul-marinho*, *Azul*, *Azul-petróleo*,
+  *Verde*, *Dourado*, *Laranja*, *Vermelho*, *Bordeaux*, *Roxo* e *Grafite*.
+
+Pode misturar à vontade: por exemplo, um quadro em tom forte com os campos em tom suave. O texto ajusta-se
+sozinho a cada cor e continua sempre legível. A cor escolhida para um contador prevalece sobre a cor dos campos do
+quadro «Contadores».
 
 ![Dashboard com cores de fundo](imagens/118-dashboard-fundos.png)
+
+![Dashboard com tons suaves e fortes misturados](imagens/155-dashboard-paleta-alargada.png)
 
 Para voltar ao Dashboard inicial, carregue em **Personalizar → Repor o inicial**. O CRM pede confirmação antes.
 O Dashboard inicial é o que o Administrador definiu para o seu perfil (ver abaixo) ou, se não definiu, o de origem.

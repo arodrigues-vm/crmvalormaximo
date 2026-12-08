@@ -31,9 +31,16 @@ LARGURAS = {"1/4": "¼ da largura", "1/3": "⅓ da largura", "1/2": "Metade", "2
             "3/4": "¾ da largura", "1": "Largura toda"}  # fmt: skip
 ALTURAS = {"auto": "Automática", "pequena": "Pequena", "media": "Média", "grande": "Grande"}
 LARGURA_OMISSAO = {"o_meu_dia": "1", "resumo_financeiro": "1"}
-# Cores de fundo para realçar quadros e campos (tons suaves da marca; texto sempre legível).
-FUNDOS = {"normal": "Normal", "dourado": "Dourado", "azul": "Azul", "verde": "Verde", "vermelho": "Vermelho",
-          "laranja": "Laranja", "roxo": "Roxo", "cinzento": "Cinzento", "marinho": "Azul-marinho (forte)"}  # fmt: skip
+# Cores de fundo para realçar quadros e campos (D-62, alargada em D-75). Chaves estáveis (guardadas nas preferências);
+# os tons suaves levam texto escuro e os fortes texto branco — contraste sempre ≥ 4,5:1 (as cores estão no CSS).
+FUNDOS_SUAVES = {"dourado": "Dourado", "amarelo": "Amarelo", "laranja": "Laranja", "vermelho": "Vermelho",
+                 "rosa": "Rosa", "roxo": "Roxo", "azul": "Azul", "ceu": "Azul-céu", "turquesa": "Turquesa",
+                 "verde": "Verde", "lima": "Verde-lima", "areia": "Areia", "cinzento": "Cinzento"}  # fmt: skip
+FUNDOS_FORTES = {"marinho": "Azul-marinho (forte)", "azul_forte": "Azul (forte)", "petroleo": "Azul-petróleo (forte)",
+                 "verde_forte": "Verde (forte)", "dourado_forte": "Dourado (forte)", "laranja_forte": "Laranja (forte)",
+                 "vermelho_forte": "Vermelho (forte)", "bordeaux": "Bordeaux (forte)", "roxo_forte": "Roxo (forte)",
+                 "grafite": "Grafite (forte)"}  # fmt: skip
+FUNDOS = {"normal": "Normal", **FUNDOS_SUAVES, **FUNDOS_FORTES}
 MODULO_CONFIG = "configuracoes"
 
 
@@ -71,7 +78,7 @@ def _opcoes() -> dict:
     return {
         "larguras": [{"valor": k, "nome": n} for k, n in LARGURAS.items()],
         "alturas": [{"valor": k, "nome": n} for k, n in ALTURAS.items()],
-        "fundos": [{"valor": k, "nome": n} for k, n in FUNDOS.items()],
+        "fundos": [{"valor": k, "nome": n, "forte": k in FUNDOS_FORTES} for k, n in FUNDOS.items()],
     }
 
 

@@ -115,3 +115,33 @@ def test_fundos_dos_quadros_e_dos_campos(api, pessoas):  # noqa: F811
     r = api.put(url, {"widgets": [{"chave": "tarefas", "ativo": True, "fundo": "dourado"}], "contadores": []},
                 format="json")  # fmt: skip
     assert r.json()["widgets"][0]["fundo"] == "dourado"
+
+
+def test_paleta_alargada_suaves_e_fortes(api, pessoas):  # noqa: F811
+    """D-75: mais cores, separadas em tons suaves e fortes; as chaves antigas mantêm-se."""
+    api.force_authenticate(pessoas.ana)
+    fundos = {f["valor"]: f for f in api.get(reverse("painel")).json()["fundos"]}
+    antigas = {"normal", "dourado", "azul", "verde", "vermelho", "laranja", "roxo", "cinzento", "marinho"}
+    assert antigas <= set(fundos) and len(fundos) >= 20
+    assert fundos["marinho"]["forte"] and fundos["bordeaux"]["forte"] and not fundos["rosa"]["forte"]
+    escolha = [
+        {"chave": "alertas", "ativo": True, "fundo": "bordeaux", "fundo_campos": "turquesa"},
+        {"chave": "contadores", "ativo": True, "fundos": {"imoveis": "petroleo"}},
+    ]
+    r = api.put(reverse("painel"), {"widgets": escolha, "contadores": ["imoveis"]}, format="json")
+    assert r.status_code == 200, r.content
+    w = {x["chave"]: x for x in r.json()["widgets"]}
+    assert (w["alertas"]["fundo"], w["alertas"]["fundo_campos"]) == ("bordeaux", "turquesa")
+    assert w["contadores"]["fundos"] == {"imoveis": "petroleo"}
+
+
+def test_cada_cor_tem_estilo_no_ecra():
+    """Cada cor do servidor tem a sua regra no CSS do ecrã (para quadros e para campos)."""
+    from pathlib import Path
+
+    from apps.painel.views import FUNDOS
+
+    css = (Path(__file__).resolve().parents[4] / "frontend" / "src" / "estilos.css").read_text()
+    for k in FUNDOS:
+        if k != "normal":
+            assert f".fundo-{k} {{" in css and f".campos-{k} {{" in css, k

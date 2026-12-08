@@ -77,22 +77,14 @@ export function EditorPainel({ d, editor }: { d: Disposicao; editor: Editor }) {
               value={w.fundo ?? 'normal'}
               onChange={(e) => mudar(i, { fundo: e.target.value })}
             >
-              {d.fundos.map((o) => (
-                <option key={o.valor} value={o.valor}>
-                  Fundo: {o.nome.toLowerCase()}
-                </option>
-              ))}
+              <OpcoesFundo fundos={d.fundos} prefixo="Fundo" />
             </select>
             <select
               aria-label={`Fundo dos campos de ${w.nome}`}
               value={w.fundo_campos ?? 'normal'}
               onChange={(e) => mudar(i, { fundo_campos: e.target.value })}
             >
-              {d.fundos.map((o) => (
-                <option key={o.valor} value={o.valor}>
-                  Campos: {o.nome.toLowerCase()}
-                </option>
-              ))}
+              <OpcoesFundo fundos={d.fundos} prefixo="Campos" />
             </select>
             <span className="botoes-ordem">
               <button type="button" aria-label={`Subir ${w.nome}`} onClick={() => setWidgets(mover(widgets, i, i - 1))}>
@@ -128,11 +120,7 @@ export function EditorPainel({ d, editor }: { d: Disposicao; editor: Editor }) {
               value={fundosContadores[c.chave] ?? 'normal'}
               onChange={(e) => mudarFundoContador(c.chave, e.target.value)}
             >
-              {d.fundos.map((o) => (
-                <option key={o.valor} value={o.valor}>
-                  Fundo: {o.nome.toLowerCase()}
-                </option>
-              ))}
+              <OpcoesFundo fundos={d.fundos} prefixo="Fundo" />
             </select>
             <span className="botoes-ordem">
               <button
@@ -153,6 +141,25 @@ export function EditorPainel({ d, editor }: { d: Disposicao; editor: Editor }) {
           </li>
         ))}
       </ol>
+    </>
+  )
+}
+
+/** As cores em dois grupos (tons suaves e tons fortes) para a lista longa se ler bem (D-75). */
+function OpcoesFundo({ fundos, prefixo }: { fundos: Disposicao['fundos']; prefixo: string }) {
+  const opcao = (o: Disposicao['fundos'][number]) => (
+    <option key={o.valor} value={o.valor}>
+      {prefixo}: {o.nome.toLowerCase()}
+    </option>
+  )
+  const normal = fundos.filter((o) => o.valor === 'normal')
+  const suaves = fundos.filter((o) => o.valor !== 'normal' && !o.forte)
+  const fortes = fundos.filter((o) => o.forte)
+  return (
+    <>
+      {normal.map(opcao)}
+      {suaves.length > 0 && <optgroup label="Tons suaves">{suaves.map(opcao)}</optgroup>}
+      {fortes.length > 0 && <optgroup label="Tons fortes">{fortes.map(opcao)}</optgroup>}
     </>
   )
 }

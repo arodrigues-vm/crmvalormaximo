@@ -2813,72 +2813,285 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   cursor: pointer;
 }
 
-/* Fundos configuráveis do Dashboard (D-62): tons suaves com texto escuro; o «marinho» é forte, com texto claro. */
+/* Fundos configuráveis do Dashboard (D-62, alargados em D-75). As chaves vêm do servidor (FUNDOS em
+   painel/views.py). Cada cor traz a cor do texto: tons suaves com texto escuro, tons fortes com texto branco
+   (contraste sempre ≥ 4,5:1), também quando se combinam (quadro forte com campos suaves, e vice-versa). */
 .fundo-dourado {
   --fundo-cfg: #fbf3dc;
   --borda-cfg: #e8cf86;
+  --texto-cfg: var(--texto);
 }
-.fundo-azul {
-  --fundo-cfg: #e4edf9;
-  --borda-cfg: #9db8df;
+.campos-dourado {
+  --campo-fundo: #fbf3dc;
+  --campo-borda: #e8cf86;
+  --campo-texto: var(--texto);
 }
-.fundo-verde {
-  --fundo-cfg: #e3f3e7;
-  --borda-cfg: #94cba2;
+.fundo-amarelo {
+  --fundo-cfg: #fff7c7;
+  --borda-cfg: #e6d36a;
+  --texto-cfg: var(--texto);
 }
-.fundo-vermelho {
-  --fundo-cfg: #fbe5e3;
-  --borda-cfg: #e5a19b;
+.campos-amarelo {
+  --campo-fundo: #fff7c7;
+  --campo-borda: #e6d36a;
+  --campo-texto: var(--texto);
 }
 .fundo-laranja {
   --fundo-cfg: #fdecd9;
   --borda-cfg: #eeb57a;
-}
-.fundo-roxo {
-  --fundo-cfg: #efe7f8;
-  --borda-cfg: #bea5de;
-}
-.fundo-cinzento {
-  --fundo-cfg: #eef0f3;
-  --borda-cfg: #bfc5ce;
-}
-.quadro-painel:not(.fundo-normal):not(.fundo-marinho),
-.contador:is(.fundo-dourado, .fundo-azul, .fundo-verde, .fundo-vermelho, .fundo-laranja, .fundo-roxo, .fundo-cinzento) {
-  background: var(--fundo-cfg);
-  border-color: var(--borda-cfg);
-}
-/* Fundo dos campos (cartões) dentro de um quadro. */
-.campos-dourado {
-  --campo-fundo: #fbf3dc;
-  --campo-borda: #e8cf86;
-}
-.campos-azul {
-  --campo-fundo: #e4edf9;
-  --campo-borda: #9db8df;
-}
-.campos-verde {
-  --campo-fundo: #e3f3e7;
-  --campo-borda: #94cba2;
-}
-.campos-vermelho {
-  --campo-fundo: #fbe5e3;
-  --campo-borda: #e5a19b;
+  --texto-cfg: var(--texto);
 }
 .campos-laranja {
   --campo-fundo: #fdecd9;
   --campo-borda: #eeb57a;
+  --campo-texto: var(--texto);
+}
+.fundo-vermelho {
+  --fundo-cfg: #fbe5e3;
+  --borda-cfg: #e5a19b;
+  --texto-cfg: var(--texto);
+}
+.campos-vermelho {
+  --campo-fundo: #fbe5e3;
+  --campo-borda: #e5a19b;
+  --campo-texto: var(--texto);
+}
+.fundo-rosa {
+  --fundo-cfg: #fce8f1;
+  --borda-cfg: #e7a6c5;
+  --texto-cfg: var(--texto);
+}
+.campos-rosa {
+  --campo-fundo: #fce8f1;
+  --campo-borda: #e7a6c5;
+  --campo-texto: var(--texto);
+}
+.fundo-roxo {
+  --fundo-cfg: #efe7f8;
+  --borda-cfg: #bea5de;
+  --texto-cfg: var(--texto);
 }
 .campos-roxo {
   --campo-fundo: #efe7f8;
   --campo-borda: #bea5de;
+  --campo-texto: var(--texto);
+}
+.fundo-azul {
+  --fundo-cfg: #e4edf9;
+  --borda-cfg: #9db8df;
+  --texto-cfg: var(--texto);
+}
+.campos-azul {
+  --campo-fundo: #e4edf9;
+  --campo-borda: #9db8df;
+  --campo-texto: var(--texto);
+}
+.fundo-ceu {
+  --fundo-cfg: #e2f4fb;
+  --borda-cfg: #8fcde6;
+  --texto-cfg: var(--texto);
+}
+.campos-ceu {
+  --campo-fundo: #e2f4fb;
+  --campo-borda: #8fcde6;
+  --campo-texto: var(--texto);
+}
+.fundo-turquesa {
+  --fundo-cfg: #dff4f1;
+  --borda-cfg: #86cbc1;
+  --texto-cfg: var(--texto);
+}
+.campos-turquesa {
+  --campo-fundo: #dff4f1;
+  --campo-borda: #86cbc1;
+  --campo-texto: var(--texto);
+}
+.fundo-verde {
+  --fundo-cfg: #e3f3e7;
+  --borda-cfg: #94cba2;
+  --texto-cfg: var(--texto);
+}
+.campos-verde {
+  --campo-fundo: #e3f3e7;
+  --campo-borda: #94cba2;
+  --campo-texto: var(--texto);
+}
+.fundo-lima {
+  --fundo-cfg: #eef6dc;
+  --borda-cfg: #b9d684;
+  --texto-cfg: var(--texto);
+}
+.campos-lima {
+  --campo-fundo: #eef6dc;
+  --campo-borda: #b9d684;
+  --campo-texto: var(--texto);
+}
+.fundo-areia {
+  --fundo-cfg: #f4eee3;
+  --borda-cfg: #d3c09c;
+  --texto-cfg: var(--texto);
+}
+.campos-areia {
+  --campo-fundo: #f4eee3;
+  --campo-borda: #d3c09c;
+  --campo-texto: var(--texto);
+}
+.fundo-cinzento {
+  --fundo-cfg: #eef0f3;
+  --borda-cfg: #bfc5ce;
+  --texto-cfg: var(--texto);
 }
 .campos-cinzento {
   --campo-fundo: #eef0f3;
   --campo-borda: #bfc5ce;
+  --campo-texto: var(--texto);
 }
-.quadro-painel:not(.campos-normal):not(.campos-marinho) :is(.contador, .indicador) {
+.fundo-marinho {
+  --fundo-cfg: var(--azul-marinho);
+  --borda-cfg: var(--azul-marinho);
+  --texto-cfg: #fff;
+}
+.campos-marinho {
+  --campo-fundo: var(--azul-marinho);
+  --campo-borda: var(--azul-marinho);
+  --campo-texto: #fff;
+}
+.fundo-azul_forte {
+  --fundo-cfg: #1f5aa6;
+  --borda-cfg: #1f5aa6;
+  --texto-cfg: #fff;
+}
+.campos-azul_forte {
+  --campo-fundo: #1f5aa6;
+  --campo-borda: #1f5aa6;
+  --campo-texto: #fff;
+}
+.fundo-petroleo {
+  --fundo-cfg: #0e6168;
+  --borda-cfg: #0e6168;
+  --texto-cfg: #fff;
+}
+.campos-petroleo {
+  --campo-fundo: #0e6168;
+  --campo-borda: #0e6168;
+  --campo-texto: #fff;
+}
+.fundo-verde_forte {
+  --fundo-cfg: #1d6e44;
+  --borda-cfg: #1d6e44;
+  --texto-cfg: #fff;
+}
+.campos-verde_forte {
+  --campo-fundo: #1d6e44;
+  --campo-borda: #1d6e44;
+  --campo-texto: #fff;
+}
+.fundo-dourado_forte {
+  --fundo-cfg: #7a5c0e;
+  --borda-cfg: #7a5c0e;
+  --texto-cfg: #fff;
+}
+.campos-dourado_forte {
+  --campo-fundo: #7a5c0e;
+  --campo-borda: #7a5c0e;
+  --campo-texto: #fff;
+}
+.fundo-laranja_forte {
+  --fundo-cfg: #a3470b;
+  --borda-cfg: #a3470b;
+  --texto-cfg: #fff;
+}
+.campos-laranja_forte {
+  --campo-fundo: #a3470b;
+  --campo-borda: #a3470b;
+  --campo-texto: #fff;
+}
+.fundo-vermelho_forte {
+  --fundo-cfg: #a32630;
+  --borda-cfg: #a32630;
+  --texto-cfg: #fff;
+}
+.campos-vermelho_forte {
+  --campo-fundo: #a32630;
+  --campo-borda: #a32630;
+  --campo-texto: #fff;
+}
+.fundo-bordeaux {
+  --fundo-cfg: #7a1e36;
+  --borda-cfg: #7a1e36;
+  --texto-cfg: #fff;
+}
+.campos-bordeaux {
+  --campo-fundo: #7a1e36;
+  --campo-borda: #7a1e36;
+  --campo-texto: #fff;
+}
+.fundo-roxo_forte {
+  --fundo-cfg: #5a3891;
+  --borda-cfg: #5a3891;
+  --texto-cfg: #fff;
+}
+.campos-roxo_forte {
+  --campo-fundo: #5a3891;
+  --campo-borda: #5a3891;
+  --campo-texto: #fff;
+}
+.fundo-grafite {
+  --fundo-cfg: #3b4350;
+  --borda-cfg: #3b4350;
+  --texto-cfg: #fff;
+}
+.campos-grafite {
+  --campo-fundo: #3b4350;
+  --campo-borda: #3b4350;
+  --campo-texto: #fff;
+}
+.quadro-painel:not(.fundo-normal) {
+  background: var(--fundo-cfg);
+  border-color: var(--borda-cfg);
+}
+/* Quadro forte: títulos, textos e ligações em branco. */
+.quadro-painel:is(
+  .fundo-marinho,
+  .fundo-azul_forte,
+  .fundo-petroleo,
+  .fundo-verde_forte,
+  .fundo-dourado_forte,
+  .fundo-laranja_forte,
+  .fundo-vermelho_forte,
+  .fundo-bordeaux,
+  .fundo-roxo_forte,
+  .fundo-grafite
+) {
+  color: #fff;
+}
+.quadro-painel:is(
+    .fundo-marinho,
+    .fundo-azul_forte,
+    .fundo-petroleo,
+    .fundo-verde_forte,
+    .fundo-dourado_forte,
+    .fundo-laranja_forte,
+    .fundo-vermelho_forte,
+    .fundo-bordeaux,
+    .fundo-roxo_forte,
+    .fundo-grafite
+  )
+  :is(h2, h3, a, .ajuda, strong, span, p) {
+  color: #fff;
+}
+.quadro-painel.fundo-marinho .assinatura,
+.quadro-painel.fundo-marinho h2 {
+  color: var(--dourado);
+}
+/* Fundo dos campos (cartões) dentro de um quadro, com a cor de texto dessa cor. */
+.quadro-painel:not(.campos-normal) :is(.contador, .indicador) {
   background: var(--campo-fundo);
   border-color: var(--campo-borda);
+  color: var(--campo-texto);
+}
+.quadro-painel:not(.campos-normal) :is(.contador, .indicador) :is(strong, span, p, a) {
+  color: var(--campo-texto);
 }
 .indicador {
   border-radius: 8px;
@@ -2887,22 +3100,16 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   padding: 8px 10px;
   border: 1px solid var(--campo-borda, var(--azul-marinho));
 }
-/* Forte: azul-marinho com texto claro. */
-.quadro-painel.fundo-marinho,
-.quadro-painel.campos-marinho :is(.contador, .indicador),
-.contador.fundo-marinho {
-  background: var(--azul-marinho);
-  border-color: var(--azul-marinho);
-  color: #fff;
+/* A cor escolhida para um contador prevalece sobre a dos campos do quadro. */
+.contador[class*='fundo-'],
+.quadro-painel .contador[class*='fundo-'] {
+  background: var(--fundo-cfg);
+  border-color: var(--borda-cfg);
+  color: var(--texto-cfg);
 }
-.quadro-painel.fundo-marinho :is(h2, h3, a, .ajuda, strong, span, p),
-.quadro-painel.campos-marinho :is(.contador, .indicador) :is(strong, span),
-.contador.fundo-marinho :is(strong, span) {
-  color: #fff;
-}
-.quadro-painel.fundo-marinho .assinatura,
-.quadro-painel.fundo-marinho h2 {
-  color: var(--dourado);
+.contador[class*='fundo-'] :is(strong, span),
+.quadro-painel .contador[class*='fundo-'] :is(strong, span) {
+  color: var(--texto-cfg);
 }
 
 /* Responsável e partilhas (D-65) */

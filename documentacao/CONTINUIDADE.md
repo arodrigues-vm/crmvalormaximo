@@ -364,3 +364,12 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   com `position: sticky`, altura máxima do ecrã e deslocamento próprio (`overscroll-behavior: contain`).
   Testes D-74 em `relatorio/relatorioAngariacao.test.tsx`.
 - Manual 5.7: secção «Atividade em destaque: quais cartões, ordem e cores» e nota do painel (capturas 153–154).
+
+### Pedido de 08/12/2026: paleta de cores do Dashboard alargada (D-75)
+- Servidor (`painel/views.py`): `FUNDOS_SUAVES`, `FUNDOS_FORTES`, `FUNDOS` (24 chaves; as antigas mantêm-se);
+  `_opcoes()` envia `forte` em cada cor. Testes `test_paleta_alargada_suaves_e_fortes` e
+  `test_cada_cor_tem_estilo_no_ecra` (garante que cada chave tem `.fundo-*` e `.campos-*` no CSS).
+- Ecrã: `estilos.css` — cada `.fundo-*`/`.campos-*` define fundo, borda e cor do texto (`--texto-cfg`,
+  `--campo-texto`); a cor do contador prevalece sobre a dos campos. `EditorPainel.tsx` — `OpcoesFundo` com
+  `<optgroup>` «Tons suaves»/«Tons fortes». Teste D-75 em `painel/painel.test.tsx`.
+- Manual 16 («Cores de fundo», captura 155). Sem migrações.
