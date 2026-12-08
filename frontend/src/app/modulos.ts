@@ -77,7 +77,19 @@ export const GRUPOS: GrupoModulos[] = [
   },
   {
     nome: 'Organização',
-    modulos: [m('equipa', 'Equipa', true), m('agentes', 'Agentes', true), m('agencias', 'Agências', true)],
+    modulos: [
+      m('equipa', 'Equipa', true),
+      m('agentes', 'Agentes', true),
+      m('agencias', 'Agências', true),
+      // Pedidos de transferência/partilha por decidir e transferência de todos os registos de uma pessoa (D-76).
+      {
+        chave: 'responsaveis',
+        nome: 'Pedidos e transferências',
+        caminho: '/responsaveis',
+        disponivel: true,
+        livre: true,
+      },
+    ],
   },
   {
     nome: 'Sistema',

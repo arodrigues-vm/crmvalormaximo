@@ -148,3 +148,55 @@ def test_ecras_sem_titularidade(api, pessoas):
     api.force_authenticate(pessoas["admin"])
     assert api.get(reverse("titularidade", args=["glossario", 1])).status_code == 404
     assert api.get(reverse("titularidade", args=["inexistente", 1])).status_code == 404
+
+
+MASSA = reverse("titularidade-em-massa")
+
+
+def test_transferencia_em_massa_com_previa_e_confirmacao(api, pessoas):
+    """D-76: todos os registos de quem sai passam para outra pessoa de uma vez, com prévia e confirmação."""
+    ana, rui, admin = pessoas["ana"], pessoas["rui"], pessoas["admin"]
+    i1, i2 = Imovel.objects.create(responsavel=ana), Imovel.objects.create(responsavel=ana)
+    e1 = Entidade.objects.create(nome="Cliente Ensaio", responsavel=ana)
+    outro = Imovel.objects.create(responsavel=rui)
+    # Um consultor não pode.
+    api.force_authenticate(ana)
+    assert api.get(MASSA).status_code == 403
+    api.force_authenticate(admin)
+    d = api.get(MASSA, {"de": ana.pk}).json()
+    assert {(x["ecra"], x["total"]) for x in d["previa"]} == {("imoveis", 2), ("entidades", 1)}
+    assert rui.pk in {p["id"] for p in d["destinos"]}
+    corpo = {"de": ana.pk, "para": rui.pk, "ecras": ["imoveis", "entidades"], "motivo": "Saída da Ana",
+             "manter_partilha": False, "confirmar_total": 2}  # fmt: skip
+    # O total tem de bater certo com a prévia (confirmação expressa).
+    r = api.post(MASSA, corpo, format="json")
+    assert r.status_code == 400 and "confirmar_total" in r.json()
+    assert Imovel.objects.filter(responsavel=ana).count() == 2
+    r = api.post(MASSA, {**corpo, "confirmar_total": 3}, format="json")
+    assert r.status_code == 201, r.content
+    assert r.json()["total"] == 3
+    for o in (i1, i2, e1):
+        o.refresh_from_db()
+        assert o.responsavel == rui
+    outro.refresh_from_db()
+    assert outro.responsavel == rui
+    assert MovimentoTitularidade.objects.filter(de=ana, para=rui, estado="executado").count() == 3
+    assert RegistoAuditoria.objects.filter(acao="imovel.transferido").count() == 2
+    assert RegistoAuditoria.objects.get(acao="titularidade.transferencia_em_massa").dados["motivo"] == "Saída da Ana"
+    # Um só aviso a quem recebe (não um por registo).
+    assert Notificacao.objects.filter(utilizador=rui, tipo="registo_recebido").count() == 1
+    assert api.get(MASSA, {"de": ana.pk}).json()["previa"] == []
+
+
+def test_transferencia_em_massa_respeita_o_ambito(api, pessoas):
+    """O Responsável só transfere na sua equipa: para fora da equipa é recusado e nada muda."""
+    ana, resp, sul = pessoas["ana"], pessoas["resp"], pessoas["sul"]
+    Imovel.objects.create(responsavel=ana)
+    api.force_authenticate(resp)
+    d = api.get(MASSA, {"de": ana.pk}).json()
+    assert sul.pk not in {p["id"] for p in d["destinos"]}
+    corpo = {"de": ana.pk, "para": sul.pk, "ecras": ["imoveis"], "motivo": "Saída", "confirmar_total": 1}
+    r = api.post(MASSA, corpo, format="json")
+    assert r.status_code == 400
+    assert Imovel.objects.get().responsavel == ana
+    assert api.post(MASSA, {**corpo, "para": ana.pk}, format="json").status_code == 400  # a mesma pessoa

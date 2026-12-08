@@ -45,6 +45,7 @@ urlpatterns = [
     path("documentos/opcoes/", documentos.documentos_opcoes, name="documentos-opcoes"),
     path("documentos/<int:pk>/", documentos.documento, name="documento"),
     path("titularidade/pendentes/", titularidade.pendentes, name="titularidade-pendentes"),
+    path("titularidade/em-massa/", titularidade.em_massa, name="titularidade-em-massa"),
     path("titularidade/<slug:ecra>/<int:pk>/", titularidade.titularidade, name="titularidade"),
     path(
         "titularidade/<slug:ecra>/<int:pk>/<int:movimento>/decidir/",

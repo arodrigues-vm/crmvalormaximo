@@ -7,10 +7,10 @@ import { CampoAreaTexto, CampoCaixa, CampoSelecao } from './campos'
 import { Dialogo } from './Dialogo'
 import { momentoPt } from './formatar'
 
-type Pessoa = { id: number; nome: string; equipa: string | null }
+export type Pessoa = { id: number; nome: string; equipa: string | null }
 type Tipo = 'transferencia' | 'partilha' | 'fim_partilha'
 
-interface Movimento {
+export interface Movimento {
   id: number
   tipo: Tipo
   tipo_nome: string
@@ -194,7 +194,7 @@ export function Titularidade({ ecra, id }: { ecra: string; id: number }) {
   )
 }
 
-function DescricaoMovimento({ m }: { m: Movimento }) {
+export function DescricaoMovimento({ m }: { m: Movimento }) {
   const destino = m.tipo === 'transferencia' ? `${nomePessoa(m.de)} → ${nomePessoa(m.para)}` : nomePessoa(m.para)
   return (
     <div>
@@ -355,7 +355,7 @@ function DialogoPedido({
   )
 }
 
-function DialogoDecisao({
+export function DialogoDecisao({
   url,
   movimento,
   decisao,

@@ -82,6 +82,7 @@ import {
   AgentesLista,
 } from '../modulos/agentes/Paginas'
 import { Documentos } from '../modulos/documentos/Documentos'
+import { Responsaveis } from '../modulos/responsaveis/Responsaveis'
 import { GlossarioLista, TermoConsulta, TermoEditar, TermoNovo } from '../modulos/glossario/Paginas'
 import { InteresseConsulta } from '../modulos/visitas/InteresseConsulta'
 import { InteresseEditar, InteresseNovo } from '../modulos/visitas/InteresseFormulario'
@@ -400,6 +401,7 @@ export const rotas: RouteObject[] = [
           },
         ],
       },
+      { path: 'responsaveis', element: <Responsaveis /> },
       { path: 'ajuda', element: <Manual /> },
       { path: 'ajuda/:capitulo', element: <Manual /> },
       { path: '*', element: <p>Página não encontrada.</p> },

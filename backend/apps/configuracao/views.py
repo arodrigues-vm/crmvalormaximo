@@ -404,7 +404,7 @@ MENU_CHAVES = {
     "dashboard", "tarefas", "agenda", "entidades", "imoveis", "angariacoes", "oportunidades", "angariacao",
     "procuras", "visitas", "seguimento", "propostas", "transacoes", "pos-venda", "marketing-imoveis",
     "marketing-entidades", "comunicacao", "faturacao", "estatisticas", "relatorios", "documentos", "equipa",
-    "agentes", "agencias", "glossario", "importacao", "manual", "configuracoes",
+    "agentes", "agencias", "responsaveis", "glossario", "importacao", "manual", "configuracoes",
 }  # fmt: skip
 MENU_SEMPRE_VISIVEL = {"configuracoes"}  # nunca se esconde (para não se perder o acesso às Configurações)
 

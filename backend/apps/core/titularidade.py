@@ -86,7 +86,7 @@ def _validar_pedido(mov, obj):
             raise ValidationError({"para": "Este registo não está partilhado com esta pessoa."})
 
 
-def _executar(request, mov, obj, modulo, aprovador):
+def _executar(request, mov, obj, modulo, aprovador, avisar=True):
     """Aplica o movimento (dentro de uma transação, com o registo bloqueado)."""
     if mov.tipo == T.TRANSFERENCIA:
         if mov.de_id != obj.responsavel_id:
@@ -109,7 +109,8 @@ def _executar(request, mov, obj, modulo, aprovador):
     registar(f"{nome}.{acao[mov.tipo]}", modulo=modulo, objeto=obj, request=request,
              dados={"movimento": mov.pk, "de": mov.de_id, "para": mov.para_id, "requerente": mov.requerente_id,
                     "autorizado_por": aprovador.pk, "motivo": mov.motivo})  # fmt: skip
-    _avisar_destino(mov, obj)
+    if avisar:
+        _avisar_destino(mov, obj)
 
 
 def _caminho(ecra, obj):
@@ -353,3 +354,119 @@ def pendentes(request):
             item.update(ecra=ecra, registo_id=obj.pk, registo_titulo=titulo_registo(obj))
             resultado.append(item)
     return Response(resultado)
+
+
+# Transferência em massa (D-76): todos os registos de uma pessoa (por exemplo, quem sai da empresa) -----------------
+
+ECRAS_MASSA = [e for e in CAMINHOS if e in ECRAS and e not in SEM_TITULARIDADE]
+
+
+def _da_pessoa(u, ecra, de):
+    """Registos ativos de que `de` é responsável e que `u` pode transferir."""
+    modelo, modulo = modelo_do_ecra(ecra), ECRAS[ecra][1]
+    qs = modelo.objects.filter(responsavel=de, eliminado_em__isnull=True)
+    qs = filtrar(u, modulo, Operacao.TRANSFERIR, qs, campo_partilhas=_partilhas(modelo))
+    return qs.order_by("pk"), modulo
+
+
+def _pode_em_massa(u):
+    return any(
+        ambito_efetivo(u, ECRAS[e][1], Operacao.TRANSFERIR) in (Ambito.TODOS, Ambito.EQUIPA) for e in ECRAS_MASSA
+    )
+
+
+class MassaSerializer(serializers.Serializer):
+    de = serializers.PrimaryKeyRelatedField(queryset=Utilizador.objects.all())
+    para = serializers.PrimaryKeyRelatedField(queryset=Utilizador.objects.filter(is_active=True))
+    ecras = serializers.ListField(child=serializers.ChoiceField(choices=ECRAS_MASSA), min_length=1, max_length=30)
+    motivo = serializers.CharField(max_length=1000, trim_whitespace=True)
+    manter_partilha = serializers.BooleanField(default=False)
+    # Confirmação expressa: o número total de registos mostrado na prévia.
+    confirmar_total = serializers.IntegerField(min_value=1)
+
+    def validate_motivo(self, v):
+        if len(v) < 3:
+            raise serializers.ValidationError("Indique o motivo.")
+        return v
+
+    def validate(self, d):
+        if d["de"] == d["para"]:
+            raise serializers.ValidationError({"para": "Escolha outra pessoa."})
+        if len(set(d["ecras"])) != len(d["ecras"]):
+            raise serializers.ValidationError({"ecras": "Há tipos de registo repetidos."})
+        return d
+
+
+def _previa(u, de):
+    linhas = []
+    for e in ECRAS_MASSA:
+        if ambito_efetivo(u, ECRAS[e][1], Operacao.TRANSFERIR) not in (Ambito.TODOS, Ambito.EQUIPA):
+            continue
+        qs, _ = _da_pessoa(u, e, de)
+        total = qs.count()
+        if total:
+            linhas.append({"ecra": e, "nome": ECRAS[e][2], "total": total})
+    return linhas
+
+
+@api_view(["GET", "POST"])
+def em_massa(request):
+    """GET: pessoas, destinos e (com ?de=) quantos registos de cada tipo essa pessoa tem e se podem transferir.
+    POST: transfere todos esses registos para outra pessoa, de uma vez, com confirmação do total."""
+    u = request.user
+    if not _pode_em_massa(u):
+        raise PermissionDenied("Não tem permissão para transferir registos de outras pessoas.")
+    if request.method == "GET":
+        pessoas = Utilizador.objects.select_related("equipa").order_by("-is_active", "nome")
+        destino = Utilizador.objects.none()
+        for e in ECRAS_MASSA:
+            destino = destino | destinos(u, ECRAS[e][1], Operacao.TRANSFERIR)
+        de = request.query_params.get("de")
+        previa = None
+        if de:
+            alvo = Utilizador.objects.filter(pk=de).first() if de.isdigit() else None
+            if alvo is None:
+                raise NotFound("Pessoa não encontrada.")
+            previa = _previa(u, alvo)
+        return Response({
+            "pessoas": [{**_pessoa(p), "ativo": p.is_active} for p in pessoas],
+            "destinos": [_pessoa(p) for p in destino.distinct().select_related("equipa").order_by("nome")],
+            "previa": previa,
+        })  # fmt: skip
+    s = MassaSerializer(data=request.data)
+    s.is_valid(raise_exception=True)
+    d = s.validated_data
+    resultado, erros = [], []
+    with transaction.atomic():
+        lotes = []
+        for e in d["ecras"]:
+            qs, modulo = _da_pessoa(u, e, d["de"])
+            if not destinos(u, modulo, Operacao.TRANSFERIR).filter(pk=d["para"].pk).exists():
+                erros.append(f"{ECRAS[e][2]}: a pessoa escolhida está fora do seu âmbito.")
+                continue
+            lotes.append((e, modulo, list(qs.select_for_update())))
+        total = sum(len(objs) for _e, _m, objs in lotes)
+        if erros:
+            raise ValidationError({"para": erros})
+        if total != d["confirmar_total"]:
+            raise ValidationError(
+                {"confirmar_total": f"O número de registos mudou entretanto ({total}). Reveja a prévia."}
+            )
+        for e, modulo, objs in lotes:
+            modelo = modelo_do_ecra(e)
+            ct = ContentType.objects.get_for_model(modelo)
+            for obj in objs:
+                mov = MovimentoTitularidade.objects.create(
+                    tipo_conteudo=ct, objeto_id=obj.pk, tipo=T.TRANSFERENCIA, de=d["de"], para=d["para"],
+                    manter_partilha=d["manter_partilha"], motivo=d["motivo"], requerente=u,
+                )  # fmt: skip
+                _executar(request, mov, obj, modulo, u, avisar=False)
+            resultado.append({"ecra": e, "nome": ECRAS[e][2], "total": len(objs)})
+        dados = {"de": d["de"].pk, "para": d["para"].pk, "motivo": d["motivo"], "registos": resultado}
+        registar("titularidade.transferencia_em_massa", modulo="configuracoes", request=request, dados=dados)
+    from apps.notificacoes.servicos import notificar
+
+    chave = f"titularidade-massa-{d['de'].pk}-{timezone.now():%Y%m%d%H%M%S}"
+    titulo = f"Passou a ser responsável por {total} registos de {d['de'].nome}"
+    notificar(d["para"], "registo_recebido", chave, titulo, d["motivo"], "/responsaveis")
+    return Response({"transferidos": resultado, "total": total}, status=status.HTTP_201_CREATED)
