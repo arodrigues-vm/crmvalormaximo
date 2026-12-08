@@ -11,11 +11,13 @@ import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { inscricoesApi, planosEntidadesApi, type PlanoEntidades } from './api'
+import { useNomesLista } from '../../componentes/disposicao'
 
 /** Marketing de Entidades (F4-05, D-55): entidades nos planos, por plano e estado. */
 export function InscricoesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('marketing_entidades')
+  const nomeCol = useNomesLista('marketing_entidades')
   const navegar = useNavigate()
   const { pode } = useSessao()
   const [aIniciar, setAIniciar] = useState<PlanoEntidades | null>(null)
@@ -96,11 +98,11 @@ export function InscricoesLista() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Entidade</th>
-              <th>Plano</th>
-              <th>Início</th>
+              <th>{nomeCol('entidade', 'Entidade')}</th>
+              <th>{nomeCol('plano', 'Plano')}</th>
+              <th>{nomeCol('inicio', 'Início')}</th>
               <th>Tarefas</th>
-              <th>Estado</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

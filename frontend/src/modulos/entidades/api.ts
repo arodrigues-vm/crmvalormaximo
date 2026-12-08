@@ -136,7 +136,7 @@ export interface Historico {
   momento: string
   tipo: string
   utilizador: string | null
-  alteracoes: { campo: string; antes: string | null; depois: string | null }[]
+  alteracoes: { campo: string; nome?: string; antes: string | null; depois: string | null }[]
 }
 
 export interface Relacao {

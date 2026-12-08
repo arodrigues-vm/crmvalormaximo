@@ -10,6 +10,7 @@ import { entidadesApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const POR_PAGINA = 25
 
@@ -19,6 +20,7 @@ export function EntidadesLista() {
   const [termo, setTermo] = useState(params.get('pesquisa') ?? '')
   const pagina = Number(params.get('page') ?? '1')
   const cp = useCamposLista('entidades')
+  const nomeCol = useNomesLista('entidades')
 
   // Pesquisa com atraso, para não fazer um pedido por tecla.
   useEffect(() => {
@@ -159,11 +161,11 @@ export function EntidadesLista() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Nome</th>
-              <th>NIF</th>
+              <th>{nomeCol('nome', 'Nome')}</th>
+              <th>{nomeCol('nif', 'NIF')}</th>
               <th>Contacto</th>
-              <th>Tipo de cliente</th>
-              <th>Responsável</th>
+              <th>{nomeCol('papeis', 'Tipo de cliente')}</th>
+              <th>{nomeCol('responsavel', 'Responsável')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

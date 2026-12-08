@@ -10,6 +10,7 @@ import { etiquetaStatus, imoveisApi, urlFotografia } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 export function ImoveisLista() {
   const [params, setParams] = useSearchParams()
@@ -17,6 +18,7 @@ export function ImoveisLista() {
   const [termo, setTermo] = useState(params.get('pesquisa') ?? '')
   const pagina = Number(params.get('page') ?? '1')
   const cp = useCamposLista('imoveis')
+  const nomeCol = useNomesLista('imoveis')
 
   function mudar(novos: Record<string, string>) {
     const p = new URLSearchParams(params)
@@ -156,9 +158,9 @@ export function ImoveisLista() {
               <th>Referência</th>
               <th>Imóvel</th>
               <th>Localização</th>
-              <th>Preço</th>
-              <th>Estado</th>
-              <th>Proprietários</th>
+              <th>{nomeCol('preco', 'Preço')}</th>
+              <th>{nomeCol('estado_comercializacao', 'Estado')}</th>
+              <th>{nomeCol('proprietarios', 'Proprietários')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

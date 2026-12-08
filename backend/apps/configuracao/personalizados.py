@@ -314,6 +314,25 @@ def texto_legivel(c, v):
     return str(v)
 
 
+def rotulos_ecra(ecra) -> dict:
+    """Nomes de campos alterados pelo Administrador na Disposição do ecrã (D-44): {chave: nome}."""
+    from .models import Disposicao
+
+    d = Disposicao.objects.filter(modulo=ecra).only("rotulos").first()
+    return {k: v for k, v in ((d.rotulos if d else None) or {}).items() if isinstance(v, str) and v.strip()}
+
+
+def nomear_alteracoes(ecra, historico: list[dict]) -> list[dict]:
+    """Junta o nome alterado («nome») a cada alteração do histórico cujo campo foi renomeado (D-76)."""
+    rotulos = rotulos_ecra(ecra)
+    if rotulos:
+        for h in historico:
+            for a in h.get("alteracoes", []):
+                if a.get("campo") in rotulos:
+                    a["nome"] = rotulos[a["campo"]]
+    return historico
+
+
 def alteracoes(ecra, antes, depois):
     """Lista de alterações legíveis entre dois dicionários de valores."""
     antes, depois = antes or {}, depois or {}

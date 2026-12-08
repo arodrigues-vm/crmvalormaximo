@@ -10,6 +10,7 @@ import { ETIQUETA_PROPOSTA, propostasApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const SEPARADORES: [string, string][] = [
   ['negociacao', 'Em negociação'],
@@ -20,6 +21,7 @@ const SEPARADORES: [string, string][] = [
 export function PropostasLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('propostas')
+  const nomeCol = useNomesLista('propostas')
   const navegar = useNavigate()
   const categoria = params.get('categoria') ?? 'negociacao'
   const pedidoLista: Record<string, string> = { ...consulta, categoria }
@@ -93,10 +95,10 @@ export function PropostasLista() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Comprador</th>
-              <th>Imóvel</th>
-              <th>Valor atual</th>
-              <th>Estado</th>
+              <th>{nomeCol('entidade', 'Comprador')}</th>
+              <th>{nomeCol('imovel', 'Imóvel')}</th>
+              <th>{nomeCol('valor_atual', 'Valor atual')}</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

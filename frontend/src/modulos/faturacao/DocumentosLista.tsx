@@ -8,11 +8,13 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { documentosApi } from './api'
 import { NavegacaoFaturacao } from './NavegacaoFaturacao'
+import { useNomesLista } from '../../componentes/disposicao'
 
 /** Documentos que os consultores emitem à agência e o que falta pagar (D-49). */
 export function DocumentosLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('documentos_consultor')
+  const nomeCol = useNomesLista('documentos_consultor')
   const navegar = useNavigate()
   const lista = useQuery({
     queryKey: ['documentos-consultor', 'lista', consulta],
@@ -43,9 +45,9 @@ export function DocumentosLista() {
           <thead>
             <tr>
               <th>Documento</th>
-              <th>Consultor</th>
-              <th>Comissão</th>
-              <th>Data</th>
+              <th>{nomeCol('consultor', 'Consultor')}</th>
+              <th>{nomeCol('comissao', 'Comissão')}</th>
+              <th>{nomeCol('data_emissao', 'Data')}</th>
               <th>A pagar</th>
               <th>Em falta</th>
               <CabecalhosCp campos={cp.colunas} />

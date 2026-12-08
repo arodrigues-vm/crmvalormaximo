@@ -159,3 +159,28 @@ def test_nomes_alterados_na_disposicao(api, pessoas):
     assert api.put(url, {"blocos": blocos, "rotulos": {"nome": "x" * 81}}, format="json").status_code == 400
     api.force_authenticate(pessoas.cons)
     assert api.get(url).json()["rotulos"] == {"nome": "Primeiro nome"}
+
+
+def test_historico_usa_os_nomes_alterados(api, pessoas):
+    """D-76: no histórico, um campo renomeado na Disposição aparece com o novo nome (a chave mantém-se)."""
+    api.force_authenticate(pessoas.admin)
+    blocos = [{"chave": "localizacao", "titulo": "Onde fica", "campos": ["localidade"]}]
+    url = reverse("disposicao", args=["imoveis"])
+    assert api.put(url, {"blocos": blocos, "rotulos": {"localidade": "Terra"}}, format="json").status_code == 200
+    i = Imovel.objects.create(responsavel=pessoas.cons, localidade="Ensaio")
+    i.localidade = "Outra"
+    i.save()
+    alt = api.get(reverse("imovel-historico", args=[i.pk])).json()[0]["alteracoes"]
+    linha = next(a for a in alt if a["campo"] == "localidade")
+    assert linha["nome"] == "Terra" and (linha["antes"], linha["depois"]) == ("Ensaio", "Outra")
+    # Nas Entidades (histórico próprio) também.
+    url = reverse("disposicao", args=["entidades"])
+    blocos = [{"chave": "identificacao", "titulo": "Quem é", "campos": ["nome"]}]
+    assert api.put(url, {"blocos": blocos, "rotulos": {"apelido": "Sobrenome"}}, format="json").status_code == 200
+    pk = api.post(reverse("entidade-list"), entidade(), format="json").json()["id"]
+    r = api.get(reverse("entidade-detail", args=[pk])).json()
+    assert api.patch(reverse("entidade-detail", args=[pk]), {"apelido": "Novo", "versao": r["versao"]},
+                     format="json").status_code == 200  # fmt: skip
+    alt = api.get(reverse("entidade-historico", args=[pk])).json()[0]["alteracoes"]
+    assert next(a for a in alt if a["campo"] == "apelido")["nome"] == "Sobrenome"
+    assert all("nome" not in a for a in alt if a["campo"] != "apelido")

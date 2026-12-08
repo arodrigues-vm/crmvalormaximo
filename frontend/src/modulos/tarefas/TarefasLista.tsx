@@ -7,6 +7,7 @@ import { dataPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_TAREFA, tarefasApi } from './api'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const SEPARADORES: [string, string][] = [
   ['abertas', 'Por fazer'],
@@ -19,6 +20,7 @@ const SEPARADORES: [string, string][] = [
 export function TarefasLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('tarefas')
+  const nomeCol = useNomesLista('tarefas')
   const navegar = useNavigate()
   const vista = params.get('vista') || 'abertas'
   const pedidoLista: Record<string, string> = { ...consulta, vista, tipo: 'pos_venda' }
@@ -69,12 +71,12 @@ export function TarefasLista() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Tarefa</th>
+              <th>{nomeCol('titulo', 'Tarefa')}</th>
               <th>Cliente</th>
               <th>Transação</th>
-              <th>Prazo</th>
-              <th>Responsável</th>
-              <th>Estado</th>
+              <th>{nomeCol('prazo', 'Prazo')}</th>
+              <th>{nomeCol('responsavel', 'Responsável')}</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

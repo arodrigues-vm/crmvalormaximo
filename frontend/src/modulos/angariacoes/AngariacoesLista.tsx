@@ -11,6 +11,7 @@ import { cmiApi, ETIQUETA_ESTADO, textoTempo } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const FILTROS: [string, string][] = [
   ['', 'Todos'],
@@ -28,6 +29,7 @@ export function AngariacoesLista() {
   const [termo, setTermo] = useState(params.get('pesquisa') ?? '')
   const pagina = Number(params.get('page') ?? '1')
   const cp = useCamposLista('angariacoes')
+  const nomeCol = useNomesLista('angariacoes')
 
   function mudar(novos: Record<string, string>) {
     const p = new URLSearchParams(params)
@@ -122,9 +124,9 @@ export function AngariacoesLista() {
             <tr>
               <th aria-label="Fotografia do imóvel" />
               <th>Referência</th>
-              <th>Imóvel</th>
-              <th>Partes</th>
-              <th>Regime</th>
+              <th>{nomeCol('imovel', 'Imóvel')}</th>
+              <th>{nomeCol('intervenientes', 'Partes')}</th>
+              <th>{nomeCol('regime', 'Regime')}</th>
               <th>Vigência</th>
               <th>Estado</th>
               <CabecalhosCp campos={cp.colunas} />

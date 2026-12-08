@@ -178,3 +178,49 @@ describe('Campos acrescentados noutros módulos (D-69)', () => {
     expect(screen.getByText(/mostra só os compromissos/)).toBeInTheDocument()
   })
 })
+
+describe('Nomes alterados nas listas e no histórico (D-76)', () => {
+  it('os títulos das colunas usam o nome escolhido pelo Administrador', async () => {
+    simularApi({
+      '/api/auth/eu/': () => json(UTILIZADOR),
+      '/api/oportunidades/opcoes/': () => json({ estados: [], pode_criar: false }),
+      '/api/campos-personalizados/': () => json({ campos: [], tipos: [], modulos: [] }),
+      '/api/disposicoes/oportunidades/': () =>
+        json({ modulo: 'oportunidades', blocos: null, rotulos: { preco_pretendido: 'Preço pedido' } }),
+      '/api/oportunidades/': () => json({ count: 1, results: [OPORTUNIDADE] }),
+    })
+    desenhar('/oportunidades')
+    const tabela = await screen.findByRole('table')
+    expect(await within(tabela).findByRole('columnheader', { name: 'Preço pedido' })).toBeInTheDocument()
+    expect(within(tabela).queryByRole('columnheader', { name: 'Valor pretendido' })).not.toBeInTheDocument()
+    expect(within(tabela).getByRole('columnheader', { name: 'Proprietário' })).toBeInTheDocument()
+  })
+
+  it('o histórico mostra o nome alterado que vem do servidor', async () => {
+    const { render } = await import('@testing-library/react')
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+    const { HistoricoRegisto } = await import('./Ficha')
+    const qc = new QueryClient()
+    render(
+      <QueryClientProvider client={qc}>
+        <HistoricoRegisto
+          chave={['h']}
+          nomesCampos={{ localidade: 'Localidade' }}
+          obter={async () => [
+            {
+              momento: '2026-12-08T10:00:00Z',
+              tipo: 'alteração',
+              utilizador: 'Ana',
+              alteracoes: [
+                { campo: 'localidade', nome: 'Terra', antes: 'Ensaio', depois: 'Outra' },
+                { campo: 'rua', antes: null, depois: 'Rua 1' },
+              ],
+            },
+          ]}
+        />
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText(/^Terra:/)).toBeInTheDocument()
+    expect(screen.getByText(/^rua:/)).toBeInTheDocument()
+  })
+})

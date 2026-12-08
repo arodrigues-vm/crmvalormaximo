@@ -10,6 +10,7 @@ import { ETIQUETA_VISITA, hora, visitasApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const hojeIso = () => new Date().toLocaleDateString('sv-SE')
 
@@ -23,6 +24,7 @@ const SEPARADORES: [string, string][] = [
 export function VisitasLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('visitas')
+  const nomeCol = useNomesLista('visitas')
   const navegar = useNavigate()
   const vista = params.get('vista') ?? 'proximas'
   const pedidoLista: Record<string, string> = { ...consulta }
@@ -101,11 +103,11 @@ export function VisitasLista() {
         <table className="tabela">
           <thead>
             <tr>
-              <th>Data</th>
-              <th>Cliente</th>
+              <th>{nomeCol('data', 'Data')}</th>
+              <th>{nomeCol('entidade', 'Cliente')}</th>
               <th>Imóvel</th>
-              <th>Consultor</th>
-              <th>Estado</th>
+              <th>{nomeCol('responsavel', 'Consultor')}</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

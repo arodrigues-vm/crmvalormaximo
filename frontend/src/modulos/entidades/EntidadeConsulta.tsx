@@ -363,7 +363,7 @@ function HistoricoEntidade({ id }: { id: number }) {
             <ul>
               {h.alteracoes.map((a) => (
                 <li key={a.campo}>
-                  {NOMES_CAMPOS[a.campo] ?? a.campo}: <s>{a.antes || '—'}</s> → {a.depois || '—'}
+                  {a.nome ?? NOMES_CAMPOS[a.campo] ?? a.campo}: <s>{a.antes || '—'}</s> → {a.depois || '—'}
                 </li>
               ))}
             </ul>

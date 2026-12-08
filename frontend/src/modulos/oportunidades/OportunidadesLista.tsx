@@ -10,6 +10,7 @@ import { ETIQUETA_CATEGORIA, oportunidadesApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const SEPARADORES: [string, string][] = [
   ['', 'Todas'],
@@ -21,6 +22,7 @@ const SEPARADORES: [string, string][] = [
 export function OportunidadesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('oportunidades')
+  const nomeCol = useNomesLista('oportunidades')
   const navegar = useNavigate()
   const opcoes = useQuery({
     queryKey: ['oportunidades', 'opcoes'],
@@ -97,11 +99,11 @@ export function OportunidadesLista() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Proprietário</th>
+              <th>{nomeCol('entidade', 'Proprietário')}</th>
               <th>Imóvel</th>
-              <th>Valor pretendido</th>
-              <th>Prazo para vender</th>
-              <th>Estado</th>
+              <th>{nomeCol('preco_pretendido', 'Valor pretendido')}</th>
+              <th>{nomeCol('prazo_vender', 'Prazo para vender')}</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

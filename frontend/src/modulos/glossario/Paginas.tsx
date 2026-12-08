@@ -23,6 +23,7 @@ import { useGuardaSaida } from '../../componentes/useGuardaSaida'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { CAMPOS_TERMO, DESCRICAO, glossarioApi, OBSERVACOES, type Termo } from './api'
 import { ECRA_GLOSSARIO } from './disposicao'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const CAMPOS = [...CAMPOS_TERMO, ...DESCRICAO, ...OBSERVACOES]
 const comNomes = (r: Termo): Registo => ({ ...(r as unknown as Registo), nomes: { categoria: r.categoria_nome } })
@@ -31,6 +32,7 @@ const resumo = (t: string) => (t.length > 140 ? `${t.slice(0, 140)}…` : t)
 export function GlossarioLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('glossario')
+  const nomeCol = useNomesLista('glossario')
   const navegar = useNavigate()
   const opcoes = useQuery({ queryKey: ['glossario', 'opcoes'], queryFn: glossarioApi.opcoes, staleTime: 60_000 })
   const lista = useQuery({
@@ -73,9 +75,9 @@ export function GlossarioLista() {
         <table className="tabela">
           <thead>
             <tr>
-              <th>Termo</th>
-              <th>Categoria</th>
-              <th>Descrição</th>
+              <th>{nomeCol('termo', 'Termo')}</th>
+              <th>{nomeCol('categoria', 'Categoria')}</th>
+              <th>{nomeCol('descricao', 'Descrição')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

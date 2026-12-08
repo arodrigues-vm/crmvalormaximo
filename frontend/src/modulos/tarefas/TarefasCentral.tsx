@@ -12,6 +12,7 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { caminhoTarefa, ETIQUETA_TAREFA, pedeMotivo, tarefasApi, type TarefaResumo } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const VISTAS: [string, string][] = [
   ['lista', 'Lista'],
@@ -34,6 +35,7 @@ const TIPOS: [string, string][] = [
 export function TarefasCentral() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('tarefas')
+  const nomeCol = useNomesLista('tarefas')
   const navegar = useNavigate()
   const modo = params.get('modo') || 'lista'
   const vista = params.get('vista') || 'abertas'
@@ -131,11 +133,11 @@ export function TarefasCentral() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Tarefa</th>
-              <th>Ligada a</th>
-              <th>Prazo</th>
-              <th>Responsável</th>
-              <th>Estado</th>
+              <th>{nomeCol('titulo', 'Tarefa')}</th>
+              <th>{nomeCol('origem', 'Ligada a')}</th>
+              <th>{nomeCol('prazo', 'Prazo')}</th>
+              <th>{nomeCol('responsavel', 'Responsável')}</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

@@ -9,6 +9,7 @@ import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_VISITA, interessesApi } from './api'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const SEPARADORES: [string, string][] = [
   ['ativo', 'Em acompanhamento'],
@@ -19,6 +20,7 @@ const SEPARADORES: [string, string][] = [
 export function InteressesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('interesses')
+  const nomeCol = useNomesLista('interesses')
   const navegar = useNavigate()
   const categoria = params.get('categoria') ?? 'ativo'
   const pedidoLista: Record<string, string> = { ...consulta, categoria }
@@ -79,11 +81,11 @@ export function InteressesLista() {
         <table className="tabela">
           <thead>
             <tr>
-              <th>Cliente</th>
-              <th>Imóvel</th>
-              <th>Grau</th>
+              <th>{nomeCol('entidade', 'Cliente')}</th>
+              <th>{nomeCol('imovel', 'Imóvel')}</th>
+              <th>{nomeCol('grau', 'Grau')}</th>
               <th>Última visita</th>
-              <th>Estado</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

@@ -9,6 +9,7 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { enviosApi, ETIQUETA_ENVIO } from './api'
 import { AvisoModo, Consumo } from './Consumo'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const SEPARADORES = [
   ['', 'Todos'],
@@ -22,6 +23,7 @@ const SEPARADORES = [
 export function EnviosLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('comunicacao')
+  const nomeCol = useNomesLista('comunicacao')
   const navegar = useNavigate()
   const { pode } = useSessao()
   const estado = params.get('estado') ?? ''
@@ -76,11 +78,11 @@ export function EnviosLista() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Assunto</th>
+              <th>{nomeCol('assunto', 'Assunto')}</th>
               <th>Para</th>
               <th>Destinatários</th>
               <th>Data</th>
-              <th>Estado</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

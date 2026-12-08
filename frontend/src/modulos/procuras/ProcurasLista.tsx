@@ -11,6 +11,7 @@ import { procurasApi } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const SEPARADORES: [string, string][] = [
   ['', 'Todas'],
@@ -21,6 +22,7 @@ const SEPARADORES: [string, string][] = [
 export function ProcurasLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('procuras')
+  const nomeCol = useNomesLista('procuras')
   const navegar = useNavigate()
   const opcoes = useQuery({ queryKey: ['procuras', 'opcoes'], queryFn: procurasApi.opcoes, staleTime: 60_000 })
   const modo = modoVista(params)
@@ -108,11 +110,11 @@ export function ProcurasLista() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Interessado</th>
+              <th>{nomeCol('entidade', 'Interessado')}</th>
               <th>Procura</th>
-              <th>Orçamento</th>
-              <th>Urgência</th>
-              <th>Estado</th>
+              <th>{nomeCol('orcamento_max', 'Orçamento')}</th>
+              <th>{nomeCol('urgencia', 'Urgência')}</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

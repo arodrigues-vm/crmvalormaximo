@@ -8,7 +8,8 @@ export interface EntradaHistorico {
   momento: string
   tipo: string
   utilizador: string | null
-  alteracoes: { campo: string; antes: string | null; depois: string | null }[]
+  /** `nome`: nome do campo alterado pelo Administrador (D-76), quando existe. */
+  alteracoes: { campo: string; nome?: string; antes: string | null; depois: string | null }[]
 }
 
 export function CabecalhoRegisto({
@@ -67,7 +68,7 @@ export function HistoricoRegisto({
             <ul>
               {h.alteracoes.map((a) => (
                 <li key={a.campo}>
-                  {nomesCampos[a.campo] ?? a.campo}: <s>{a.antes || '—'}</s> → {a.depois || '—'}
+                  {a.nome ?? nomesCampos[a.campo] ?? a.campo}: <s>{a.antes || '—'}</s> → {a.depois || '—'}
                 </li>
               ))}
             </ul>

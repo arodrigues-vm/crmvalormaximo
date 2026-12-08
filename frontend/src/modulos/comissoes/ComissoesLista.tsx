@@ -8,6 +8,7 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { NavegacaoFaturacao } from '../faturacao/NavegacaoFaturacao'
 import { comissoesApi } from './api'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const VISTAS: [string, string][] = [
   ['', 'Todas'],
@@ -21,6 +22,7 @@ const lados = (a: boolean, v: boolean) => [a && 'Angariação', v && 'Venda'].fi
 export function ComissoesLista() {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const cp = useCamposLista('comissoes')
+  const nomeCol = useNomesLista('comissoes')
   const navegar = useNavigate()
   const vista = params.get('vista') ?? ''
   const pedidoLista: Record<string, string> = { ...consulta, ...(vista ? { vista } : {}) }
@@ -67,7 +69,7 @@ export function ComissoesLista() {
               <th>Referência</th>
               <th>Transação</th>
               <th>Imóvel</th>
-              <th>Comissão total</th>
+              <th>{nomeCol('valor_final', 'Comissão total')}</th>
               <th>Lados nossos</th>
               <th>Valor nosso</th>
               <CabecalhosCp campos={cp.colunas} />

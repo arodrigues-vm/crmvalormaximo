@@ -12,6 +12,7 @@ import { MoverTransacao } from './TransacaoConsulta'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { modoVista } from '../../componentes/modoVista'
 import { AlternarVista, QuadroRegistos, type DadosCartao } from '../../componentes/Vistas'
+import { useNomesLista } from '../../componentes/disposicao'
 
 const SEPARADORES: [string, string][] = [
   ['em_curso', 'Em curso'],
@@ -25,6 +26,7 @@ export function TransacoesLista() {
   const qc = useQueryClient()
   const [mover, setMover] = useState<{ id: number; estado: number } | null>(null)
   const cp = useCamposLista('transacoes')
+  const nomeCol = useNomesLista('transacoes')
   const navegar = useNavigate()
   const categoria = params.get('categoria') ?? 'em_curso'
   const pedidoLista: Record<string, string> = { ...consulta, categoria }
@@ -95,11 +97,11 @@ export function TransacoesLista() {
           <thead>
             <tr>
               <th>Referência</th>
-              <th>Comprador</th>
-              <th>Imóvel</th>
-              <th>Valor</th>
+              <th>{nomeCol('entidade', 'Comprador')}</th>
+              <th>{nomeCol('imovel', 'Imóvel')}</th>
+              <th>{nomeCol('valor', 'Valor')}</th>
               <th>Escritura / contrato</th>
-              <th>Estado</th>
+              <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>

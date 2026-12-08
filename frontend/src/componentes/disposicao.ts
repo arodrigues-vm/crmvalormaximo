@@ -117,3 +117,15 @@ export function useDisposicao(def: DefinicaoEcra) {
   const campos = (useCamposPersonalizados(def).data?.campos ?? []).filter((c) => c.ativo)
   return { blocos: combinar(padraoCom(def, campos), data?.blocos), rotulos: data?.rotulos ?? {}, campos }
 }
+
+/** Nomes de campos alterados pelo Administrador (D-44), para os títulos das colunas das listas (D-76).
+ * `n(chave, original)` devolve o nome escolhido, se existir; senão, o original. */
+export function useNomesLista(modulo: string) {
+  const { data } = useQuery({
+    queryKey: ['disposicoes', modulo],
+    queryFn: () => obterDisposicao(modulo),
+    staleTime: 5 * 60_000,
+  })
+  const rotulos = data?.rotulos ?? {}
+  return (chave: string, original: string) => rotulos[chave]?.trim() || original
+}

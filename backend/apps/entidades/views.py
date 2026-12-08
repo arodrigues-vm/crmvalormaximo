@@ -10,6 +10,7 @@ from rest_framework.response import Response
 
 from apps.configuracao.campos import opcoes_lista
 from apps.configuracao.personalizados import alteracoes as alteracoes_personalizados
+from apps.configuracao.personalizados import nomear_alteracoes
 from apps.contas.models import Ambito, Operacao
 from apps.contas.permissoes import PermissaoModulo, ambito_efetivo, filtrar, pode_no_registo
 from apps.core.auditoria import registar
@@ -344,7 +345,7 @@ class EntidadeViewSet(
                     "alteracoes": alteracoes,
                 }
             )
-        return Response(resultado)
+        return Response(nomear_alteracoes(MODULO, resultado))
 
     @action(detail=False, methods=["get"])
     def opcoes(self, request):

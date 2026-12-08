@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from apps.configuracao.calculos import calcular_todos
 from apps.configuracao.campos import CampoValorLista, opcoes_lista
 from apps.configuracao.personalizados import alteracoes as alteracoes_personalizados
+from apps.configuracao.personalizados import nomear_alteracoes
 from apps.configuracao.personalizados import representar as representar_personalizados
 from apps.contas.models import Ambito, Operacao
 from apps.contas.permissoes import OPERACAO_POR_ACAO, PermissaoModulo, ambito_efetivo, filtrar, pode_no_registo
@@ -448,7 +449,7 @@ class RegistoViewSet(
                     "alteracoes": alteracoes,
                 }
             )
-        return Response(resultado)
+        return Response(nomear_alteracoes(self.ecra_atual, resultado))
 
     # Ligações externas (pastas do OneDrive, etc.) -------------------------------------
 

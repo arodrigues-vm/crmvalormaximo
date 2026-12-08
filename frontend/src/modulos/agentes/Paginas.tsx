@@ -37,6 +37,7 @@ import {
 } from './api'
 import { ECRA_AGENCIA, ECRA_AGENTE } from './disposicao'
 import { Titularidade } from '../../componentes/Titularidade'
+import { useNomesLista } from '../../componentes/disposicao'
 
 /** Agentes e Agências partilham as mesmas páginas (D-37), com configurações diferentes. */
 interface Config {
@@ -86,6 +87,7 @@ function Lista({ c }: { c: Config }) {
   const { params, mudar, termo, setTermo, pagina, consulta } = useListaFiltrada()
   const navegar = useNavigate()
   const cp = useCamposLista(c.chave)
+  const nomeCol = useNomesLista(c.chave)
   const opcoes = useQuery({ queryKey: [c.chave, 'opcoes'], queryFn: c.api.opcoes, staleTime: 60_000 })
   const lista = useQuery({
     queryKey: [c.chave, 'lista', consulta],
@@ -145,11 +147,11 @@ function Lista({ c }: { c: Config }) {
         <table className="tabela">
           <thead>
             <tr>
-              <th>Nome</th>
-              <th>Tipo</th>
+              <th>{nomeCol('nome', 'Nome')}</th>
+              <th>{nomeCol('tipo', 'Tipo')}</th>
               <th>{c.morada ? 'Licença AMI' : 'Agência'}</th>
               <th>Contacto</th>
-              <th>Status</th>
+              <th>{nomeCol('status', 'Status')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
           </thead>
