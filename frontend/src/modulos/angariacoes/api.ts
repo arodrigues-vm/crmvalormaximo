@@ -144,6 +144,7 @@ export interface OpcoesCmi {
   seccoes_relatorio?: { id: number; chave: string; nome: string }[]
   /** D-73: quadros do Resumo, cores (lista configurável), apresentação inicial e extensões. */
   quadros_relatorio?: { chave: string; nome: string }[]
+  destaques_relatorio?: { chave: string; nome: string }[]
   cores_relatorio?: { id: number; nome: string; categoria: string }[]
   apresentacao_relatorio?: Apresentacao
   extensoes_relatorio?: { valor: string; nome: string }[]
@@ -255,6 +256,8 @@ export function textoTempo(t: TempoRestante) {
 /** D-73: quadros do Resumo (por ordem, só os visíveis, com a cor) e a extensão da impressão / PDF. */
 export interface Apresentacao {
   quadros: { chave: string; cor: number | null }[]
+  /** D-74: cartões da «Atividade em destaque» (por ordem, só os visíveis, com a cor). */
+  destaques?: { chave: string; cor: number | null }[]
   extensao: 'completo' | 'sintese'
 }
 
@@ -277,6 +280,13 @@ export interface DadosRelatorio {
   nome_relatorio: string
   apresentacao: Apresentacao
   quadros: QuadroResumo[]
+  destaques?: {
+    chave: 'marketing' | 'proximas' | 'tarefas' | 'visitas' | 'propostas'
+    nome: string
+    cor: number | null
+    fundo: string
+    texto: string
+  }[]
   grupos: Partial<Record<'marketing' | 'proximas' | 'tarefas' | 'visitas' | 'propostas', Grupo[]>>
   recentes: number
   titulo: {

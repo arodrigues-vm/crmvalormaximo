@@ -18,7 +18,7 @@ from apps.contas.permissoes import pode_no_registo
 from apps.core.auditoria import registar
 from apps.core.vistas import RegistoViewSet
 from apps.imoveis.views import entidades_visiveis
-from apps.relatorios.relatorio_proprietario import EXTENSOES, QUADROS, SECCOES, apresentacao_padrao
+from apps.relatorios.relatorio_proprietario import DESTAQUES, EXTENSOES, QUADROS, SECCOES, apresentacao_padrao
 
 from .models import ESTADOS, Angariacao, CorrecaoMaterial, Interveniente, Renovacao, calcular_fim
 from .serializers import (
@@ -167,6 +167,7 @@ class AngariacaoViewSet(RegistoViewSet):
                 "seccoes_relatorio": [{"id": i + 1, "chave": k, "nome": n} for i, (k, n) in enumerate(SECCOES.items())],
                 # D-73: quadros do Resumo, cores (lista configurável), apresentação inicial e extensões.
                 "quadros_relatorio": [{"chave": k, "nome": n} for k, n in QUADROS.items()],
+                "destaques_relatorio": [{"chave": k, "nome": n} for k, n in DESTAQUES.items()],
                 "cores_relatorio": opcoes_lista("cores_relatorio"),
                 "apresentacao_relatorio": apresentacao_padrao(),
                 "extensoes_relatorio": [{"valor": k, "nome": n} for k, n in EXTENSOES.items()],

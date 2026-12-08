@@ -53,6 +53,18 @@ QUADROS_PADRAO = [
     ("mantem_interesse", "verde_claro"), ("melhor_proposta", "dourado_claro"), ("marketing", "azul_claro"),
     ("preco", "branco"),
 ]  # fmt: skip
+# Cartões da «Atividade em destaque» (D-74): o consultor escolhe quais aparecem, a ordem e a cor de fundo.
+DESTAQUES = {
+    "marketing": "Ações de marketing realizadas",
+    "proximas": "Próximas ações de marketing",
+    "tarefas": "Outras tarefas",
+    "visitas": "Visitas",
+    "propostas": "Propostas recebidas",
+}
+DESTAQUES_PADRAO = [
+    ("marketing", "azul_claro"), ("proximas", "dourado_claro"), ("visitas", "verde_claro"), ("propostas", "branco"),
+    ("tarefas", "branco"),
+]  # fmt: skip
 # Cor real de cada categoria da lista «Cores dos quadros do relatório»: (fundo, texto). Contraste ≥ 4,5:1.
 CORES = {
     "marinho": ("#0b1f3a", "#ffffff"), "azul": ("#2f6bbf", "#ffffff"), "verde": ("#0f7a60", "#ffffff"),
@@ -110,6 +122,7 @@ class Relatorio:
     # D-73: apresentação (quadros, cores, extensão), quadros já calculados e agrupamentos das listas.
     apresentacao: dict = field(default_factory=dict)
     quadros: list = field(default_factory=list)
+    destaques: list = field(default_factory=list)
     grupos: dict = field(default_factory=dict)
     recentes: int = 5
     titulo: str = "Relatório de atividade"
@@ -143,12 +156,34 @@ def apresentacao_padrao() -> dict:
             "pk", "categoria")
     ):  # fmt: skip
         por_cat.setdefault(cat, pk)
-    return {"quadros": [{"chave": k, "cor": por_cat.get(c)} for k, c in QUADROS_PADRAO], "extensao": "completo"}
+    return {
+        "quadros": [{"chave": k, "cor": por_cat.get(c)} for k, c in QUADROS_PADRAO],
+        "destaques": [{"chave": k, "cor": por_cat.get(c)} for k, c in DESTAQUES_PADRAO],
+        "extensao": "completo",
+    }
+
+
+def _blocos(lista, catalogo, cores, nome) -> list:
+    """Valida uma lista de blocos [{chave, cor}] por ordem (só os visíveis), sem repetidos, cor da lista."""
+    if not isinstance(lista, list) or len(lista) > len(catalogo):
+        raise ValueError(f"Lista de {nome} inválida.")
+    vistos, saida = set(), []
+    for q in lista:
+        chave = q.get("chave") if isinstance(q, dict) else None
+        if chave not in catalogo or chave in vistos:
+            raise ValueError(f"{nome.capitalize()}: elemento desconhecido ou repetido.")
+        cor = q.get("cor")
+        if cor is not None and (not isinstance(cor, int) or isinstance(cor, bool) or cor not in cores):
+            raise ValueError("Escolha a cor na lista «Cores dos quadros do relatório».")
+        vistos.add(chave)
+        saida.append({"chave": chave, "cor": cor})
+    return saida
 
 
 def normalizar_apresentacao(entrada) -> dict:
-    """Valida a apresentação escolhida pelo consultor (D-73): quadros do Resumo (por ordem, só os visíveis, cada um
-    com a cor da lista configurável) e a extensão do PDF/impressão. Levanta ValueError com a mensagem."""
+    """Valida a apresentação escolhida pelo consultor (D-73, D-74): quadros do Resumo e cartões da «Atividade em
+    destaque» (por ordem, só os visíveis, cada um com a cor da lista configurável) e a extensão do PDF/impressão.
+    Levanta ValueError com a mensagem."""
     if entrada in (None, ""):
         return apresentacao_padrao()
     if not isinstance(entrada, dict):
@@ -157,20 +192,10 @@ def normalizar_apresentacao(entrada) -> dict:
     extensao = entrada.get("extensao", "completo")
     if extensao not in EXTENSOES:
         raise ValueError("Escolha uma extensão válida.")
-    quadros = entrada.get("quadros", padrao["quadros"])
-    if not isinstance(quadros, list) or len(quadros) > len(QUADROS):
-        raise ValueError("Lista de quadros inválida.")
-    cores, vistos, saida = _cores(), set(), []
-    for q in quadros:
-        chave = q.get("chave") if isinstance(q, dict) else None
-        if chave not in QUADROS or chave in vistos:
-            raise ValueError("Quadro desconhecido ou repetido.")
-        cor = q.get("cor")
-        if cor is not None and (not isinstance(cor, int) or isinstance(cor, bool) or cor not in cores):
-            raise ValueError("Escolha a cor na lista «Cores dos quadros do relatório».")
-        vistos.add(chave)
-        saida.append({"chave": chave, "cor": cor})
-    return {"quadros": saida, "extensao": extensao}
+    cores = _cores()
+    quadros = _blocos(entrada.get("quadros", padrao["quadros"]), QUADROS, cores, "quadros")
+    destaques = _blocos(entrada.get("destaques", padrao["destaques"]), DESTAQUES, cores, "destaques")
+    return {"quadros": quadros, "destaques": destaques, "extensao": extensao}
 
 
 def _inteiro(n):
@@ -226,6 +251,17 @@ def _por_mes(datas) -> list:
         if d:
             contagem[(d.year, d.month)] = contagem.get((d.year, d.month), 0) + 1
     return [{"nome": f"{MESES[m - 1]} {a}", "total": n} for (a, m), n in sorted(contagem.items())]
+
+
+def _destaques(r) -> list:
+    """Os cartões da «Atividade em destaque», por ordem, com as cores (D-74)."""
+    cores = _cores()
+    saida = []
+    for q in r.apresentacao.get("destaques", []):
+        fundo, texto = CORES.get(cores.get(q["cor"]) or "branco", CORES["branco"])
+        saida.append({"chave": q["chave"], "nome": DESTAQUES[q["chave"]], "cor": q["cor"], "fundo": fundo,
+                      "texto": texto})  # fmt: skip
+    return saida
 
 
 def _agrupar(nomes) -> list:
@@ -406,6 +442,7 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False, 
     if anonimo:
         _anonimizar(r)
     r.quadros = _quadros(r)
+    r.destaques = _destaques(r)
     r.grupos = {
         "marketing": _agrupar(t for _, t in r.marketing),
         "proximas": _por_mes(d for d, _ in r.proximas),
@@ -615,7 +652,7 @@ def para_json(r: Relatorio) -> dict:
     a, im = r.angariacao, r.angariacao.imovel
     return {
         "de": r.de, "ate": r.ate, "seccoes": r.seccoes, "nome_relatorio": r.titulo, "apresentacao": r.apresentacao,
-        "quadros": r.quadros, "grupos": r.grupos, "recentes": r.recentes,
+        "quadros": r.quadros, "destaques": r.destaques, "grupos": r.grupos, "recentes": r.recentes,
         "titulo": {
             "designacao": dict(r.imovel).get("Imóvel", ""), "local": dict(r.imovel).get("Localização", ""),
             "referencia_imovel": im.referencia, "referencia_cmi": a.referencia,
@@ -715,7 +752,7 @@ def gerar(r: Relatorio) -> bytes:
         t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.25, cinza), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
         return t
 
-    def barras(linhas, w, cor_barra=SERIES[0], maximo=None):
+    def barras(linhas, w, cor_barra=SERIES[0], maximo=None, pista_cor="#EEF1F5", tinta="#1d2939"):
         """Barras horizontais: [(nome, valor, texto)]."""
         alt = 15
         d = Drawing(w, alt * max(len(linhas), 1))
@@ -725,13 +762,14 @@ def gerar(r: Relatorio) -> bytes:
             y = d.height - (n + 1) * alt + 4
             caber = max(int((rot - 6) / 3.7), 8)  # Helvetica 7,5 pt: ~3,7 pt por letra
             nome = nome if len(nome) <= caber else nome[: caber - 1] + "…"
-            d.add(String(0, y + 1, nome, fontName="Helvetica", fontSize=7.5, fillColor=cor("#1d2939")))
+            d.add(String(0, y + 1, nome, fontName="Helvetica", fontSize=7.5, fillColor=cor(tinta)))
             pista = w - rot - 30
-            d.add(Rect(rot, y, pista, 7, rx=3.5, ry=3.5, fillColor=cor("#EEF1F5"), strokeColor=None))
+            d.add(Rect(rot, y, pista, 7, rx=3.5, ry=3.5, fillColor=cor(pista_cor), strokeColor=None))
             if valor:
                 d.add(Rect(rot, y, max(pista * valor / topo, 4), 7, rx=3.5, ry=3.5, fillColor=cor(cor_barra),
                            strokeColor=None))  # fmt: skip
-            d.add(String(w, y + 1, texto, fontName="Helvetica-Bold", fontSize=7.5, textAnchor="end"))
+            d.add(String(w, y + 1, texto, fontName="Helvetica-Bold", fontSize=7.5, textAnchor="end",
+                         fillColor=cor(tinta)))  # fmt: skip
         return d
 
     def colunas(meses, w, h=110):
@@ -874,38 +912,50 @@ def gerar(r: Relatorio) -> bytes:
     pequeno = ParagraphStyle("pq", parent=base, fontSize=7.5, leading=9.5)
     titulo_cartao = ParagraphStyle("tc", parent=neg, fontSize=10, leading=13, textColor=azul)
     cartoes = []
-    for s in LISTAS_DESTAQUE:
-        if s not in tem:
-            continue
+    for n, dq in enumerate(r.destaques):
+        s = dq["chave"]
         total, legenda, linhas = destaques[s]
         grupos = r.grupos.get(s, [])
-        c = [Paragraph(escape(SECCOES[s]), titulo_cartao),
+        claro = dq["fundo"].lower() == "#ffffff"
+        tinta = dq["texto"]
+        suave_ = "#5B6676" if claro else tinta
+        e_tit = ParagraphStyle(f"tc{n}", parent=titulo_cartao, textColor=cor(tinta))
+        e_peq = ParagraphStyle(f"pq{n}", parent=peq, textColor=cor(suave_))
+        e_txt = ParagraphStyle(f"tx{n}", parent=pequeno, textColor=cor(tinta))
+        c = [Paragraph(escape(dq["nome"]), e_tit),
              Paragraph(f"<font size=18><b>{total}</b></font>&nbsp;&nbsp;{escape(legenda)}",
-                       ParagraphStyle("tt", parent=base, leading=22, textColor=azul))]  # fmt: skip
+                       ParagraphStyle(f"tt{n}", parent=base, leading=22, textColor=cor(tinta)))]  # fmt: skip
         if not total:
-            c.append(P(VAZIOS[s], peq))
+            c.append(P(VAZIOS[s], e_peq))
         if grupos and total:
+            barra = SERIES[n % 3] if claro else tinta
+            pista = "#EEF1F5" if claro else ("#ffffff" if tinta != "#ffffff" else "#5b6b85")
             c += [Spacer(1, 2), barras([(g["nome"], g["total"], str(g["total"])) for g in grupos], meia - 18,
-                                       SERIES[LISTAS_DESTAQUE.index(s) % 3])]  # fmt: skip
+                                       barra, pista_cor=pista, tinta=tinta)]  # fmt: skip
         if linhas and n_recentes:
-            c += [Spacer(1, 4), P("Próximas" if s == "proximas" else "Mais recentes", peq)]
+            c += [Spacer(1, 4), P("Próximas" if s == "proximas" else "Mais recentes", e_peq)]
             for d, t in linhas[:n_recentes]:
-                c.append(Paragraph(f"<font color='#5B6676'>{d}</font>&nbsp; {escape(t)}", pequeno))
+                c.append(Paragraph(f"<font color='{suave_}'>{d}</font>&nbsp; {escape(t)}", e_txt))
             if len(linhas) > n_recentes:
                 mais = len(linhas) - n_recentes
                 c.append(P(f"… e mais {mais}" + (" nos anexos." if r.apresentacao["extensao"] == "completo"
-                                                  else "."), peq))  # fmt: skip
-        cartoes.append(c)
+                                                  else "."), e_peq))  # fmt: skip
+        cartoes.append((c, dq["fundo"], claro, n))
     if cartoes:
-        grelha = [cartoes[k : k + 2] + [""] * (2 - len(cartoes[k : k + 2])) for k in range(0, len(cartoes), 2)]
+        celulas = [c for c, _, _, _ in cartoes]
+        grelha = [celulas[k : k + 2] + [""] * (2 - len(celulas[k : k + 2])) for k in range(0, len(celulas), 2)]
         t = Table(grelha, colWidths=[largura / 2] * 2)
         estilos = [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 9),
                    ("RIGHTPADDING", (0, 0), (-1, -1), 9), ("TOPPADDING", (0, 0), (-1, -1), 7),
                    ("BOTTOMPADDING", (0, 0), (-1, -1), 9)]  # fmt: skip
-        for k in range(len(cartoes)):
+        for k, (_, fundo, claro, n) in enumerate(cartoes):
             linha, coluna = divmod(k, 2)
-            estilos += [("BOX", (coluna, linha), (coluna, linha), 0.6, cinza),
-                        ("LINEABOVE", (coluna, linha), (coluna, linha), 2.5, cor(SERIES[k % 3]))]  # fmt: skip
+            estilos.append(("BACKGROUND", (coluna, linha), (coluna, linha), cor(fundo)))
+            # Linha branca entre cartões para os separar; os brancos têm contorno e a risca de cor.
+            estilos.append(("BOX", (coluna, linha), (coluna, linha), 3, colors.white))
+            if claro:
+                estilos += [("BOX", (coluna, linha), (coluna, linha), 0.6, cinza),
+                            ("LINEABOVE", (coluna, linha), (coluna, linha), 2.5, cor(SERIES[n % 3]))]  # fmt: skip
         t.setStyle(TableStyle(estilos))
         e += [Paragraph("Atividade em destaque", sub), t]
 

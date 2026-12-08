@@ -354,3 +354,13 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   CSS `rel-quadro*`, `rel-destaque*`, `rel-anexos`, `relatorio-quadros*` e regras de impressão. Testes D-73 em
   `relatorio/relatorioAngariacao.test.tsx`.
 - Manual 5.7 reescrito (capturas 142–144 e 148 atualizadas; 149–152 novas).
+
+### Pedido de 08/12/2026: Atividade em destaque configurável e painel lateral independente (D-74)
+- Servidor (`relatorios/relatorio_proprietario.py`): `DESTAQUES`, `DESTAQUES_PADRAO`, `_destaques()` (cartões
+  já com fundo/texto); `normalizar_apresentacao()` valida também `destaques`; `para_json` com `destaques`;
+  `gerar()` desenha os cartões pela ordem e cores escolhidas (texto e barras claros em fundos escuros).
+  Opções do CMI com `destaques_relatorio`. Teste `test_destaques_quais_ordem_e_cor`. Sem migrações.
+- Ecrã: `EditorBlocos` genérico (quadros e destaques), cartões `.rel-destaque.preenchido`; `.relatorio-config`
+  com `position: sticky`, altura máxima do ecrã e deslocamento próprio (`overscroll-behavior: contain`).
+  Testes D-74 em `relatorio/relatorioAngariacao.test.tsx`.
+- Manual 5.7: secção «Atividade em destaque: quais cartões, ordem e cores» e nota do painel (capturas 153–154).

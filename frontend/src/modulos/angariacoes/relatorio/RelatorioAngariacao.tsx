@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import { descarregar, ErroApi } from '../../../api/cliente'
@@ -151,13 +151,29 @@ export function RelatorioAngariacao() {
           }}
         />
         {apresentacao && opcoes.data && (
-          <EditorResumo
-            opcoes={opcoes.data}
-            valor={apresentacao}
-            aoMudar={mudarApresentacao}
-            alterado={!!escolhaApresentacao}
-            erro={erros.apresentacao?.join(' ')}
-          />
+          <>
+            <EditorBlocos
+              titulo="Quadros do Resumo: quais, ordem e cores"
+              rotulo="Quadros visíveis"
+              campo="quadros"
+              catalogo={opcoes.data.quadros_relatorio ?? []}
+              opcoes={opcoes.data}
+              valor={apresentacao}
+              padrao={opcoes.data.apresentacao_relatorio}
+              aoMudar={mudarApresentacao}
+              erro={erros.apresentacao?.join(' ')}
+            />
+            <EditorBlocos
+              titulo="Atividade em destaque: quais, ordem e cores"
+              rotulo="Cartões visíveis"
+              campo="destaques"
+              catalogo={opcoes.data.destaques_relatorio ?? []}
+              opcoes={opcoes.data}
+              valor={apresentacao}
+              padrao={opcoes.data.apresentacao_relatorio}
+              aoMudar={mudarApresentacao}
+            />
+          </>
         )}
         <CampoAreaTexto
           rotulo="Mensagem para os proprietários"
@@ -223,25 +239,35 @@ export function RelatorioAngariacao() {
   )
 }
 
-/** Quadros do Resumo (D-73): quais aparecem, por que ordem e com que cor de fundo (lista configurável). */
-function EditorResumo({
+/** Quadros do Resumo (D-73) e cartões da «Atividade em destaque» (D-74): quais aparecem, por que ordem e com que
+ * cor de fundo (lista configurável). */
+function EditorBlocos({
+  titulo,
+  rotulo,
+  campo,
+  catalogo: lista,
   opcoes,
   valor,
+  padrao,
   aoMudar,
-  alterado,
   erro,
 }: {
+  titulo: string
+  rotulo: string
+  campo: 'quadros' | 'destaques'
+  catalogo: { chave: string; nome: string }[]
   opcoes: OpcoesCmi
   valor: Apresentacao
+  padrao?: Apresentacao
   aoMudar: (a: Apresentacao | null) => void
-  alterado: boolean
   erro?: string
 }) {
-  const catalogo = (opcoes.quadros_relatorio ?? []).map((q, i) => ({ id: i + 1, ...q }))
+  const catalogo = lista.map((q, i) => ({ id: i + 1, ...q }))
   const cores = (opcoes.cores_relatorio ?? []).map((c) => ({ valor: c.id, nome: c.nome }))
   const nome = (chave: string) => catalogo.find((q) => q.chave === chave)?.nome ?? chave
-  const quadros = valor.quadros
-  const alterar = (novos: Apresentacao['quadros']) => aoMudar({ ...valor, quadros: novos })
+  const quadros = valor[campo] ?? padrao?.[campo] ?? []
+  const alterar = (novos: Apresentacao['quadros']) => aoMudar({ ...valor, [campo]: novos })
+  const alterado = padrao ? JSON.stringify(quadros) !== JSON.stringify(padrao[campo]) : false
   const mover = (i: number, passo: number) => {
     const novos = [...quadros]
     ;[novos[i], novos[i + passo]] = [novos[i + passo], novos[i]]
@@ -249,9 +275,9 @@ function EditorResumo({
   }
   return (
     <details className="relatorio-quadros">
-      <summary>Quadros do Resumo: quais, ordem e cores</summary>
+      <summary>{titulo}</summary>
       <CampoMultiplo
-        rotulo="Quadros visíveis"
+        rotulo={rotulo}
         opcoes={catalogo}
         valores={catalogo.filter((q) => quadros.some((x) => x.chave === q.chave)).map((q) => q.id)}
         aoMudar={(ids) => {
@@ -302,9 +328,13 @@ function EditorResumo({
           </li>
         ))}
       </ol>
-      {alterado && (
-        <button type="button" className="ligacao-secundaria" onClick={() => aoMudar(null)}>
-          Repor os quadros iniciais
+      {alterado && padrao && (
+        <button
+          type="button"
+          className="ligacao-secundaria"
+          onClick={() => aoMudar({ ...valor, [campo]: padrao[campo] })}
+        >
+          {campo === 'quadros' ? 'Repor os quadros iniciais' : 'Repor os cartões iniciais'}
         </button>
       )}
     </details>
@@ -378,7 +408,9 @@ export function Folha({
   const soSintese = d.apresentacao?.extensao === 'sintese'
   const recentes = d.recentes ?? 5
   const anexos = ANEXOS.filter(tem)
-  const destaques = LISTAS.filter(tem)
+  const destaques =
+    d.destaques ??
+    LISTAS.filter(tem).map((chave) => ({ chave, nome: TITULOS[chave], cor: null, fundo: '#ffffff', texto: '#0b1f3a' }))
   const designacao = [d.titulo.designacao, d.titulo.local].filter((x) => x && x !== '—').join(' · ')
 
   const conteudoAnexos = <Anexos d={d} anexos={anexos} />
@@ -474,11 +506,13 @@ export function Folha({
       {destaques.length > 0 && (
         <Seccao titulo="Atividade em destaque">
           <div className="rel-destaques">
-            {destaques.map((s, n) => (
+            {destaques.map((x, n) => (
               <Destaque
-                key={s}
+                key={x.chave}
                 d={d}
-                lista={s}
+                lista={x.chave}
+                fundo={x.fundo}
+                texto={x.texto}
                 cor={((n % 3) + 1) as 1 | 2 | 3}
                 recentes={recentes}
                 soSintese={soSintese}
@@ -539,12 +573,16 @@ function Destaque({
   d,
   lista,
   cor,
+  fundo,
+  texto,
   recentes,
   soSintese,
 }: {
   d: DadosRelatorio
   lista: (typeof LISTAS)[number]
   cor: 1 | 2 | 3
+  fundo: string
+  texto: string
   recentes: number
   soSintese: boolean
 }) {
@@ -560,7 +598,10 @@ function Destaque({
   const grupos = d.grupos?.[lista] ?? []
   const mais = linhas.length - recentes
   return (
-    <div className={`rel-destaque destaque-${cor}`}>
+    <div
+      className={`rel-destaque destaque-${cor}${fundo === '#ffffff' ? '' : ' preenchido'}`}
+      style={fundo === '#ffffff' ? undefined : ({ background: fundo, color: texto } as CSSProperties)}
+    >
       <h3>{TITULOS[lista]}</h3>
       <p className="rel-destaque-total">
         <strong>{numero(linhas.length)}</strong> {LEGENDAS[lista]}

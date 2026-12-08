@@ -406,3 +406,28 @@ def test_ligacao_guarda_a_apresentacao(api, u, cenario):
     api.force_authenticate(None)
     d = api.get(reverse("relatorio-publico", args=[codigo])).json()
     assert [(q["chave"], q["fundo"]) for q in d["quadros"]] == [("visitas", "#0f7a60")]
+
+
+# D-74: cartões da «Atividade em destaque» configuráveis --------------------------------------------------------
+
+
+def test_destaques_quais_ordem_e_cor(api, u, cenario):
+    api.force_authenticate(u)
+    url = reverse("angariacao-relatorio-proprietario-dados", args=[cenario.pk])
+    d = api.get(url).json()
+    assert [x["chave"] for x in d["destaques"]] == ["marketing", "proximas", "visitas", "propostas", "tarefas"]
+    escolha = {"destaques": [{"chave": "propostas", "cor": _cor("bordeaux")}, {"chave": "visitas", "cor": None}]}
+    d = api.get(url, {"apresentacao": json.dumps(escolha)}).json()
+    assert [(x["chave"], x["fundo"], x["texto"]) for x in d["destaques"]] == [
+        ("propostas", "#9b2c3a", "#ffffff"), ("visitas", "#ffffff", "#0b1f3a")]  # fmt: skip
+    assert d["apresentacao"]["quadros"]  # os quadros ficam com a escolha inicial
+    for errada in ({"destaques": [{"chave": "contactos"}]}, {"destaques": [{"chave": "visitas"}] * 2},
+                   {"destaques": [{"chave": "visitas", "cor": 999999}]}):  # fmt: skip
+        assert api.get(url, {"apresentacao": json.dumps(errada)}).status_code == 400
+    # Sem destaques: o PDF continua a sair, sem a «Atividade em destaque».
+    r = api.post(reverse("angariacao-relatorio-proprietario", args=[cenario.pk]),
+                 {"seccoes": TODAS, "apresentacao": {"destaques": []}}, format="json")  # fmt: skip
+    assert r.status_code == 200 and "Atividade em destaque" not in _texto_pdf(r.content)
+    r = api.post(reverse("angariacao-relatorio-proprietario", args=[cenario.pk]),
+                 {"seccoes": TODAS, "apresentacao": escolha}, format="json")  # fmt: skip
+    assert "Atividade em destaque" in _texto_pdf(r.content)

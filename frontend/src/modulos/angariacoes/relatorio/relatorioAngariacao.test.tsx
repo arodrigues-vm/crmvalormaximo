@@ -20,6 +20,10 @@ const APRESENTACAO = {
     { chave: 'dias_no_mercado', cor: 41 },
     { chave: 'melhor_proposta', cor: 42 },
   ],
+  destaques: [
+    { chave: 'propostas', cor: 41 },
+    { chave: 'visitas', cor: null },
+  ],
   extensao: 'completo' as const,
 }
 const OPCOES = {
@@ -28,6 +32,11 @@ const OPCOES = {
     { chave: 'dias_no_mercado', nome: 'Dias no mercado' },
     { chave: 'melhor_proposta', nome: 'Melhor proposta' },
     { chave: 'preco', nome: 'Preço atual' },
+  ],
+  destaques_relatorio: [
+    { chave: 'marketing', nome: 'Ações de marketing realizadas' },
+    { chave: 'visitas', nome: 'Visitas' },
+    { chave: 'propostas', nome: 'Propostas recebidas' },
   ],
   cores_relatorio: [
     { id: 41, nome: 'Azul-marinho', categoria: 'marinho' },
@@ -65,6 +74,7 @@ const DADOS: DadosRelatorio = {
       texto: '#5a420a',
     },
   ],
+  destaques: [{ chave: 'propostas', nome: 'Propostas recebidas', cor: 41, fundo: '#0b1f3a', texto: '#ffffff' }],
   grupos: { propostas: [{ nome: 'Em negociação', total: 2 }] },
   recentes: 1,
   titulo: {
@@ -396,6 +406,7 @@ describe('Relatório de atividade: Resumo configurável, síntese e anexos (D-73
           { chave: 'melhor_proposta', cor: 41 },
           { chave: 'dias_no_mercado', cor: 41 },
         ],
+        destaques: APRESENTACAO.destaques,
         extensao: 'completo',
       })
     })
@@ -449,5 +460,37 @@ describe('Relatório de atividade: Resumo configurável, síntese e anexos (D-73
     expect(anexos).not.toBeNull()
     expect(anexos.open).toBe(false)
     expect(within(anexos).getByText('Contactos gerados')).toBeInTheDocument()
+  })
+})
+
+describe('Atividade em destaque configurável (D-74)', () => {
+  it('escolhe os cartões, a ordem e a cor e pede-os ao servidor', async () => {
+    const pedidos = simular()
+    desenhar()
+    await screen.findByRole('article')
+    fireEvent.change(screen.getByLabelText('Cor de «Visitas»'), { target: { value: '42' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Subir «Visitas»' }))
+    await waitFor(() => {
+      const p = pedidos.filter((x) => x.url.pathname.endsWith('/dados/')).at(-1)!
+      expect(JSON.parse(p.url.searchParams.get('apresentacao') ?? '{}').destaques).toEqual([
+        { chave: 'visitas', cor: 42 },
+        { chave: 'propostas', cor: 41 },
+      ])
+    })
+    expect(screen.getByRole('button', { name: 'Repor os cartões iniciais' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Repor os cartões iniciais' }))
+    await waitFor(() => {
+      const p = pedidos.filter((x) => x.url.pathname.endsWith('/dados/')).at(-1)!
+      expect(JSON.parse(p.url.searchParams.get('apresentacao') ?? '{}').destaques).toEqual(APRESENTACAO.destaques)
+    })
+  })
+
+  it('o cartão com cor de fundo fica preenchido com as cores do servidor', async () => {
+    simular()
+    desenhar()
+    const folha = await screen.findByRole('article')
+    const cartao = within(folha).getByRole('heading', { name: 'Propostas recebidas', level: 3 }).parentElement!
+    expect(cartao).toHaveClass('preenchido')
+    expect(cartao).toHaveStyle({ backgroundColor: '#0b1f3a', color: '#ffffff' })
   })
 })

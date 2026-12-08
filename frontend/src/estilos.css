@@ -2966,9 +2966,15 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   gap: 20px;
   align-items: start;
 }
+/* D-74: o painel da configuração tem o seu próprio deslocamento, independente do relatório. */
 .relatorio-config {
   position: sticky;
   top: 12px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   background: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
@@ -2977,6 +2983,9 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+}
+.relatorio-config > * {
+  flex-shrink: 0;
 }
 .relatorio-config h2 {
   margin: 4px 0;
@@ -3156,6 +3165,38 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 }
 .rel-destaque.destaque-3 {
   border-top-color: var(--serie-3);
+}
+/* D-74: cartão com cor de fundo escolhida: o texto, as barras e as marcas usam a cor do texto dessa cor. */
+.rel-destaque.preenchido {
+  border-color: transparent;
+  --serie-1: currentColor;
+  --serie-2: currentColor;
+  --serie-3: currentColor;
+  --grelha: color-mix(in srgb, currentColor 22%, transparent);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.rel-destaque.preenchido
+  :is(
+    h3,
+    .rel-destaque-total,
+    .rel-destaque-total strong,
+    .rel-recentes time,
+    .rel-mais,
+    .rel-destaque-sub,
+    .ajuda,
+    .rel-grafico figcaption
+  ) {
+  color: inherit;
+}
+.rel-destaque.preenchido :is(.rel-destaque-total, .rel-recentes time, .rel-mais, .rel-destaque-sub) {
+  opacity: 0.85;
+}
+.rel-destaque.preenchido .rel-recentes li {
+  border-bottom-color: color-mix(in srgb, currentColor 25%, transparent);
+}
+.rel-destaque.preenchido .rel-recentes li::before {
+  background: currentColor;
 }
 .rel-destaque h3 {
   margin: 0;
@@ -3582,6 +3623,8 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
   }
   .relatorio-config {
     position: static;
+    max-height: none;
+    overflow: visible;
   }
   .relatorio-folha {
     padding: 12px;

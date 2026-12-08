@@ -150,7 +150,7 @@ consultar.
 4. Em **Nomes dos interessados**, escolha **Nome completo** ou **Anónimos** (aparecem como «Interessado 1»,
    «Interessado 2»…, sempre o mesmo número para a mesma pessoa em todo o relatório).
 5. Em **Secções**, escolha as partes que quer incluir.
-6. Se quiser, mude os **quadros do Resumo** (ver abaixo).
+6. Se quiser, mude os **quadros do Resumo** e os **cartões da Atividade em destaque** (ver abaixo).
 7. Se quiser, escreva uma **mensagem para os proprietários**: aparece no início, numa caixa destacada.
 8. Em **Ao imprimir ou no PDF**, escolha:
    - **Síntese e anexos**: imprime tudo;
@@ -164,7 +164,14 @@ consultar.
     Se as cores não aparecerem, ligue a opção «Gráficos de fundo» («Background graphics») nas opções da
     impressão.
 
-O CRM lembra-se das secções, dos nomes, dos quadros e da extensão escolhidos da próxima vez (neste computador).
+O CRM lembra-se das secções, dos nomes, dos quadros, dos cartões e da extensão escolhidos da próxima vez (neste
+computador).
+
+O painel da configuração, à esquerda, **desliza sozinho**: com o rato por cima dele, a roda do rato só mexe no
+painel; por cima do relatório, só mexe no relatório. Assim o painel fica sempre à vista enquanto lê o relatório.
+(No telemóvel, o painel aparece por cima do relatório, como antes.)
+
+![O painel da configuração desliza à parte do relatório](imagens/154-relatorio-painel-lateral.png)
 
 ![Ecrã do relatório](imagens/142-relatorio-proprietarios-ecra.png)
 
@@ -186,13 +193,30 @@ nomes, a ordem e desativar as que não quer. Todas as cores foram escolhidas par
 
 ![O Resumo com quadros coloridos](imagens/150-relatorio-resumo.png)
 
+### Atividade em destaque: quais cartões, ordem e cores
+
+Funciona como os quadros do Resumo.
+
+1. Abra **Atividade em destaque: quais, ordem e cores**.
+2. Em **Cartões visíveis**, marque os cartões que quer ver (ações de marketing realizadas, próximas ações de
+   marketing, outras tarefas, visitas, propostas recebidas).
+3. Em cada cartão, escolha a **cor de fundo** na lista (ou «Sem cor» para fundo branco). Use **↑** e **↓** para
+   mudar a ordem.
+4. Para voltar ao desenho inicial, carregue em **Repor os cartões iniciais**.
+
+Os cartões só aparecem se a secção respetiva estiver marcada em **Secções**. A escolha vale para o ecrã, a
+impressão, o PDF enviado por email e a ligação de consulta. As cores vêm da mesma lista **Cores dos quadros do
+relatório**.
+
+![Cartões da Atividade em destaque com cores e ordem escolhidas](imagens/153-relatorio-destaques-cores.png)
+
 ### As partes do relatório
 
 - **Resumo**: os quadros escolhidos.
 - **Gráficos da atividade**: a atividade mês a mês (contactos, visitas e propostas), quanto do plano de marketing
   do período está feito, o caminho «do contacto à proposta» e de onde vieram os contactos. Por baixo do gráfico
   mensal, «Ver os números» mostra a tabela (não sai na impressão).
-- **Atividade em destaque**: um cartão por cada lista escolhida (ações de marketing realizadas, próximas ações,
+- **Atividade em destaque**: um cartão por cada lista escolhida, pela ordem e com as cores escolhidas (ações de marketing realizadas, próximas ações,
   outras tarefas, visitas, propostas) com o total, os totais agrupados (por tipo, por mês ou por estado) e os
   registos mais recentes. Por baixo diz «… e mais N nos anexos».
 - **Comparação com imóveis semelhantes** (ver abaixo).
