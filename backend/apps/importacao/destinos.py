@@ -58,6 +58,50 @@ CONFIG = {
         "ecra": "procuras",
         "especiais": {"entidade": "Cliente (id externo, referência, NIF ou email)"},
     },
+    # D-76: CMI, visitas e propostas. As partes do CMI vêm dos proprietários do imóvel (D-35), como no ecrã.
+    "angariacoes": {
+        "viewset": "apps.angariacoes.views.AngariacaoViewSet",
+        "serializer": "apps.angariacoes.serializers.AngariacaoSerializer",
+        "modelo": "apps.angariacoes.models.Angariacao",
+        "ecra": "angariacoes",
+        "especiais": {"imovel": "Imóvel (id externo ou referência IMO-…)"},
+        "obrigatorios": {"imovel"},
+    },
+    "visitas": {
+        "viewset": "apps.visitas.views.VisitaViewSet",
+        "serializer": "apps.visitas.serializers.VisitaSerializer",
+        "modelo": "apps.visitas.models.Visita",
+        "ecra": "visitas",
+        "especiais": {
+            "entidade": "Cliente que visitou (id externo, referência, NIF ou email)",
+            "imovel": "Imóvel (id externo ou referência IMO-…)",
+        },
+    },
+    "propostas": {
+        "viewset": "apps.propostas.views.PropostaViewSet",
+        "serializer": "apps.propostas.serializers.PropostaSerializer",
+        "modelo": "apps.propostas.models.Proposta",
+        "ecra": "propostas",
+        "especiais": {
+            "entidade": "Comprador (id externo, referência, NIF ou email)",
+            "imovel": "Imóvel (id externo ou referência IMO-…)",
+            "ronda_valor": "Valor da proposta (€)",
+            "ronda_data": "Data da proposta",
+            "ronda_autor": "Proposta feita por (Comprador ou Proprietário)",
+            "ronda_condicoes": "Condições da proposta",
+        },
+        "obrigatorios": {"entidade", "ronda_valor"},
+    },
+}
+
+# Tipo dos campos especiais (os que não vêm do serializer).
+TIPOS_ESPECIAIS = {
+    "imovel": {"tipo": "imovel"},
+    "entidade": {"tipo": "entidade"},
+    "ronda_valor": {"tipo": "decimal"},
+    "ronda_data": {"tipo": "data"},
+    "ronda_autor": {"tipo": "escolha", "opcoes": {"comprador": "Comprador", "proprietario": "Proprietário"}},
+    "ronda_condicoes": {"tipo": "texto"},
 }
 
 # Nunca importáveis: consentimentos (Q08), controlo interno e ligações por número interno.
@@ -65,6 +109,7 @@ EXCLUIDOS = {
     "id", "versao", "referencia", "confirmar_duplicado", "consentimento_marketing", "consentimento_marketing_em",
     "eliminado_em", "campos_personalizados", "partilhada_com", "duplicado_de", "acoes", "freguesia", "telefones",
     "proprietarios", "quem_recomendou", "imovel_contacto", "agente_responsavel", "entidade", "imovel",
+    "intervenientes", "participantes", "ronda_inicial", "visita", "acompanhantes", "procura",
 }  # fmt: skip
 
 # Nomes de colunas comuns (inclui a exportação do Outlook em português e em inglês).
@@ -149,9 +194,10 @@ def catalogo(destino: str) -> list[dict]:
         t = _tipo(campo)
         if t:
             saida.append({"campo": nome, "nome": _rotulo(modelo, nome, campo), "obrigatorio": campo.required, **t})
+    obrigatorios = cfg.get("obrigatorios", {"entidade"})
     for k, nome in cfg["especiais"].items():
-        tipo = "telefone" if k.startswith("telefone") else ("imovel" if k == "imovel" else "entidade")
-        saida.append({"campo": k, "nome": nome, "tipo": tipo, "obrigatorio": k == "entidade"})
+        t = {"tipo": "telefone"} if k.startswith("telefone") else TIPOS_ESPECIAIS.get(k, {"tipo": "entidade"})
+        saida.append({"campo": k, "nome": nome, **t, "obrigatorio": k in obrigatorios})
     for c in CampoPersonalizado.objects.filter(ecra=cfg["ecra"], ativo=True).select_related("lista"):
         if c.tipo in ("relacao", "relacao_multipla"):
             continue
@@ -333,7 +379,7 @@ def _tipo_telefone(numero: str) -> str:
 
 def montar(destino: str, conversor: Conversor, valores: dict[str, str]) -> tuple[dict, str, list[str]]:
     """{campo: texto} → (dados para o serializer, id externo, erros)."""
-    dados, erros, cps, telefones, proprietarios = {}, [], {}, [], []
+    dados, erros, cps, telefones, proprietarios, ronda = {}, [], {}, [], [], {}
     externo = ""
     for campo, texto in valores.items():
         if not texto:
@@ -350,6 +396,8 @@ def montar(destino: str, conversor: Conversor, valores: dict[str, str]) -> tuple
                 proprietarios.append({"entidade": resolver("entidade", v)})
             elif campo in ("entidade", "imovel"):
                 dados[campo] = resolver(campo, v)
+            elif campo.startswith("ronda_"):
+                ronda[campo.removeprefix("ronda_")] = v
             elif campo.startswith("cp:"):
                 cps[campo[3:]] = v
             else:
@@ -362,4 +410,6 @@ def montar(destino: str, conversor: Conversor, valores: dict[str, str]) -> tuple
         dados["proprietarios"] = proprietarios
     if cps:
         dados["campos_personalizados"] = cps
+    if ronda:  # 1.ª ronda da proposta (valor e condições), como no ecrã
+        dados["ronda_inicial"] = {"autor": "comprador", **ronda}
     return dados, externo, erros

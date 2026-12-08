@@ -194,6 +194,15 @@ def _duplicados_outros(destino: str, dados: dict) -> list[dict]:
         qs = qs.filter(entidade_id=dados["entidade"]).exclude(estado__categoria__in=["ganha", "perdida"])
     elif destino == "procuras" and dados.get("entidade"):
         qs = qs.filter(entidade_id=dados["entidade"]).exclude(estado__categoria="inativa")
+    elif destino == "angariacoes" and dados.get("imovel"):
+        # Mesmo imóvel com um CMI em curso (o servidor recusa ainda sobreposições de contratos exclusivos).
+        qs = qs.filter(imovel_id=dados["imovel"], situacao="em_curso")
+    elif destino == "visitas" and dados.get("entidade") and dados.get("data"):
+        qs = qs.filter(entidade_id=dados["entidade"], data=dados["data"], imovel_id=dados.get("imovel"))
+    elif destino == "propostas" and dados.get("entidade"):
+        qs = qs.filter(entidade_id=dados["entidade"], imovel_id=dados.get("imovel")).exclude(
+            estado__categoria__in=["recusada", "retirada", "expirada"]
+        )
     else:
         return []
     return [{"id": o.pk, "referencia": o.referencia, "nome": str(o)[:120], "motivos": ["mesmos dados principais"]}

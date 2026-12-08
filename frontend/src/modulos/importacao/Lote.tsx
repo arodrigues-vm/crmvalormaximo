@@ -24,6 +24,9 @@ const ROTULOS_LINK: Record<string, string> = {
   imoveis: 'imoveis',
   oportunidades: 'oportunidades',
   procuras: 'procuras',
+  angariacoes: 'angariacoes',
+  visitas: 'visitas',
+  propostas: 'propostas',
 }
 
 function Barra({ feito, total, rotulo }: { feito: number; total: number; rotulo: string }) {

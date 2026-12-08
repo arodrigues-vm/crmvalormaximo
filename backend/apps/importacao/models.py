@@ -16,6 +16,9 @@ DESTINOS = [
     ("imoveis", "Imóveis"),
     ("oportunidades", "Oportunidades de Angariação"),
     ("procuras", "Procuras e Qualificação"),
+    ("angariacoes", "Angariações (CMI)"),
+    ("visitas", "Visitas"),
+    ("propostas", "Propostas"),
 ]
 
 

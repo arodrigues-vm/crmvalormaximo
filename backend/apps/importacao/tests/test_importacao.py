@@ -200,3 +200,67 @@ def test_conversoes():
     assert str(_numero("250000.50")) == "250000.50" and str(_numero("1.250")) == "1250"
     assert sugerir("entidades", ["First Name", "Last Name", "E-mail Address", "Mobile Phone"]) == {
         "0": "nome", "1": "apelido", "2": "email", "3": "telefone_1"}  # fmt: skip
+
+
+def test_cmi_visitas_e_propostas_como_destinos(api, admin):
+    """D-76: CMI, visitas e propostas importam-se pelas mesmas regras do ecrã, ligados por id externo/referência."""
+    from apps.angariacoes.models import Angariacao
+    from apps.propostas.models import Proposta
+    from apps.visitas.models import Visita
+
+    api.force_authenticate(admin)
+    destinos = {d["valor"] for d in api.get(f"{URL}destinos/").json()}
+    assert {"angariacoes", "visitas", "propostas"} <= destinos
+    lote = carregar(api, "entidades", ficheiro_csv([["ID", "Nome", "NIF"], ["P1", "Joana", "123456789"],
+                                                    ["C1", "Bruno", "234567899"]]))  # fmt: skip
+    validar_tudo(api, lote["id"])
+    executar_tudo(api, lote["id"])
+    lote = carregar(api, "imoveis", ficheiro_csv([["Ref", "Proprietário", "Tipologia", "Preço", "Localidade"],
+                                                  ["I1", "P1", "T3", "250.000,00", "Vila Ensaio"]]))  # fmt: skip
+    api.patch(f"{URL}{lote['id']}/", {"mapeamento": {"0": "id_externo", "1": "proprietario_1", "2": "tipologia",
+              "3": "preco", "4": "localidade"}, "fixos": {"operacao": "Venda"}}, format="json")  # fmt: skip
+    validar_tudo(api, lote["id"])
+    executar_tudo(api, lote["id"])
+    imovel = Imovel.objects.get(localidade="Vila Ensaio")
+    joana, bruno = Entidade.objects.get(nome="Joana"), Entidade.objects.get(nome="Bruno")
+
+    # CMI: o imóvel é obrigatório; as partes vêm dos proprietários do imóvel.
+    lote = carregar(api, "angariacoes", ficheiro_csv([["Imóvel", "Início", "Prazo"], ["I1", "01/11/2026", "6"],
+                                                      ["", "01/11/2026", "6"]]))  # fmt: skip
+    api.patch(f"{URL}{lote['id']}/", {"mapeamento": {"0": "imovel", "1": "data_inicio", "2": "prazo_meses"}},
+              format="json")  # fmt: skip
+    resumo = validar_tudo(api, lote["id"])["resumo"]
+    assert resumo.get("valida") == 1 and resumo.get("invalida") == 1, resumo
+    executar_tudo(api, lote["id"])
+    cmi = Angariacao.objects.get()
+    assert cmi.imovel == imovel and cmi.prazo_meses == 6
+    assert set(cmi.intervenientes.values_list("entidade", flat=True)) == {joana.pk}
+
+    # Visita: cliente pelo NIF, imóvel pela referência do CRM.
+    lote = carregar(api, "visitas", ficheiro_csv([["Cliente", "Imóvel", "Data"],
+                                                  ["234567899", imovel.referencia, "15/11/2026"]]))  # fmt: skip
+    api.patch(f"{URL}{lote['id']}/", {"mapeamento": {"0": "entidade", "1": "imovel", "2": "data"}}, format="json")
+    assert validar_tudo(api, lote["id"])["resumo"] == {"valida": 1}
+    executar_tudo(api, lote["id"])
+    v = Visita.objects.get()
+    assert (v.entidade, v.imovel, str(v.data)) == (bruno, imovel, "2026-11-15")
+    # A mesma visita outra vez é um possível duplicado: exige decisão.
+    lote = carregar(api, "visitas", ficheiro_csv([["Cliente", "Imóvel", "Data"],
+                                                  ["C1", "I1", "15/11/2026"]]))  # fmt: skip
+    api.patch(f"{URL}{lote['id']}/", {"mapeamento": {"0": "entidade", "1": "imovel", "2": "data"}}, format="json")
+    assert validar_tudo(api, lote["id"])["resumo"] == {"duplicado": 1}
+
+    # Proposta: o valor é obrigatório e cria a 1.ª ronda.
+    lote = carregar(api, "propostas", ficheiro_csv([["Comprador", "Imóvel", "Valor", "Data", "Condições"],
+                                                    ["C1", "I1", "240.000,00 €", "20/11/2026", "Sinal de 10%"],
+                                                    ["C1", "I1", "", "", ""]]))  # fmt: skip
+    api.patch(f"{URL}{lote['id']}/", {"mapeamento": {"0": "entidade", "1": "imovel", "2": "ronda_valor",
+              "3": "ronda_data", "4": "ronda_condicoes"}}, format="json")  # fmt: skip
+    resumo = validar_tudo(api, lote["id"])["resumo"]
+    assert resumo.get("valida") == 1 and resumo.get("invalida") == 1, resumo
+    executar_tudo(api, lote["id"])
+    p = Proposta.objects.get()
+    r = p.rondas.get()
+    assert (p.entidade, p.imovel, str(r.valor), str(r.data), r.autor) == (
+        bruno, imovel, "240000.00", "2026-11-20", "comprador")  # fmt: skip
+    assert r.condicoes == "Sinal de 10%"
