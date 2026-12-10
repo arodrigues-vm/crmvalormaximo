@@ -27,7 +27,8 @@ export interface Ronda {
 export interface PropostaResumo {
   id: number
   referencia: string
-  entidade: number
+  /** Ficha do comprador; `null` quando é da Rede ou externo (D-77, só o nome em `entidade_nome`). */
+  entidade: number | null
   entidade_nome: string | null
   imovel: number | null
   imovel_descricao_completa: string
@@ -53,6 +54,12 @@ export interface Proposta extends PropostaResumo {
   visita_referencia: string | null
   imovel_descricao: string
   imovel_localizacao: string
+  /** D-77: imóvel não registado → Rede/Externo; imóvel registado → comprador da Equipa, da Rede ou externo. */
+  imovel_origem: number | null
+  cliente_origem: number | null
+  cliente_nome: string
+  imovel_origem_nome?: string | null
+  cliente_origem_nome?: string | null
   agente_comprador: number | null
   agente_comprador_nome: string | null
   agente_imovel: number | null
@@ -79,8 +86,12 @@ export interface Previa {
   imovel_descricao: string
   imovel_localizacao: string
   imovel_descricao_completa: string
-  entidade: number
+  entidade: number | null
   entidade_nome: string
+  /** D-77: imóvel não registado → Rede/Externo; imóvel registado → comprador da Equipa, da Rede ou externo. */
+  imovel_origem: number | null
+  cliente_origem: number | null
+  cliente_nome: string
   agente_comprador: number | null
   agente_comprador_nome: string | null
   agente_imovel: number | null
@@ -94,6 +105,8 @@ export interface Previa {
 
 export interface OpcoesProposta {
   estados: Opcao[]
+  /** D-77: lista «Origem do imóvel e do cliente» (categorias equipa/rede/externa). */
+  origens: Opcao[]
   papeis: Opcao[]
   modos_pagamento: Opcao[]
   sim_nao: Opcao[]

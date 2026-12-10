@@ -26,6 +26,11 @@ const OPCOES = {
     { campo: 'av_preco', nome: 'Preço' },
   ],
   tipos_interacao: [],
+  origens: [
+    { id: 30, nome: 'Equipa', categoria: 'equipa' },
+    { id: 31, nome: 'Rede', categoria: 'rede' },
+    { id: 32, nome: 'Externo', categoria: 'externa' },
+  ],
   pode_criar: true,
 }
 
@@ -44,10 +49,21 @@ describe('Visitas', () => {
     fireEvent.change(await screen.findByLabelText('O imóvel está registado no CRM?'), { target: { value: 'nao' } })
     fireEvent.change(screen.getByLabelText('Descrição do imóvel'), { target: { value: 'Moradia T4' } })
     fireEvent.change(screen.getByLabelText('Localização (breve)'), { target: { value: 'Matosinhos' } })
+    // D-77: primeiro diz-se se o imóvel é da Rede ou Externo; só depois se procura o agente (dessa categoria).
+    expect(screen.getByLabelText('Responsável pelo imóvel')).toHaveValue('Indique primeiro se é da Rede ou Externo.')
+    const origem = screen.getByLabelText('O imóvel é')
+    expect([...origem.querySelectorAll('option')].map((x) => x.textContent)).toEqual([
+      '— escolher —',
+      'Rede',
+      'Externo',
+    ])
+    fireEvent.change(origem, { target: { value: '32' } })
     fireEvent.change(screen.getByRole('combobox', { name: 'Responsável pelo imóvel' }), {
       target: { value: 'rita' },
     })
     fireEvent.mouseDown(await screen.findByRole('option', { name: /Rita Externa/ }))
+    const pesquisa = pedidos.find((p) => p.url.pathname === '/api/agentes/')!
+    expect(pesquisa.url.searchParams.get('categoria_tipo')).toBe('externa')
     fireEvent.change(screen.getByLabelText(/Data da visita/), { target: { value: '2026-12-01' } })
     fireEvent.click(screen.getByRole('button', { name: /Avaliação do cliente/ }))
     const rotulos = [...document.querySelectorAll('label')].map((l) => l.textContent)
@@ -58,8 +74,37 @@ describe('Visitas', () => {
       imovel: null,
       imovel_descricao_livre: 'Moradia T4',
       imovel_localizacao: 'Matosinhos',
+      imovel_origem: 32,
+      cliente_origem: null,
       agente_imovel: 4,
       agente_comprador: null,
+    })
+  })
+
+  it('cliente da Rede: só o nome, em texto, e o agente da Rede (D-77)', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/visitas/opcoes/': () => json(OPCOES),
+      'GET /api/agentes/': () =>
+        json({ count: 1, results: [{ id: 7, nome: 'Rui da Rede', tipo_nome: 'Agente da rede' }] }),
+      'POST /api/visitas/': () => json({ campos: {} }, 400),
+    })
+    desenhar('/visitas/nova')
+    const origem = await screen.findByLabelText('O cliente é')
+    expect(screen.getByRole('combobox', { name: 'Cliente' })).toBeInTheDocument() // da Equipa: pesquisa nas Entidades
+    fireEvent.change(origem, { target: { value: '31' } })
+    fireEvent.change(screen.getByLabelText('Cliente'), { target: { value: 'Sr. Silva' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Responsável pelo cliente' }), { target: { value: 'rui' } })
+    fireEvent.mouseDown(await screen.findByRole('option', { name: /Rui da Rede/ }))
+    expect(pedidos.find((p) => p.url.pathname === '/api/agentes/')!.url.searchParams.get('categoria_tipo')).toBe('rede')
+    fireEvent.change(screen.getByLabelText(/Data da visita/), { target: { value: '2026-12-01' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
+    expect(pedidos.find((p) => p.metodo === 'POST')!.corpo).toMatchObject({
+      entidade: null,
+      cliente_origem: 31,
+      cliente_nome: 'Sr. Silva',
+      agente_comprador: 7,
     })
   })
 

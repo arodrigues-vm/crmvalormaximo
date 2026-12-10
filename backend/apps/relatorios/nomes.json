@@ -37,8 +37,7 @@
   "observacoes": "Observações",
   "status": "Status",
   "telefone": "Telefone",
-  "tipo": "Tipo de agente",
-  "utilizador": "Utilizador da aplicação"
+  "tipo": "Tipo de agente"
  },
  "angariacoes": {
   "base_contratual": "Base contratual (só na edição)",
@@ -392,12 +391,14 @@
   "urgencia": "Urgência"
  },
  "propostas": {
-  "agente_comprador": "Responsável pela entidade",
+  "agente_comprador": "Responsável pelo comprador",
   "agente_imovel": "Responsável pelo imóvel",
+  "cliente_origem": "O cliente é da Equipa, da Rede ou Externo? (imóvel registado)",
   "entidade": "Comprador",
   "estado": "Estado",
   "imovel": "Imóvel / descrição do imóvel",
   "imovel_localizacao": "Localização (imóvel não registado, só na edição)",
+  "imovel_origem": "O imóvel é da Rede ou Externo? (imóvel não registado)",
   "imovel_registado": "O imóvel está registado no CRM? (só na edição)",
   "observacoes": "Observações",
   "participantes": "Participantes",
@@ -449,14 +450,14 @@
   "participantes": "Participantes",
   "proposta": "Proposta de origem",
   "responsavel": "Responsável",
-  "responsavel_comprador": "Responsável pela entidade",
+  "responsavel_comprador": "Responsável pelo comprador",
   "responsavel_imovel": "Responsável pelo imóvel",
   "sinal": "Sinal",
   "valor": "Valor acordado"
  },
  "visitas": {
   "acompanhantes": "Acompanhantes",
-  "agente_comprador": "Responsável pela entidade",
+  "agente_comprador": "Responsável pelo cliente",
   "agente_imovel": "Responsável pelo imóvel",
   "ajuda_avaliacao": "Texto: «Preencha depois da visita» (só na edição)",
   "av_acabamentos": "Acabamentos",
@@ -468,6 +469,7 @@
   "av_planta": "Planta do imóvel",
   "av_preco": "Preço",
   "av_vista": "Vista",
+  "cliente_origem": "O cliente é da Equipa, da Rede ou Externo? (imóvel registado)",
   "compraria": "Compraria este imóvel?",
   "data": "Data da visita",
   "entidade": "Cliente",
@@ -476,6 +478,7 @@
   "hora_saida": "Hora de saída",
   "imovel": "Imóvel / descrição do imóvel",
   "imovel_localizacao": "Localização (imóvel não registado)",
+  "imovel_origem": "O imóvel é da Rede ou Externo? (imóvel não registado)",
   "imovel_registado": "O imóvel está registado no CRM? (só na edição)",
   "mais_gostou": "O que mais gostou?",
   "menos_gostou": "O que menos gostou?",

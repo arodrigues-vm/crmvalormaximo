@@ -89,6 +89,7 @@ class TransacaoViewSet(RegistoViewSet):
             qs = qs.filter(
                 Q(referencia__iexact=termo)
                 | Q(entidade__nome_completo__unaccent__icontains=termo)
+                | Q(cliente_nome__unaccent__icontains=termo)
                 | Q(imovel__referencia__icontains=termo)
                 | Q(imovel__localidade__unaccent__icontains=termo)
                 | Q(imovel_descricao__unaccent__icontains=termo)
@@ -173,7 +174,9 @@ class TransacaoViewSet(RegistoViewSet):
                 "imovel": p.imovel_id,
                 "imovel_descricao_completa": descricao_imovel(p),
                 "entidade": p.entidade_id,
-                "entidade_nome": p.entidade.nome_completo if p.entidade_id in visiveis else SEM_ACESSO,
+                "entidade_nome": (p.entidade.nome_completo if p.entidade_id in visiveis else SEM_ACESSO)
+                if p.entidade_id
+                else p.cliente_nome,
                 "responsavel_imovel_nome": nome_responsavel(p.consultor_imovel, p.agente_imovel),
                 "responsavel_comprador_nome": nome_responsavel(p.consultor_comprador, p.agente_comprador),
                 "cmis": cmis,

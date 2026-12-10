@@ -69,6 +69,20 @@ CAT_TIPO_AGENCIA = [
     {"valor": "externa", "nome": "Externa"},
 ]
 
+# D-77: os agentes são só da Rede ou externos (quem entra no CRM está na Equipa).
+CAT_TIPO_AGENTE = [
+    {"valor": "rede", "nome": "Agente da Rede"},
+    {"valor": "externa", "nome": "Agente externo"},
+]
+
+# D-77: de onde é o imóvel (não registado) ou o cliente (com imóvel registado) nas visitas, propostas e
+# transações. «Equipa»: cliente nosso (ficha em Entidades); «Rede»/«Externo»: responsável escolhido em Agentes.
+CAT_ORIGEM_NEGOCIO = [
+    {"valor": "equipa", "nome": "Equipa (cliente nosso)"},
+    {"valor": "rede", "nome": "Rede"},
+    {"valor": "externa", "nome": "Externo"},
+]
+
 # D-46: «Cliente externo» (cliente de outra agência): nas visitas e propostas o responsável escolhe-se em Agentes.
 CAT_TIPO_CLIENTE = [
     {"valor": "geral", "nome": "Tipo de cliente"},
@@ -189,6 +203,8 @@ CATEGORIAS = {
     "tipos_agencia": CAT_TIPO_AGENCIA,
     "tipos_angariacao": CAT_TIPO_AGENCIA,
     "papeis_entidade": CAT_TIPO_CLIENTE,
+    "tipos_agente": CAT_TIPO_AGENTE,
+    "origens_negocio": CAT_ORIGEM_NEGOCIO,
     "status_agentes": CAT_STATUS,
     "estados_interesse": CAT_ESTADO_INTERESSE,
     "cores_relatorio": CAT_CORES_RELATORIO,
@@ -424,7 +440,18 @@ LISTAS = {
         "Cancelar e reabrir são ações expressas, com motivo (Cap. 17).",
         [("Agendado", "agendado"), ("Concluído", "concluido"), ("Cancelado", "cancelado")],
     ),
-    "tipos_agente": ("Tipos de agente", "agentes", "", ["Consultor", "Agente da rede", "Agente externo"]),
+    "origens_negocio": (
+        "Origem do imóvel e do cliente",
+        "visitas",
+        "D-77: nas visitas, propostas e transações, diz se o imóvel ou o cliente é da Equipa, da Rede ou externo.",
+        [("Equipa", "equipa"), ("Rede", "rede"), ("Externo", "externa")],
+    ),
+    "tipos_agente": (
+        "Tipos de agente",
+        "agentes",
+        "D-77: a categoria (Rede ou Externo) decide onde o agente se pode escolher como responsável.",
+        [("Agente da rede", "rede"), ("Agente externo", "externa")],
+    ),
     "status_agentes": (
         "Status de agentes e agências",
         "agentes",

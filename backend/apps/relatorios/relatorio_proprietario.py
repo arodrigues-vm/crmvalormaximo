@@ -379,11 +379,19 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False, 
     pessoas: dict[int, Contacto] = {}
     agendadas = 0
 
-    def pessoa(ent, quando, agente=None):
-        k = pessoas.get(ent.pk)
+    def chave_de(o):
+        """Ficha em Entidades ou, para o cliente da Rede/externo (D-77), o nome escrito."""
+        return o.entidade_id if o.entidade_id else f"fora:{(o.cliente_nome or '').strip().lower()}"
+
+    def nome_de(o):
+        return o.entidade.nome_completo if o.entidade_id else o.cliente_nome
+
+    def pessoa(o, quando, agente=None):
+        chave = chave_de(o)
+        k = pessoas.get(chave)
         if k is None:
-            k = pessoas[ent.pk] = Contacto(ent.nome_completo, quando)
-            k.chave = ent.pk
+            k = pessoas[chave] = Contacto(nome_de(o), quando)
+            k.chave = chave
         k.primeiro = min(k.primeiro, quando)
         texto, partilha = _origem(agente)
         if partilha and not k.partilha:
@@ -391,12 +399,12 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False, 
         return k
 
     for i in interesses:
-        k = pessoa(i.entidade, _d(i.criado_em))
+        k = pessoa(i, _d(i.criado_em))
         if i.estado_id:
             k.interesse = "Sim" if i.estado.categoria == "ativo" else "Não"
         k.grau = i.grau.nome if i.grau_id else ""
     for v in visitas:
-        k = pessoa(v.entidade, v.data, v.agente_comprador)
+        k = pessoa(v, v.data, v.agente_comprador)
         realizada = v.estado_id and v.estado.categoria == "realizada"
         if v.estado_id and v.estado.categoria in ("agendada", "confirmada") and v.data >= hoje:
             agendadas += 1
@@ -404,7 +412,7 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False, 
             k.visitas += 1
         if _no_periodo(v.data, de, ate):
             r.visitas.append({
-                "data": v.data, "nome": v.entidade.nome_completo, "entidade": v.entidade_id,
+                "data": v.data, "nome": nome_de(v), "entidade": chave_de(v),
                 "estado": v.estado.nome if v.estado_id else "—",
                 "estado_cat": v.estado.categoria if v.estado_id else None,
                 "compraria": v.compraria.nome if v.compraria_id else "",
@@ -416,14 +424,14 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False, 
     for p in propostas:
         rondas = sorted(p.rondas.all(), key=lambda x: x.numero)
         inicio = rondas[0].data if rondas else _d(p.criado_em)
-        k = pessoa(p.entidade, inicio, p.agente_comprador)
+        k = pessoa(p, inicio, p.agente_comprador)
         k.proposta = True
         if p.estado_id and p.estado.categoria == "negociacao" and k.interesse != "Sim":
             k.interesse = "Sim"
         ultima = rondas[-1] if rondas else None
         if _no_periodo(inicio, de, ate) or any(_no_periodo(x.data, de, ate) for x in rondas):
             r.propostas.append({
-                "data": inicio, "nome": p.entidade.nome_completo, "entidade": p.entidade_id,
+                "data": inicio, "nome": nome_de(p), "entidade": chave_de(p),
                 "estado": p.estado.nome if p.estado_id else "—",
                 "estado_categoria": p.estado.categoria if p.estado_id else None,
                 "valor": _texto(ultima.valor, "moeda") if ultima else "—",

@@ -11,7 +11,11 @@ os registos de que são responsáveis ou que foram **partilhados** com eles.
 Só muda o registo onde está: **os registos relacionados ficam como estão** (transferir um imóvel não transfere
 o cliente, a angariação nem as visitas — se for preciso, faça-o em cada um).
 
-Tudo isto faz-se no bloco **Responsável e partilhas**, no fim de cada ficha, antes do Histórico.
+Tudo isto faz-se no bloco **Responsável e partilhas**, no fim de cada ficha, antes do Histórico. Os campos
+**Responsável** e **Partilhado com** aparecem no mesmo formato das restantes fichas: o nome do campo e, por
+baixo, as pessoas.
+
+![Bloco Responsável e partilhas](imagens/161-responsavel-e-partilhas.png)
 
 ## Quem pode fazer o quê (por omissão)
 

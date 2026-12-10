@@ -430,12 +430,17 @@ def test_responsavel_conforme_angariacao(api, criar_utilizador):
     u = criar_utilizador(Perfil.CONSULTOR)
     api.force_authenticate(u)
     i = Imovel.objects.create(responsavel=u)
-    agente = Agente.objects.create(nome="Agente Externo Ensaio", responsavel=u)
+    tipo = lambda c: ValorLista.objects.get(lista__chave="tipos_agente", categoria=c)  # noqa: E731
+    agente = Agente.objects.create(nome="Agente Externo Ensaio", tipo=tipo("externa"), responsavel=u)
+    da_rede = Agente.objects.create(nome="Agente da Rede Ensaio", tipo=tipo("rede"), responsavel=u)
     externa = ValorLista.objects.get(lista__chave="tipos_angariacao", categoria="externa").pk
     propria = ValorLista.objects.get(lista__chave="tipos_angariacao", categoria="propria").pk
     url = reverse("imovel-detail", args=[i.pk])
     r = api.patch(url, {"versao": i.versao, "angariacao": externa}, format="json")
     assert r.status_code == 400 and "agente_responsavel" in r.json()
+    # D-77: na angariação externa só serve um agente externo (não um da Rede).
+    r = api.patch(url, {"versao": i.versao, "angariacao": externa, "agente_responsavel": da_rede.pk}, format="json")
+    assert r.status_code == 400 and "externo" in r.json()["agente_responsavel"][0]
     r = api.patch(url, {"versao": i.versao, "angariacao": externa, "agente_responsavel": agente.pk}, format="json")
     assert r.status_code == 200
     assert r.json()["responsavel_imovel_nome"] == "Agente Externo Ensaio" and r.json()["responsavel"] == u.pk

@@ -31,8 +31,18 @@ class Proposta(RegistoBase):
     imovel_descricao = models.CharField("descrição do imóvel (não registado)", max_length=255, blank=True)
     imovel_localizacao = models.CharField("localização do imóvel (não registado)", max_length=200, blank=True)
     entidade = models.ForeignKey(
-        "entidades.Entidade", on_delete=models.PROTECT, related_name="propostas", verbose_name="comprador"
+        "entidades.Entidade",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="propostas",
+        verbose_name="comprador",
     )
+    # D-77: imóvel não registado → é da Rede ou Externo; imóvel registado → o cliente é da Equipa, da Rede ou
+    # Externo. Cliente de fora: só o nome em texto (sem ficha em Entidades) e o responsável em Agentes.
+    imovel_origem = campo_lista("origens_negocio", verbose_name="o imóvel é")
+    cliente_origem = campo_lista("origens_negocio", verbose_name="o cliente é")
+    cliente_nome = models.CharField("nome do cliente (de fora)", max_length=150, blank=True)
     agente_comprador = models.ForeignKey(
         "agentes.Agente", null=True, on_delete=models.PROTECT, related_name="+",
         verbose_name="agente responsável pelo comprador",

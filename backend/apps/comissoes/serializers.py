@@ -75,6 +75,8 @@ class ComissaoListaSerializer(serializers.ModelSerializer):
 
     def get_comprador_nome(self, c) -> str | None:
         t = c.transacao
+        if t.entidade_id is None:
+            return t.cliente_nome or None  # D-77: comprador da Rede ou externo
         return t.entidade.nome_completo if t.entidade_id in self.context.get("entidades_visiveis", set()) else None
 
     def get_total_nosso(self, c) -> str | None:

@@ -80,7 +80,7 @@ const AGENCIAS: Config = {
 
 const comNomes = (r: RegistoAgente): Registo => ({
   ...(r as unknown as Registo),
-  nomes: { tipo: r.tipo_nome, status: r.status_nome, utilizador: r.utilizador_nome },
+  nomes: { tipo: r.tipo_nome, status: r.status_nome },
 })
 
 function Lista({ c }: { c: Config }) {

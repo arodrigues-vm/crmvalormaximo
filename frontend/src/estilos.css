@@ -3113,21 +3113,18 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 }
 
 /* Responsável e partilhas (D-65) */
-.titularidade {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 16px;
+.grelha-dados.titularidade {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   margin: 0 0 12px;
 }
-.titularidade dt {
-  color: var(--texto-suave);
-  font-size: 13px;
+.titularidade-pessoa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
 }
-.titularidade dd {
-  margin: 0;
-}
-.titularidade .lista-relacoes {
-  margin: 0;
+.titularidade-pessoa + .titularidade-pessoa {
+  margin-top: 4px;
 }
 .lista-movimentos {
   list-style: none;
@@ -3144,12 +3141,6 @@ input.disposicao-campo-nome:not(:placeholder-shown) {
 .lista-movimentos p {
   margin: 4px 0;
 }
-@media (max-width: 640px) {
-  .titularidade {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Campos acrescentados em listas que não são tabelas (D-69) */
 .valores-cp {
   display: flex;

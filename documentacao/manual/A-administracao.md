@@ -36,6 +36,8 @@ regras da aplicação:
 | Estados de comercialização | Em preparação, Disponível, Reservado, Indisponível | Só *Disponível* e *Em preparação* entram nas correspondências com procuras. |
 | Estados de oportunidade | Em curso, Angariada, Perdida | Separadores da lista de oportunidades. |
 | Estados de procura | Ativa, Inativa | Só as procuras ativas geram correspondências. |
+| Tipos de agente | Da Rede, Externo | Filtra os agentes que se podem escolher conforme a angariação do imóvel ou a origem do imóvel/cliente. |
+| Origem do imóvel e do cliente | Equipa, Rede, Externo | Nas visitas, propostas e transações: «O imóvel é» e «O cliente é». |
 
 Pode criar os valores que quiser (por exemplo, *Venda em leilão*), mas ao criar tem de escolher a categoria.
 Depois de definida, a categoria de um valor **não muda** (pode renomeá-lo, reordená-lo ou desativá-lo). Se um

@@ -114,7 +114,11 @@ No separador **Comercialização**:
    **Configurações → Listas de valores → Tipos de angariação**.
 2. Em **Responsável**:
    - com angariação **Própria**, escolhe-se um membro da **Equipa**;
-   - com angariação de **Rede** ou **Externa**, escolhe-se um agente em **Agentes** (obrigatório).
+   - com angariação de **Rede**, escolhe-se um agente **da rede** em **Agentes** (obrigatório);
+   - com angariação **Externa**, escolhe-se um agente **externo** em **Agentes** (obrigatório).
+
+   A pesquisa só mostra agentes do tipo que corresponde à angariação, para evitar enganos. Se mudar a angariação
+   de Rede para Externa (ou ao contrário), o responsável é limpo e tem de escolher outro.
 
 Com responsável de fora, quem criou o imóvel continua a poder vê-lo e editá-lo; o Administrador pode mudar isso.
 O Responsável indicado aqui é o que aparece nas visitas e propostas a este imóvel.

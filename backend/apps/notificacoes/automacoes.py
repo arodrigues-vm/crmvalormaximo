@@ -149,6 +149,8 @@ def _nome(obj) -> str:
             return getattr(obj, attr)
     if getattr(obj, "entidade_id", None):
         return obj.entidade.nome_completo
+    if getattr(obj, "cliente_nome", ""):
+        return obj.cliente_nome  # D-77: cliente da Rede ou externo
     try:
         return titulo_registo(obj)
     except Exception:  # noqa: BLE001

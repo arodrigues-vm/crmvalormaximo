@@ -28,6 +28,7 @@ class _Contexto:
             qs = qs.filter(
                 Q(referencia__iexact=termo)
                 | Q(entidade__nome_completo__unaccent__icontains=termo)
+                | Q(cliente_nome__unaccent__icontains=termo)
                 | Q(imovel__referencia__icontains=termo)
                 | Q(imovel__localidade__unaccent__icontains=termo)
                 | self.pesquisa_extra(termo)
@@ -57,7 +58,8 @@ class VisitaViewSet(_Contexto, RegistoViewSet):
     nome_registo = "visita"
     campos_auditados = [
         "imovel_id", "imovel_descricao", "imovel_localizacao", "agente_comprador_id", "agente_imovel_id",
-        "entidade_id", "procura_id", "data", "hora_entrada", "hora_saida", "estado_id",
+        "entidade_id", "imovel_origem_id", "cliente_origem_id", "cliente_nome", "procura_id", "data", "hora_entrada",
+        "hora_saida", "estado_id",
         *[f"{c}_id" for c in CRITERIOS_AVALIACAO], "mais_gostou", "menos_gostou", "compraria_id",
         "responsavel_id", "observacoes",
     ]  # fmt: skip
@@ -91,6 +93,7 @@ class VisitaViewSet(_Contexto, RegistoViewSet):
         return Response(
             {
                 "estados": opcoes_lista("estados_visita"),
+                "origens": opcoes_lista("origens_negocio"),
                 "avaliacoes": opcoes_lista("avaliacoes_visita"),
                 "sim_nao": opcoes_lista("sim_nao"),
                 "criterios": [{"campo": c, "nome": n} for c, n in CRITERIOS_AVALIACAO.items()],

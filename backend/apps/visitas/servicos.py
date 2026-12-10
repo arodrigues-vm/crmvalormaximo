@@ -18,24 +18,32 @@ def valor_por_nome(chave: str, nome: str):
     return ValorLista.objects.filter(lista__chave=chave, nome=nome, ativo=True).first()
 
 
-def cliente_externo(entidade) -> bool:
-    """D-46: entidade com um «Tipo de cliente» da categoria «Cliente externo» (cliente de outra agência)."""
-    return entidade is not None and entidade.papeis.filter(categoria="cliente_externo").exists()
+def categoria_origem(v) -> str | None:
+    return v.categoria if v is not None else None
 
 
 def derivar_responsaveis(d: dict, instancia=None) -> dict:
-    """D-46 (visitas e propostas): o responsável pelo imóvel vem da ficha do imóvel (Equipa se a angariação é
-    própria; senão, o agente) e, se o imóvel não está registado, escolhe-se em Agentes. O responsável pela
-    entidade vem da ficha da entidade, exceto «Cliente externo», em que se escolhe em Agentes.
+    """D-46/D-77 (visitas, propostas e transações): quem responde pelo imóvel e pelo cliente.
 
-    Numa edição só se recalcula quando o imóvel ou a entidade mudam (os já gravados ficam como estavam)."""
+    - Imóvel registado: o responsável vem da ficha do imóvel (Equipa se a angariação é própria; senão, o agente).
+      O cliente pode ser da **Equipa** (escolhe-se em Entidades; o responsável vem da ficha da entidade), da
+      **Rede** ou **Externo** (só o nome, em texto, e o responsável escolhe-se nos agentes dessa categoria).
+    - Imóvel não registado: diz-se se é da **Rede** ou **Externo** e o responsável escolhe-se nos agentes dessa
+      categoria; o cliente é sempre da Equipa.
+
+    Numa edição só se recalcula o que muda (os registos antigos ficam como estavam)."""
     from rest_framework import serializers
 
+    from apps.agentes.models import validar_categoria_agente
+
     val = lambda c: d.get(c, getattr(instancia, c, None))  # noqa: E731
-    imovel, entidade = val("imovel"), val("entidade")
     mudou = lambda c: instancia is None or (c in d and d[c] != getattr(instancia, c))  # noqa: E731
+    imovel = val("imovel")
     erros = {}
+
+    # Imóvel ----------------------------------------------------------------------------------------------
     if imovel is not None:
+        d["imovel_origem"] = None
         if mudou("imovel") or not (val("consultor_imovel") or val("agente_imovel")):
             if imovel.angariacao_propria:
                 d["consultor_imovel"], d["agente_imovel"] = imovel.responsavel, None
@@ -45,19 +53,47 @@ def derivar_responsaveis(d: dict, instancia=None) -> dict:
                 erros["imovel"] = "Este imóvel não tem responsável. Indique-o na ficha do imóvel."
         else:
             d.pop("agente_imovel", None)  # vem da ficha do imóvel; não se escolhe à mão
+        cat_cliente = categoria_origem(val("cliente_origem")) or "equipa"
     else:
         d["consultor_imovel"] = None
-        if not val("agente_imovel"):
+        cat_imovel = categoria_origem(val("imovel_origem"))
+        novo = any(mudou(c) for c in ("imovel", "imovel_origem", "agente_imovel"))
+        if cat_imovel not in ("rede", "externa"):
+            if novo:
+                erros["imovel_origem"] = "Indique se o imóvel é da Rede ou Externo."
+        elif not val("agente_imovel"):
             erros["agente_imovel"] = "Indique o responsável pelo imóvel (registado em Agentes)."
-    if entidade is not None:
-        if cliente_externo(entidade):
-            d["consultor_comprador"] = None
-            if not val("agente_comprador"):
-                erros["agente_comprador"] = "Cliente externo: indique o responsável (registado em Agentes)."
-        elif mudou("entidade") or not (val("consultor_comprador") or val("agente_comprador")):
+        elif novo:
+            try:
+                validar_categoria_agente(val("agente_imovel"), cat_imovel, "agente_imovel")
+            except serializers.ValidationError as e:
+                erros.update(e.detail)
+        d["cliente_origem"] = None  # com o imóvel de fora, o cliente é sempre da Equipa
+        cat_cliente = "equipa"
+
+    # Cliente ---------------------------------------------------------------------------------------------
+    if cat_cliente == "equipa":
+        entidade = val("entidade")
+        d["cliente_nome"] = ""
+        if entidade is None:
+            erros["entidade"] = "Escolha o cliente."
+        elif (
+            mudou("entidade") or mudou("cliente_origem") or not (val("consultor_comprador") or val("agente_comprador"))
+        ):
             d["consultor_comprador"], d["agente_comprador"] = entidade.responsavel, None
         else:
-            d.pop("agente_comprador", None)
+            d.pop("agente_comprador", None)  # vem da ficha da entidade
+    else:
+        d["entidade"], d["consultor_comprador"] = None, None
+        if not (val("cliente_nome") or "").strip():
+            erros["cliente_nome"] = "Escreva o nome do cliente."
+        if not val("agente_comprador"):
+            erros["agente_comprador"] = "Indique o responsável pelo cliente (registado em Agentes)."
+        elif any(mudou(c) for c in ("cliente_origem", "agente_comprador")):
+            try:
+                validar_categoria_agente(val("agente_comprador"), cat_cliente, "agente_comprador")
+            except serializers.ValidationError as e:
+                erros.update(e.detail)
     if erros:
         raise serializers.ValidationError(erros)
     return d
@@ -70,15 +106,17 @@ def nome_responsavel(consultor, agente) -> str | None:
 
 
 def cliente_da_agencia(visita: Visita) -> bool:
-    """O comprador é acompanhado por nós quando o seu agente é um utilizador da aplicação ou pertence a uma
-    agência de categoria «Própria». Clientes de agentes externos/da rede (muitas vezes registados como
-    «Cliente externo») não geram interesses automáticos (D-37)."""
+    """O comprador é acompanhado por nós quando tem ficha em Entidades e é da nossa Equipa (ou, em registos
+    antigos, o seu agente pertence a uma agência de categoria «Própria»). Clientes da Rede ou externos não geram
+    interesses automáticos (D-37, D-77)."""
+    if visita.entidade_id is None:
+        return False  # D-77: cliente da Rede ou externo (só o nome) — não há interesse a registar
     if visita.consultor_comprador_id:
         return True  # cliente acompanhado por um membro da nossa Equipa (D-46)
     a = visita.agente_comprador
     if a is None:
         return False
-    return bool(a.utilizador_id) or bool(a.agencia_id and a.agencia.tipo and a.agencia.tipo.categoria == "propria")
+    return bool(a.agencia_id and a.agencia.tipo and a.agencia.tipo.categoria == "propria")
 
 
 def atualizar_interesse(visita: Visita, utilizador, request=None) -> Interesse | None:

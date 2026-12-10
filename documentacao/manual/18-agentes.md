@@ -72,11 +72,16 @@ Igual ao anterior, escolhendo o tipo **Rede** ou **Externa**.
 ## 18.3 Registar um agente
 
 1. Abra **Agentes** e carregue em **+ Novo agente**.
-2. Preencha o nome, o **tipo de agente** (Consultor, Agente da rede, Agente externo), NIF, telefone e email.
+2. Preencha o nome, o **tipo de agente** (*Agente da rede* ou *Agente externo*), NIF, telefone e email.
 3. Em **Agência**, escreva parte do nome e escolha-a.
-4. Se o agente for um consultor nosso que entra no CRM, escolha-o em **Utilizador da aplicação** (opcional; não
-   dá nem tira acessos).
-5. Carregue em **Guardar**.
+4. Carregue em **Guardar**.
+
+Os agentes são sempre pessoas **de fora** da nossa equipa (da rede ou de outras agências). Os nossos consultores
+estão em **Equipa** (secção 18.A), por isso a ficha do agente já não tem o campo «Utilizador da aplicação».
+
+O **tipo de agente** é importante: é por ele que o CRM sabe se o agente é *da Rede* ou *Externo*. Nos imóveis,
+visitas, propostas e transações, quando escolhe um agente, só aparecem os do tipo certo. Confirme que cada agente
+tem o tipo correto. O antigo tipo «Consultor» foi desativado (os agentes que o tinham mantêm-no até o mudar).
 
 ## 18.4 Listas, pesquisa e inativação
 

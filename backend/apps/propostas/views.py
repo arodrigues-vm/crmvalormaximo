@@ -42,7 +42,8 @@ class PropostaViewSet(RegistoViewSet):
     }
     campos_auditados = [
         "visita_id", "imovel_id", "imovel_descricao", "imovel_localizacao", "entidade_id", "agente_comprador_id",
-        "agente_imovel_id", "estado_id", "responsavel_id", "observacoes",
+        "agente_imovel_id", "imovel_origem_id", "cliente_origem_id", "cliente_nome", "estado_id", "responsavel_id",
+        "observacoes",
     ]  # fmt: skip
 
     def get_serializer_class(self):
@@ -70,6 +71,7 @@ class PropostaViewSet(RegistoViewSet):
             qs = qs.filter(
                 Q(referencia__iexact=termo)
                 | Q(entidade__nome_completo__unaccent__icontains=termo)
+                | Q(cliente_nome__unaccent__icontains=termo)
                 | Q(imovel__referencia__icontains=termo)
                 | Q(imovel__localidade__unaccent__icontains=termo)
                 | Q(imovel_descricao__unaccent__icontains=termo)
@@ -96,6 +98,7 @@ class PropostaViewSet(RegistoViewSet):
         return Response(
             {
                 "estados": opcoes_lista("estados_proposta"),
+                "origens": opcoes_lista("origens_negocio"),
                 "papeis": opcoes_lista("papeis_participante"),
                 "modos_pagamento": opcoes_lista("modos_pagamento"),
                 "sim_nao": opcoes_lista("sim_nao"),
@@ -137,8 +140,10 @@ class PropostaViewSet(RegistoViewSet):
             )  # fmt: skip
         papel = {v.nome: v.pk for v in ValorLista.objects.filter(lista__chave="papeis_participante")}
         visiveis = entidades_visiveis(request.user)
-        participantes = [{"entidade": visita.entidade_id, "nome": visita.entidade.nome_completo,
-                          "papel": papel.get("Comprador"), "quota": None}]  # fmt: skip
+        participantes = []
+        if visita.entidade_id:  # D-77: cliente da Rede ou externo não tem ficha (não entra nos participantes)
+            participantes.append({"entidade": visita.entidade_id, "nome": visita.entidade.nome_completo,
+                                  "papel": papel.get("Comprador"), "quota": None})  # fmt: skip
         if visita.imovel_id:
             for p in visita.imovel.proprietarios.select_related("entidade"):
                 participantes.append(
@@ -160,7 +165,10 @@ class PropostaViewSet(RegistoViewSet):
                 "imovel_localizacao": visita.imovel_localizacao,
                 "imovel_descricao_completa": descricao_imovel(visita),
                 "entidade": visita.entidade_id,
-                "entidade_nome": visita.entidade.nome_completo,
+                "entidade_nome": visita.entidade.nome_completo if visita.entidade_id else visita.cliente_nome,
+                "imovel_origem": visita.imovel_origem_id,
+                "cliente_origem": visita.cliente_origem_id,
+                "cliente_nome": visita.cliente_nome,
                 "agente_comprador": visita.agente_comprador_id,
                 "agente_comprador_nome": agente_nome(visita.agente_comprador),
                 "agente_imovel": visita.agente_imovel_id,

@@ -72,32 +72,33 @@ export function Titularidade({ ecra, id }: { ecra: string; id: number }) {
 
   return (
     <Bloco titulo="Responsável e partilhas" abertoInicial={pendentes.some((m) => m.pode_decidir)} resumo={resumo}>
-      <dl className="titularidade">
-        <dt>Responsável</dt>
-        <dd>{nomePessoa(data.responsavel)}</dd>
+      {/* D-77: os dois campos no mesmo formato das fichas — o nome em cima e os dados por baixo. */}
+      <dl className="grelha-dados titularidade">
+        <div className="dado">
+          <dt>Responsável</dt>
+          <dd>{nomePessoa(data.responsavel)}</dd>
+        </div>
         {data.partilha_disponivel && (
-          <>
+          <div className="dado">
             <dt>Partilhado com</dt>
             <dd>
               {data.partilhada_com.length === 0 && 'Ninguém'}
-              <ul className="lista-relacoes">
-                {data.partilhada_com.map((p) => (
-                  <li key={p.id}>
-                    {nomePessoa(p)}
-                    {podePartilha && (
-                      <button
-                        type="button"
-                        className="ligacao-botao"
-                        onClick={() => setAPedir({ tipo: 'fim_partilha', para: p })}
-                      >
-                        {data.pode_partilhar ? 'Deixar de partilhar' : 'Pedir para deixar de partilhar'}
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              {data.partilhada_com.map((p) => (
+                <div key={p.id} className="titularidade-pessoa">
+                  {nomePessoa(p)}
+                  {podePartilha && (
+                    <button
+                      type="button"
+                      className="ligacao-botao"
+                      onClick={() => setAPedir({ tipo: 'fim_partilha', para: p })}
+                    >
+                      {data.pode_partilhar ? 'Deixar de partilhar' : 'Pedir para deixar de partilhar'}
+                    </button>
+                  )}
+                </div>
+              ))}
             </dd>
-          </>
+          </div>
         )}
       </dl>
       <div className="acoes-formulario">

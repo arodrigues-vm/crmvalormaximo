@@ -20,6 +20,7 @@ import { tarefasApi } from '../tarefas/api'
 import { DocumentosNegocio, PosVendaTransacao } from '../tarefas/PosVendaTransacao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { Titularidade } from '../../componentes/Titularidade'
+import { ClienteNegocio } from '../../componentes/ClienteNegocio'
 
 export function TransacaoConsulta() {
   const { id = '' } = useParams()
@@ -94,7 +95,10 @@ export function TransacaoConsulta() {
               <Link to={`/imoveis/${tr.imovel}`}>{tr.imovel_descricao_completa}</Link>
             ) : (
               <>
-                {tr.imovel_descricao_completa} <small className="ajuda">(não registado no CRM)</small>
+                {tr.imovel_descricao_completa}{' '}
+                <small className="ajuda">
+                  (não registado no CRM{tr.imovel_origem_nome ? ` · ${tr.imovel_origem_nome}` : ''})
+                </small>
               </>
             )}
           </Dado>
@@ -102,11 +106,7 @@ export function TransacaoConsulta() {
       case 'entidade':
         return (
           <Dado rotulo="Comprador">
-            {tr.entidade_nome ? (
-              <Link to={`/entidades/${tr.entidade}`}>{tr.entidade_nome}</Link>
-            ) : (
-              'Entidade a que não tem acesso'
-            )}
+            <ClienteNegocio entidade={tr.entidade} nome={tr.entidade_nome} origem={tr.cliente_origem_nome} />
           </Dado>
         )
       case 'operacao':
@@ -131,7 +131,7 @@ export function TransacaoConsulta() {
       case 'responsavel_imovel':
         return <Dado rotulo="Responsável pelo imóvel">{tr.responsavel_imovel_nome}</Dado>
       case 'responsavel_comprador':
-        return <Dado rotulo="Responsável pela entidade">{tr.responsavel_comprador_nome}</Dado>
+        return <Dado rotulo="Responsável pelo comprador">{tr.responsavel_comprador_nome}</Dado>
       case 'responsavel':
         return <Dado rotulo="Responsável">{tr.responsavel_nome}</Dado>
       case 'data_cpcv_prevista':

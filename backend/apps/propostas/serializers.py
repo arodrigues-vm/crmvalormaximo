@@ -95,6 +95,8 @@ class PropostaListaSerializer(serializers.ModelSerializer):
         return rondas[-1] if rondas else None
 
     def get_entidade_nome(self, o) -> str | None:
+        if o.entidade_id is None:
+            return o.cliente_nome or None  # D-77: comprador da Rede ou externo (só o nome)
         return o.entidade.nome_completo if o.entidade_id in self.context.get("entidades_visiveis", set()) else None
 
     def get_imovel_descricao_completa(self, o) -> str:
@@ -112,7 +114,11 @@ class PropostaListaSerializer(serializers.ModelSerializer):
 class PropostaSerializer(PropostaListaSerializer):
     visita = serializers.PrimaryKeyRelatedField(queryset=Visita.objects.ativos(), allow_null=True, required=False)
     imovel = serializers.PrimaryKeyRelatedField(queryset=Imovel.objects.ativos(), allow_null=True, required=False)
-    entidade = serializers.PrimaryKeyRelatedField(queryset=Entidade.objects.ativos())
+    entidade = serializers.PrimaryKeyRelatedField(queryset=Entidade.objects.ativos(), allow_null=True, required=False)
+    imovel_origem = CampoValorLista("origens_negocio", allow_null=True, required=False)
+    cliente_origem = CampoValorLista("origens_negocio", allow_null=True, required=False)
+    imovel_origem_nome = serializers.CharField(source="imovel_origem.nome", read_only=True, default=None)
+    cliente_origem_nome = serializers.CharField(source="cliente_origem.nome", read_only=True, default=None)
     agente_comprador = serializers.PrimaryKeyRelatedField(
         queryset=Agente.objects.ativos(), allow_null=True, required=False
     )
@@ -139,7 +145,8 @@ class PropostaSerializer(PropostaListaSerializer):
         model = Proposta
         fields = [
             "id", "referencia", "visita", "visita_referencia", "imovel", "imovel_descricao", "imovel_localizacao",
-            "imovel_descricao_completa", "entidade", "entidade_nome", "agente_comprador", "agente_comprador_nome",
+            "imovel_descricao_completa", "entidade", "entidade_nome", "imovel_origem", "imovel_origem_nome",
+            "cliente_origem", "cliente_origem_nome", "cliente_nome", "agente_comprador", "agente_comprador_nome",
             "agente_imovel", "agente_imovel_nome",
             "consultor_comprador", "consultor_imovel", "responsavel_imovel_nome", "responsavel_comprador_nome",
             "transacao", "estado", "estado_nome", "estado_categoria", "valor_atual",
@@ -193,6 +200,8 @@ class PropostaSerializer(PropostaListaSerializer):
     # Validação ------------------------------------------------------------------
 
     def validate_entidade(self, e):
+        if e is None:
+            return e
         atual = self.instance.entidade_id if self.instance else None
         if e.pk != atual and e.pk not in self.context.get("entidades_visiveis", set()):
             raise serializers.ValidationError("Entidade inexistente ou sem acesso.")
@@ -240,7 +249,8 @@ class PropostaSerializer(PropostaListaSerializer):
                 raise serializers.ValidationError(
                     {"visita": f"Esta visita já deu origem à proposta {existente.referencia}."}
                 )
-            if visita.entidade_id != d["entidade"].pk or (visita.imovel_id or None) != (
+            entidade = d.get("entidade")
+            if visita.entidade_id != (entidade.pk if entidade else None) or (visita.imovel_id or None) != (
                 d.get("imovel").pk if d.get("imovel") else None
             ):
                 raise serializers.ValidationError({"visita": "O comprador e o imóvel têm de ser os da visita."})
@@ -286,7 +296,9 @@ class PropostaSerializer(PropostaListaSerializer):
         p = Proposta.objects.create(**d)
         if participantes is None:
             comprador = ValorLista.objects.filter(lista__chave="papeis_participante", nome="Comprador").first()
-            participantes = [{"entidade": p.entidade_id, "papel": comprador.pk if comprador else None}]
+            participantes = (
+                [{"entidade": p.entidade_id, "papel": comprador.pk if comprador else None}] if p.entidade_id else []
+            )
         self._gravar_participantes(p, participantes)
         Ronda.objects.create(proposta=p, numero=1, criado_por=p.criado_por, **ronda)
         return p

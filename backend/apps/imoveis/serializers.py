@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.db import transaction
 from rest_framework import serializers
 
-from apps.agentes.models import Agente, nome_agente
+from apps.agentes.models import Agente, nome_agente, validar_categoria_agente
 from apps.configuracao.campos import CampoValorLista
 from apps.configuracao.models import ValorLista
 from apps.contas.models import Utilizador
@@ -250,10 +250,17 @@ class ImovelSerializer(serializers.ModelSerializer):
         propria = angariacao is None or angariacao.categoria == "propria"
         if propria:
             d["agente_responsavel"] = None  # na angariação própria o responsável é o da Equipa
-        elif not d.get("agente_responsavel", getattr(self.instance, "agente_responsavel", None)):
-            raise serializers.ValidationError(
-                {"agente_responsavel": "Na angariação de rede ou externa, escolha o responsável em Agentes."}
+        else:
+            agente = d.get("agente_responsavel", getattr(self.instance, "agente_responsavel", None))
+            if not agente:
+                raise serializers.ValidationError(
+                    {"agente_responsavel": "Na angariação de rede ou externa, escolha o responsável em Agentes."}
+                )
+            mudou = self.instance is None or any(
+                c in d and d[c] != getattr(self.instance, c) for c in ("angariacao", "agente_responsavel")
             )
+            if mudou:  # D-77: o agente tem de ser do mesmo lado (Rede / Externo) que a angariação
+                validar_categoria_agente(agente, angariacao.categoria, "agente_responsavel")
         return d
 
     def validate_proprietarios(self, lista):

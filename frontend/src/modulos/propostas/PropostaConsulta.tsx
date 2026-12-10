@@ -17,6 +17,7 @@ import { RONDA_VAZIA, rondaParaApi } from './ronda'
 import { ECRA_PROPOSTA } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { Titularidade } from '../../componentes/Titularidade'
+import { ClienteNegocio } from '../../componentes/ClienteNegocio'
 
 function sinal(r: Ronda) {
   if (r.sinal_valor === null) return null
@@ -136,16 +137,16 @@ export function PropostaConsulta() {
       case 'entidade':
         return (
           <Dado rotulo="Comprador">
-            {pr.entidade_nome ? (
-              <Link to={`/entidades/${pr.entidade}`}>{pr.entidade_nome}</Link>
-            ) : (
-              'Entidade a que não tem acesso'
-            )}
+            <ClienteNegocio entidade={pr.entidade} nome={pr.entidade_nome} origem={pr.cliente_origem_nome} />
           </Dado>
         )
+      case 'imovel_origem':
+        return pr.imovel_origem_nome ? <Dado rotulo="O imóvel é">{pr.imovel_origem_nome}</Dado> : null
+      case 'cliente_origem':
+        return pr.cliente_origem_nome ? <Dado rotulo="O comprador é">{pr.cliente_origem_nome}</Dado> : null
       case 'agente_comprador':
         return (
-          <Dado rotulo="Responsável pela entidade">{pr.responsavel_comprador_nome ?? pr.agente_comprador_nome}</Dado>
+          <Dado rotulo="Responsável pelo comprador">{pr.responsavel_comprador_nome ?? pr.agente_comprador_nome}</Dado>
         )
       case 'agente_imovel':
         return <Dado rotulo="Responsável pelo imóvel">{pr.responsavel_imovel_nome ?? pr.agente_imovel_nome}</Dado>

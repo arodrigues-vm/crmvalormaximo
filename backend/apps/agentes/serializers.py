@@ -95,24 +95,14 @@ class AgenteSerializer(_Contactos):
     agencia = serializers.PrimaryKeyRelatedField(queryset=Agencia.objects.ativos(), allow_null=True, required=False)
     agencia_nome = serializers.CharField(source="agencia.nome", read_only=True, default=None)
     agencia_categoria = serializers.CharField(source="agencia.tipo.categoria", read_only=True, default=None)
-    utilizador = serializers.PrimaryKeyRelatedField(
-        queryset=Utilizador.objects.filter(is_active=True), allow_null=True, required=False
-    )
-    utilizador_nome = serializers.CharField(source="utilizador.nome", read_only=True, default=None)
+    tipo_categoria = serializers.CharField(source="tipo.categoria", read_only=True, default=None)
 
     class Meta:
         model = Agente
         fields = [
             "id", "referencia", "nome", "tipo", "tipo_nome", "status", "status_nome", "status_categoria",
-            "agencia", "agencia_nome", "agencia_categoria", "nif", "telefone_regiao", "telefone", "telefone_e164",
-            "email", "utilizador", "utilizador_nome", "responsavel", "observacoes", "criado_em", "atualizado_em",
+            "tipo_categoria", "agencia", "agencia_nome", "agencia_categoria", "nif", "telefone_regiao", "telefone",
+            "telefone_e164", "email", "responsavel", "observacoes", "criado_em", "atualizado_em",
             "versao", "eliminado_em", "acoes",
         ]  # fmt: skip
         read_only_fields = ["referencia", "telefone_e164", "criado_em", "atualizado_em", "eliminado_em"]
-
-    def validate_utilizador(self, u):
-        if u is not None:
-            outro = Agente.objects.filter(utilizador=u).exclude(pk=getattr(self.instance, "pk", None)).first()
-            if outro:
-                raise serializers.ValidationError(f"Este utilizador já está ligado ao agente {outro.nome}.")
-        return u

@@ -166,4 +166,27 @@ describe('Imóveis', () => {
     const essencial = screen.getByRole('heading', { name: /O essencial/ }).closest('section')!
     expect(essencial).toHaveTextContent(/Valor.*Tipologia/)
   })
+
+  it('Responsável: só os agentes da Rede ou só os externos, conforme a Angariação (D-77)', async () => {
+    const pedidos = simularApi({
+      ...base,
+      '/api/imoveis/opcoes/': () =>
+        json({
+          ...OPCOES,
+          tipos_angariacao: [
+            { id: 70, nome: 'Própria', categoria: 'propria' },
+            { id: 71, nome: 'Rede', categoria: 'rede' },
+            { id: 72, nome: 'Externa', categoria: 'externa' },
+          ],
+        }),
+      'GET /api/agentes/': () =>
+        json({ count: 1, results: [{ id: 8, nome: 'Rui da Rede', tipo_nome: 'Agente da rede' }] }),
+    })
+    desenhar('/imoveis/5/editar')
+    fireEvent.change(await screen.findByLabelText('Angariação'), { target: { value: '71' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Responsável' }), { target: { value: 'rui' } })
+    await screen.findByRole('option', { name: /Rui da Rede/ })
+    const pesquisas = pedidos.filter((p) => p.url.pathname === '/api/agentes/')
+    expect(pesquisas.at(-1)!.url.searchParams.get('categoria_tipo')).toBe('rede')
+  })
 })

@@ -40,7 +40,7 @@ export const ECRA_TRANSACAO: DefinicaoEcra = {
     sinal: 'Sinal',
     estado: 'Estado (só na consulta)',
     responsavel_imovel: 'Responsável pelo imóvel (só na consulta)',
-    responsavel_comprador: 'Responsável pela entidade (só na consulta)',
+    responsavel_comprador: 'Responsável pelo comprador (só na consulta)',
     responsavel: 'Responsável',
     data_cpcv_prevista: 'Data prevista do CPCV',
     data_cpcv: 'Data do CPCV',

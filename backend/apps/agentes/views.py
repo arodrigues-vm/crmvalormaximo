@@ -69,16 +69,18 @@ class AgenteViewSet(_Lista, RegistoViewSet):
     modelo = Agente
     nome_registo = "agente"
     serializer_class = AgenteSerializer
-    campos_auditados = [*CONTACTOS, "agencia_id", "utilizador_id"]
+    campos_auditados = [*CONTACTOS, "agencia_id"]
 
     def base_queryset(self):
-        return Agente.objects.select_related("tipo", "status", "agencia__tipo", "utilizador", "responsavel")
+        return Agente.objects.select_related("tipo", "status", "agencia__tipo", "responsavel")
 
     def filtros_extra(self, qs, p):
         if p.get("agencia"):
             qs = qs.filter(agencia_id=p["agencia"])
         if p.get("tipo_agencia"):
             qs = qs.filter(agencia__tipo_id=p["tipo_agencia"])
+        if p.get("categoria_tipo"):  # D-77: «rede» ou «externa» (categoria do Tipo de agente)
+            qs = qs.filter(tipo__categoria=p["categoria_tipo"])
         return qs
 
     def pesquisa_extra(self, termo) -> Q:
@@ -87,7 +89,7 @@ class AgenteViewSet(_Lista, RegistoViewSet):
     @extend_schema(
         parameters=[
             OpenApiParameter(n, str)
-            for n in ("pesquisa", "tipo", "status", "categoria_status", "agencia", "tipo_agencia")
+            for n in ("pesquisa", "tipo", "status", "categoria_status", "agencia", "tipo_agencia", "categoria_tipo")
         ]
     )
     def list(self, request, *args, **kwargs):
@@ -95,14 +97,11 @@ class AgenteViewSet(_Lista, RegistoViewSet):
 
     @action(detail=False, methods=["get"])
     def opcoes(self, request):
-        from apps.contas.models import Utilizador
-
         return Response(
             {
                 "tipos": opcoes_lista("tipos_agente"),
                 "status": opcoes_lista("status_agentes"),
                 "tipos_agencia": opcoes_lista("tipos_agencia"),
-                "utilizadores": list(Utilizador.objects.filter(is_active=True).order_by("nome").values("id", "nome")),
                 **self.permissoes_gerais(request),
             }
         )

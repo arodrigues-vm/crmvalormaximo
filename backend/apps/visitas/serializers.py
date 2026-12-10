@@ -35,6 +35,8 @@ class _Base(serializers.ModelSerializer):
     responsavel_nome = serializers.CharField(source="responsavel.nome", read_only=True)
 
     def get_entidade_nome(self, o) -> str | None:
+        if o.entidade_id is None:
+            return o.cliente_nome or None  # D-77: cliente da Rede ou externo (só o nome)
         return o.entidade.nome_completo if o.entidade_id in self.context.get("entidades_visiveis", set()) else None
 
     def get_imovel_descricao(self, o) -> str:
@@ -44,6 +46,8 @@ class _Base(serializers.ModelSerializer):
         return self.context.get("acoes", {}).get(o.pk, {})
 
     def validate_entidade(self, e):
+        if e is None:
+            return e
         atual = self.instance.entidade_id if self.instance else None
         if e.pk != atual and e.pk not in self.context.get("entidades_visiveis", set()):
             raise serializers.ValidationError("Entidade inexistente ou sem acesso.")
@@ -71,7 +75,9 @@ class VisitaListaSerializer(_Base):
 
 
 class VisitaSerializer(_Base):
-    entidade = serializers.PrimaryKeyRelatedField(queryset=Entidade.objects.ativos())
+    entidade = serializers.PrimaryKeyRelatedField(queryset=Entidade.objects.ativos(), allow_null=True, required=False)
+    imovel_origem = CampoValorLista("origens_negocio", allow_null=True, required=False)
+    cliente_origem = CampoValorLista("origens_negocio", allow_null=True, required=False)
     imovel = serializers.PrimaryKeyRelatedField(queryset=Imovel.objects.ativos(), allow_null=True, required=False)
     agente_comprador = serializers.PrimaryKeyRelatedField(
         queryset=Agente.objects.ativos(), allow_null=True, required=False
@@ -101,7 +107,7 @@ class VisitaSerializer(_Base):
             "id", "referencia", "imovel", "imovel_descricao", "imovel_descricao_livre", "imovel_localizacao",
             "agente_comprador", "agente_comprador_nome", "agente_imovel", "agente_imovel_nome",
             "consultor_comprador", "consultor_imovel", "responsavel_imovel_nome", "responsavel_comprador_nome",
-            "entidade", "entidade_nome", "acompanhantes",
+            "entidade", "entidade_nome", "imovel_origem", "cliente_origem", "cliente_nome", "acompanhantes",
             "acompanhantes_detalhe", "procura", "procura_referencia", "data", "hora_entrada", "hora_saida",
             "estado", "estado_nome", "estado_categoria", *CRITERIOS_AVALIACAO, "mais_gostou", "menos_gostou",
             "compraria", "responsavel", "responsavel_nome", "observacoes", "nomes",
@@ -151,6 +157,8 @@ class VisitaSerializer(_Base):
         return {
             "estado": _nome(o.estado),
             "compraria": _nome(o.compraria),
+            "imovel_origem": _nome(o.imovel_origem),
+            "cliente_origem": _nome(o.cliente_origem),
             **{c: _nome(getattr(o, c)) for c in CRITERIOS_AVALIACAO},
         }
 
@@ -181,6 +189,8 @@ class VisitaSerializer(_Base):
         if val("imovel"):
             d["imovel_descricao"] = d["imovel_localizacao"] = ""  # com imóvel registado, não há descrição livre
         derivar_responsaveis(d, self.instance)
+        if val("entidade") is None:
+            d["procura"] = None  # D-77: cliente de fora não tem procura nossa
         procura = val("procura")
         if procura and procura.entidade_id != val("entidade").pk:
             raise serializers.ValidationError({"procura": "A procura tem de ser do mesmo cliente."})

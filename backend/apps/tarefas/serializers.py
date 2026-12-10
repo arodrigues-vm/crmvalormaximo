@@ -54,6 +54,8 @@ class TarefaListaSerializer(serializers.ModelSerializer):
         if not t.transacao_id:
             return None
         e = t.transacao.entidade
+        if e is None:
+            return t.transacao.cliente_nome or None  # D-77: comprador da Rede ou externo
         return e.nome_completo if e.pk in self.context.get("entidades_visiveis", set()) else None
 
     def get_atrasada(self, t) -> bool:

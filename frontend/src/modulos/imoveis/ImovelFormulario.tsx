@@ -308,10 +308,18 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
             rotulo="Angariação"
             vazio="— (própria)"
             value={v.angariacao}
-            onChange={(e) => mudar('angariacao', e.target.value)}
+            onChange={(e) => {
+              const nova = o?.tipos_angariacao?.find((x) => String(x.id) === e.target.value)?.categoria
+              // D-77: ao mudar de Rede para Externa (ou vice-versa), o agente escolhido deixa de servir.
+              setV((a) => ({
+                ...a,
+                angariacao: e.target.value,
+                agente_responsavel: nova === categoriaAngariacao ? a.agente_responsavel : null,
+              }))
+            }}
             opcoes={comAtual(lista(o?.tipos_angariacao), v.angariacao, n?.angariacao as string | null)}
             erro={erro('angariacao')}
-            ajuda="Própria: o responsável é da nossa Equipa. Rede ou externa: escolhe-se em Agentes."
+            ajuda="Própria: o responsável é da nossa Equipa. Rede: escolhe-se nos agentes da Rede. Externa: nos agentes externos."
           />
         )
       case 'responsavel':
@@ -319,12 +327,12 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
           return (
             <SeletorPesquisavel
               rotulo="Responsável"
-              chave="agentes"
-              procurar={agentesApi.procurar}
+              chave={`agentes-${categoriaAngariacao ?? ''}`}
+              procurar={agentesApi.procurarCategoria(categoriaAngariacao ?? '')}
               valor={v.agente_responsavel}
               aoMudar={(x) => mudar('agente_responsavel', x)}
               erro={erro('agente_responsavel')?.join(' ')}
-              placeholder="Nome do agente ou da agência"
+              placeholder={categoriaAngariacao === 'rede' ? 'Agente da Rede' : 'Agente externo'}
             />
           )
         return (

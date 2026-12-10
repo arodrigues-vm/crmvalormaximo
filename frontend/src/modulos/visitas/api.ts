@@ -10,7 +10,8 @@ export interface VisitaResumo {
   data: string
   hora_entrada: string | null
   hora_saida: string | null
-  entidade: number
+  /** Ficha em Entidades; `null` quando o cliente é da Rede ou externo (D-77). */
+  entidade: number | null
   entidade_nome: string | null
   imovel: number | null
   imovel_descricao: string
@@ -23,6 +24,10 @@ export interface Visita extends Omit<VisitaResumo, 'imovel'> {
   imovel: number | null
   imovel_descricao_livre: string
   imovel_localizacao: string
+  /** D-77: imóvel não registado → Rede/Externo; imóvel registado → cliente da Equipa, da Rede ou externo. */
+  imovel_origem: number | null
+  cliente_origem: number | null
+  cliente_nome: string
   agente_comprador: number | null
   agente_comprador_nome: string | null
   agente_imovel: number | null
@@ -50,6 +55,8 @@ export interface Visita extends Omit<VisitaResumo, 'imovel'> {
 
 export interface OpcoesVisita {
   estados: Opcao[]
+  /** D-77: lista «Origem do imóvel e do cliente» (categorias equipa/rede/externa). */
+  origens: Opcao[]
   avaliacoes: Opcao[]
   sim_nao: Opcao[]
   criterios: { campo: string; nome: string }[]

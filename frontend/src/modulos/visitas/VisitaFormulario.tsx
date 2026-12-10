@@ -7,7 +7,7 @@ import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguravei
 import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
 import { CampoResponsavelVisita } from '../../componentes/ResponsaveisVisita'
-import { useResponsaveisDasFichas } from '../../componentes/responsaveisVisita'
+import { categoriaDe, opcoesOrigem, useResponsaveisDasFichas } from '../../componentes/responsaveisVisita'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
 import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
@@ -22,6 +22,9 @@ interface Valores {
   imovelRegistado: boolean
   imovel_descricao: string
   imovel_localizacao: string
+  imovel_origem: string
+  cliente_origem: string
+  cliente_nome: string
   agente_comprador: OpcaoPesquisa | null
   agente_imovel: OpcaoPesquisa | null
   acompanhantes: OpcaoPesquisa[]
@@ -90,12 +93,17 @@ function Formulario({
   const inicial = useMemo<Valores>(
     () => ({
       entidade: visita
-        ? { id: visita.entidade, titulo: visita.entidade_nome ?? 'Entidade a que não tem acesso' }
+        ? visita.entidade
+          ? { id: visita.entidade, titulo: visita.entidade_nome ?? 'Entidade a que não tem acesso' }
+          : null
         : entidadeInicial,
       imovel: visita?.imovel ? { id: visita.imovel, titulo: visita.imovel_descricao } : visita ? null : imovelInicial,
       imovelRegistado: visita ? visita.imovel !== null : true,
       imovel_descricao: visita?.imovel_descricao_livre ?? '',
       imovel_localizacao: visita?.imovel_localizacao ?? '',
+      imovel_origem: t(visita?.imovel_origem),
+      cliente_origem: t(visita?.cliente_origem),
+      cliente_nome: visita?.cliente_nome ?? '',
       agente_comprador: visita?.agente_comprador
         ? { id: visita.agente_comprador, titulo: visita.agente_comprador_nome ?? '' }
         : null,
@@ -124,7 +132,14 @@ function Formulario({
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
   const [novoAcompanhante, setNovoAcompanhante] = useState<OpcaoPesquisa | null>(null)
-  const fichas = useResponsaveisDasFichas(v.imovelRegistado ? (v.imovel?.id ?? null) : null, v.entidade?.id ?? null)
+  // D-77: de onde é o imóvel (não registado) e o cliente (com imóvel registado; por omissão, da Equipa).
+  const catImovel = v.imovelRegistado ? undefined : categoriaDe(o?.origens, v.imovel_origem)
+  const catCliente = v.imovelRegistado ? (categoriaDe(o?.origens, v.cliente_origem) ?? 'equipa') : 'equipa'
+  const clienteFora = catCliente !== 'equipa'
+  const fichas = useResponsaveisDasFichas(
+    v.imovelRegistado ? (v.imovel?.id ?? null) : null,
+    clienteFora ? null : (v.entidade?.id ?? null),
+  )
   const cp = usePersonalizados(ECRA_VISITA, comoRegistoCp(visita))
   const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
   const mudar = <K extends keyof Valores>(c: K, x: Valores[K]) => setV((a) => ({ ...a, [c]: x }))
@@ -137,11 +152,14 @@ function Formulario({
     setErros({})
     setErroGeral(null)
     const corpo = {
-      entidade: v.entidade?.id ?? null,
+      entidade: clienteFora ? null : (v.entidade?.id ?? null),
       imovel: v.imovelRegistado ? (v.imovel?.id ?? null) : null,
       imovel_descricao_livre: v.imovelRegistado ? '' : v.imovel_descricao,
       imovel_localizacao: v.imovelRegistado ? '' : v.imovel_localizacao,
-      agente_comprador: fichas.clienteExterno ? (v.agente_comprador?.id ?? null) : null,
+      imovel_origem: v.imovelRegistado ? null : id(v.imovel_origem),
+      cliente_origem: v.imovelRegistado ? id(v.cliente_origem) : null,
+      cliente_nome: clienteFora ? v.cliente_nome : '',
+      agente_comprador: clienteFora ? (v.agente_comprador?.id ?? null) : null,
       agente_imovel: v.imovelRegistado ? null : (v.agente_imovel?.id ?? null),
       acompanhantes: v.acompanhantes.map((a) => a.id),
       data: v.data || null,
@@ -232,8 +250,39 @@ function Formulario({
             placeholder="Ex.: junto à praia de Matosinhos"
           />
         )
+      case 'imovel_origem':
+        return v.imovelRegistado ? null : (
+          <CampoSelecao
+            rotulo="O imóvel é"
+            vazio="— escolher —"
+            value={v.imovel_origem}
+            onChange={(e) => setV((a) => ({ ...a, imovel_origem: e.target.value, agente_imovel: null }))}
+            opcoes={opcoesOrigem(o?.origens, true)}
+            erro={erros.imovel_origem}
+          />
+        )
+      case 'cliente_origem':
+        return !v.imovelRegistado ? null : (
+          <CampoSelecao
+            rotulo="O cliente é"
+            vazio="Da Equipa (por omissão)"
+            value={v.cliente_origem}
+            onChange={(e) => setV((a) => ({ ...a, cliente_origem: e.target.value, agente_comprador: null }))}
+            opcoes={opcoesOrigem(o?.origens)}
+            erro={erros.cliente_origem}
+          />
+        )
       case 'entidade':
-        return (
+        return clienteFora ? (
+          <CampoTexto
+            rotulo="Cliente"
+            value={v.cliente_nome}
+            onChange={(e) => mudar('cliente_nome', e.target.value)}
+            erro={erros.cliente_nome}
+            placeholder="Nome do cliente"
+            ajuda="Cliente da Rede ou externo: escreva só o nome (não se cria ficha em Entidades)."
+          />
+        ) : (
           <SeletorPesquisavel
             rotulo="Cliente"
             chave="entidades"
@@ -246,8 +295,9 @@ function Formulario({
       case 'agente_comprador':
         return (
           <CampoResponsavelVisita
-            rotulo="Responsável pela entidade"
-            escolher={fichas.clienteExterno}
+            rotulo="Responsável pelo cliente"
+            escolher={clienteFora}
+            categoria={catCliente}
             daFicha={fichas.entidade?.responsavel_nome}
             semFicha={v.entidade ? '…' : 'Escolha primeiro o cliente.'}
             valor={v.agente_comprador}
@@ -260,6 +310,7 @@ function Formulario({
           <CampoResponsavelVisita
             rotulo="Responsável pelo imóvel"
             escolher={!v.imovelRegistado}
+            categoria={catImovel}
             daFicha={fichas.imovel?.responsavel_imovel_nome}
             semFicha={
               !v.imovel

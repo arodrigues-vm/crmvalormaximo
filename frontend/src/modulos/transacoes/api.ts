@@ -7,7 +7,8 @@ type Opcao = { id: number; nome: string; categoria?: string }
 export interface TransacaoResumo {
   id: number
   referencia: string
-  entidade: number
+  /** Ficha do comprador; `null` quando é da Rede ou externo (D-77, só o nome em `entidade_nome`). */
+  entidade: number | null
   entidade_nome: string | null
   imovel: number | null
   imovel_descricao_completa: string
@@ -34,6 +35,10 @@ export interface EfeitoAplicado {
 }
 
 export interface Transacao extends TransacaoResumo {
+  /** D-77: herdados da proposta (só leitura). */
+  imovel_origem_nome?: string | null
+  cliente_origem_nome?: string | null
+  cliente_nome?: string
   proposta: number
   proposta_referencia: string
   imovel_descricao: string
@@ -71,7 +76,7 @@ export interface PreviaTransacao {
   proposta_referencia: string
   imovel: number | null
   imovel_descricao_completa: string
-  entidade: number
+  entidade: number | null
   entidade_nome: string
   responsavel_imovel_nome: string | null
   responsavel_comprador_nome: string | null

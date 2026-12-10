@@ -88,4 +88,19 @@ describe('Responsável e partilhas', () => {
     expect(pedidos.find((p) => p.metodo === 'POST')!.corpo).toEqual({ decisao: 'aprovar', motivo: '' })
     expect(await screen.findByText('Feito')).toBeInTheDocument()
   })
+
+  it('Responsável e Partilhado com no mesmo formato: nome em cima e dados por baixo (D-77)', async () => {
+    simularApi({ '/api/titularidade/imoveis/9/': () => json({ ...ESTADO, partilhada_com: [RUI] }) })
+    desenharBloco()
+    fireEvent.click(await screen.findByRole('button', { name: /Responsável e partilhas/ }))
+    for (const [rotulo, nome] of [
+      ['Responsável', 'Ana Ensaio'],
+      ['Partilhado com', 'Rui Ensaio'],
+    ]) {
+      const dt = screen.getByText(rotulo, { selector: 'dt' })
+      expect(dt.parentElement).toHaveClass('dado')
+      expect(dt.nextElementSibling?.tagName).toBe('DD')
+      expect(dt.nextElementSibling).toHaveTextContent(nome)
+    }
+  })
 })

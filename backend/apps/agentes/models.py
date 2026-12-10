@@ -1,7 +1,7 @@
 """Agências e Agentes (Especificação Cap. 26, F2-05).
 
-Um Agente é um profissional imobiliário (da agência ou de fora) e NÃO é um utilizador com acesso à
-aplicação; pode, opcionalmente, estar ligado à conta de um utilizador (consultor da agência).
+Um Agente é um profissional imobiliário da Rede ou de outra agência (externo) e NÃO é um utilizador com acesso
+à aplicação (quem entra no CRM está na Equipa). D-77: o Tipo de agente tem categoria «rede» ou «externa».
 """
 
 from django.conf import settings
@@ -64,7 +64,7 @@ class Agente(RegistoBase):
     telefone = models.CharField(max_length=30, blank=True)
     telefone_e164 = models.CharField(max_length=20, blank=True, editable=False)
     email = models.EmailField(blank=True)
-    # Ligação opcional à conta de um utilizador (consultor da agência). Não dá nem tira acessos.
+    # D-77: já não se usa (os agentes são só da Rede ou externos). A coluna fica para não apagar dados antigos.
     utilizador = models.OneToOneField(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="agente",
         verbose_name="utilizador da aplicação",
@@ -90,3 +90,16 @@ def nome_agente(a) -> str | None:
     if a is None:
         return None
     return f"{a.nome} ({a.agencia.nome})" if a.agencia_id else a.nome
+
+
+CATEGORIAS_AGENTE = {"rede": "da Rede", "externa": "externo"}
+
+
+def validar_categoria_agente(agente, categoria: str, campo: str) -> None:
+    """D-77: só se aceita um agente cujo Tipo de agente seja da categoria pedida («rede» ou «externa»)."""
+    from rest_framework import serializers
+
+    if categoria not in CATEGORIAS_AGENTE:
+        return
+    if agente is None or not agente.tipo or agente.tipo.categoria != categoria:
+        raise serializers.ValidationError({campo: f"Escolha um agente {CATEGORIAS_AGENTE[categoria]}."})

@@ -51,6 +51,8 @@ class TransacaoListaSerializer(serializers.ModelSerializer):
         ]  # fmt: skip
 
     def get_entidade_nome(self, o) -> str | None:
+        if o.entidade_id is None:
+            return o.cliente_nome or None  # D-77: comprador da Rede ou externo (só o nome)
         return o.entidade.nome_completo if o.entidade_id in self.context.get("entidades_visiveis", set()) else None
 
     def get_imovel_descricao_completa(self, o) -> str:
@@ -58,6 +60,8 @@ class TransacaoListaSerializer(serializers.ModelSerializer):
 
 
 class TransacaoSerializer(TransacaoListaSerializer):
+    imovel_origem_nome = serializers.CharField(source="imovel_origem.nome", read_only=True, default=None)
+    cliente_origem_nome = serializers.CharField(source="cliente_origem.nome", read_only=True, default=None)
     proposta = serializers.PrimaryKeyRelatedField(queryset=Proposta.objects.ativos())
     angariacao = serializers.PrimaryKeyRelatedField(
         queryset=Angariacao.objects.ativos(), allow_null=True, required=False
@@ -78,7 +82,8 @@ class TransacaoSerializer(TransacaoListaSerializer):
         model = Transacao
         fields = [
             "id", "referencia", "proposta", "proposta_referencia", "imovel", "imovel_descricao",
-            "imovel_localizacao", "imovel_descricao_completa", "entidade", "entidade_nome", "angariacao",
+            "imovel_localizacao", "imovel_descricao_completa", "entidade", "entidade_nome", "imovel_origem_nome",
+            "cliente_origem_nome", "cliente_nome", "angariacao",
             "angariacao_descricao", "operacao", "operacao_nome", "operacao_categoria", "estado", "estado_nome",
             "estado_categoria", "motivo_estado", "valor", "sinal_valor", "sinal_unidade", "data_cpcv_prevista",
             "data_cpcv", "data_escritura_prevista", "data_escritura", "responsavel_imovel_nome",
@@ -88,7 +93,8 @@ class TransacaoSerializer(TransacaoListaSerializer):
         ]  # fmt: skip
         # O comprador, o imóvel e os responsáveis vêm da proposta; o estado muda só pela ação «Mudar estado».
         read_only_fields = [
-            "referencia", "imovel", "imovel_descricao", "imovel_localizacao", "entidade", "estado", "motivo_estado",
+            "referencia", "imovel", "imovel_descricao", "imovel_localizacao", "entidade", "cliente_nome", "estado",
+            "motivo_estado",
             "efeitos_aplicados", "criado_em", "atualizado_em", "eliminado_em",
         ]  # fmt: skip
 
@@ -216,7 +222,7 @@ class TransacaoSerializer(TransacaoListaSerializer):
             )
         for campo in (
             "imovel", "imovel_descricao", "imovel_localizacao", "entidade", "agente_comprador", "agente_imovel",
-            "consultor_comprador", "consultor_imovel",
+            "consultor_comprador", "consultor_imovel", "imovel_origem", "cliente_origem", "cliente_nome",
         ):  # fmt: skip
             d[campo] = getattr(p, campo)
         d["estado"] = (

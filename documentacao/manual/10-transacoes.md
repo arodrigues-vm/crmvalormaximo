@@ -23,6 +23,9 @@ aparecer o botão **Abrir transação**.
 Uma proposta sobre um imóvel **não registado** (de outra agência ou da rede) também pode gerar uma transação,
 sem CMI. Nesse caso, indique a operação.
 
+Se o comprador da proposta for de um agente da Rede ou Externo (só com nome, sem ficha em Entidades), a
+transação também o mostra assim, com o agente em **Responsável pelo comprador**.
+
 ![Transação concluída](imagens/49-transacao-consulta.png)
 
 ## 10.2 Participantes

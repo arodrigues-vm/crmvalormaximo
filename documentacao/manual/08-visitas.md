@@ -21,20 +21,27 @@ A forma mais rápida é a partir da ficha do imóvel (ou da entidade): secção 
 1. Em **O imóvel está registado no CRM?**:
    - **Sim:** escolha o **imóvel** (pode escrever várias palavras, por exemplo «10 T3 Maia»);
    - **Não** (imóvel angariado por um agente externo ou da rede): escreva uma **descrição** curta (por exemplo
-     «Moradia T4 com piscina») e uma **localização** breve (por exemplo «junto à praia de Matosinhos»). Não é
-     preciso registar o imóvel.
-2. Escolha o **cliente**. Quando não tem os dados do comprador (por exemplo, cliente de um agente externo),
-   use uma entidade cujo **Tipo de cliente** seja «Cliente externo».
-3. Os responsáveis preenchem-se sozinhos, a partir das fichas:
-   - **Responsável pelo imóvel**: vem da ficha do imóvel (o responsável da Equipa, se a angariação é própria,
-     ou o agente, se é de rede ou externa). Se o imóvel não estiver registado no CRM, escolha-o em **Agentes**.
-   - **Responsável pela entidade**: vem da ficha da entidade. Se a entidade for «Cliente externo», escolha
-     em **Agentes** o agente que acompanha esse cliente.
+     «Moradia T4 com piscina») e uma **localização** breve (por exemplo «junto à praia de Matosinhos»), e diga
+     em **O imóvel é** se é *da Rede* ou *Externo*. Não é preciso registar o imóvel. Neste caso o cliente é
+     sempre nosso (da Equipa).
+2. Se o imóvel está registado, diga em **O cliente é** de quem é o cliente:
+   - *Da Equipa* (por omissão): escolha o **cliente** em Entidades, como sempre;
+   - *Da Rede* ou *Externo*: não temos os dados do cliente, por isso **escreva só o nome** dele no campo
+     **Cliente** (não fica criada nenhuma entidade).
+3. Os responsáveis:
+   - **Responsável pelo imóvel**: vem da ficha do imóvel. Se o imóvel não estiver registado no CRM, escolha-o
+     em **Agentes** — a pesquisa só mostra agentes da Rede ou Externos, conforme o que indicou em «O imóvel é».
+   - **Responsável pelo cliente**: se o cliente é da Equipa, vem da ficha da entidade. Se é da Rede ou Externo,
+     escolha em **Agentes** o agente que o acompanha (a pesquisa também só mostra os do tipo certo).
 
    Os agentes têm de estar registados em **Agentes** (capítulo 18); se faltar algum, registe-o primeiro.
 4. Indique a **data** e, se quiser, a **hora de entrada** e a **hora de saída**.
 5. Se forem mais pessoas, acrescente-as em **Acompanhantes**.
 6. Carregue em **Guardar**. A visita fica *Agendada*.
+
+![Visita com cliente da rede](imagens/159-visita-cliente-da-rede.png)
+
+![Visita a imóvel externo não registado](imagens/160-visita-imovel-externo.png)
 
 Para **reagendar**, edite a visita e mude a data: a data anterior fica no histórico.
 

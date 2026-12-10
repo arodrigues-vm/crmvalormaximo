@@ -36,20 +36,28 @@ export interface RegistoAgente {
   freguesia?: number | null
   localizacao?: { freguesia: string; concelho: string; distrito: string } | null
   n_agentes?: number
+  /** Agência: própria/rede/externa; Agente (D-77): rede/externa. */
   tipo_categoria?: string | null
   // Agente
   agencia?: number | null
   agencia_nome?: string | null
-  utilizador?: number | null
-  utilizador_nome?: string | null
 }
 
 export interface OpcoesAgentes {
   tipos: Opcao[]
   status: Opcao[]
   tipos_agencia?: Opcao[]
-  utilizadores?: Opcao[]
   pode_criar: boolean
+}
+
+async function procurarAgentes(base: string, termo: string, categoria?: string) {
+  const params = new URLSearchParams({ pesquisa: termo })
+  if (categoria) params.set('categoria_tipo', categoria)
+  return (await pedido<Pagina<RegistoAgente>>(`${base}?${params}`)).results.map((r) => ({
+    id: r.id,
+    titulo: r.nome,
+    detalhe: r.agencia_nome ?? r.tipo_nome ?? undefined,
+  }))
 }
 
 function api(base: string) {
@@ -61,12 +69,9 @@ function api(base: string) {
     eliminar: (id: number) => pedido<null>(`${base}${id}/`, { method: 'DELETE' }),
     opcoes: () => pedido<OpcoesAgentes>(`${base}opcoes/`),
     historico: (id: number) => pedido<EntradaHistorico[]>(`${base}${id}/historico/`),
-    procurar: async (termo: string) =>
-      (await pedido<Pagina<RegistoAgente>>(`${base}?${new URLSearchParams({ pesquisa: termo })}`)).results.map((r) => ({
-        id: r.id,
-        titulo: r.nome,
-        detalhe: r.agencia_nome ?? r.tipo_nome ?? undefined,
-      })),
+    procurar: (termo: string) => procurarAgentes(base, termo),
+    /** D-77: só os agentes da Rede («rede») ou só os externos («externa»). */
+    procurarCategoria: (categoria: string) => (termo: string) => procurarAgentes(base, termo, categoria),
   }
 }
 
@@ -100,13 +105,6 @@ export const CAMPOS_AGENTE: CampoQualificacao[] = [
   { campo: 'nif', rotulo: 'NIF', tipo: 'texto' },
   { campo: 'telefone', rotulo: 'Telefone', tipo: 'texto' },
   { campo: 'email', rotulo: 'Email', tipo: 'texto' },
-  {
-    campo: 'utilizador',
-    rotulo: 'Utilizador da aplicação',
-    tipo: 'lista',
-    lista: 'utilizadores',
-    ajuda: 'Só para consultores da agência que entram no CRM. Não dá nem tira acessos.',
-  },
 ]
 
 export const OBSERVACOES: CampoQualificacao[] = [{ campo: 'observacoes', rotulo: 'Observações', tipo: 'longo' }]

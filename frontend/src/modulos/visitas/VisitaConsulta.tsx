@@ -15,6 +15,7 @@ import { ETIQUETA_VISITA, hora, NOMES_CAMPOS_VISITA, visitasApi } from './api'
 import { CRITERIOS_VISITA, ECRA_VISITA } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { Titularidade } from '../../componentes/Titularidade'
+import { ClienteNegocio } from '../../componentes/ClienteNegocio'
 
 export function VisitaConsulta() {
   const { id = '' } = useParams()
@@ -58,20 +59,20 @@ export function VisitaConsulta() {
         )
       case 'agente_comprador':
         return (
-          <Dado rotulo="Responsável pela entidade">{vis.responsavel_comprador_nome ?? vis.agente_comprador_nome}</Dado>
+          <Dado rotulo="Responsável pelo cliente">{vis.responsavel_comprador_nome ?? vis.agente_comprador_nome}</Dado>
         )
       case 'agente_imovel':
         return <Dado rotulo="Responsável pelo imóvel">{vis.responsavel_imovel_nome ?? vis.agente_imovel_nome}</Dado>
       case 'entidade':
         return (
           <Dado rotulo="Cliente">
-            {vis.entidade_nome ? (
-              <Link to={`/entidades/${vis.entidade}`}>{vis.entidade_nome}</Link>
-            ) : (
-              'Entidade a que não tem acesso'
-            )}
+            <ClienteNegocio entidade={vis.entidade} nome={vis.entidade_nome} origem={vis.nomes.cliente_origem} />
           </Dado>
         )
+      case 'imovel_origem':
+        return vis.nomes.imovel_origem ? <Dado rotulo="O imóvel é">{vis.nomes.imovel_origem}</Dado> : null
+      case 'cliente_origem':
+        return vis.nomes.cliente_origem ? <Dado rotulo="O cliente é">{vis.nomes.cliente_origem}</Dado> : null
       case 'data':
         return <Dado rotulo="Data">{dataPt(vis.data)}</Dado>
       case 'hora_entrada':

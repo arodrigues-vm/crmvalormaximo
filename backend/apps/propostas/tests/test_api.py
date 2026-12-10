@@ -29,8 +29,9 @@ def u(criar_utilizador):
 
 @pytest.fixture
 def cenario(u):
-    nossa = Agencia.objects.create(nome="Valor Máximo Ensaio", tipo_id=v("tipos_agencia", "Própria"), responsavel=u)
-    agente = Agente.objects.create(nome="Consultor Ensaio", agencia=nossa, utilizador=u, responsavel=u)
+    fora = Agencia.objects.create(nome="Outra Agência Ensaio", tipo_id=v("tipos_agencia", "Externa"), responsavel=u)
+    agente = Agente.objects.create(nome="Agente Externo Ensaio", agencia=fora,
+                                   tipo_id=v("tipos_agente", "Agente externo"), responsavel=u)  # fmt: skip
     comprador = Entidade.objects.create(nome="Bruno Comprador", responsavel=u)
     dona = Entidade.objects.create(nome="Ana Proprietária", responsavel=u)
     imovel = Imovel.objects.create(responsavel=u, localidade="Maia", preco=Decimal("250000"))
@@ -116,9 +117,38 @@ def test_so_uma_aceite_por_imovel_e_imovel_externo(api, u, cenario):
         reverse("proposta-list"), corpo(cenario, visita=None, estado=v("estados_proposta", "Aceite")), format="json"
     )
     assert r.status_code == 400 and "estado" in str(r.json())
-    externo = corpo(cenario, visita=None, imovel=None, imovel_descricao="Moradia T4", imovel_localizacao="Matosinhos")
+    externo = corpo(cenario, visita=None, imovel=None, imovel_descricao="Moradia T4", imovel_localizacao="Matosinhos",
+                    imovel_origem=origem("externa"))  # fmt: skip
     r = api.post(reverse("proposta-list"), externo, format="json")
     assert r.status_code == 201 and r.json()["imovel_descricao_completa"] == "Moradia T4 · Matosinhos"
+
+
+def origem(cat):
+    return ValorLista.objects.get(lista__chave="origens_negocio", categoria=cat).pk
+
+
+def test_comprador_da_rede_ou_externo_e_transacao(api, u, cenario):
+    """D-77: imóvel registado com comprador de fora → só o nome e o agente dessa categoria; sem participante
+    comprador. A transação gerada herda a origem e o nome."""
+    api.force_authenticate(u)
+    dados = corpo(cenario, visita=None, entidade=None, cliente_origem=origem("externa"), cliente_nome="Sr. Costa")
+    r = api.post(reverse("proposta-list"), dados, format="json")
+    assert r.status_code == 201, r.content
+    p = r.json()
+    assert p["entidade"] is None and p["entidade_nome"] == "Sr. Costa" and p["cliente_origem_nome"] == "Externo"
+    assert p["responsavel_comprador_nome"] == "Agente Externo Ensaio (Outra Agência Ensaio)"
+    assert p["consultor_comprador"] is None
+    assert p["participantes_detalhe"] == []
+    api.patch(reverse("proposta-detail", args=[p["id"]]), {"versao": p["versao"],
+              "estado": v("estados_proposta", "Aceite")}, format="json")  # fmt: skip
+    previa = api.get(reverse("transacao-previa"), {"proposta": p["id"]}).json()
+    assert previa["entidade_nome"] == "Sr. Costa"
+    r = api.post(reverse("transacao-list"), {"proposta": p["id"], "angariacao": None, "valor": "230000",
+                 "operacao": v("operacoes", "Venda")}, format="json")  # fmt: skip
+    assert r.status_code == 201, r.content
+    t = r.json()
+    assert t["entidade"] is None and t["entidade_nome"] == "Sr. Costa" and t["cliente_origem_nome"] == "Externo"
+    assert t["responsavel_comprador_nome"] == "Agente Externo Ensaio (Outra Agência Ensaio)"
 
 
 def test_validacoes(api, u, cenario):

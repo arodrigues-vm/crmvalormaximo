@@ -7,7 +7,7 @@ import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguravei
 import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
 import { CampoResponsavelVisita } from '../../componentes/ResponsaveisVisita'
-import { useResponsaveisDasFichas } from '../../componentes/responsaveisVisita'
+import { categoriaDe, opcoesOrigem, useResponsaveisDasFichas } from '../../componentes/responsaveisVisita'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
 import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
@@ -29,6 +29,9 @@ interface Valores {
   imovel: OpcaoPesquisa | null
   imovel_descricao: string
   imovel_localizacao: string
+  imovel_origem: string
+  cliente_origem: string
+  cliente_nome: string
   entidade: OpcaoPesquisa | null
   agente_comprador: OpcaoPesquisa | null
   agente_imovel: OpcaoPesquisa | null
@@ -48,6 +51,9 @@ function dePrevia(p: Previa): Valores {
     imovel: op(p.imovel, p.imovel_descricao_completa),
     imovel_descricao: p.imovel_descricao,
     imovel_localizacao: p.imovel_localizacao,
+    imovel_origem: t(p.imovel_origem),
+    cliente_origem: t(p.cliente_origem),
+    cliente_nome: p.cliente_nome,
     entidade: op(p.entidade, p.entidade_nome),
     agente_comprador: op(p.agente_comprador, p.agente_comprador_nome),
     agente_imovel: op(p.agente_imovel, p.agente_imovel_nome),
@@ -68,6 +74,9 @@ function deProposta(p: Proposta): Valores {
     imovel: op(p.imovel, p.imovel_descricao_completa),
     imovel_descricao: p.imovel_descricao,
     imovel_localizacao: p.imovel_localizacao,
+    imovel_origem: t(p.imovel_origem),
+    cliente_origem: t(p.cliente_origem),
+    cliente_nome: p.cliente_nome,
     entidade: op(p.entidade, p.entidade_nome ?? 'Entidade a que não tem acesso'),
     agente_comprador: op(p.agente_comprador, p.agente_comprador_nome),
     agente_imovel: op(p.agente_imovel, p.agente_imovel_nome),
@@ -87,6 +96,9 @@ const VAZIO: Valores = {
   imovel: null,
   imovel_descricao: '',
   imovel_localizacao: '',
+  imovel_origem: '',
+  cliente_origem: '',
+  cliente_nome: '',
   entidade: null,
   agente_comprador: null,
   agente_imovel: null,
@@ -142,7 +154,14 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
   const [novaParte, setNovaParte] = useState<OpcaoPesquisa | null>(null)
-  const fichas = useResponsaveisDasFichas(v.imovelRegistado ? (v.imovel?.id ?? null) : null, v.entidade?.id ?? null)
+  // D-77: de onde é o imóvel (não registado) e o comprador (com imóvel registado; por omissão, da Equipa).
+  const catImovel = v.imovelRegistado ? undefined : categoriaDe(o?.origens, v.imovel_origem)
+  const catCliente = v.imovelRegistado ? (categoriaDe(o?.origens, v.cliente_origem) ?? 'equipa') : 'equipa'
+  const clienteFora = catCliente !== 'equipa'
+  const fichas = useResponsaveisDasFichas(
+    v.imovelRegistado ? (v.imovel?.id ?? null) : null,
+    clienteFora ? null : (v.entidade?.id ?? null),
+  )
   const cp = usePersonalizados(ECRA_PROPOSTA, comoRegistoCp(proposta))
   const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
   const mudar = <K extends keyof Valores>(c: K, x: Valores[K]) => setV((a) => ({ ...a, [c]: x }))
@@ -160,8 +179,11 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
       imovel: v.imovelRegistado ? (v.imovel?.id ?? null) : null,
       imovel_descricao: v.imovelRegistado ? '' : v.imovel_descricao,
       imovel_localizacao: v.imovelRegistado ? '' : v.imovel_localizacao,
-      entidade: v.entidade?.id ?? null,
-      agente_comprador: fichas.clienteExterno ? (v.agente_comprador?.id ?? null) : null,
+      entidade: clienteFora ? null : (v.entidade?.id ?? null),
+      imovel_origem: v.imovelRegistado ? null : v.imovel_origem ? Number(v.imovel_origem) : null,
+      cliente_origem: v.imovelRegistado && v.cliente_origem ? Number(v.cliente_origem) : null,
+      cliente_nome: clienteFora ? v.cliente_nome : '',
+      agente_comprador: clienteFora ? (v.agente_comprador?.id ?? null) : null,
       agente_imovel: v.imovelRegistado ? null : (v.agente_imovel?.id ?? null),
       estado: v.estado ? Number(v.estado) : null,
       participantes: v.participantes.map((p) => ({
@@ -240,8 +262,42 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
             onChange={(e) => mudar('imovel_localizacao', e.target.value)}
           />
         )
+      case 'imovel_origem':
+        return v.imovelRegistado ? null : (
+          <CampoSelecao
+            rotulo="O imóvel é"
+            vazio="— escolher —"
+            value={v.imovel_origem}
+            disabled={daVisita}
+            onChange={(e) => setV((a) => ({ ...a, imovel_origem: e.target.value, agente_imovel: null }))}
+            opcoes={opcoesOrigem(o?.origens, true)}
+            erro={erro('imovel_origem')}
+          />
+        )
+      case 'cliente_origem':
+        return !v.imovelRegistado ? null : (
+          <CampoSelecao
+            rotulo="O comprador é"
+            vazio="Da Equipa (por omissão)"
+            value={v.cliente_origem}
+            disabled={daVisita}
+            onChange={(e) => setV((a) => ({ ...a, cliente_origem: e.target.value, agente_comprador: null }))}
+            opcoes={opcoesOrigem(o?.origens)}
+            erro={erro('cliente_origem')}
+          />
+        )
       case 'entidade':
-        return (
+        return clienteFora ? (
+          <CampoTexto
+            rotulo="Comprador"
+            value={v.cliente_nome}
+            disabled={daVisita}
+            onChange={(e) => mudar('cliente_nome', e.target.value)}
+            erro={erro('cliente_nome')}
+            placeholder="Nome do comprador"
+            ajuda="Comprador da Rede ou externo: escreva só o nome (não se cria ficha em Entidades)."
+          />
+        ) : (
           <SeletorPesquisavel
             rotulo="Comprador"
             chave="entidades"
@@ -254,8 +310,9 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
       case 'agente_comprador':
         return (
           <CampoResponsavelVisita
-            rotulo="Responsável pela entidade"
-            escolher={fichas.clienteExterno}
+            rotulo="Responsável pelo comprador"
+            escolher={clienteFora}
+            categoria={catCliente}
             daFicha={fichas.entidade?.responsavel_nome}
             semFicha={v.entidade ? '…' : 'Escolha primeiro o cliente.'}
             valor={v.agente_comprador}
@@ -268,6 +325,7 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
           <CampoResponsavelVisita
             rotulo="Responsável pelo imóvel"
             escolher={!v.imovelRegistado}
+            categoria={catImovel}
             daFicha={fichas.imovel?.responsavel_imovel_nome}
             semFicha={
               !v.imovel

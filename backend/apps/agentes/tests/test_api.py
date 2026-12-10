@@ -36,14 +36,26 @@ def test_agencia_e_agente(api, criar_utilizador):
     assert api.get(reverse("agencia-detail", args=[ag["id"]])).json()["n_agentes"] == 1
 
 
-def test_telefone_invalido_e_utilizador_unico(api, criar_utilizador):
+def test_telefone_invalido_e_sem_utilizador(api, criar_utilizador):
     adm = criar_utilizador(Perfil.ADMINISTRADOR)
     api.force_authenticate(adm)
     r = api.post(reverse("agente-list"), {"nome": "X", "telefone": "123"}, format="json")
     assert r.status_code == 400 and "telefone" in str(r.json())
-    assert api.post(reverse("agente-list"), {"nome": "A", "utilizador": adm.pk}, format="json").status_code == 201
-    r = api.post(reverse("agente-list"), {"nome": "B", "utilizador": adm.pk}, format="json")
-    assert r.status_code == 400 and "utilizador" in str(r.json())
+    # D-77: os agentes são da Rede ou externos; já não se ligam a utilizadores da aplicação.
+    r = api.post(reverse("agente-list"), {"nome": "A", "utilizador": adm.pk}, format="json")
+    assert r.status_code == 201 and "utilizador" not in r.json()
+    assert "utilizadores" not in api.get(reverse("agente-opcoes")).json()
+
+
+def test_tipos_de_agente_com_categoria_e_filtro(api, criar_utilizador):
+    """D-77: o Tipo de agente tem categoria (rede/externa) e a pesquisa filtra por ela."""
+    api.force_authenticate(criar_utilizador(Perfil.ADMINISTRADOR))
+    tipos = {t["nome"]: t.get("categoria") for t in api.get(reverse("agente-opcoes")).json()["tipos"]}
+    assert tipos == {"Agente da rede": "rede", "Agente externo": "externa"}
+    for nome, tipo in (("Rui Rede", "Agente da rede"), ("Eva Externa", "Agente externo")):
+        api.post(reverse("agente-list"), {"nome": nome, "tipo": v("tipos_agente", tipo)}, format="json")
+    r = api.get(reverse("agente-list"), {"categoria_tipo": "rede"}).json()
+    assert [a["nome"] for a in r["results"]] == ["Rui Rede"] and r["results"][0]["tipo_categoria"] == "rede"
 
 
 def test_consultor_cria_e_edita_os_seus(api, criar_utilizador):

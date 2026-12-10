@@ -276,7 +276,7 @@ function Formulario({
       case 'responsavel_imovel':
         return leitura('Responsável pelo imóvel', ctx.responsavelImovel)
       case 'responsavel_comprador':
-        return leitura('Responsável pela entidade', ctx.responsavelComprador)
+        return leitura('Responsável pelo comprador', ctx.responsavelComprador)
       case 'operacao':
         return (
           <CampoSelecao
