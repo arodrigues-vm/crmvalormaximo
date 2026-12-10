@@ -265,7 +265,7 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
       case 'imovel_origem':
         return v.imovelRegistado ? null : (
           <CampoSelecao
-            rotulo="O imóvel é"
+            rotulo="Angariação"
             vazio="— escolher —"
             value={v.imovel_origem}
             disabled={daVisita}

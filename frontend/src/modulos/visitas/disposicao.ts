@@ -49,7 +49,7 @@ export const ECRA_VISITA: DefinicaoEcra = {
     imovel_registado: 'O imóvel está registado no CRM? (só na edição)',
     imovel: 'Imóvel / descrição do imóvel',
     imovel_localizacao: 'Localização (imóvel não registado)',
-    imovel_origem: 'O imóvel é da Rede ou Externo? (imóvel não registado)',
+    imovel_origem: 'Angariação: Rede ou Externa (imóvel não registado)',
     cliente_origem: 'O cliente é da Equipa, da Rede ou Externo? (imóvel registado)',
     entidade: 'Cliente',
     agente_comprador: 'Responsável pelo cliente',

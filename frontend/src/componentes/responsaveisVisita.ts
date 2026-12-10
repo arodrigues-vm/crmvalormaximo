@@ -31,7 +31,7 @@ export function categoriaDe(opcoes: OpcaoOrigem[] | undefined, valor: string): s
   return opcoes?.find((x) => String(x.id) === valor)?.categoria || undefined
 }
 
-/** Opções para «O imóvel é…» (só Rede e Externo) ou «O cliente é…» (Equipa, Rede e Externo). */
+/** Opções para «Angariação» (só Rede e Externo) ou «O cliente é…» (Equipa, Rede e Externo). */
 export function opcoesOrigem(opcoes: OpcaoOrigem[] | undefined, soDeFora = false) {
   return (opcoes ?? [])
     .filter((x) => !soDeFora || x.categoria === 'rede' || x.categoria === 'externa')

@@ -141,7 +141,7 @@ export function PropostaConsulta() {
           </Dado>
         )
       case 'imovel_origem':
-        return pr.imovel_origem_nome ? <Dado rotulo="O imóvel é">{pr.imovel_origem_nome}</Dado> : null
+        return pr.imovel_origem_nome ? <Dado rotulo="Angariação">{pr.imovel_origem_nome}</Dado> : null
       case 'cliente_origem':
         return pr.cliente_origem_nome ? <Dado rotulo="O comprador é">{pr.cliente_origem_nome}</Dado> : null
       case 'agente_comprador':

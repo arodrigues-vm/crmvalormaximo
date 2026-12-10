@@ -18,8 +18,8 @@ Cada visita só dá origem a **uma** proposta: se já existir, o CRM mostra a li
 outra.
 
 Também pode criar uma proposta sem visita em **Propostas → + Nova proposta** — por exemplo, para um imóvel de
-um agente externo (escolha *Não* em «O imóvel está registado no CRM?», descreva-o e diga se é da Rede ou
-Externo).
+um agente externo (escolha *Não* em «O imóvel está registado no CRM?», descreva-o e indique a **Angariação**:
+Rede ou Externo).
 
 Tal como nas visitas (capítulo 8.2), se o comprador for de um agente da Rede ou Externo, escolha-o em **O
 comprador é**, escreva só o **nome** do comprador e escolha o agente em **Responsável pelo comprador** (só

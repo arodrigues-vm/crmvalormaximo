@@ -60,7 +60,7 @@ def derivar_responsaveis(d: dict, instancia=None) -> dict:
         novo = any(mudou(c) for c in ("imovel", "imovel_origem", "agente_imovel"))
         if cat_imovel not in ("rede", "externa"):
             if novo:
-                erros["imovel_origem"] = "Indique se o imóvel é da Rede ou Externo."
+                erros["imovel_origem"] = "Indique a angariação (Rede ou Externa)."
         elif not val("agente_imovel"):
             erros["agente_imovel"] = "Indique o responsável pelo imóvel (registado em Agentes)."
         elif novo:

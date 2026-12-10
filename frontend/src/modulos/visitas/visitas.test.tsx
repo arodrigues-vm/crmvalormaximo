@@ -51,7 +51,7 @@ describe('Visitas', () => {
     fireEvent.change(screen.getByLabelText('Localização (breve)'), { target: { value: 'Matosinhos' } })
     // D-77: primeiro diz-se se o imóvel é da Rede ou Externo; só depois se procura o agente (dessa categoria).
     expect(screen.getByLabelText('Responsável pelo imóvel')).toHaveValue('Indique primeiro se é da Rede ou Externo.')
-    const origem = screen.getByLabelText('O imóvel é')
+    const origem = screen.getByLabelText('Angariação')
     expect([...origem.querySelectorAll('option')].map((x) => x.textContent)).toEqual([
       '— escolher —',
       'Rede',

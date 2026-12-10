@@ -253,7 +253,7 @@ function Formulario({
       case 'imovel_origem':
         return v.imovelRegistado ? null : (
           <CampoSelecao
-            rotulo="O imóvel é"
+            rotulo="Angariação"
             vazio="— escolher —"
             value={v.imovel_origem}
             onChange={(e) => setV((a) => ({ ...a, imovel_origem: e.target.value, agente_imovel: null }))}

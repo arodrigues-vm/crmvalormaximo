@@ -70,7 +70,7 @@ export function VisitaConsulta() {
           </Dado>
         )
       case 'imovel_origem':
-        return vis.nomes.imovel_origem ? <Dado rotulo="O imóvel é">{vis.nomes.imovel_origem}</Dado> : null
+        return vis.nomes.imovel_origem ? <Dado rotulo="Angariação">{vis.nomes.imovel_origem}</Dado> : null
       case 'cliente_origem':
         return vis.nomes.cliente_origem ? <Dado rotulo="O cliente é">{vis.nomes.cliente_origem}</Dado> : null
       case 'data':
