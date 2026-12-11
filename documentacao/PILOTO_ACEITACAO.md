@@ -42,7 +42,7 @@ Marque **A** (aprovado), **R** (reprovado) ou **P** (pendente). Se reprovar, esc
 
 | # | Passo | PC | Telemóvel | Incidente |
 |---|---|---|---|---|
-| 1 | Criar uma **Entidade** (proprietário) com telefone e email | | | |
+| 1 | Criar uma **Entidade** (proprietário) com telefone e email | A | A | 1, 2 (corrigidos) |
 | 2 | Criar o **Imóvel** e ligar o proprietário | | | |
 | 3 | Oportunidade → **Contactar** com guião → reunião marcada → tarefa «Confirmar reunião» | | | |
 | 4 | **Reunião de angariação** com checklist e resultado | | | |
