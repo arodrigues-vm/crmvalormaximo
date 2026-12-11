@@ -63,6 +63,7 @@ export interface Entidade {
     regime_casamento: string | null
     zona_comercial: string | null
     forma_tratamento?: string | null
+    pais_fiscal?: string | null
   }
   observacoes: string
   consentimento_marketing: 'desconhecido' | 'concedido' | 'recusado'
@@ -109,6 +110,8 @@ export interface Opcoes {
   situacoes?: { id: number; nome: string }[]
   classificacoes?: { id: number; nome: string }[]
   estados_civis: { id: number; nome: string }[]
+  /** D-78: países fiscais configuráveis; a categoria é o código ISO guardado na entidade. */
+  paises_fiscais?: { id: number; nome: string; categoria: string }[]
   formas_tratamento?: { id: number; nome: string }[]
   regimes_casamento: { id: number; nome: string }[]
   zonas_comerciais: { id: number; nome: string }[]

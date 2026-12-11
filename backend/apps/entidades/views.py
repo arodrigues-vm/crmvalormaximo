@@ -358,6 +358,7 @@ class EntidadeViewSet(
                 "situacoes": opcoes_lista("situacoes_entidade"),
                 "classificacoes": opcoes_lista("classificacoes_entidade"),
                 "estados_civis": opcoes_lista("estados_civis"),
+                "paises_fiscais": opcoes_lista("paises_fiscais"),
                 "formas_tratamento": opcoes_lista("formas_tratamento"),
                 "regimes_casamento": opcoes_lista("regimes_casamento"),
                 "zonas_comerciais": opcoes_lista("zonas_comerciais"),

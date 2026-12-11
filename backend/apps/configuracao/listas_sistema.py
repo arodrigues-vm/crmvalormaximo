@@ -3,6 +3,7 @@
 Os valores são apenas o ponto de partida: o Administrador altera-os na aplicação.
 """
 
+from apps.core.paises import PAISES
 from apps.painel.cores import FUNDOS
 
 CAT_OPERACAO = [{"valor": "venda", "nome": "Venda"}, {"valor": "arrendamento", "nome": "Arrendamento"}]
@@ -178,6 +179,10 @@ CAT_TIPO_IMOVEL = [
     {"valor": "outro", "nome": "Outro"},
 ]
 
+# País fiscal das entidades (D-78): a categoria é o código ISO (chave estável, guardada na entidade).
+CAT_PAIS = [{"valor": c, "nome": f"{n} ({c})"} for c, n in sorted(PAISES.items(), key=lambda p: p[1])]
+PAISES_INICIAIS = ["PT", "ES", "FR", "GB", "DE", "CH", "LU", "BE", "NL", "IT", "IE", "BR", "AO", "MZ", "CV", "US", "CA"]
+
 CATEGORIAS = {
     "tipos_imovel": CAT_TIPO_IMOVEL,
     "resultados_reuniao": CAT_RESULTADO_REUNIAO,
@@ -205,6 +210,7 @@ CATEGORIAS = {
     "papeis_entidade": CAT_TIPO_CLIENTE,
     "tipos_agente": CAT_TIPO_AGENTE,
     "origens_negocio": CAT_ORIGEM_NEGOCIO,
+    "paises_fiscais": CAT_PAIS,
     "status_agentes": CAT_STATUS,
     "estados_interesse": CAT_ESTADO_INTERESSE,
     "cores_relatorio": CAT_CORES_RELATORIO,
@@ -527,6 +533,12 @@ LISTAS = {
     ),
     # chave: (nome, módulo, descrição, valores iniciais)
     "papeis_entidade": ("Tipos de cliente", "entidades", "Proprietário, comprador, arrendatário…", []),
+    "paises_fiscais": (
+        "Países fiscais",
+        "entidades",
+        "País fiscal das entidades. A categoria é o código do país; o NIF só é validado para Portugal.",
+        [(PAISES[c], c) for c in PAISES_INICIAIS],
+    ),
     "estados_civis": (
         "Estados civis",
         "entidades",

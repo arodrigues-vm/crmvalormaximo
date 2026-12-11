@@ -406,3 +406,12 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - **Falta:** verificação pelo proprietário; o Administrador confirmar o Tipo de cada agente na VPS.
 - Uniformização (10/12/2026): o campo «O imóvel é» passa a chamar-se **«Angariação»**, como nos Imóveis
   (ecrã, disposição, `verbose_name` — migrações visitas 0006, propostas 0005, transacoes 0003, só nome).
+
+### Piloto (11/12/2026) — passo 1, Entidades (D-78)
+- Pré-teste automático repetido: 154 páginas no PC e no telemóvel simulado, sem problemas; percurso automático aprovado.
+- `entidades/servicos.py`: `primeiros_nomes_parecidos()` (trigramas sem acentos, limiar 0,3) filtra o motivo «nome».
+  Teste `test_nome_parecido_exige_primeiro_nome_parecido`.
+- `core/paises.py` (245 países, nomes pt-PT do CLDR); lista de sistema `paises_fiscais` (categorias = códigos ISO).
+  `EntidadeSerializer.validate` só aceita países ativos da lista (valor gravado mantém-se); `nomes.pais_fiscal`.
+  Ecrã: `CampoSelecao` no formulário, nome na consulta. Testes `test_pais_fiscal_da_lista_configuravel` e
+  `entidades.test.tsx`. Manual 3 e A; incidentes 1 e 2 em `PILOTO_ACEITACAO.md`.

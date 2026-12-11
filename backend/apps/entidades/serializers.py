@@ -6,11 +6,18 @@ from apps.configuracao.campos import CampoValorLista
 from apps.configuracao.models import ValorLista
 from apps.contas.models import Operacao, Utilizador
 from apps.contas.permissoes import filtrar
+from apps.core.paises import PAISES
 from apps.core.validacao import nif_valido, normalizar_telefone
 from apps.imoveis.models import Imovel
 from apps.localizacao.models import Freguesia
 
 from .models import Entidade, TelefoneEntidade
+
+
+def nome_pais(codigo: str) -> str:
+    """Nome do país fiscal: o da lista configurável (mesmo inativo) ou, na falta, o nome padrão."""
+    v = ValorLista.objects.filter(lista__chave="paises_fiscais", categoria=codigo).order_by("-ativo", "ordem").first()
+    return v.nome if v else PAISES.get(codigo, codigo)
 
 
 def descrever_imovel(i) -> str:
@@ -148,10 +155,12 @@ class EntidadeSerializer(serializers.ModelSerializer):
         return qs.exists()
 
     def get_nomes(self, obj) -> dict:
-        return {
+        nomes = {
             c: getattr(obj, c).nome if getattr(obj, c) else None
             for c in ("estado_civil", "regime_casamento", "zona_comercial", "forma_tratamento")
         }
+        nomes["pais_fiscal"] = nome_pais(obj.pais_fiscal) if obj.pais_fiscal else None
+        return nomes
 
     def get_quem_recomendou_dados(self, obj) -> dict | None:
         e = obj.quem_recomendou
@@ -187,8 +196,16 @@ class EntidadeSerializer(serializers.ModelSerializer):
         return valor
 
     def validate(self, dados):
-        pais = (dados.get("pais_fiscal") or getattr(self.instance, "pais_fiscal", "PT") or "PT").upper()
+        anterior = getattr(self.instance, "pais_fiscal", None)
+        pais = (dados.get("pais_fiscal") or anterior or "PT").upper()
         dados["pais_fiscal"] = pais
+        # D-78: o país vem da lista configurável «Países fiscais» (valores ativos); o valor já gravado mantém-se.
+        if (
+            "pais_fiscal" in self.initial_data
+            and pais != anterior
+            and not (ValorLista.objects.filter(lista__chave="paises_fiscais", categoria=pais, ativo=True).exists())
+        ):
+            raise serializers.ValidationError({"pais_fiscal": "Escolha um país da lista."})
         nif = "".join((dados.get("nif") or "").split()).upper()
         if "nif" in dados:
             dados["nif"] = nif

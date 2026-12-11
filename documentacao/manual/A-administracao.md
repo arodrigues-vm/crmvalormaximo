@@ -37,6 +37,7 @@ regras da aplicação:
 | Estados de oportunidade | Em curso, Angariada, Perdida | Separadores da lista de oportunidades. |
 | Estados de procura | Ativa, Inativa | Só as procuras ativas geram correspondências. |
 | Tipos de agente | Da Rede, Externo | Filtra os agentes que se podem escolher conforme a angariação do imóvel ou a origem do imóvel/cliente. |
+| Países fiscais | Código do país (PT, ES, FR, …) | País fiscal das entidades; o NIF só é validado para Portugal. Para acrescentar um país, escolha o código na categoria. |
 | Origem do imóvel e do cliente | Equipa, Rede, Externo | Nas visitas, propostas e transações: «Angariação» (imóvel não registado) e «O cliente é». |
 
 Pode criar os valores que quiser (por exemplo, *Venda em leilão*), mas ao criar tem de escolher a categoria.

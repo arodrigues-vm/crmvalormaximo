@@ -1,5 +1,7 @@
 """Regras de negócio das Entidades (deteção de duplicados)."""
 
+import unicodedata
+
 from django.contrib.postgres.search import TrigramSimilarity
 from django.db.models import Q
 
@@ -9,6 +11,23 @@ from apps.contas.permissoes import filtrar
 from .models import Entidade, TelefoneEntidade
 
 LIMIAR_NOME = 0.55
+# D-78: além do nome completo parecido, o primeiro nome tem de ser parecido (evita avisar «Maria Ferreira Santos»
+# por causa de «Duarte Ferreira Santos»; continua a avisar José/Jose, Maria/Mariana, Filipe/Felipe, Rui/Ruy).
+LIMIAR_PRIMEIRO_NOME = 0.3
+
+
+def _trigramas(palavra: str) -> set[str]:
+    p = "".join(c for c in unicodedata.normalize("NFD", palavra.lower()) if unicodedata.category(c) != "Mn")
+    p = f"  {p} "
+    return {p[i : i + 3] for i in range(len(p) - 2)}
+
+
+def primeiros_nomes_parecidos(a: str, b: str) -> bool:
+    pa, pb = (a.split() or [""])[0], (b.split() or [""])[0]
+    if not pa or not pb:
+        return False
+    ta, tb = _trigramas(pa), _trigramas(pb)
+    return len(ta & tb) / len(ta | tb) >= LIMIAR_PRIMEIRO_NOME
 
 
 def procurar_duplicados(utilizador, *, nif="", email="", telefones=(), nome="", excluir_id=None):
@@ -45,9 +64,9 @@ def procurar_duplicados(utilizador, *, nif="", email="", telefones=(), nome="", 
             base.annotate(sim=TrigramSimilarity("nome_completo", nome.strip()))
             .filter(sim__gte=LIMIAR_NOME)
             .order_by("-sim")
-            .values_list("id", flat=True)[:10]
+            .values_list("id", "nome_completo")[:10]
         )
-        juntar(ids, "nome")
+        juntar([i for i, n in ids if primeiros_nomes_parecidos(nome.strip(), n)], "nome")
 
     if not motivos:
         return [], 0

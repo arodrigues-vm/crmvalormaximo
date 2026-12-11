@@ -102,7 +102,7 @@ export function EntidadeConsulta() {
       case 'nif':
         return <Dado rotulo={singular ? 'NIF' : 'NIPC'}>{ent.nif}</Dado>
       case 'pais_fiscal':
-        return <Dado rotulo="País fiscal">{ent.pais_fiscal}</Dado>
+        return <Dado rotulo="País fiscal">{ent.nomes.pais_fiscal ?? ent.pais_fiscal}</Dado>
       case 'telefones':
         return (
           <Dado rotulo="Telefones" largo>

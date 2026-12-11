@@ -74,7 +74,8 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 
 | N.º | Data | Passo | O que aconteceu | Gravidade (crítica / alta / média / baixa) | Responsável | Correção | Estado |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| 1 | 11/12/2026 | 1 | «Possíveis duplicados» avisava por nome semelhante pessoas com primeiro nome diferente (Maria × Duarte Ferreira) | baixa | Claude | D-78: o aviso por nome exige também primeiro nome parecido | Corrigido |
+| 2 | 11/12/2026 | 1 | «País fiscal» era texto livre (contra D-34) | baixa | Claude | D-78: lista suspensa da lista configurável «Países fiscais» | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.

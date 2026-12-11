@@ -72,12 +72,17 @@ quem cria a entidade.
 
 ### NIF/NIPC
 
-O NIF português é validado (9 dígitos e dígito de controlo). Para contribuintes estrangeiros, altere o
-**País fiscal** (ES, FR, …): nesse caso o número não é validado.
+O NIF português é validado (9 dígitos e dígito de controlo). Para contribuintes estrangeiros, escolha outro
+**País fiscal** na lista (Espanha, França, …): nesse caso o número não é validado. Se o país que procura não
+estiver na lista, peça ao Administrador para o acrescentar em **Configurações → Listas de valores → Países
+fiscais**.
 
 ### Possíveis duplicados
 
-Enquanto preenche, a aplicação procura entidades parecidas e mostra-as num aviso amarelo:
+Enquanto preenche, a aplicação procura entidades parecidas e mostra-as num aviso amarelo. Aparecem as que têm o
+**mesmo NIF, email ou telefone** e as de **nome parecido** — neste caso, só quando também o **primeiro nome** é
+parecido (por exemplo «José» e «Jose», «Maria» e «Mariana»). Assim, «Maria Ferreira Santos» não é avisada por
+causa de «Duarte Ferreira Santos». O aviso por nome não impede de guardar.
 
 ![Aviso de possíveis duplicados](imagens/11-entidade-nova-duplicado.png)
 

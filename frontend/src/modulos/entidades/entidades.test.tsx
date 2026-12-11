@@ -14,6 +14,10 @@ const OPCOES = {
     { id: 31, nome: 'Inativo', categoria: 'inativo' },
   ],
   estados_civis: [{ id: 40, nome: 'Casado(a)' }],
+  paises_fiscais: [
+    { id: 70, nome: 'Portugal', categoria: 'PT' },
+    { id: 71, nome: 'França', categoria: 'FR' },
+  ],
   regimes_casamento: [{ id: 41, nome: 'Separação de bens' }],
   zonas_comerciais: [],
   tipos_pessoa: [
@@ -195,6 +199,15 @@ describe('Entidades', () => {
     expect(await screen.findByRole('heading', { name: /Ana Ensaio/ })).toBeInTheDocument()
     const posts = pedidos.filter((p) => p.metodo === 'POST' && p.url.pathname === '/api/entidades/')
     expect((posts[1].corpo as { confirmar_duplicado: boolean }).confirmar_duplicado).toBe(true)
+  })
+
+  it('país fiscal é uma lista suspensa da lista configurável (D-78)', async () => {
+    simularApi(base)
+    desenhar('/entidades/nova')
+    const pais = (await screen.findByLabelText('País fiscal')) as HTMLSelectElement
+    expect(pais.tagName).toBe('SELECT')
+    expect(pais.value).toBe('PT')
+    expect([...pais.options].map((op) => op.text)).toEqual(['Portugal', 'França'])
   })
 
   it('avisa antes de sair com alterações por guardar', async () => {

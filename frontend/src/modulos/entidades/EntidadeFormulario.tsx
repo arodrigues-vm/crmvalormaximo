@@ -276,6 +276,15 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
   }
 
   const o = opcoes.data
+  // D-78: opções da lista «Países fiscais»; o país já gravado aparece mesmo que tenha sido desativado.
+  const opcoesPais = useMemo(() => {
+    const lista = (o?.paises_fiscais ?? []).map((p) => ({ valor: p.categoria, nome: p.nome }))
+    const atual = entidade?.pais_fiscal
+    if (atual && !lista.some((p) => p.valor === atual))
+      lista.push({ valor: atual, nome: entidade?.nomes.pais_fiscal ?? atual })
+    if (!lista.some((p) => p.valor === v.pais_fiscal)) lista.unshift({ valor: v.pais_fiscal, nome: v.pais_fiscal })
+    return lista
+  }, [o?.paises_fiscais, entidade, v.pais_fiscal])
   const singular = v.tipo_pessoa === 'singular'
   const lista = (x?: { id: number; nome: string }[]) => (x ?? []).map((i) => ({ valor: i.id, nome: i.nome }))
   const texto = (campo: keyof Valores, rotulo: string, extra: { largo?: boolean } = {}) => (
@@ -362,13 +371,13 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
         )
       case 'pais_fiscal':
         return (
-          <CampoTexto
+          <CampoSelecao
             rotulo="País fiscal"
             value={v.pais_fiscal}
-            maxLength={2}
-            onChange={(e) => mudar('pais_fiscal', e.target.value.toUpperCase())}
+            onChange={(e) => mudar('pais_fiscal', e.target.value)}
+            opcoes={opcoesPais}
             erro={erro('pais_fiscal')}
-            ajuda="Código ISO (PT, ES, FR…). O NIF só é validado para PT."
+            ajuda="O NIF só é validado para Portugal."
           />
         )
       case 'telefones':

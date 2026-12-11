@@ -87,6 +87,19 @@ class TestCriar:
         e = criar(api, pessoas.cons, pais_fiscal="ES", nif="X1234567L")
         assert e["nif"] == "X1234567L"
 
+    def test_pais_fiscal_da_lista_configuravel(self, api, pessoas):
+        """D-78: só países ativos da lista «Países fiscais»; o valor já gravado mantém-se ao editar."""
+        r = como(api, pessoas.cons).post(LISTA, dados(pais_fiscal="JP", nif="ABC"), format="json")
+        assert r.status_code == 400 and "pais_fiscal" in r.json()
+        e = criar(api, pessoas.cons, pais_fiscal="FR", nif="X1")
+        assert e["nomes"]["pais_fiscal"] == "França"
+        ValorLista.objects.filter(lista__chave="paises_fiscais", categoria="FR").update(ativo=False)
+        r = como(api, pessoas.cons).patch(
+            detalhe(e["id"]), {"pais_fiscal": "FR", "nome": "Outro", "versao": e["versao"]}, format="json"
+        )
+        assert r.status_code == 200, r.json()
+        assert r.json()["nomes"]["pais_fiscal"] == "França"
+
     def test_pessoa_coletiva_ignora_apelido(self, api, pessoas):
         e = criar(api, pessoas.cons, tipo_pessoa="coletiva", nome="Imobiliária Ensaio, Lda.", nif="501442600")
         assert e["nome_completo"] == "Imobiliária Ensaio, Lda."
@@ -133,6 +146,15 @@ class TestDuplicados:
         verif = api.post(reverse("entidade-duplicados"), {"nome": "José Ensaio Silva"}, format="json").json()
         assert len(verif["candidatos"]) == 2
         assert all(c["motivos"] == ["nome"] for c in verif["candidatos"])
+
+    def test_nome_parecido_exige_primeiro_nome_parecido(self, api, pessoas):
+        """D-78: «Duarte Ferreira Santos» não é aviso para «Maria Ferreira Santos»; «Mariana» é."""
+        criar(api, pessoas.cons, nome="Maria", apelido="Ferreira Santos", nif="", email="", telefones=[])
+        u = como(api, pessoas.cons)
+        verif = u.post(reverse("entidade-duplicados"), {"nome": "Duarte Ferreira Santos"}, format="json").json()
+        assert verif["candidatos"] == []
+        verif = u.post(reverse("entidade-duplicados"), {"nome": "Mariana Ferreira Santos"}, format="json").json()
+        assert [c["motivos"] for c in verif["candidatos"]] == [["nome"]]
 
     def test_entidade_na_lixeira_nao_conta(self, api, pessoas):
         e = criar(api, pessoas.cons)
