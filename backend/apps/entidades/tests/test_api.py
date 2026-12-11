@@ -89,8 +89,12 @@ class TestCriar:
 
     def test_pais_fiscal_da_lista_configuravel(self, api, pessoas):
         """D-78: só países ativos da lista «Países fiscais»; o valor já gravado mantém-se ao editar."""
-        r = como(api, pessoas.cons).post(LISTA, dados(pais_fiscal="JP", nif="ABC"), format="json")
+        r = como(api, pessoas.cons).post(LISTA, dados(pais_fiscal="ZZ", nif="ABC"), format="json")
         assert r.status_code == 400 and "pais_fiscal" in r.json()
+        nomes = list(
+            ValorLista.objects.filter(lista__chave="paises_fiscais").order_by("ordem").values_list("nome", flat=True)
+        )
+        assert len(nomes) == 245 and nomes[:3] == ["Portugal", "Afeganistão", "África do Sul"]
         e = criar(api, pessoas.cons, pais_fiscal="FR", nif="X1")
         assert e["nomes"]["pais_fiscal"] == "França"
         ValorLista.objects.filter(lista__chave="paises_fiscais", categoria="FR").update(ativo=False)

@@ -415,3 +415,5 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   `EntidadeSerializer.validate` só aceita países ativos da lista (valor gravado mantém-se); `nomes.pais_fiscal`.
   Ecrã: `CampoSelecao` no formulário, nome na consulta. Testes `test_pais_fiscal_da_lista_configuravel` e
   `entidades.test.tsx`. Manual 3 e A; incidentes 1 e 2 em `PILOTO_ACEITACAO.md`.
+- Países fiscais com os 245 países (Portugal em primeiro, depois alfabético sem acentos: `core/paises.ordem_paises`) e
+  descrição simples; migração `configuracao/0016` acrescenta os em falta a uma lista já existente.

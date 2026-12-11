@@ -73,9 +73,9 @@ quem cria a entidade.
 ### NIF/NIPC
 
 O NIF português é validado (9 dígitos e dígito de controlo). Para contribuintes estrangeiros, escolha outro
-**País fiscal** na lista (Espanha, França, …): nesse caso o número não é validado. Se o país que procura não
-estiver na lista, peça ao Administrador para o acrescentar em **Configurações → Listas de valores → Países
-fiscais**.
+**País fiscal** na lista (Espanha, França, …): nesse caso o número não é validado. A lista tem todos os países, com
+Portugal em primeiro; carregue na primeira letra do país para saltar até ele. O Administrador pode mudar os nomes
+ou desativar países em **Configurações → Listas de valores → Países fiscais**.
 
 ### Possíveis duplicados
 

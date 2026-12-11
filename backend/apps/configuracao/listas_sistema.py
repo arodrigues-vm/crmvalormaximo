@@ -3,7 +3,7 @@
 Os valores são apenas o ponto de partida: o Administrador altera-os na aplicação.
 """
 
-from apps.core.paises import PAISES
+from apps.core.paises import PAISES, ordem_paises
 from apps.painel.cores import FUNDOS
 
 CAT_OPERACAO = [{"valor": "venda", "nome": "Venda"}, {"valor": "arrendamento", "nome": "Arrendamento"}]
@@ -181,7 +181,12 @@ CAT_TIPO_IMOVEL = [
 
 # País fiscal das entidades (D-78): a categoria é o código ISO (chave estável, guardada na entidade).
 CAT_PAIS = [{"valor": c, "nome": f"{n} ({c})"} for c, n in sorted(PAISES.items(), key=lambda p: p[1])]
-PAISES_INICIAIS = ["PT", "ES", "FR", "GB", "DE", "CH", "LU", "BE", "NL", "IT", "IE", "BR", "AO", "MZ", "CV", "US", "CA"]
+# Todos os países, Portugal em primeiro e os restantes por ordem alfabética (decisão do proprietário, 11/12/2026).
+PAISES_INICIAIS = ordem_paises()
+DESCRICAO_PAISES = (
+    "Países que aparecem no campo País fiscal das entidades. O código (PT, FR…) identifica o país e não muda; "
+    "o nome pode ser alterado. O NIF só é verificado quando o país é Portugal."
+)
 
 CATEGORIAS = {
     "tipos_imovel": CAT_TIPO_IMOVEL,
@@ -536,7 +541,7 @@ LISTAS = {
     "paises_fiscais": (
         "Países fiscais",
         "entidades",
-        "País fiscal das entidades. A categoria é o código do país; o NIF só é validado para Portugal.",
+        DESCRICAO_PAISES,
         [(PAISES[c], c) for c in PAISES_INICIAIS],
     ),
     "estados_civis": (

@@ -3,6 +3,8 @@
 Servem de categorias fixas da lista configurável «Países fiscais» (D-78): o código é a chave estável.
 """
 
+import unicodedata
+
 PAISES = {
     "AC": "Ilha de Ascensão",
     "AD": "Andorra",
@@ -250,3 +252,13 @@ PAISES = {
     "ZM": "Zâmbia",
     "ZW": "Zimbabué",
 }
+
+
+def _sem_acentos(texto: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
+
+
+def ordem_paises() -> list[str]:
+    """Códigos com Portugal em primeiro e os restantes por ordem alfabética do nome (ignorando acentos)."""
+    resto = sorted((c for c in PAISES if c != "PT"), key=lambda c: _sem_acentos(PAISES[c]))
+    return ["PT", *resto]
