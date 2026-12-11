@@ -18,17 +18,25 @@ Feito a 02/12/2026, com dados fictícios, para encontrar e corrigir problemas an
   Correspondências → Visita → Proposta (contraproposta, aceitação) → Transação (CPCV, escritura, efeitos) → Pós-Venda →
   Comissão → Prestações → Fatura do consultor → Recebimento → Estatísticas. **Aprovado.**
 
+**Repetido a 11/12/2026** (depois das alterações D-72 a D-77): varrimento automático de **154 páginas** (145 tipos
+de ecrã, incluindo fichas e formulários) no PC e num telemóvel simulado (iPhone 13) — sem erros de página, sem
+respostas de erro do servidor e sem ecrãs mais largos do que o telemóvel. Percurso integral automático: **aprovado**.
+
 O teste manual abaixo continua necessário: confirma a utilização real, no seu computador e no seu telemóvel.
 
 ## 1. Antes de começar
 
-- [ ] F5-03: verificação da VPS feita, sem «ATENÇÃO» por resolver ou com cada uma aceite (`VPS_VERIFICACAO.md`).
-- [ ] F5-04: cópias automáticas instaladas, cópia no OneDrive e **ensaio de reposição** registado
+- [x] F5-03: verificação da VPS feita (concluída a 01/12/2026), sem «ATENÇÃO» por resolver ou com cada uma aceite (`VPS_VERIFICACAO.md`).
+- [x] F5-04: cópias automáticas instaladas (concluída a 02/12/2026), cópia no OneDrive e **ensaio de reposição** registado
       (`COPIAS_SEGURANCA.md`).
 - [ ] F5-05: regras de conservação e anonimização validadas pelo jurista (ou decisão de adiar, registada).
+      Até lá, a anonimização fica desligada e os prazos de conservação vazios (nada é apagado).
 - [ ] Utilizadores do piloto criados, com os perfis certos. Os Administradores têm a verificação em dois passos.
 
 ## 2. Percurso completo (no PC e no telemóvel)
+
+Use nomes com «(ensaio)» em todos os registos do piloto (ex.: «Maria Teste (ensaio)»), para os reconhecer e
+retirar antes de importar os dados reais.
 
 Marque **A** (aprovado), **R** (reprovado) ou **P** (pendente). Se reprovar, escreva o n.º do incidente.
 
