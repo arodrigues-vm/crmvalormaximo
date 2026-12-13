@@ -34,7 +34,9 @@ No telemóvel, a lista aparece em cartões:
 2. Escolha o **tipo de pessoa**. Para empresas, escolha *Pessoa coletiva*: o campo passa a chamar-se
    *Denominação social* e não há apelido nem data de nascimento.
 3. Preencha os dados. Só o **nome** é obrigatório. Os blocos são:
-   - **Identificação:** tipo de pessoa, nome, apelido, NIF e país fiscal;
+   - **Identificação:** tipo de pessoa, **forma de tratamento** (Senhor, Senhora Dona, Doutora…), nome, apelido,
+     NIF e país fiscal. A forma de tratamento diz aos guiões se devem tratar a pessoa por «o senhor» ou
+     «a senhora» — preencha-a sempre para pessoas singulares;
    - **Contactos:** telefones e email;
    - **Morada:** rua, código postal, localidade, freguesia/concelho/distrito e **Zona**;
    - **Dados pessoais** (só pessoas singulares): data de nascimento, estado civil, regime de casamento,

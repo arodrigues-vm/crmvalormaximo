@@ -179,6 +179,16 @@ CAT_TIPO_IMOVEL = [
     {"valor": "outro", "nome": "Outro"},
 ]
 
+# Formas de tratamento (D-79): a categoria diz se os guiões tratam por «o senhor» ou «a senhora».
+CAT_TRATAMENTO = [
+    {"valor": "masculino", "nome": "Masculino (o senhor)"},
+    {"valor": "feminino", "nome": "Feminino (a senhora)"},
+]
+DESCRICAO_TRATAMENTO = (
+    "Como tratar a pessoa nos guiões e cartas. A categoria diz se o texto usa «o senhor» ou «a senhora». "
+    "Sem forma de tratamento na ficha, os guiões usam só o nome e o Contactar pede para a escolher."
+)
+
 # País fiscal das entidades (D-78): a categoria é o código ISO (chave estável, guardada na entidade).
 CAT_PAIS = [{"valor": c, "nome": f"{n} ({c})"} for c, n in sorted(PAISES.items(), key=lambda p: p[1])]
 # Todos os países, Portugal em primeiro e os restantes por ordem alfabética (decisão do proprietário, 11/12/2026).
@@ -216,6 +226,7 @@ CATEGORIAS = {
     "tipos_agente": CAT_TIPO_AGENTE,
     "origens_negocio": CAT_ORIGEM_NEGOCIO,
     "paises_fiscais": CAT_PAIS,
+    "formas_tratamento": CAT_TRATAMENTO,
     "status_agentes": CAT_STATUS,
     "estados_interesse": CAT_ESTADO_INTERESSE,
     "cores_relatorio": CAT_CORES_RELATORIO,
@@ -250,8 +261,16 @@ LISTAS = {
     "formas_tratamento": (
         "Formas de tratamento",
         "entidades",
-        "Como tratar a pessoa nos guiões (D-60 f). Vazio na ficha = só o nome.",
-        ["Senhor", "Senhora", "Senhora Dona", "Doutor", "Doutora", "Engenheiro", "Engenheira"],
+        DESCRICAO_TRATAMENTO,
+        [
+            ("Senhor", "masculino"),
+            ("Senhora", "feminino"),
+            ("Senhora Dona", "feminino"),
+            ("Doutor", "masculino"),
+            ("Doutora", "feminino"),
+            ("Engenheiro", "masculino"),
+            ("Engenheira", "feminino"),
+        ],
     ),
     "categorias_guiao": (
         "Categorias de guião",

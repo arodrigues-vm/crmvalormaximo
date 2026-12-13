@@ -8,7 +8,7 @@ export const ECRA_ENTIDADE: DefinicaoEcra = {
     {
       chave: 'identificacao',
       titulo: 'Identificação',
-      campos: ['tipo_pessoa', 'nome', 'apelido', 'nif', 'pais_fiscal'],
+      campos: ['tipo_pessoa', 'forma_tratamento', 'nome', 'apelido', 'nif', 'pais_fiscal'],
     },
     { chave: 'contactos', titulo: 'Contactos', campos: ['telefones', 'email'] },
     {
@@ -20,7 +20,6 @@ export const ECRA_ENTIDADE: DefinicaoEcra = {
       chave: 'pessoais',
       titulo: 'Dados pessoais',
       campos: [
-        'forma_tratamento',
         'data_nascimento',
         'estado_civil',
         'regime_casamento',

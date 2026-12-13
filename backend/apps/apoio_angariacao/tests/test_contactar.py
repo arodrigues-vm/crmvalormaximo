@@ -50,7 +50,8 @@ def test_contexto_preenche_e_sugere(api, u, op, criar_utilizador, equipa_sul):
     r = api.get(reverse("angariacao-contactar") + f"?oportunidade={op.pk}")
     assert r.status_code == 200, r.content
     d = r.json()
-    assert d["valores"] == {"proprietario": "António", "tratamento": "Senhor", "tipologia": "T3", "zona": "Maia",
+    assert d["valores"] == {"proprietario": "António", "tratamento": "Senhor", "genero": "masculino",
+                            "tipologia": "T3", "zona": "Maia",
                             "preco": "250 000 €", "meuNome": "Ana Consultora", "telefone": "912345678",
                             "agencia": "Valor Máximo", "ami": "12345"}  # fmt: skip
     assert d["sugeridos"][0] == Guiao.objects.get(chave="frio").pk
@@ -152,3 +153,19 @@ def test_forma_de_tratamento_na_entidade(api, u, op):
     r = api.get(reverse("entidade-detail", args=[op.entidade_id]))
     assert r.json()["nomes"]["forma_tratamento"] == "Senhor"
     assert any(x["nome"] == "Senhora Dona" for x in api.get(reverse("entidade-opcoes")).json()["formas_tratamento"])
+
+
+def test_tratamento_feminino_e_escolha_no_contactar(api, u, op):
+    """D-79: a forma de tratamento tem género (categoria); o Contactar diz se pode gravá-la na ficha."""
+    api.force_authenticate(u)
+    e = op.entidade
+    e.forma_tratamento = v("formas_tratamento", "Senhora Dona")
+    e.save()
+    d = api.get(reverse("angariacao-contactar") + f"?oportunidade={op.pk}").json()
+    assert d["valores"]["tratamento"] == "Senhora Dona" and d["valores"]["genero"] == "feminino"
+    assert d["entidade"]["singular"] is True and d["entidade"]["pode_editar"] is True
+    assert {x["categoria"] for x in d["formas_tratamento"]} == {"masculino", "feminino"}
+    e.forma_tratamento = None
+    e.save()
+    d = api.get(reverse("angariacao-contactar") + f"?oportunidade={op.pk}").json()
+    assert "tratamento" not in d["valores"] and "genero" not in d["valores"]

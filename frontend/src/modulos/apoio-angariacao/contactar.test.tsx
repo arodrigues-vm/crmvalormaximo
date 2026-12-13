@@ -12,7 +12,21 @@ describe('preencher (D-60 f)', () => {
     expect(preencher('Boa tarde, Sr. {proprietario}, na zona de {zona}, às {hora1}?', v, NOMES)).toBe(
       'Boa tarde, Senhora Dona Maria, na zona de Maia, às [hora 1]?',
     )
-    expect(preencher('Senhor {proprietario}', { proprietario: 'Rui' }, NOMES)).toBe('Senhor Rui')
+    // Sem forma de tratamento: só o nome (nunca «Senhor» a uma senhora).
+    expect(preencher('falo com o Senhor {proprietario}?', { proprietario: 'Rui' }, NOMES)).toBe('falo com Rui?')
+  })
+
+  it('ajusta o artigo e as frases ao feminino (D-79)', () => {
+    const f = { proprietario: 'Maria', tratamento: 'Senhora Dona', genero: 'feminino' }
+    expect(
+      preencher(
+        'Falo com o Senhor {proprietario}? Se o senhor decidir, digo ao senhor. Caro senhor proprietário,',
+        f,
+        NOMES,
+      ),
+    ).toBe('Falo com a Senhora Dona Maria? Se a senhora decidir, digo à senhora. Cara senhora proprietária,')
+    const m = { proprietario: 'Rui', tratamento: 'Doutor', genero: 'masculino' }
+    expect(preencher('O Senhor {proprietario} e o senhor', m, NOMES)).toBe('O Doutor Rui e o senhor')
   })
 })
 
@@ -95,6 +109,50 @@ describe('Contactar (Fase B)', () => {
     })
     const d = await screen.findByRole('dialog')
     expect(within(d).getByRole('button', { name: 'Sim, mudar para Pré-angariação' })).toBeInTheDocument()
+  })
+
+  it('sem forma de tratamento avisa; ao escolher, ajusta o texto e grava na ficha (D-79)', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(U),
+      '/api/notificacoes/': () => json({ por_ler: 0, itens: [] }),
+      '/api/angariacao/opcoes/': () => json({ campos_variaveis: NOMES }),
+      '/api/angariacao/contactar/': () =>
+        json({
+          entidade: {
+            id: 4,
+            nome: 'Maria Silva',
+            email: '',
+            oposicao_marketing: false,
+            telefones: [],
+            singular: true,
+            forma_tratamento: null,
+            pode_editar: true,
+          },
+          oportunidade: null,
+          valores: { proprietario: 'Maria' },
+          ultimo: null,
+          sugeridos: [2],
+          dias_recontacto: 30,
+          resultados: [],
+          canais: [],
+          formas_tratamento: [
+            { id: 80, nome: 'Senhor', categoria: 'masculino' },
+            { id: 81, nome: 'Senhora Dona', categoria: 'feminino' },
+          ],
+        }),
+      '/api/angariacao/guioes/': () => json([GUIAO(2, 'Primeiro contacto')]),
+      '/api/angariacao/objecoes/': () => json([]),
+      'PATCH /api/entidades/4/': () => json({ id: 4 }),
+    })
+    desenhar('/angariacao/contactar?entidade=4')
+    expect(await screen.findByText('Muito boa tarde, Maria.')).toBeInTheDocument()
+    expect(screen.getByText(/Falta a/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Forma de tratamento'), { target: { value: '81' } })
+    expect(await screen.findByText('Muito boa tarde, Senhora Dona Maria.')).toBeInTheDocument()
+    await waitFor(() => {
+      const p = pedidos.find((x) => x.metodo === 'PATCH')
+      expect(p?.corpo).toEqual({ forma_tratamento: 81 })
+    })
   })
 
   it('um guião não recomendado só se regista com confirmação', async () => {

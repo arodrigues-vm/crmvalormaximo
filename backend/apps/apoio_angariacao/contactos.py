@@ -60,6 +60,8 @@ def valores(u, entidade, oportunidade=None) -> dict:
     brutos = {
         "proprietario": entidade.nome if singular else entidade.nome_completo,
         "tratamento": entidade.forma_tratamento.nome if singular and entidade.forma_tratamento_id else "",
+        # D-79: «masculino»/«feminino» (categoria da forma de tratamento) para «o senhor»/«a senhora» nos textos.
+        "genero": entidade.forma_tratamento.categoria if singular and entidade.forma_tratamento_id else "",
         "tipologia": tipologia.nome if tipologia else "",
         "zona": zona,
         "urbanizacao": im.localizacao_descritiva if im else "",

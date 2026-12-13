@@ -160,10 +160,15 @@ Na ficha de uma **oportunidade** (ou de uma **entidade**), carregue em **Contact
 - Para corrigir um contacto, use **Editar** em «Contactos registados». Para o desfazer, use **Anular**. Fica sempre
   o histórico.
 
-**Forma de tratamento:** na ficha da entidade, em **Dados pessoais**, escolha a **Forma de tratamento** (Senhor,
-Senhora Dona, Doutor…). Nos guiões, «Sr. {proprietario}» passa a «Senhora Dona Maria», por exemplo. Sem forma de
-tratamento, fica como está escrito no guião. As opções mudam-se em **Configurações → Listas de valores → Formas de
-tratamento**.
+**Forma de tratamento (homem ou mulher):** o guião adapta-se à pessoa:
+- com **Senhora Dona Maria**, «falo com o Senhor {proprietario}?» passa a «falo com **a Senhora Dona Maria**?», e
+  «o senhor», «ao senhor», «Caro senhor proprietário» passam a «a senhora», «à senhora», «Cara senhora proprietária»;
+- com **Doutor Rui**, passa a «o Doutor Rui»;
+- **sem forma de tratamento**, o guião usa **só o nome** e o Contactar mostra um aviso amarelo.
+
+A forma de tratamento escolhe-se no topo do **Contactar** (fica logo guardada na ficha, se puder editar a entidade)
+ou na ficha da entidade, no bloco **Identificação**. As opções mudam-se em **Configurações → Listas de valores →
+Formas de tratamento**; cada uma tem a categoria *Masculino (o senhor)* ou *Feminino (a senhora)*.
 
 ## 21.9 Sugestões de guião
 

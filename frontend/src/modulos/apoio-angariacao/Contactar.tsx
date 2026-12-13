@@ -60,10 +60,27 @@ export function Contactar() {
   const guiaoId = escolhido ?? c?.sugeridos[0] ?? null
   const g: Guiao | undefined = lista.find((x) => x.id === guiaoId)
   const nomes = opcoes.data?.campos_variaveis ?? {}
-  const valores = useMemo(
-    () => ({ ...(c?.valores ?? {}), ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v)) }),
-    [c, extra],
-  )
+  // D-79: forma de tratamento escolhida aqui (aplica-se logo ao texto e, se puder editar, grava-se na ficha).
+  const [tratamento, setTratamento] = useState<string | null>(null)
+  const tratId = tratamento ?? (c?.entidade.forma_tratamento ? String(c.entidade.forma_tratamento) : '')
+  const trat = c?.formas_tratamento?.find((x) => String(x.id) === tratId)
+  const valores = useMemo(() => {
+    const base: Record<string, string> = { ...(c?.valores ?? {}) }
+    if (tratamento !== null) {
+      delete base.tratamento
+      delete base.genero
+      if (trat) Object.assign(base, { tratamento: trat.nome, genero: trat.categoria })
+    }
+    return { ...base, ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v)) }
+  }, [c, extra, tratamento, trat])
+  const gravarTratamento = useMutation({
+    mutationFn: (id: string) =>
+      pedido(`/api/entidades/${c!.entidade.id}/`, {
+        method: 'PATCH',
+        json: { forma_tratamento: id ? Number(id) : null },
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['entidades'] }),
+  })
   const res = c?.resultados.find((x) => String(x.id) === r.resultado)
   const naoRec = g?.origem_categoria === NAO_RECOMENDADO
 
@@ -134,6 +151,35 @@ export function Contactar() {
           guião usa a tipologia, a zona e o orçamento do comprador, sem o identificar. Use-o só com um comprador e uma
           visita reais.
         </p>
+      )}
+      {c.entidade.singular && (
+        <div className={tratId ? 'grelha-campos' : 'aviso grelha-campos'}>
+          {!tratId && (
+            <p>
+              Falta a <strong>forma de tratamento</strong>: escolha-a para o guião dizer «o senhor» ou «a senhora». Até
+              lá, o guião usa só o nome.
+            </p>
+          )}
+          <CampoSelecao
+            rotulo="Forma de tratamento"
+            vazio="— escolher —"
+            value={tratId}
+            onChange={(e) => {
+              setTratamento(e.target.value)
+              if (c.entidade.pode_editar) gravarTratamento.mutate(e.target.value)
+            }}
+            opcoes={(c.formas_tratamento ?? []).map((x) => ({ valor: String(x.id), nome: x.nome }))}
+            ajuda={
+              gravarTratamento.isSuccess
+                ? 'Guardado na ficha da entidade.'
+                : gravarTratamento.isError
+                  ? 'Não foi possível guardar na ficha; vale só para este contacto.'
+                  : c.entidade.pode_editar
+                    ? 'Ao escolher, fica guardada na ficha da entidade.'
+                    : 'Vale só para este contacto (não pode alterar a ficha).'
+            }
+          />
+        </div>
       )}
       {c.entidade.oposicao_marketing && (
         <p className="aviso-perigo">

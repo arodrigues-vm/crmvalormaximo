@@ -417,3 +417,12 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   `entidades.test.tsx`. Manual 3 e A; incidentes 1 e 2 em `PILOTO_ACEITACAO.md`.
 - Países fiscais com os 245 países (Portugal em primeiro, depois alfabético sem acentos: `core/paises.ordem_paises`) e
   descrição simples; migração `configuracao/0016` acrescenta os em falta a uma lista já existente.
+
+### Piloto (13/12/2026) — passo 3: forma de tratamento (D-79)
+- Lista `formas_tratamento` com categorias masculino/feminino (`CAT_TRATAMENTO`, migração `configuracao/0017`).
+- `apoio_angariacao/contactos.valores` devolve `genero`; o contexto do Contactar traz `entidade.singular`,
+  `forma_tratamento`, `pode_editar` e `formas_tratamento`. Teste `test_tratamento_feminino_e_escolha_no_contactar`.
+- Ecrã: `preencher()` (apoio-angariacao/api.ts) com artigo e frases no feminino; sem tratamento só o nome.
+  `Contactar.tsx`: seletor «Forma de tratamento» com aviso e gravação na ficha (PATCH da entidade). Entidade:
+  `forma_tratamento` no bloco Identificação (disposição de origem; uma disposição já gravada pelo Administrador
+  mantém a posição antiga). Testes em `contactar.test.tsx`. Manual 3, 21 e A; incidente 3 do piloto.

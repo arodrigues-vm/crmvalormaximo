@@ -243,6 +243,9 @@ export interface ContextoContactar {
     email: string
     oposicao_marketing: boolean
     telefones: { id: number; numero_e164: string; tipo: string }[]
+    singular?: boolean
+    forma_tratamento?: number | null
+    pode_editar?: boolean
   }
   oportunidade: { id: number; referencia: string; estado: number | null; estado_nome: string | null } | null
   valores: Record<string, string>
@@ -252,6 +255,7 @@ export interface ContextoContactar {
   dias_recontacto: number
   resultados: { id: number; nome: string; categoria: string }[]
   canais: { id: number; nome: string }[]
+  formas_tratamento?: { id: number; nome: string; categoria: string }[]
 }
 
 export interface SugestaoGuiao {
@@ -282,16 +286,40 @@ export const sugestoesApi = {
     pedido<SugestaoGuiao>(`/api/angariacao/sugestoes/${id}/`, { method: 'PATCH', json: d }),
 }
 
-/** Preenche um texto com os dados reais. Com «forma de tratamento» na ficha, «Sr./Senhor {proprietario}» passa a
- * usar o tratamento certo (ex.: «Senhora Dona Maria»). O que faltar fica entre parênteses retos, para se notar. */
+/** Frases dos guiões no masculino e a forma feminina (D-79). Só se aplicam quando a forma de tratamento é feminina. */
+const FEMININO: [RegExp, string][] = [
+  [/\bCaro senhor proprietário\b/g, 'Cara senhora proprietária'],
+  [/\bcaro senhor proprietário\b/g, 'cara senhora proprietária'],
+  [/\bsenhor proprietário\b/g, 'senhora proprietária'],
+  [/\bSenhor proprietário\b/g, 'Senhora proprietária'],
+  [/\bpelo senhor\b/g, 'pela senhora'],
+  [/\bPelo senhor\b/g, 'Pela senhora'],
+  [/\bdo senhor\b/g, 'da senhora'],
+  [/\bDo senhor\b/g, 'Da senhora'],
+  [/\bno senhor\b/g, 'na senhora'],
+  [/\bao senhor\b/g, 'à senhora'],
+  [/\bAo senhor\b/g, 'À senhora'],
+  [/\bo senhor\b/g, 'a senhora'],
+  [/\bO senhor\b/g, 'A senhora'],
+]
+
+/** Preenche um texto com os dados reais (D-60 f, D-79).
+ * - «(o) Senhor/Sr./Senhora Dona {proprietario}» passa a usar a forma de tratamento da ficha (ex.: «a Senhora Dona
+ *   Maria», «o Doutor Rui»); sem forma de tratamento fica só o nome, para nunca tratar uma senhora por «Senhor».
+ * - Com forma de tratamento feminina, «o senhor», «ao senhor», «Caro senhor proprietário»… passam ao feminino.
+ * - O que faltar fica entre parênteses retos, para se notar. */
 export function preencher(texto: string, valores: Record<string, string>, nomes: Record<string, string>): string {
-  let t = texto
-  if (valores.tratamento && valores.proprietario) {
-    t = t.replace(
-      /\b(Senhora Dona|Senhora|Senhor|Sra\.|Sr\.)\s+\{proprietario\}/g,
-      `${valores.tratamento} ${valores.proprietario}`,
-    )
-  }
+  const feminino = valores.genero === 'feminino'
+  let t = texto.replace(
+    /\b(?:([oOaA]) )?(?:Senhora Dona|Senhora|Senhor|Sra\.|Sr\.)\s+\{proprietario\}/g,
+    (_m, artigo?: string) => {
+      if (!valores.tratamento) return '{proprietario}'
+      const art = artigo ? (feminino ? 'a' : 'o') : ''
+      const comArtigo = artigo && artigo === artigo.toUpperCase() ? art.toUpperCase() : art
+      return `${comArtigo ? `${comArtigo} ` : ''}${valores.tratamento} {proprietario}`
+    },
+  )
+  if (feminino) for (const [de, para] of FEMININO) t = t.replace(de, para)
   return t.replace(/\{([a-zA-Z0-9]+)\}/g, (_, k: string) => valores[k] || `[${nomes[k] ?? k}]`)
 }
 

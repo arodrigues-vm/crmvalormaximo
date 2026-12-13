@@ -37,6 +37,7 @@ regras da aplicação:
 | Estados de oportunidade | Em curso, Angariada, Perdida | Separadores da lista de oportunidades. |
 | Estados de procura | Ativa, Inativa | Só as procuras ativas geram correspondências. |
 | Tipos de agente | Da Rede, Externo | Filtra os agentes que se podem escolher conforme a angariação do imóvel ou a origem do imóvel/cliente. |
+| Formas de tratamento | Masculino (o senhor), Feminino (a senhora) | Os guiões do Apoio à Angariação dizem «o senhor» ou «a senhora» conforme a categoria. |
 | Países fiscais | Código do país (PT, ES, FR, …) | País fiscal das entidades (todos os países, Portugal em primeiro). O código identifica o país e não muda; o nome pode ser alterado e os países que não usa podem ser desativados. O NIF só é verificado para Portugal. |
 | Origem do imóvel e do cliente | Equipa, Rede, Externo | Nas visitas, propostas e transações: «Angariação» (imóvel não registado) e «O cliente é». |
 

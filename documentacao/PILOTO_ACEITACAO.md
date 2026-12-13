@@ -76,6 +76,7 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 |---|---|---|---|---|---|---|---|
 | 1 | 11/12/2026 | 1 | «Possíveis duplicados» avisava por nome semelhante pessoas com primeiro nome diferente (Maria × Duarte Ferreira) | baixa | Claude | D-78: o aviso por nome exige também primeiro nome parecido | Corrigido |
 | 2 | 11/12/2026 | 1 | «País fiscal» era texto livre (contra D-34) | baixa | Claude | D-78: lista suspensa da lista configurável «Países fiscais» | Corrigido |
+| 3 | 13/12/2026 | 3 | Os guiões tratavam sempre por «senhor» (forma de tratamento escondida em Dados pessoais e sem género) | média | Claude | D-79: forma de tratamento no bloco Identificação e no Contactar, com género; textos ajustados ao feminino; sem tratamento só o nome | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.
