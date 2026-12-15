@@ -44,7 +44,7 @@ Marque **A** (aprovado), **R** (reprovado) ou **P** (pendente). Se reprovar, esc
 |---|---|---|---|---|
 | 1 | Criar uma **Entidade** (proprietário) com telefone e email | A | A | 1, 2 (corrigidos) |
 | 2 | Criar o **Imóvel** e ligar o proprietário | A | A | |
-| 3 | Oportunidade → **Contactar** com guião → reunião marcada → tarefa «Confirmar reunião» | | | |
+| 3 | Oportunidade → **Contactar** com guião → reunião marcada → tarefa «Confirmar reunião» | A | A | 3 (corrigido) |
 | 4 | **Reunião de angariação** com checklist e resultado | | | |
 | 5 | Criar o **CMI** a partir do imóvel e ligá-lo à reunião | | | |
 | 6 | **Plano de Marketing** do CMI | | | |
