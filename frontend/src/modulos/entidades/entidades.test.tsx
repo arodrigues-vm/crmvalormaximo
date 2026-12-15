@@ -252,6 +252,19 @@ describe('Entidades', () => {
     expect(corpo).not.toHaveProperty('local')
   })
 
+  it('sem a lista dos CTT carregada, o código postal explica porque não há resultados (D-82)', async () => {
+    simularApi({
+      ...base,
+      '/api/localizacao/codigos-postais/': () => json([]),
+      '/api/localizacao/codigos-postais/importacao/': () =>
+        json({ total: 0, importado_em: null, pode_importar: false }),
+    })
+    desenhar('/entidades/nova')
+    const campo = await screen.findByRole('combobox', { name: 'Código postal' })
+    fireEvent.change(campo, { target: { value: '4000-101' } })
+    expect(await screen.findByText(/ainda não foi carregada neste CRM/)).toHaveTextContent(/Peça ao Administrador/)
+  })
+
   it('avisa antes de sair com alterações por guardar', async () => {
     simularApi({ ...base, 'GET /api/entidades/7/': () => json(ENTIDADE) })
     desenhar('/entidades/7/editar')

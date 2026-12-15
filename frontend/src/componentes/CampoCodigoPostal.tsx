@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
-import { procurarCodigosPostais, type CodigoPostalCtt } from './codigosPostais'
+import { codigosPostaisApi, procurarCodigosPostais, type CodigoPostalCtt } from './codigosPostais'
 import { useRotulo } from './rotulo'
 
 export type { CodigoPostalCtt }
@@ -49,11 +49,20 @@ export function CampoCodigoPostal({
 
   const procurar = aberto && pesquisavel(atrasado)
   const { data = [], isFetching } = useQuery({
-    queryKey: ['codigos-postais', atrasado],
+    queryKey: ['codigos-postais', 'pesquisa', atrasado],
     queryFn: () => procurarCodigosPostais(atrasado),
     enabled: procurar,
     staleTime: 60_000,
   })
+  // Sem resultados: a lista dos CTT foi carregada nesta instalação? (D-82: o Administrador carrega-a.)
+  const semResultados = procurar && !isFetching && data.length === 0
+  const estado = useQuery({
+    queryKey: ['codigos-postais', 'estado'],
+    queryFn: codigosPostaisApi.estado,
+    enabled: semResultados,
+    staleTime: 60_000,
+  })
+  const listaVazia = estado.data?.total === 0
 
   // A lista abre por baixo do campo: se o campo estiver no fundo do ecrã (atrás da barra «Guardar»), a página
   // desliza para a mostrar.
@@ -127,7 +136,18 @@ export function CampoCodigoPostal({
               </small>
             </li>
           ))}
-          {!isFetching && data.length === 0 && <li className="sem-resultados">Sem resultados.</li>}
+          {semResultados && listaVazia && (
+            <li className="sem-resultados">
+              A lista de códigos postais dos CTT ainda não foi carregada neste CRM.{' '}
+              {estado.data?.pode_importar
+                ? 'Carregue-a em Configurações → Códigos postais.'
+                : 'Peça ao Administrador para a carregar.'}{' '}
+              Entretanto, escreva o código e escolha o distrito e o concelho à mão.
+            </li>
+          )}
+          {semResultados && !listaVazia && (
+            <li className="sem-resultados">Sem resultados. Confirme o código ou escreva a rua ou a localidade.</li>
+          )}
           {isFetching && data.length === 0 && <li className="sem-resultados">A procurar…</li>}
         </ul>
       )}

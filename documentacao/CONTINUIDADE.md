@@ -477,3 +477,6 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   `freguesia` (localização) no bloco Imóvel; bloco «Compradores compatíveis» (`CompradoresDaOportunidade`, em
   `imoveis/ProcurasCompativeis.tsx`). Testes: `localizacao/test_morada.py`; vitest Entidades e Oportunidades.
   Verificado no navegador (PC e telemóvel) com dados fictícios. Manual 3, 4, 6, 7 e 18; incidente 8.
+- Incidente 9: `CampoCodigoPostal`, sem resultados, consulta o estado da importação e, se a lista dos CTT
+  estiver vazia, diz para a carregar (Configurações → Códigos postais) ou pedir ao Administrador. Chave da
+  pesquisa passa a `['codigos-postais', 'pesquisa', termo]` (não colide com o estado). Teste vitest.

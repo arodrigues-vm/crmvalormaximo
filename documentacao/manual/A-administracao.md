@@ -264,6 +264,9 @@ Os **códigos postais** vêm do ficheiro oficial dos CTT, que tem de descarregar
 ir no código do CRM). Com eles carregados, nos campos **Código postal** das moradas basta escrever o código, a rua
 ou a localidade e escolher da lista: o CRM preenche a localidade e escolhe o distrito e o concelho.
 
+Enquanto a lista não for carregada, o campo **Código postal** avisa «A lista de códigos postais dos CTT ainda
+não foi carregada neste CRM». O carregamento faz-se **uma vez em cada instalação** (o ficheiro não vem com o CRM).
+
 Para carregar ou atualizar (por exemplo, uma vez por ano):
 
 1. No site dos CTT, entre na sua conta e descarregue o ficheiro **todos_cp.zip** (área dos códigos postais →
