@@ -155,16 +155,15 @@ def test_forma_de_tratamento_na_entidade(api, u, op):
     assert any(x["nome"] == "Senhora Dona" for x in api.get(reverse("entidade-opcoes")).json()["formas_tratamento"])
 
 
-def test_tratamento_feminino_e_escolha_no_contactar(api, u, op):
-    """D-79: a forma de tratamento tem género (categoria); o Contactar diz se pode gravá-la na ficha."""
+def test_tratamento_feminino_vem_da_ficha(api, u, op):
+    """D-79: a forma de tratamento (da ficha) tem género; o Contactar só a usa, não a escolhe."""
     api.force_authenticate(u)
     e = op.entidade
     e.forma_tratamento = v("formas_tratamento", "Senhora Dona")
     e.save()
     d = api.get(reverse("angariacao-contactar") + f"?oportunidade={op.pk}").json()
     assert d["valores"]["tratamento"] == "Senhora Dona" and d["valores"]["genero"] == "feminino"
-    assert d["entidade"]["singular"] is True and d["entidade"]["pode_editar"] is True
-    assert {x["categoria"] for x in d["formas_tratamento"]} == {"masculino", "feminino"}
+    assert d["entidade"]["singular"] is True
     e.forma_tratamento = None
     e.save()
     d = api.get(reverse("angariacao-contactar") + f"?oportunidade={op.pk}").json()

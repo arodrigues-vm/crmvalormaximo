@@ -244,8 +244,6 @@ export interface ContextoContactar {
     oposicao_marketing: boolean
     telefones: { id: number; numero_e164: string; tipo: string }[]
     singular?: boolean
-    forma_tratamento?: number | null
-    pode_editar?: boolean
   }
   oportunidade: { id: number; referencia: string; estado: number | null; estado_nome: string | null } | null
   valores: Record<string, string>
@@ -255,7 +253,6 @@ export interface ContextoContactar {
   dias_recontacto: number
   resultados: { id: number; nome: string; categoria: string }[]
   canais: { id: number; nome: string }[]
-  formas_tratamento?: { id: number; nome: string; categoria: string }[]
 }
 
 export interface SugestaoGuiao {

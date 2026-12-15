@@ -111,48 +111,37 @@ describe('Contactar (Fase B)', () => {
     expect(within(d).getByRole('button', { name: 'Sim, mudar para Pré-angariação' })).toBeInTheDocument()
   })
 
-  it('sem forma de tratamento avisa; ao escolher, ajusta o texto e grava na ficha (D-79)', async () => {
-    const pedidos = simularApi({
+  it('usa a forma de tratamento da ficha no título; sem ela avisa e liga à ficha (D-79)', async () => {
+    const contexto = (valores: Record<string, string>) =>
+      json({
+        entidade: { id: 4, nome: 'Ana Costa', email: '', oposicao_marketing: false, telefones: [], singular: true },
+        oportunidade: null,
+        valores,
+        ultimo: null,
+        sugeridos: [2],
+        dias_recontacto: 30,
+        resultados: [],
+        canais: [],
+      })
+    let valores: Record<string, string> = { proprietario: 'Ana', tratamento: 'Senhora Dona', genero: 'feminino' }
+    simularApi({
       '/api/auth/eu/': () => json(U),
       '/api/notificacoes/': () => json({ por_ler: 0, itens: [] }),
       '/api/angariacao/opcoes/': () => json({ campos_variaveis: NOMES }),
-      '/api/angariacao/contactar/': () =>
-        json({
-          entidade: {
-            id: 4,
-            nome: 'Maria Silva',
-            email: '',
-            oposicao_marketing: false,
-            telefones: [],
-            singular: true,
-            forma_tratamento: null,
-            pode_editar: true,
-          },
-          oportunidade: null,
-          valores: { proprietario: 'Maria' },
-          ultimo: null,
-          sugeridos: [2],
-          dias_recontacto: 30,
-          resultados: [],
-          canais: [],
-          formas_tratamento: [
-            { id: 80, nome: 'Senhor', categoria: 'masculino' },
-            { id: 81, nome: 'Senhora Dona', categoria: 'feminino' },
-          ],
-        }),
+      '/api/angariacao/contactar/': () => contexto(valores),
       '/api/angariacao/guioes/': () => json([GUIAO(2, 'Primeiro contacto')]),
       '/api/angariacao/objecoes/': () => json([]),
-      'PATCH /api/entidades/4/': () => json({ id: 4 }),
     })
+    const { unmount } = desenhar('/angariacao/contactar?entidade=4')
+    expect(await screen.findByRole('heading', { name: /Contactar Senhora Dona Ana Costa/ })).toBeInTheDocument()
+    expect(screen.getByText('Muito boa tarde, Senhora Dona Ana.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Forma de tratamento')).toBeNull()
+    expect(screen.queryByText(/Falta a/)).toBeNull()
+    unmount()
+    valores = { proprietario: 'Ana' }
     desenhar('/angariacao/contactar?entidade=4')
-    expect(await screen.findByText('Muito boa tarde, Maria.')).toBeInTheDocument()
-    expect(screen.getByText(/Falta a/)).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Forma de tratamento'), { target: { value: '81' } })
-    expect(await screen.findByText('Muito boa tarde, Senhora Dona Maria.')).toBeInTheDocument()
-    await waitFor(() => {
-      const p = pedidos.find((x) => x.metodo === 'PATCH')
-      expect(p?.corpo).toEqual({ forma_tratamento: 81 })
-    })
+    expect(await screen.findByText('Muito boa tarde, Ana.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Indicar na ficha' })).toHaveAttribute('href', '/entidades/4/editar')
   })
 
   it('um guião não recomendado só se regista com confirmação', async () => {

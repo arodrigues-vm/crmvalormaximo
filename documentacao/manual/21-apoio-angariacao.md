@@ -164,10 +164,11 @@ Na ficha de uma **oportunidade** (ou de uma **entidade**), carregue em **Contact
 - com **Senhora Dona Maria**, «falo com o Senhor {proprietario}?» passa a «falo com **a Senhora Dona Maria**?», e
   «o senhor», «ao senhor», «Caro senhor proprietário» passam a «a senhora», «à senhora», «Cara senhora proprietária»;
 - com **Doutor Rui**, passa a «o Doutor Rui»;
-- **sem forma de tratamento**, o guião usa **só o nome** e o Contactar mostra um aviso amarelo.
+- **sem forma de tratamento**, o guião usa **só o nome** e o Contactar mostra um aviso amarelo com a ligação
+  **Indicar na ficha**.
 
-A forma de tratamento escolhe-se no topo do **Contactar** (fica logo guardada na ficha, se puder editar a entidade)
-ou na ficha da entidade, no bloco **Identificação**. As opções mudam-se em **Configurações → Listas de valores →
+O título do ecrã mostra a pessoa como está na ficha (por exemplo, «Contactar Senhora Dona Ana Costa»). A forma de
+tratamento indica-se **só na ficha da entidade**, no bloco **Identificação** — o Contactar usa-a, não a altera. As opções mudam-se em **Configurações → Listas de valores →
 Formas de tratamento**; cada uma tem a categoria *Masculino (o senhor)* ou *Feminino (a senhora)*.
 
 ## 21.9 Sugestões de guião

@@ -423,6 +423,7 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - `apoio_angariacao/contactos.valores` devolve `genero`; o contexto do Contactar traz `entidade.singular`,
   `forma_tratamento`, `pode_editar` e `formas_tratamento`. Teste `test_tratamento_feminino_e_escolha_no_contactar`.
 - Ecrã: `preencher()` (apoio-angariacao/api.ts) com artigo e frases no feminino; sem tratamento só o nome.
-  `Contactar.tsx`: seletor «Forma de tratamento» com aviso e gravação na ficha (PATCH da entidade). Entidade:
+  `Contactar.tsx`: título com a forma de tratamento da ficha e aviso com ligação «Indicar na ficha» quando falta
+  (15/12/2026: retirado o seletor no Contactar, a pedido do proprietário). Entidade:
   `forma_tratamento` no bloco Identificação (disposição de origem; uma disposição já gravada pelo Administrador
   mantém a posição antiga). Testes em `contactar.test.tsx`. Manual 3, 21 e A; incidente 3 do piloto.

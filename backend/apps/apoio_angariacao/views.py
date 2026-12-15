@@ -9,7 +9,7 @@ from rest_framework.response import Response
 
 from apps.configuracao.campos import opcoes_lista
 from apps.contas.models import Operacao
-from apps.contas.permissoes import pode, pode_no_registo
+from apps.contas.permissoes import pode
 from apps.core.auditoria import registar
 from apps.core.vistas import PersonalizadosMixin
 
@@ -274,10 +274,8 @@ def contactar(request):
         v.update(historia_comprador(procura))  # história do comprador, sem o identificar (Fase D)
     return Response({
         "entidade": {"id": e.pk, "nome": e.nome_completo, "email": e.email, "oposicao_marketing": e.oposicao_marketing,
-                     # D-79: escolher a forma de tratamento no próprio Contactar (grava na ficha, se puder editar).
-                     "singular": e.tipo_pessoa == e.TipoPessoa.SINGULAR, "forma_tratamento": e.forma_tratamento_id,
-                     "pode_editar": pode_no_registo(request.user, "entidades", Operacao.EDITAR, e,
-                                                    campo_partilhas="partilhada_com"),
+                     # D-79: a forma de tratamento vem só da ficha; o Contactar avisa quando falta.
+                     "singular": e.tipo_pessoa == e.TipoPessoa.SINGULAR,
                      "telefones": [{"id": t.pk, "numero_e164": t.numero_e164, "tipo": t.get_tipo_display()}
                                    for t in e.telefones.order_by("-principal", "ordem")]},
         "oportunidade": {"id": op.pk, "referencia": op.referencia, "estado": op.estado_id,
@@ -289,7 +287,6 @@ def contactar(request):
         "dias_recontacto": int(parametro("angariacao_dias_recontacto")),
         "resultados": opcoes_lista("resultados_contacto"),
         "canais": opcoes_lista("tipos_interacao"),
-        "formas_tratamento": opcoes_lista("formas_tratamento"),
     })  # fmt: skip
 
 
