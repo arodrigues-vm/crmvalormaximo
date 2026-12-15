@@ -188,6 +188,12 @@ class Parametro(models.Model):
 
 PARAMETROS = {
     # chave: (nome, módulo, descrição, valor inicial)
+    "cmi_taxa_iva_omissao": (
+        "Taxa de IVA por omissão nos CMI (%)",
+        "angariacoes",
+        "Taxa de IVA que aparece já preenchida num CMI novo (pode ser mudada em cada CMI). Inicial: 23%.",
+        23,
+    ),
     "cmi_alertas_dias": (
         "Avisos de expiração do CMI (dias antes do fim)",
         "angariacoes",

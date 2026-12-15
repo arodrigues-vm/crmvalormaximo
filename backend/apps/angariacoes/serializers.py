@@ -4,7 +4,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from apps.configuracao.campos import CampoValorLista
-from apps.configuracao.models import ValorLista
+from apps.configuracao.models import ValorLista, parametro
 from apps.contas.models import Utilizador
 from apps.imoveis.models import Imovel
 
@@ -289,6 +289,8 @@ class AngariacaoSerializer(AngariacaoListaSerializer):
         intervenientes = d.pop("intervenientes", None)
         if not d.get("operacao"):
             d["operacao"] = operacao  # por omissão, a operação do imóvel
+        if "taxa_iva" not in self.initial_data:
+            d["taxa_iva"] = Decimal(str(parametro("cmi_taxa_iva_omissao")))  # D-80: IVA por omissão configurável
         cmi = Angariacao(**d)
         cmi.recalcular_datas()
         cmi.save()

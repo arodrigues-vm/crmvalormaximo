@@ -172,6 +172,7 @@ class AngariacaoViewSet(RegistoViewSet):
                 "apresentacao_relatorio": apresentacao_padrao(),
                 "extensoes_relatorio": [{"valor": k, "nome": n} for k, n in EXTENSOES.items()],
                 "alertas_dias": parametro("cmi_alertas_dias"),
+                "taxa_iva_omissao": parametro("cmi_taxa_iva_omissao"),
                 **self.permissoes_gerais(request),
             }
         )

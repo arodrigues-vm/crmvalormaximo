@@ -427,3 +427,12 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   (15/12/2026: retirado o seletor no Contactar, a pedido do proprietário). Entidade:
   `forma_tratamento` no bloco Identificação (disposição de origem; uma disposição já gravada pelo Administrador
   mantém a posição antiga). Testes em `contactar.test.tsx`. Manual 3, 21 e A; incidente 3 do piloto.
+
+### Piloto (15/12/2026) — passos 3 e 4 aprovados; passo 5, CMI (D-80)
+- Parâmetro `cmi_taxa_iva_omissao` (23): `AngariacaoSerializer.create` usa-o quando o pedido não traz `taxa_iva`;
+  `opcoes` devolve `taxa_iva_omissao`; `AngariacaoFormulario` preenche-o num CMI novo. Teste
+  `test_taxa_iva_por_omissao_configuravel`.
+- `apoio_angariacao/reunioes.imoveis_possiveis()`: CMI do imóvel da oportunidade ou, sem imóvel ligado, dos imóveis
+  do proprietário; `opcoes` filtra por permissão e devolve `oportunidade_tem_imovel`; ao ligar sem imóvel, a
+  reunião fica com o imóvel do CMI. Teste `test_cmi_quando_a_oportunidade_nao_tem_imovel_ligado`.
+- Manual 5, 21 e A; incidentes 4 e 5 do piloto.

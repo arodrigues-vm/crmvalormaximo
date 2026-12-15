@@ -64,6 +64,15 @@ def assinado(inicio=HOJE - timedelta(days=10), prazo=6):
     return {"data_inicio": str(inicio), "prazo_meses": prazo}
 
 
+def test_taxa_iva_por_omissao_configuravel(api, pessoas, imovel):
+    """D-80: sem taxa de IVA no pedido, o CMI novo fica com o parâmetro (23% de início); a enviada prevalece."""
+    assert Decimal(criar(api, pessoas.cons, imovel)["taxa_iva"]) == 23
+    assert criar(api, pessoas.cons, imovel, taxa_iva=None)["taxa_iva"] is None
+    Parametro.objects.filter(chave="cmi_taxa_iva_omissao").update(valor=6)
+    assert Decimal(criar(api, pessoas.cons, imovel)["taxa_iva"]) == 6
+    assert como(api, pessoas.cons).get(LISTA + "opcoes/").json()["taxa_iva_omissao"] == 6
+
+
 class TestDatas:
     def test_calcular_fim(self):
         assert calcular_fim(date(2026, 1, 1), 6) == date(2026, 6, 30)

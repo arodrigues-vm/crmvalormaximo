@@ -159,6 +159,7 @@ export interface OpcoesCmi {
   situacoes: Escolha[]
   estados: Record<Estado, string>
   alertas_dias: number[]
+  taxa_iva_omissao?: number
   pode_criar: boolean
   pode_transferir: boolean
   pode_restaurar: boolean

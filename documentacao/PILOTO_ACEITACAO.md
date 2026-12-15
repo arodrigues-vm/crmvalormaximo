@@ -77,6 +77,8 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 | 1 | 11/12/2026 | 1 | «Possíveis duplicados» avisava por nome semelhante pessoas com primeiro nome diferente (Maria × Duarte Ferreira) | baixa | Claude | D-78: o aviso por nome exige também primeiro nome parecido | Corrigido |
 | 2 | 11/12/2026 | 1 | «País fiscal» era texto livre (contra D-34) | baixa | Claude | D-78: lista suspensa da lista configurável «Países fiscais» | Corrigido |
 | 3 | 13/12/2026 | 3 | Os guiões tratavam sempre por «senhor» (forma de tratamento escondida em Dados pessoais e sem género) | média | Claude | D-79: forma de tratamento no bloco Identificação e no Contactar, com género; textos ajustados ao feminino; sem tratamento só o nome | Corrigido |
+| 4 | 15/12/2026 | 5 | A taxa de IVA do CMI vinha vazia | baixa | Claude | D-80: preenchida com o parâmetro «Taxa de IVA por omissão nos CMI» (23%) | Corrigido |
+| 5 | 15/12/2026 | 5 | Na reunião, o CMI criado não aparecia para ligar (oportunidade sem imóvel ligado) | média | Claude | D-80: aparecem também os CMI dos imóveis do proprietário; mensagem explica | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.

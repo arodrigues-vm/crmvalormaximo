@@ -45,7 +45,8 @@ As angariações criam-se **sempre a partir do imóvel**: abra a ficha do imóve
    - **Arrendamento:** número de rendas, valor fixo ou percentagem sobre uma base contratual (que tem de
      identificar).
 
-   Indique a taxa de IVA e se os valores incluem IVA. Valor vazio = ainda não indicado; 0 = sem remuneração.
+   A **taxa de IVA** vem já preenchida com **23 %** (pode mudá-la; o valor por omissão muda-se em **Configurações →
+   Parâmetros → Taxa de IVA por omissão nos CMI**). Indique se os valores incluem IVA. Valor vazio = ainda não indicado; 0 = sem remuneração.
 
    **Momento do pagamento** (lista configurável): *100% no CPCV*, *50% no CPCV e 50% na escritura* ou *100%
    na escritura*. Em **Sinal mínimo do comprador** indique o sinal de que depende esse pagamento, em **% do

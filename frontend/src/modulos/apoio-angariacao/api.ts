@@ -371,6 +371,7 @@ export interface OpcoesReuniao {
   resultados: { id: number; nome: string; categoria: string }[]
   objecoes: { id: number; objecao: string }[]
   angariacoes: { id: number; nome: string }[]
+  oportunidade_tem_imovel?: boolean
 }
 
 const R = '/api/angariacao/reunioes/'

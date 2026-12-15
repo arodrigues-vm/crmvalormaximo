@@ -149,6 +149,7 @@ def ordenar(request, chave):
 VALIDADORES_PARAMETROS = {
     # chave: função que valida e normaliza o valor (levanta ValidationError)
     "cmi_alertas_dias": lambda v: _lista_dias(v),
+    "cmi_taxa_iva_omissao": lambda v: _percentagem(v),
     "mfa_obrigatoria": lambda v: _sim_nao(v),
     "rgpd_anonimizacao_ativa": lambda v: _sim_nao(v),
     "comissao_reparticao_angariacao": lambda v: _percentagem(v),

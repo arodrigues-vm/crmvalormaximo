@@ -31,6 +31,7 @@ const OPCOES = {
   situacoes: [],
   estados: {},
   alertas_dias: [120, 60, 30],
+  taxa_iva_omissao: 23,
   pode_criar: true,
   pode_transferir: false,
   pode_restaurar: false,
@@ -242,6 +243,7 @@ describe('Angariações', () => {
       momento_pagamento: 90,
       sinal_valor: '15',
       sinal_unidade: 'percentagem',
+      taxa_iva: '23', // D-80: preenchida com a taxa por omissão
     })
   })
 

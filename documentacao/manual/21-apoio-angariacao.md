@@ -231,6 +231,10 @@ O CRM faz sozinho:
 **Quando há acordo:** o CMI cria-se, como sempre, na **ficha do imóvel** (capítulo das Angariações). Depois volte à
 reunião, carregue em **Editar** e escolha esse CMI no campo **CMI**. Enquanto não o fizer, a reunião mostra um aviso.
 
+No campo **CMI** aparecem os contratos do imóvel da oportunidade. Se a oportunidade **não tiver imóvel ligado** (o
+imóvel foi só descrito), aparecem os contratos dos imóveis de que o proprietário é dono; ao escolher um, a reunião
+fica ligada a esse imóvel.
+
 **Notas**
 - As reuniões não se apagam. Se houver um engano, corrija-a: o CRM guarda o valor anterior no histórico.
 - Quem pode criar e editar reuniões é quem pode editar a oportunidade.

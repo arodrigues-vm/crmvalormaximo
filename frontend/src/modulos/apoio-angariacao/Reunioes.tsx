@@ -202,10 +202,11 @@ export function ReuniaoFicha() {
           ) : undefined
         }
       />
-      {r.resultado_categoria?.startsWith('acordo') && !r.angariacao && r.imovel && (
+      {r.resultado_categoria?.startsWith('acordo') && !r.angariacao && (
         <p className="aviso">
-          Houve acordo: crie o CMI na <Link to={`/imoveis/${r.imovel}`}>ficha do imóvel</Link> e depois ligue-o aqui
-          (Editar → CMI).
+          Houve acordo: crie o CMI na{' '}
+          {r.imovel ? <Link to={`/imoveis/${r.imovel}`}>ficha do imóvel</Link> : 'ficha do imóvel'} e depois ligue-o
+          aqui (Editar → CMI).
         </p>
       )}
       {r.tarefa_confirmacao && (
@@ -392,12 +393,16 @@ function FormReuniao({ oportunidade, reuniao }: { oportunidade: number; reuniao?
         return (
           <CampoSelecao
             rotulo="CMI"
-            vazio={o?.angariacoes.length ? '—' : 'Sem CMI no imóvel'}
+            vazio={o?.angariacoes.length ? '—' : 'Ainda não há CMI'}
             value={v.angariacao}
             onChange={(e) => setV({ ...v, angariacao: e.target.value })}
             opcoes={(o?.angariacoes ?? []).map((x) => ({ valor: x.id, nome: x.nome }))}
             erro={erros.angariacao}
-            ajuda="O CMI cria-se na ficha do imóvel; aqui só se liga."
+            ajuda={
+              o?.oportunidade_tem_imovel === false
+                ? 'A oportunidade não tem imóvel ligado: aparecem os CMI dos imóveis deste proprietário. O CMI cria-se na ficha do imóvel; aqui só se liga.'
+                : 'O CMI cria-se na ficha do imóvel; aqui só se liga.'
+            }
           />
         )
       case 'observacoes':

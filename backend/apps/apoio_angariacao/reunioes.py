@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from apps.configuracao.campos import CampoValorLista, opcoes_lista
 from apps.configuracao.models import ValorLista
 from apps.contas.models import Operacao
-from apps.contas.permissoes import pode_no_registo
+from apps.contas.permissoes import filtrar, pode_no_registo
 from apps.core.auditoria import registar
 from apps.core.vistas import RegistoViewSet
 from apps.entidades.models import Entidade
@@ -123,12 +123,35 @@ class ReuniaoSerializer(serializers.ModelSerializer):
             else:
                 d["checklist"] = validar_marcas(atual, d["checklist"])
         cmi = d.get("angariacao")
-        if cmi is not None and (op.imovel_id is None or cmi.imovel_id != op.imovel_id):
-            raise serializers.ValidationError({"angariacao": "O CMI tem de ser do imóvel desta oportunidade."})
+        if cmi is not None:
+            if cmi.imovel_id not in imoveis_possiveis(op):
+                raise serializers.ValidationError(
+                    {"angariacao": "O CMI tem de ser do imóvel desta oportunidade (ou de um imóvel do proprietário)."}
+                )
+            if op.imovel_id is None:
+                d["imovel"] = cmi.imovel  # oportunidade sem imóvel ligado: a reunião fica com o imóvel do CMI
         for s in d.get("servicos", []):
             if not s.ativo and s not in (self.instance.servicos.all() if self.instance else []):
                 raise serializers.ValidationError({"servicos": f"«{s.nome}» não está disponível."})
         return d
+
+
+def imoveis_possiveis(op) -> list[int]:
+    """Imóveis cujos CMI se podem ligar a uma reunião (D-80): o da oportunidade; se a oportunidade não tiver imóvel
+    ligado (por exemplo, foi só descrito), os imóveis de que o proprietário da oportunidade é proprietário."""
+    from apps.imoveis.models import Proprietario
+
+    if op is None:
+        return []
+    if op.imovel_id:
+        return [op.imovel_id]
+    if not op.entidade_id:
+        return []
+    return list(
+        Proprietario.objects.filter(entidade_id=op.entidade_id, imovel__eliminado_em__isnull=True).values_list(
+            "imovel_id", flat=True
+        )
+    )
 
 
 class ReuniaoViewSet(RegistoViewSet):
@@ -220,13 +243,17 @@ class ReuniaoViewSet(RegistoViewSet):
         if op and not pode_no_registo(request.user, "oportunidades", Operacao.CONSULTAR, op,
                                       campo_partilhas="partilhada_com"):  # fmt: skip
             op = None  # sem acesso à oportunidade: não revela os CMI do imóvel
-        cmis = Angariacao.objects.ativos().filter(imovel_id=op.imovel_id) if op and op.imovel_id else []
+        cmis = filtrar(request.user, "angariacoes", Operacao.CONSULTAR,
+                       Angariacao.objects.ativos().filter(imovel_id__in=imoveis_possiveis(op)),
+                       campo_partilhas="partilhada_com").select_related("imovel")  # fmt: skip
         return Response({
             "servicos": opcoes_lista("servicos_angariacao"),
             "regimes": opcoes_lista("regimes_cmi"),
             "resultados": opcoes_lista("resultados_reuniao"),
             "objecoes": list(Objecao.objects.ativos().filter(ativo=True).values("id", "objecao")),
-            "angariacoes": [{"id": a.pk, "nome": a.referencia} for a in cmis],
+            "angariacoes": [{"id": a.pk, "nome": f"{a.referencia} · {a.imovel.referencia}"} for a in cmis],
+            # D-80: para o ecrã explicar porque a lista está vazia.
+            "oportunidade_tem_imovel": bool(op and op.imovel_id),
         })  # fmt: skip
 
     def destroy(self, request, *args, **kwargs):

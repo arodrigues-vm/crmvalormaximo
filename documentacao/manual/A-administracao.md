@@ -55,6 +55,8 @@ para pastas do OneDrive ou de outros serviços.
 
 Em **Configurações → Parâmetros** alteram-se parâmetros de funcionamento:
 
+- **Taxa de IVA por omissão nos CMI:** a taxa que aparece já preenchida num CMI novo (por omissão 23). Pode ser
+  mudada em cada CMI.
 - **Avisos de expiração do CMI:** dias antes do fim em que aparecem avisos (por omissão 120, 60 e 30).
   Escreva os valores separados por vírgulas e carregue em **Guardar**.
 - **Repartição da comissão: % do lado da angariação:** a percentagem da comissão total que o CRM propõe para o

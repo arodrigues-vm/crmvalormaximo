@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
@@ -212,8 +212,14 @@ function Formulario({ cmi, imovelInicial = null }: { cmi?: Angariacao; imovelIni
   const [novaParte, setNovaParte] = useState<OpcaoPesquisa | null>(null)
   const opcoes = useQuery({ queryKey: ['angariacoes', 'opcoes'], queryFn: cmiApi.opcoes, staleTime: 60_000 })
   const cp = usePersonalizados(ECRA_ANGARIACAO, comoRegistoCp(cmi))
-  const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
   const o = opcoes.data
+  // D-80: num CMI novo, a taxa de IVA vem preenchida com o parâmetro «Taxa de IVA por omissão» (23% de início).
+  const ivaOmissao = cmi || o?.taxa_iva_omissao == null ? null : String(o.taxa_iva_omissao)
+  useEffect(() => {
+    if (ivaOmissao !== null) setV((a) => (a.taxa_iva === '' ? { ...a, taxa_iva: ivaOmissao } : a))
+  }, [ivaOmissao])
+  const base = ivaOmissao === null ? inicial : { ...inicial, taxa_iva: ivaOmissao }
+  const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(base) || cp.alterado)
   const assinado = !!cmi?.assinado
 
   const mudar = <K extends keyof Valores>(c: K, valor: Valores[K]) => setV((a) => ({ ...a, [c]: valor }))

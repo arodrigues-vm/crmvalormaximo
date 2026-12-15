@@ -113,3 +113,23 @@ def test_corrigir_participantes_e_opcoes_sem_acesso(api, u, op, criar_utilizador
     api.force_authenticate(criar_utilizador(Perfil.CONSULTOR, equipa_sul))
     opcoes = api.get(reverse("reuniao-angariacao-opcoes") + f"?oportunidade={op.pk}").json()
     assert opcoes["angariacoes"] == []
+
+
+def test_cmi_quando_a_oportunidade_nao_tem_imovel_ligado(api, u, op):
+    """D-80: oportunidade só com o imóvel descrito — aparecem os CMI dos imóveis do proprietário e liga-se um."""
+    api.force_authenticate(u)
+    casa = Imovel.objects.create(responsavel=u, localidade="Porto")
+    Proprietario.objects.create(imovel=casa, entidade=op.entidade)
+    op.imovel = None
+    op.save()
+    r = criar(api, op)
+    cmi = Angariacao.objects.create(imovel=casa, responsavel=u)
+    alheio = Angariacao.objects.create(imovel=Imovel.objects.create(responsavel=u), responsavel=u)
+    opcoes = api.get(reverse("reuniao-angariacao-opcoes") + f"?oportunidade={op.pk}").json()
+    assert [a["id"] for a in opcoes["angariacoes"]] == [cmi.pk]
+    assert opcoes["oportunidade_tem_imovel"] is False
+    url = reverse("reuniao-angariacao-detail", args=[r["id"]])
+    assert api.patch(url, {"angariacao": alheio.pk, "versao": r["versao"]}, format="json").status_code == 400
+    x = api.patch(url, {"angariacao": cmi.pk, "versao": r["versao"]}, format="json")
+    assert x.status_code == 200, x.content
+    assert x.json()["angariacao_referencia"] == cmi.referencia and x.json()["imovel"] == casa.pk
