@@ -75,6 +75,8 @@ export interface OpcoesTarefa {
   tipos_interacao: Opcao[]
   origens: { valor: string; nome: string }[]
   modulos_modelo: { valor: string; nome: string }[]
+  /** Quem tem tarefas visíveis para este utilizador (filtro «Responsável»). */
+  responsaveis?: { id: number; nome: string }[]
   pode_criar: boolean
   pode_criar_pos_venda: boolean
 }

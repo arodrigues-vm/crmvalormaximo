@@ -436,3 +436,10 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   do proprietário; `opcoes` filtra por permissão e devolve `oportunidade_tem_imovel`; ao ligar sem imóvel, a
   reunião fica com o imóvel do CMI. Teste `test_cmi_quando_a_oportunidade_nao_tem_imovel_ligado`.
 - Manual 5, 21 e A; incidentes 4 e 5 do piloto.
+
+### Piloto (15/12/2026) — passo 5 aprovado; passo 6, filtros nas Tarefas (D-81)
+- `TarefaViewSet.filtros`: `estado`, `prioridade`, `categoria`, `responsavel` (só números; senão 400),
+  `prazo_desde`/`prazo_ate` (datas ISO; senão 400) e `sem_prazo=1`. `opcoes` devolve `responsaveis` (quem tem
+  tarefas visíveis). Teste `test_filtros_da_lista`.
+- Ecrã: `modulos/tarefas/FiltrosTarefas.tsx`, usado em `TarefasCentral` (sem Estado no Quadro; o pedido do Quadro
+  ignora `estado`) e em `TarefasLista` (Pós-Venda); «Limpar filtros». Teste vitest. Manual 13B; incidente 6.

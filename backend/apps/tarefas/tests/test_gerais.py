@@ -107,3 +107,34 @@ def test_agenda_mostra_tarefas_gerais(api, u):
     d = api.post(reverse("tarefa-list"), {"titulo": "Enviar proposta", "prazo": str(HOJE)}, format="json").json()
     ev = api.get(reverse("compromisso-eventos"), {"inicio": str(HOJE), "fim": str(HOJE)}).json()
     assert [(e["titulo"], e["caminho"]) for e in ev] == [("Enviar proposta", f"/tarefas/{d['id']}")]
+
+
+def test_filtros_da_lista(api, u, criar_utilizador, equipa_norte):
+    """Filtros da barra: estado, prioridade, categoria, responsável e intervalo do prazo; valores inválidos → 400."""
+    colega = criar_utilizador(Perfil.CONSULTOR, equipa_norte)
+    api.force_authenticate(u)
+    url = reverse("tarefa-list")
+    alta = ValorLista.objects.filter(lista__chave="prioridades").first()
+    a = api.post(url, {"titulo": "A", "prazo": str(HOJE), "prioridade": alta.pk}, format="json").json()
+    api.post(url, {"titulo": "B", "prazo": str(HOJE + timedelta(days=10))}, format="json")
+    api.post(url, {"titulo": "C"}, format="json")
+
+    def titulos(**f):
+        r = api.get(url, {"vista": "todas", **f})
+        assert r.status_code == 200, r.content
+        return sorted(x["titulo"] for x in r.json()["results"])
+
+    assert titulos(prioridade=alta.pk) == ["A"]
+    assert titulos(estado=a["estado"]) == ["A", "B", "C"]
+    assert titulos(categoria=Tarefa.objects.get(titulo="A").categoria_id) == ["A", "B", "C"]
+    assert titulos(prazo_desde=str(HOJE + timedelta(days=1))) == ["B"]
+    assert titulos(prazo_ate=str(HOJE)) == ["A"]
+    assert titulos(sem_prazo="1") == ["C"]
+    assert titulos(responsavel=u.pk) == ["A", "B", "C"]
+    assert titulos(responsavel=colega.pk) == []
+    assert api.get(url, {"prazo_desde": "ontem"}).status_code == 400
+    assert api.get(url, {"estado": "x"}).status_code == 400
+    # O filtro «Responsável» só oferece quem tem tarefas visíveis (o colega não aparece).
+    api.post(url, {"titulo": "D"}, format="json")
+    Tarefa.objects.filter(titulo="D").update(responsavel=colega)
+    assert [x["nome"] for x in api.get(reverse("tarefa-opcoes")).json()["responsaveis"]] == [u.nome]

@@ -8,6 +8,7 @@ import { Paginacao } from '../../componentes/Paginacao'
 import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { ETIQUETA_TAREFA, tarefasApi } from './api'
 import { useNomesLista } from '../../componentes/disposicao'
+import { FiltrosTarefas } from './FiltrosTarefas'
 
 const SEPARADORES: [string, string][] = [
   ['abertas', 'Por fazer'],
@@ -60,6 +61,9 @@ export function TarefasLista() {
           </Link>
         )}
         <FiltrosCp campos={cp.filtros} params={params} mudar={mudar} />
+      </div>
+      <div className="barra-lista" role="group" aria-label="Filtros">
+        <FiltrosTarefas opcoes={opcoes.data} params={params} mudar={mudar} />
       </div>
       <p className="ajuda">
         As tarefas de pós-venda nascem quando uma transação fica «Concluída» (a partir dos modelos de tarefa) ou

@@ -39,7 +39,19 @@ No topo escolha a vista:
 - **Quadro** — uma coluna por estado. Para mudar o estado, **arraste** o cartão para outra coluna ou use
   **Mover para…** no cartão (útil no telemóvel).
 
-Em **Tipo** pode ver só as **Gerais** ou só as de **Pós-venda**.
+Em **Tipo** pode ver só as **Gerais**, as de **Pós-venda** ou as de **Marketing**.
+
+### Filtrar a lista
+
+Por baixo da pesquisa há uma linha de filtros. Pode usar um ou vários ao mesmo tempo:
+
+1. **Estado** — por exemplo, só as «Em curso» (no Quadro não aparece, porque as colunas já são os estados);
+2. **Prioridade** e **Categoria** — as opções são as das listas em Configurações;
+3. **Responsável** — só aparece quem tem tarefas que pode ver (se só houver as suas, este filtro não aparece);
+4. **Prazo** — escolha a primeira data («desde») e/ou a última («até»).
+
+Para voltar a ver tudo, carregue em **Limpar filtros**. Os filtros ficam no endereço da página (pode guardá-la nos
+favoritos) e o botão **Exportar** exporta só o que está filtrado.
 
 ![Quadro de tarefas](imagens/56-tarefas-quadro.png)
 

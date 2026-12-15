@@ -222,4 +222,33 @@ describe('Tarefas gerais (D-52)', () => {
     expect(corpo).toMatchObject({ titulo: 'Ligar à Ana', origem_modulo: 'entidades', origem_id: 5 })
     expect(corpo).not.toHaveProperty('transacao')
   })
+
+  it('os filtros da lista vão para o servidor e «Limpar filtros» tira-os', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json({ ...U, permissoes: { ...U.permissoes, tarefas: todas('atribuidos') } }),
+      '/api/tarefas/opcoes/': () =>
+        json({
+          ...OPCOES,
+          prioridades: [{ id: 21, nome: 'Alta' }],
+          responsaveis: [
+            { id: 1, nome: 'Consultor Demo' },
+            { id: 2, nome: 'Maria Ensaio' },
+          ],
+        }),
+      'GET /api/tarefas/': () => json({ count: 1, results: [GERAL] }),
+    })
+    desenhar('/tarefas')
+    await screen.findByText('Ligar à Ana')
+    const ultimo = () => pedidos.filter((p) => p.url.pathname === '/api/tarefas/').at(-1)!.url.searchParams
+    fireEvent.change(await screen.findByLabelText('Prioridade'), { target: { value: '21' } })
+    await waitFor(() => expect(ultimo().get('prioridade')).toBe('21'))
+    fireEvent.change(await screen.findByLabelText('Responsável'), { target: { value: '2' } })
+    await waitFor(() => expect(ultimo().get('responsavel')).toBe('2'))
+    fireEvent.change(screen.getByLabelText('até'), { target: { value: '2026-12-31' } })
+    await waitFor(() => expect(ultimo().get('prazo_ate')).toBe('2026-12-31'))
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    await waitFor(() => expect(ultimo().get('prioridade')).toBeNull())
+    expect(ultimo().get('responsavel')).toBeNull()
+    expect(ultimo().get('prazo_ate')).toBeNull()
+  })
 })

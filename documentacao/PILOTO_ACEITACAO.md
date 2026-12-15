@@ -79,6 +79,7 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 | 3 | 13/12/2026 | 3 | Os guiões tratavam sempre por «senhor» (forma de tratamento escondida em Dados pessoais e sem género) | média | Claude | D-79: forma de tratamento no bloco Identificação e no Contactar, com género; textos ajustados ao feminino; sem tratamento só o nome | Corrigido |
 | 4 | 15/12/2026 | 5 | A taxa de IVA do CMI vinha vazia | baixa | Claude | D-80: preenchida com o parâmetro «Taxa de IVA por omissão nos CMI» (23%) | Corrigido |
 | 5 | 15/12/2026 | 5 | Na reunião, o CMI criado não aparecia para ligar (oportunidade sem imóvel ligado) | média | Claude | D-80: aparecem também os CMI dos imóveis do proprietário; mensagem explica | Corrigido |
+| 6 | 15/12/2026 | 6 | Na lista de Tarefas só havia o filtro «Tipo»: faltavam filtros (estado, responsável, prazo…) | baixa | Claude | D-81: filtros por Estado, Prioridade, Categoria, Responsável e Prazo, e «Limpar filtros» | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.

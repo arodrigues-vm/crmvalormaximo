@@ -13,6 +13,7 @@ import { useListaFiltrada } from '../../componentes/useListaFiltrada'
 import { caminhoTarefa, ETIQUETA_TAREFA, pedeMotivo, tarefasApi, type TarefaResumo } from './api'
 import { BotaoExportar } from '../../componentes/BotaoExportar'
 import { useNomesLista } from '../../componentes/disposicao'
+import { FiltrosTarefas } from './FiltrosTarefas'
 
 const VISTAS: [string, string][] = [
   ['lista', 'Lista'],
@@ -54,6 +55,7 @@ export function TarefasCentral() {
   const pedidoQuadro = { ...filtro }
   delete pedidoQuadro.vista
   delete pedidoQuadro.page
+  delete pedidoQuadro.estado
   const quadro = useQuery({
     queryKey: ['tarefas', 'kanban', pedidoQuadro],
     queryFn: () => tarefasApi.kanban(pedidoQuadro),
@@ -121,6 +123,9 @@ export function TarefasCentral() {
           consulta={pedidoLista}
           modulo={['tarefas', 'pos-venda', 'marketing-imoveis', 'marketing-entidades']}
         />
+      </div>
+      <div className="barra-lista" role="group" aria-label="Filtros">
+        <FiltrosTarefas opcoes={opcoes.data} params={params} mudar={mudar} semEstado={modo === 'kanban'} />
       </div>
 
       {modo === 'kanban' && (

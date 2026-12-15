@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.db import transaction
 from django.db.models import Q
@@ -42,6 +42,10 @@ from .servicos import (
 
 KANBAN_MAX = 300
 KANBAN_DIAS_FECHADAS = 30
+PARAMETROS_LISTA = (
+    "pesquisa", "vista", "tipo", "transacao", "plano", "origem_modulo", "origem_id", "responsavel",
+    "estado", "prioridade", "categoria", "prazo_desde", "prazo_ate", "sem_prazo",
+)  # fmt: skip
 
 
 def transacoes_visiveis(utilizador) -> set[int]:
@@ -156,16 +160,29 @@ class TarefaViewSet(RegistoViewSet):
             qs = qs.filter(origem_modulo=p["origem_modulo"])
             if p.get("origem_id"):
                 qs = qs.filter(origem_id=p["origem_id"])
-        if p.get("responsavel"):
-            qs = qs.filter(responsavel_id=p["responsavel"])
+        # Filtros da barra da lista (estado, prioridade, categoria, responsável, intervalo do prazo).
+        for parametro, campo in (
+            ("responsavel", "responsavel_id"), ("estado", "estado_id"), ("prioridade", "prioridade_id"),
+            ("categoria", "categoria_id"),
+        ):  # fmt: skip
+            valor = p.get(parametro) or ""
+            if valor:
+                if not valor.isdigit():
+                    raise serializers.ValidationError({parametro: "Valor inválido."})
+                qs = qs.filter(**{campo: int(valor)})
+        for parametro, lookup in (("prazo_desde", "prazo__gte"), ("prazo_ate", "prazo__lte")):
+            valor = p.get(parametro) or ""
+            if valor:
+                try:
+                    data = date.fromisoformat(valor)
+                except ValueError:
+                    raise serializers.ValidationError({parametro: "Data inválida."}) from None
+                qs = qs.filter(**{lookup: data})
+        if p.get("sem_prazo") == "1":
+            qs = qs.filter(prazo__isnull=True)
         return qs.order_by("prazo", "id")
 
-    @extend_schema(
-        parameters=[
-            OpenApiParameter(n, str)
-            for n in ("pesquisa", "vista", "tipo", "transacao", "plano", "origem_modulo", "origem_id", "responsavel")
-        ]
-    )
+    @extend_schema(parameters=[OpenApiParameter(n, str) for n in PARAMETROS_LISTA])
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
@@ -207,11 +224,18 @@ class TarefaViewSet(RegistoViewSet):
                 "tipos_interacao": opcoes_lista("tipos_interacao"),
                 "origens": [{"valor": k, "nome": n} for k, n in ORIGENS],
                 "modulos_modelo": [{"valor": k, "nome": n} for k, n in MODULOS_MODELO],
+                "responsaveis": self.responsaveis_visiveis(u),
                 **self.permissoes_gerais(request),
                 "pode_criar": pode(u, MODULO_GERAL, Operacao.CRIAR),
                 "pode_criar_pos_venda": pode(u, MODULO, Operacao.CRIAR),
             }
         )
+
+    def responsaveis_visiveis(self, u):
+        """Para o filtro «Responsável»: só quem tem tarefas que este utilizador pode ver."""
+        qs = visiveis(u, Operacao.CONSULTAR, Tarefa.objects.ativos())
+        pessoas = qs.values_list("responsavel_id", "responsavel__nome").distinct().order_by("responsavel__nome")
+        return [{"id": i, "nome": n} for i, n in pessoas]
 
     @extend_schema(request=MudarEstadoTarefaSerializer)
     @action(detail=True, methods=["post"], url_path="mudar-estado")
