@@ -46,7 +46,7 @@ Marque **A** (aprovado), **R** (reprovado) ou **P** (pendente). Se reprovar, esc
 | 2 | Criar o **Imóvel** e ligar o proprietário | A | A | |
 | 3 | Oportunidade → **Contactar** com guião → reunião marcada → tarefa «Confirmar reunião» | A | A | 3 (corrigido) |
 | 4 | **Reunião de angariação** com checklist e resultado | A | A | |
-| 5 | Criar o **CMI** a partir do imóvel e ligá-lo à reunião | | | |
+| 5 | Criar o **CMI** a partir do imóvel e ligá-lo à reunião | A | A | 4, 5 (corrigidos) |
 | 6 | **Plano de Marketing** do CMI | | | |
 | 7 | Criar uma **Procura** (comprador) e ver as **Correspondências** | | | |
 | 8 | **Visita** ao imóvel | | | |
