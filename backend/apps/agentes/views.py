@@ -43,11 +43,13 @@ class AgenciaViewSet(_Lista, RegistoViewSet):
     serializer_class = AgenciaSerializer
     campos_auditados = [
         *CONTACTOS, "licenca_ami", "nome_responsavel", "site", "rua", "numero_policia", "complemento",
-        "codigo_postal", "localidade", "freguesia_id",
+        "codigo_postal", "localidade", "concelho_id", "freguesia_id",
     ]  # fmt: skip
 
     def base_queryset(self):
-        return Agencia.objects.select_related("tipo", "status", "freguesia__concelho__distrito", "responsavel")
+        return Agencia.objects.select_related(
+            "tipo", "status", "freguesia__concelho__distrito", "concelho__distrito", "responsavel"
+        )
 
     @extend_schema(parameters=[OpenApiParameter(n, str) for n in ("pesquisa", "tipo", "status", "categoria_status")])
     def list(self, request, *args, **kwargs):

@@ -24,6 +24,8 @@ import { ECRA_OPORTUNIDADE } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { ReunioesDaOportunidade } from '../apoio-angariacao/Reunioes'
 import { Titularidade } from '../../componentes/Titularidade'
+import { textoLocalizacao } from '../../componentes/local'
+import { CompradoresDaOportunidade } from '../imoveis/ProcurasCompativeis'
 
 export function OportunidadeConsulta() {
   const { id = '' } = useParams()
@@ -79,7 +81,8 @@ export function OportunidadeConsulta() {
   function desenharCampo(c: string): ReactNode {
     const q = CAMPOS_Q.find((x) => x.campo === c)
     if (q) return <VerCampoQ c={q} registo={registo} />
-    if (op.imovel && ['tipo_imovel', 'tipologia', 'localidade', 'descricao_imovel'].includes(c)) return null
+    const soSemImovel = ['tipo_imovel', 'tipologia', 'codigo_postal', 'localidade', 'freguesia', 'descricao_imovel']
+    if (op.imovel && soSemImovel.includes(c)) return null
     switch (c) {
       case 'entidade':
         return (
@@ -111,8 +114,16 @@ export function OportunidadeConsulta() {
         return <Dado rotulo="Tipo">{n.tipo_imovel}</Dado>
       case 'tipologia':
         return <Dado rotulo="Tipologia">{n.tipologia}</Dado>
+      case 'codigo_postal':
+        return <Dado rotulo="Código postal">{op.codigo_postal}</Dado>
       case 'localidade':
         return <Dado rotulo="Localidade">{op.localidade}</Dado>
+      case 'freguesia':
+        return (
+          <Dado rotulo="Distrito, concelho e freguesia" largo>
+            {textoLocalizacao(op.localizacao)}
+          </Dado>
+        )
       case 'descricao_imovel':
         return (
           <Dado rotulo="Descrição" largo>
@@ -194,6 +205,12 @@ export function OportunidadeConsulta() {
         campo={desenharCampo}
         abertoInicial={(b) => (b.chave === 'observacoes' ? !!o.observacoes : true)}
       />
+
+      {pode('procuras', 'consultar') && (
+        <Bloco titulo="Compradores compatíveis">
+          {() => <CompradoresDaOportunidade oportunidadeId={o.id} versao={o.versao} />}
+        </Bloco>
+      )}
 
       <ReunioesDaOportunidade oportunidade={o.id} podeEditar={o.acoes.editar} />
 

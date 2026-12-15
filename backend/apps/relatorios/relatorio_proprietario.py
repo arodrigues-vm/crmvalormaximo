@@ -16,6 +16,9 @@ from xml.sax.saxutils import escape
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.localizacao.morada import texto_localizacao
+from apps.procuras.correspondencias import local_do_imovel
+
 from .ficheiros import LOGOTIPO, _texto
 
 SECCOES = {
@@ -312,7 +315,7 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False, 
     # O imóvel
     nomes = {k: c.nome for k, c in colunas("imoveis").items()}
     designacao = " ".join(x for x in [getattr(im.tipo, "nome", ""), getattr(im.tipologia, "nome", "")] if x)
-    local = " · ".join(x for x in [im.localidade, str(im.freguesia) if im.freguesia_id else ""] if x)
+    local = " · ".join(x for x in [im.localidade, texto_localizacao(im.concelho, im.freguesia)] if x)
     r.imovel = [("Imóvel", designacao or "—"), ("Referência", im.referencia or "—"), ("Localização", local or "—")]
     if im.preco is not None:
         r.imovel.append(("Preço atual", _texto(im.preco, "moeda")))
@@ -567,12 +570,17 @@ def comparacao(im, cmi, hoje) -> dict:
     minimo = max(3, int(parametro("comparacao_minimo")))
     meses = int(parametro("comparacao_meses"))
     margem = Decimal(int(parametro("comparacao_margem_area"))) / 100
-    concelho = im.freguesia.concelho if im.freguesia_id else None
+    concelho = local_do_imovel(im)[0]
     if not im.tipo_id or concelho is None:
         return {"disponivel": False,
-                "motivo": "Para comparar, o imóvel precisa de ter o tipo e a freguesia preenchidos."}  # fmt: skip
+                "motivo": "Para comparar, o imóvel precisa de ter o tipo e o concelho preenchidos."}  # fmt: skip
     area = im.area_bruta_privativa
-    qs = Imovel.objects.ativos().exclude(pk=im.pk).filter(tipo_id=im.tipo_id, freguesia__concelho=concelho)
+    qs = (
+        Imovel.objects.ativos()
+        .exclude(pk=im.pk)
+        .filter(tipo_id=im.tipo_id)
+        .filter(Q(concelho=concelho) | Q(concelho__isnull=True, freguesia__concelho=concelho))
+    )
     criterios = [im.tipo.nome]
     if im.operacao_id:
         qs = qs.filter(operacao__categoria=im.operacao.categoria) if im.operacao.categoria else qs

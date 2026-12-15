@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ErroApi } from '../../api/cliente'
 import { AcaoEmail, AcoesTelefone } from '../../componentes/AcoesContacto'
 import { formatarTelefone } from '../../componentes/formatar'
+import { textoLocalizacao } from '../../componentes/local'
 import { Bloco } from '../../componentes/Bloco'
 import { Interacoes } from '../../componentes/Interacoes'
 import { comoRegistoCp } from '../../componentes/personalizados'
@@ -153,8 +154,7 @@ export function EntidadeConsulta() {
       case 'freguesia':
         return (
           <Dado rotulo="Localização administrativa" largo>
-            {ent.localizacao &&
-              `${ent.localizacao.freguesia}, ${ent.localizacao.concelho}, ${ent.localizacao.distrito}`}
+            {textoLocalizacao(ent.localizacao)}
           </Dado>
         )
       case 'zona_comercial':

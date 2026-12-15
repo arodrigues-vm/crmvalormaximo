@@ -4,6 +4,7 @@ from apps.configuracao.campos import CampoValorLista
 from apps.contas.models import Utilizador
 from apps.entidades.models import Entidade
 from apps.imoveis.models import Imovel
+from apps.localizacao.morada import LocalizacaoMixin
 
 from .models import Oportunidade
 
@@ -69,7 +70,7 @@ class OportunidadeListaSerializer(serializers.ModelSerializer):
         return _nome(o.operacao)
 
 
-class OportunidadeSerializer(OportunidadeListaSerializer):
+class OportunidadeSerializer(LocalizacaoMixin, OportunidadeListaSerializer):
     entidade = serializers.PrimaryKeyRelatedField(queryset=Entidade.objects.ativos())
     imovel = serializers.PrimaryKeyRelatedField(queryset=Imovel.objects.ativos(), allow_null=True, required=False)
     tipo_imovel = CampoValorLista("tipos_imovel", allow_null=True, required=False)
@@ -99,7 +100,8 @@ class OportunidadeSerializer(OportunidadeListaSerializer):
         model = Oportunidade
         fields = [
             "id", "referencia", "entidade", "entidade_nome", "imovel", "imovel_descricao",
-            "tipo_imovel", "tipologia", "localidade", "descricao_imovel", "url_anuncio",
+            "tipo_imovel", "tipologia", "codigo_postal", "localidade", "concelho", "freguesia", "localizacao",
+            "descricao_imovel", "url_anuncio",
             "operacao", "estado", "estado_nome", "estado_categoria", "origem", "preco_pretendido",
             *CAMPOS_QUALIFICACAO, "angariacao_gerada", "angariacao_gerada_referencia",
             "responsavel", "responsavel_nome", "observacoes", "nomes",
@@ -131,6 +133,15 @@ class OportunidadeSerializer(OportunidadeListaSerializer):
         if i is not None and i.pk != atual and i.pk not in self.context.get("imoveis_visiveis", set()):
             raise serializers.ValidationError("Imóvel inexistente ou sem acesso.")
         return i
+
+    def validate_codigo_postal(self, valor):
+        valor = valor.strip()
+        if valor and not (len(valor) == 8 and valor[:4].isdigit() and valor[4] == "-" and valor[5:].isdigit()):
+            raise serializers.ValidationError("Use o formato 0000-000.")
+        return valor
+
+    def validate(self, d):
+        return self.acertar_localizacao(super().validate(d))
 
     def create(self, d):
         d.pop("versao", None)

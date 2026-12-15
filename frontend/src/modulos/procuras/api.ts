@@ -128,9 +128,12 @@ export const procurasApi = {
   correspondencias: (id: number) =>
     pedido<{ resultados: Correspondencia[]; teto: string | null }>(`${BASE}${id}/correspondencias/`),
   doImovel: (imovel: number) => pedido<ProcuraCompativel[]>(`/api/imoveis/${imovel}/procuras-compativeis/`),
+  /** Compradores (procuras ativas) compatíveis com uma oportunidade de angariação (D-83). */
+  daOportunidade: (op: number) => pedido<ProcuraCompativel[]>(`/api/oportunidades/${op}/compradores-compativeis/`),
 }
 
 export const NOMES_CRITERIOS: Record<string, string> = {
+  operacao: 'Operação',
   preco: 'Preço',
   tipo: 'Tipo',
   tipologia: 'Tipologia',

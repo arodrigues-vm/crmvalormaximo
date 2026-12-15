@@ -60,6 +60,27 @@ def _pertence(valor, conjunto: set, nome: str):
     return (CUMPRE if valor.pk in conjunto else NAO_CUMPRE), valor.nome
 
 
+def local_do_imovel(i) -> tuple:
+    """(concelho, freguesia) de uma morada: o concelho gravado ou, em registos antigos, o da freguesia (D-83)."""
+    f = i.freguesia
+    conc = i.concelho if i.concelho_id else (f.concelho if f else None)
+    return conc, f
+
+
+def avaliar_localizacao(c: dict, local: tuple, zona=None) -> tuple[str, str]:
+    """Localização da procura (concelhos inteiros, freguesias ou zonas; basta uma) face a concelho/freguesia/zona.
+    Sem freguesia no imóvel e com a procura a pedir uma freguesia desse concelho: «por confirmar»."""
+    conc, f = local
+    nomes = ", ".join(filter(None, [f and f"{f.nome} ({conc.nome})" or (conc and conc.nome), zona and zona.nome]))
+    if conc is None and zona is None:
+        return DESCONHECIDO, "não indicada no imóvel"
+    if (f and f.pk in c["freguesias"]) or (conc and conc.pk in c["concelhos"]) or (zona and zona.pk in c["zonas"]):
+        return CUMPRE, nomes
+    if f is None and conc is not None and conc.pk in c.get("concelhos_das_freguesias", set()):
+        return DESCONHECIDO, f"{nomes} — freguesia não indicada"
+    return NAO_CUMPRE, nomes
+
+
 def avaliar(p: Procura, i: Imovel, cache: dict | None = None) -> Avaliacao:
     """Avalia um imóvel face a uma procura. `cache` guarda os conjuntos M2M da procura."""
     c = cache if cache is not None else {}
@@ -68,6 +89,7 @@ def avaliar(p: Procura, i: Imovel, cache: dict | None = None) -> Avaliacao:
         c["tipologias"] = set(p.tipologias.values_list("pk", flat=True))
         c["concelhos"] = set(p.concelhos.values_list("pk", flat=True))
         c["freguesias"] = set(p.freguesias.values_list("pk", flat=True))
+        c["concelhos_das_freguesias"] = set(p.freguesias.values_list("concelho_id", flat=True))
         c["zonas"] = set(p.zonas_comerciais.values_list("pk", flat=True))
         c["exteriores"] = {v.pk: v.nome for v in p.zonas_exteriores.all()}
         c["condicoes"] = set(p.condicoes_fisicas.values_list("pk", flat=True))
@@ -93,6 +115,8 @@ def avaliar(p: Procura, i: Imovel, cache: dict | None = None) -> Avaliacao:
         else:
             a.juntar("preco", NAO_CUMPRE, True, f"{_euros(i.preco)} acima do máximo ({_euros(teto)})")
 
+    if i.operacao_id is None:
+        a.juntar("operacao", DESCONHECIDO, True, "operação (venda/arrendamento) não indicada no imóvel")
     if c["tipos"]:
         estado, det = _pertence(i.tipo, c["tipos"], "Tipo")
         a.juntar("tipo", estado, obrig(p.imp_tipos), det)
@@ -100,17 +124,8 @@ def avaliar(p: Procura, i: Imovel, cache: dict | None = None) -> Avaliacao:
         estado, det = _pertence(i.tipologia, c["tipologias"], "Tipologia")
         a.juntar("tipologia", estado, obrig(p.imp_tipologias), det)
     if c["concelhos"] or c["freguesias"] or c["zonas"]:
-        f = i.freguesia
-        if f is None and i.zona_comercial is None:
-            a.juntar("localizacao", DESCONHECIDO, obrig(p.imp_localizacao), "não indicada no imóvel")
-        else:
-            ok = bool(
-                (f and (f.pk in c["freguesias"] or f.concelho_id in c["concelhos"]))
-                or (i.zona_comercial and i.zona_comercial_id in c["zonas"])
-            )
-            nomes = ", ".join(filter(None, [f and f"{f.nome} ({f.concelho.nome})",
-                                            i.zona_comercial and i.zona_comercial.nome]))  # fmt: skip
-            a.juntar("localizacao", CUMPRE if ok else NAO_CUMPRE, obrig(p.imp_localizacao), nomes)
+        estado, nomes = avaliar_localizacao(c, local_do_imovel(i), i.zona_comercial)
+        a.juntar("localizacao", estado, obrig(p.imp_localizacao), nomes)
     if p.quartos_min is not None:
         if i.quartos is None:
             a.juntar("quartos", DESCONHECIDO, obrig(p.imp_quartos), "não indicados no imóvel")
@@ -170,10 +185,11 @@ def imoveis_elegiveis(utilizador, categoria_operacao: str | None):
         | Q(estado_comercializacao__categoria__in=["disponivel", "preparacao", ""])
     )
     if categoria_operacao:
-        qs = qs.filter(operacao__categoria=categoria_operacao)
+        # Sem operação indicada no imóvel conta como «desconhecido» (D-83): aparece, com o aviso.
+        qs = qs.filter(Q(operacao__categoria=categoria_operacao) | Q(operacao__isnull=True))
     qs = filtrar(utilizador, "imoveis", Operacao.CONSULTAR, qs, campo_partilhas="partilhada_com")
     return qs.select_related(
-        "tipo", "tipologia", "freguesia__concelho", "zona_comercial", "condicao_fisica"
+        "tipo", "tipologia", "concelho", "freguesia__concelho", "zona_comercial", "condicao_fisica"
     ).prefetch_related("zonas_exteriores")
 
 

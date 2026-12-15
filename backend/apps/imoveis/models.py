@@ -64,6 +64,10 @@ class Imovel(RegistoBase):
     complemento = models.CharField(max_length=100, blank=True)
     codigo_postal = models.CharField(max_length=8, blank=True)
     localidade = models.CharField(max_length=100, blank=True)
+    concelho = models.ForeignKey(
+        "localizacao.Concelho", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        help_text="Concelho da morada; a freguesia é opcional (D-83).",
+    )  # fmt: skip
     freguesia = models.ForeignKey(
         "localizacao.Freguesia", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )

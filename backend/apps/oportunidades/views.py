@@ -36,9 +36,14 @@ class OportunidadeViewSet(RegistoViewSet):
     modulo = "oportunidades"
     modelo = Oportunidade
     nome_registo = "oportunidade"
-    operacoes_extra = {**RegistoViewSet.operacoes_extra, "converter": Operacao.EDITAR}
+    operacoes_extra = {
+        **RegistoViewSet.operacoes_extra,
+        "converter": Operacao.EDITAR,
+        "compradores_compativeis": Operacao.CONSULTAR,
+    }
     campos_auditados = [
-        "entidade_id", "imovel_id", "tipo_imovel_id", "tipologia_id", "localidade", "descricao_imovel", "url_anuncio",
+        "entidade_id", "imovel_id", "tipo_imovel_id", "tipologia_id", "codigo_postal", "localidade", "concelho_id",
+        "freguesia_id", "descricao_imovel", "url_anuncio",
         "operacao_id", "estado_id", "origem_id", "preco_pretendido", "responsavel_id", "observacoes",
         *[f"{c}_id" if c in LISTAS_QUALIFICACAO else c for c in CAMPOS_QUALIFICACAO],
     ]  # fmt: skip
@@ -60,7 +65,8 @@ class OportunidadeViewSet(RegistoViewSet):
             )  # fmt: skip
         return Oportunidade.objects.select_related(
             "entidade", "imovel__tipo", "imovel__tipologia", "tipo_imovel", "tipologia", "operacao", "estado",
-            "origem", "responsavel", "angariacao_gerada", *LISTAS_QUALIFICACAO,
+            "origem", "responsavel", "angariacao_gerada", "concelho__distrito", "freguesia__concelho__distrito",
+            *LISTAS_QUALIFICACAO,
         )  # fmt: skip
 
     def filtros(self, qs):
@@ -71,6 +77,8 @@ class OportunidadeViewSet(RegistoViewSet):
                 Q(referencia__iexact=termo)
                 | Q(entidade__nome_completo__unaccent__icontains=termo)
                 | Q(localidade__unaccent__icontains=termo)
+                | Q(concelho__nome__unaccent__icontains=termo)
+                | Q(codigo_postal__startswith=termo)
                 | Q(descricao_imovel__unaccent__icontains=termo)
                 | Q(imovel__referencia__iexact=termo)
             )
@@ -107,6 +115,15 @@ class OportunidadeViewSet(RegistoViewSet):
                 **self.permissoes_gerais(request),
             }
         )
+
+    @action(detail=True, methods=["get"], url_path="compradores-compativeis")
+    def compradores_compativeis(self, request, pk=None):
+        """Procuras ativas (compradores/arrendatários) compatíveis com o imóvel da oportunidade (D-83)."""
+        from apps.apoio_angariacao.reativa import compradores_para_oportunidade
+
+        if not pode(request.user, "procuras", Operacao.CONSULTAR):
+            return Response([])
+        return Response(compradores_para_oportunidade(self.get_object(), request.user))
 
     @extend_schema(request=ConverterSerializer)
     @action(detail=True, methods=["post"])
@@ -145,7 +162,7 @@ class OportunidadeViewSet(RegistoViewSet):
                 raise PermissionDenied("Não tem permissão para criar angariações.")
             criado = None
             if o.imovel_id is None:
-                if not (o.operacao or o.tipo_imovel or o.localidade or o.descricao_imovel):
+                if not (o.operacao or o.tipo_imovel or o.localidade or o.concelho_id or o.descricao_imovel):
                     raise serializers.ValidationError(
                         {"detail": "Descreva o imóvel (tipo, localidade ou descrição) antes de o criar."}
                     )
@@ -153,6 +170,9 @@ class OportunidadeViewSet(RegistoViewSet):
                     tipo=o.tipo_imovel,
                     tipologia=o.tipologia,
                     localidade=o.localidade,
+                    codigo_postal=o.codigo_postal,
+                    concelho=o.concelho or (o.freguesia.concelho if o.freguesia_id else None),
+                    freguesia=o.freguesia,
                     operacao=o.operacao,
                     preco=o.preco_pretendido,
                     descricao=o.descricao_imovel,

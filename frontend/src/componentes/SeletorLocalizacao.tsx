@@ -1,30 +1,24 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
 
 import { pedido } from '../api/cliente'
+import { localVazio, type Local } from './local'
 import { RotuloCtx, useRotulo } from './rotulo'
 
 interface Item {
   id: number
   nome: string
 }
-interface FreguesiaInfo {
-  id: number
-  nome: string
-  concelho: string
-  distrito: string
-}
 
 interface Props {
-  freguesia: number | null
-  /** Para mostrar a seleção atual sem pedidos extra. */
-  atual?: { freguesia: string; concelho: string; distrito: string } | null
-  aoMudar: (freguesia: number | null) => void
-  /** Distrito e concelho vindos do código postal escolhido (D-82): ficam pré-escolhidos; falta só a freguesia. */
-  sugestao?: { distrito: number; concelho: number } | null
+  valor: Local
+  aoMudar: (l: Local) => void
+  erro?: string[] | string
 }
 
-/** Distrito/Região Autónoma → Concelho → Freguesia (CAOP), com seletores dependentes. */
+/**
+ * Distrito/Região Autónoma → Concelho → Freguesia (CAOP), com listas suspensas dependentes (D-83).
+ * Para registar basta o distrito e o concelho; a freguesia é opcional.
+ */
 export function SeletorLocalizacao(props: Props) {
   // O nome alterado (D-44) aplica-se ao título; os seletores Distrito/Concelho/Freguesia mantêm os seus.
   const titulo = useRotulo('Localização administrativa')
@@ -35,13 +29,8 @@ export function SeletorLocalizacao(props: Props) {
   )
 }
 
-function Seletor({ freguesia, atual, aoMudar, sugestao, titulo }: Props & { titulo: string }) {
-  const [distrito, setDistrito] = useState<number | ''>('')
-  const [concelho, setConcelho] = useState<number | ''>('')
-  const [aAlterar, setAAlterar] = useState(!freguesia)
-  // Depois de uma sugestão, a freguesia já escolhida só fica se for desse concelho.
-  const verificarFreguesia = useRef(false)
-
+function Seletor({ valor, aoMudar, erro, titulo }: Props & { titulo: string }) {
+  const { distrito, concelho, freguesia } = valor
   const distritos = useQuery({
     queryKey: ['loc', 'distritos'],
     queryFn: () => pedido<Item[]>('/api/localizacao/distritos/'),
@@ -50,33 +39,15 @@ function Seletor({ freguesia, atual, aoMudar, sugestao, titulo }: Props & { titu
   const concelhos = useQuery({
     queryKey: ['loc', 'concelhos', distrito],
     queryFn: () => pedido<Item[]>(`/api/localizacao/concelhos/?distrito=${distrito}`),
-    enabled: distrito !== '',
+    enabled: distrito !== null,
     staleTime: Infinity,
   })
   const freguesias = useQuery({
     queryKey: ['loc', 'freguesias', concelho],
-    queryFn: () => pedido<FreguesiaInfo[]>(`/api/localizacao/freguesias/?concelho=${concelho}`),
-    enabled: concelho !== '',
+    queryFn: () => pedido<Item[]>(`/api/localizacao/freguesias/?concelho=${concelho}`),
+    enabled: concelho !== null,
     staleTime: Infinity,
   })
-
-  useEffect(() => {
-    if (!freguesia) setAAlterar(true)
-  }, [freguesia])
-
-  useEffect(() => {
-    if (!sugestao) return
-    setDistrito(sugestao.distrito)
-    setConcelho(sugestao.concelho)
-    setAAlterar(true)
-    verificarFreguesia.current = true
-  }, [sugestao])
-
-  useEffect(() => {
-    if (!verificarFreguesia.current || !freguesias.data) return
-    verificarFreguesia.current = false
-    if (freguesia && !freguesias.data.some((f) => f.id === freguesia)) aoMudar(null)
-  }, [freguesias.data, freguesia, aoMudar])
 
   if (distritos.data && distritos.data.length === 0) {
     return (
@@ -86,34 +57,20 @@ function Seletor({ freguesia, atual, aoMudar, sugestao, titulo }: Props & { titu
     )
   }
 
-  if (freguesia && atual && !aAlterar) {
-    return (
-      <div className="campo largo">
-        <span className="rotulo-falso">{titulo}</span>
-        <div className="localizacao-atual">
-          <span>
-            {atual.freguesia}, {atual.concelho}, {atual.distrito}
-          </span>
-          <button type="button" className="botao-secundario" onClick={() => setAAlterar(true)}>
-            Alterar
-          </button>
-        </div>
-      </div>
-    )
-  }
+  const num = (s: string) => (s ? Number(s) : null)
+  const mensagem = Array.isArray(erro) ? erro.join(' ') : erro
 
   return (
-    <div className="localizacao largo">
+    <div className="localizacao largo" role="group" aria-labelledby="loc-titulo">
+      <span id="loc-titulo" className="rotulo-falso localizacao-titulo">
+        {titulo}
+      </span>
       <div className="campo">
         <label htmlFor="loc-distrito">Distrito / Região Autónoma</label>
         <select
           id="loc-distrito"
-          value={distrito}
-          onChange={(e) => {
-            setDistrito(e.target.value ? Number(e.target.value) : '')
-            setConcelho('')
-            aoMudar(null)
-          }}
+          value={distrito ?? ''}
+          onChange={(e) => aoMudar({ ...localVazio, distrito: num(e.target.value) })}
         >
           <option value="">—</option>
           {distritos.data?.map((d) => (
@@ -127,12 +84,9 @@ function Seletor({ freguesia, atual, aoMudar, sugestao, titulo }: Props & { titu
         <label htmlFor="loc-concelho">Concelho</label>
         <select
           id="loc-concelho"
-          value={concelho}
-          disabled={distrito === ''}
-          onChange={(e) => {
-            setConcelho(e.target.value ? Number(e.target.value) : '')
-            aoMudar(null)
-          }}
+          value={concelho ?? ''}
+          disabled={distrito === null}
+          onChange={(e) => aoMudar({ distrito, concelho: num(e.target.value), freguesia: null })}
         >
           <option value="">—</option>
           {concelhos.data?.map((c) => (
@@ -143,12 +97,12 @@ function Seletor({ freguesia, atual, aoMudar, sugestao, titulo }: Props & { titu
         </select>
       </div>
       <div className="campo">
-        <label htmlFor="loc-freguesia">Freguesia</label>
+        <label htmlFor="loc-freguesia">Freguesia (opcional)</label>
         <select
           id="loc-freguesia"
           value={freguesia ?? ''}
-          disabled={concelho === ''}
-          onChange={(e) => aoMudar(e.target.value ? Number(e.target.value) : null)}
+          disabled={concelho === null}
+          onChange={(e) => aoMudar({ distrito, concelho, freguesia: num(e.target.value) })}
         >
           <option value="">—</option>
           {freguesias.data?.map((f) => (
@@ -158,6 +112,11 @@ function Seletor({ freguesia, atual, aoMudar, sugestao, titulo }: Props & { titu
           ))}
         </select>
       </div>
+      {mensagem && (
+        <span className="erro localizacao-titulo" role="alert">
+          {mensagem}
+        </span>
+      )}
     </div>
   )
 }

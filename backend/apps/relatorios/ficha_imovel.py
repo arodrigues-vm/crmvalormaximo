@@ -7,6 +7,8 @@ from xml.sax.saxutils import escape
 
 from django.utils import timezone
 
+from apps.localizacao.morada import texto_localizacao
+
 from .catalogo import colunas
 from .ficheiros import LOGOTIPO, _texto
 
@@ -73,8 +75,7 @@ def gerar(imovel) -> bytes:
 
     designacao = " ".join(x for x in [getattr(imovel.tipo, "nome", ""), getattr(imovel.tipologia, "nome", "")] if x)
     local = [imovel.localidade]
-    if imovel.freguesia_id:
-        local.append(str(imovel.freguesia))
+    local.append(texto_localizacao(imovel.concelho, imovel.freguesia))
     elementos.append(Paragraph(escape(designacao or "Imóvel"), titulo))
     elementos.append(Paragraph(escape(" · ".join(x for x in local if x)), base))
     if imovel.preco is not None:

@@ -36,7 +36,8 @@ ORDENACOES = {
 }
 CAMPOS_AUDITADOS = [
     "tipo_pessoa", "nome", "apelido", "pais_fiscal", "nif", "data_nascimento", "email", "rua", "numero_policia",
-    "complemento", "codigo_postal", "localidade", "freguesia_id", "origem_id", "responsavel_id", "status_id",
+    "complemento", "codigo_postal", "localidade", "concelho_id", "freguesia_id", "origem_id", "responsavel_id",
+    "status_id",
     "quem_recomendou_id", "imovel_contacto_id", "visitou_imovel_contacto", "motivo_nao_visitou", "observacoes",
     "consentimento_marketing", "consentimento_marketing_em", "oposicao_marketing", "estado_civil_id",
     "forma_tratamento_id",
@@ -103,7 +104,7 @@ class EntidadeViewSet(
 
     def get_queryset(self):
         qs = Entidade.objects.select_related(
-            "responsavel", "origem", "status", "quem_recomendou", "freguesia__concelho__distrito",
+            "responsavel", "origem", "status", "quem_recomendou", "freguesia__concelho__distrito", "concelho__distrito",
             "imovel_contacto__tipo", "imovel_contacto__tipologia", "estado_civil", "regime_casamento", "zona_comercial",
             "forma_tratamento", "classificacao", "situacao",
         )  # fmt: skip
@@ -265,7 +266,9 @@ class EntidadeViewSet(
 
     def _recarregar(self, e):
         return (
-            Entidade.objects.select_related("responsavel", "origem", "freguesia__concelho__distrito")
+            Entidade.objects.select_related(
+                "responsavel", "origem", "freguesia__concelho__distrito", "concelho__distrito"
+            )
             .prefetch_related("papeis", "telefones")
             .get(pk=e.pk)
         )

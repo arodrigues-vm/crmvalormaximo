@@ -313,6 +313,7 @@
   "resposta": "Resposta"
  },
  "oportunidades": {
+  "codigo_postal": "Código postal",
   "como_chegou_valor": "Como chegou a esse valor",
   "descricao_imovel": "Descrição do imóvel",
   "destino_imovel": "Destino do imóvel",
@@ -320,6 +321,7 @@
   "entidade_bancaria": "Entidade bancária",
   "esta_a_venda": "Está à venda",
   "estado": "Estado",
+  "freguesia": "Distrito, concelho e freguesia",
   "imovel": "Imóvel já registado",
   "localidade": "Localidade",
   "motivacao": "Motivo da venda",

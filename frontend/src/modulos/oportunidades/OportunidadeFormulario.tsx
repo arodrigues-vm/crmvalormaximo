@@ -5,7 +5,10 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ErroApi } from '../../api/cliente'
 import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
 import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/campos'
+import { CampoCodigoPostal } from '../../componentes/CampoCodigoPostal'
 import { CampoResponsavel } from '../../componentes/CampoResponsavel'
+import { localDoCodigoPostal, localDoRegisto, type Local } from '../../componentes/local'
+import { SeletorLocalizacao } from '../../componentes/SeletorLocalizacao'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
 import { EditarCampoQ } from '../../componentes/Qualificacao'
 import { qualificacaoParaApi, valoresQualificacao } from '../../componentes/camposQualificacao'
@@ -23,7 +26,9 @@ interface Valores {
   imovel: OpcaoPesquisa | null
   tipo_imovel: string
   tipologia: string
+  codigo_postal: string
   localidade: string
+  local: Local
   descricao_imovel: string
   operacao: string
   estado: string
@@ -35,6 +40,7 @@ interface Valores {
 }
 
 const CAMPOS_Q = [...QUALIFICACAO_PROPRIETARIO, ...QUALIFICACAO_NEGOCIO]
+const SO_SEM_IMOVEL = ['tipo_imovel', 'tipologia', 'codigo_postal', 'localidade', 'freguesia', 'descricao_imovel']
 
 const t = (v: string | number | null | undefined) => (v === null || v === undefined ? '' : String(v))
 const idOuNull = (v: string) => (v ? Number(v) : null)
@@ -70,7 +76,9 @@ function Formulario({ o, entidadeInicial = null }: { o?: Oportunidade; entidadeI
       imovel: o?.imovel ? { id: o.imovel, titulo: o.imovel_descricao } : null,
       tipo_imovel: t(o?.tipo_imovel),
       tipologia: t(o?.tipologia),
+      codigo_postal: o?.codigo_postal ?? '',
       localidade: o?.localidade ?? '',
+      local: localDoRegisto(o?.localizacao),
       descricao_imovel: o?.descricao_imovel ?? '',
       operacao: t(o?.operacao),
       estado: t(o?.estado),
@@ -110,7 +118,8 @@ function Formulario({ o, entidadeInicial = null }: { o?: Oportunidade; entidadeI
   function desenharCampo(c: string): ReactNode {
     const q = CAMPOS_Q.find((x) => x.campo === c)
     if (q) return <EditarCampoQ c={q} ctx={ctxQ} />
-    if (v.imovel && ['tipo_imovel', 'tipologia', 'localidade', 'descricao_imovel'].includes(c)) return null
+    // Com imóvel já registado, os dados do imóvel vêm da ficha dele.
+    if (v.imovel && SO_SEM_IMOVEL.includes(c)) return null
     switch (c) {
       case 'responsavel':
         return (
@@ -215,6 +224,34 @@ function Formulario({ o, entidadeInicial = null }: { o?: Oportunidade; entidadeI
             opcoes={lista(op?.tipologias)}
           />
         )
+      case 'codigo_postal':
+        return (
+          <CampoCodigoPostal
+            valor={v.codigo_postal}
+            aoMudar={(x) => mudar('codigo_postal', x)}
+            aoEscolher={(x) =>
+              setV((a) => ({
+                ...a,
+                codigo_postal: x.codigo,
+                localidade: a.localidade.trim() ? a.localidade : x.localidade,
+                local: localDoCodigoPostal(a.local, x),
+              }))
+            }
+            erro={erros.codigo_postal}
+          />
+        )
+      case 'freguesia':
+        return (
+          <Largo>
+            <div className="grelha-campos">
+              <SeletorLocalizacao
+                valor={v.local}
+                aoMudar={(l) => mudar('local', l)}
+                erro={erros.freguesia ?? erros.concelho}
+              />
+            </div>
+          </Largo>
+        )
       case 'localidade':
         return (
           <CampoTexto rotulo="Localidade" value={v.localidade} onChange={(e) => mudar('localidade', e.target.value)} />
@@ -265,7 +302,10 @@ function Formulario({ o, entidadeInicial = null }: { o?: Oportunidade; entidadeI
       imovel: v.imovel?.id ?? null,
       tipo_imovel: idOuNull(v.tipo_imovel),
       tipologia: idOuNull(v.tipologia),
+      codigo_postal: v.imovel ? '' : v.codigo_postal.trim(),
       localidade: v.localidade,
+      concelho: v.imovel ? null : v.local.concelho,
+      freguesia: v.imovel ? null : v.local.freguesia,
       descricao_imovel: v.descricao_imovel,
       operacao: idOuNull(v.operacao),
       estado: idOuNull(v.estado),

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { descarregar, ErroApi } from '../../api/cliente'
+import { textoLocalizacao } from '../../componentes/local'
 import { Bloco } from '../../componentes/Bloco'
 import { Dado } from '../../componentes/campos'
 import { Dialogo } from '../../componentes/Dialogo'
@@ -123,7 +124,7 @@ export function ImovelConsulta() {
       case 'freguesia':
         return (
           <Dado rotulo="Distrito, concelho e freguesia" largo>
-            {i!.localizacao && `${i!.localizacao.distrito} › ${i!.localizacao.concelho} › ${i!.localizacao.freguesia}`}
+            {textoLocalizacao(i!.localizacao)}
           </Dado>
         )
       case 'proprietarios':

@@ -7,7 +7,7 @@ from apps.agentes.models import Agente, nome_agente, validar_categoria_agente
 from apps.configuracao.campos import CampoValorLista
 from apps.configuracao.models import ValorLista
 from apps.contas.models import Utilizador
-from apps.localizacao.models import Freguesia
+from apps.localizacao.morada import LocalizacaoMixin
 
 from .models import Imovel, Proprietario
 
@@ -68,7 +68,7 @@ class ImovelListaSerializer(serializers.ModelSerializer):
         return _nome(o.estado_comercializacao)
 
     def get_concelho(self, o) -> str | None:
-        return o.freguesia.concelho.nome if o.freguesia else None
+        return o.concelho.nome if o.concelho_id else None
 
     def get_proprietarios_nomes(self, o) -> list[str]:
         visiveis = self.context.get("entidades_visiveis")
@@ -119,7 +119,7 @@ CAMPOS_D34 = [
 ]
 
 
-class ImovelSerializer(serializers.ModelSerializer):
+class ImovelSerializer(LocalizacaoMixin, serializers.ModelSerializer):
     operacao = CampoValorLista("operacoes")
     status = CampoValorLista("status_imovel", required=False, allow_null=True)  # vazio = ativo por omissão
     tem_fotografia = serializers.SerializerMethodField()
@@ -145,7 +145,6 @@ class ImovelSerializer(serializers.ModelSerializer):
     piscina = CampoValorLista("piscinas", allow_null=True, required=False)
     garagem = CampoValorLista("garagens", allow_null=True, required=False)
     elevadores = CampoValorLista("quantidades", allow_null=True, required=False)
-    freguesia = serializers.PrimaryKeyRelatedField(allow_null=True, required=False, queryset=Freguesia.objects.all())
     responsavel = serializers.PrimaryKeyRelatedField(required=False, queryset=Utilizador.objects.filter(is_active=True))
     angariacao = CampoValorLista("tipos_angariacao", allow_null=True, required=False)
     agente_responsavel = serializers.PrimaryKeyRelatedField(
@@ -157,7 +156,6 @@ class ImovelSerializer(serializers.ModelSerializer):
     # Apenas leitura
     nomes = serializers.SerializerMethodField()
     proprietarios_detalhe = serializers.SerializerMethodField()
-    localizacao = serializers.SerializerMethodField()
     responsavel_nome = serializers.CharField(source="responsavel.nome", read_only=True)
     agente_responsavel_nome = serializers.SerializerMethodField()
     angariacao_propria = serializers.BooleanField(read_only=True)
@@ -170,7 +168,8 @@ class ImovelSerializer(serializers.ModelSerializer):
         fields = [
             "id", "referencia", "tipo", "tipologia", "operacao", "estado_comercializacao", "status",
             "condicao_fisica", "preco",
-            "rua", "numero_policia", "complemento", "codigo_postal", "localidade", "freguesia", "localizacao",
+            "rua", "numero_policia", "complemento", "codigo_postal", "localidade",
+            "concelho", "freguesia", "localizacao",
             "zona_comercial", "localizacao_descritiva",
             "area_bruta_privativa", "area_bruta_dependente", "area_util", "area_terreno",
             "quartos", "casas_banho", "ano_construcao", "piso", "elevador", "lugares_estacionamento",
@@ -226,12 +225,6 @@ class ImovelSerializer(serializers.ModelSerializer):
             )
         return resultado
 
-    def get_localizacao(self, o) -> dict | None:
-        f = o.freguesia
-        if not f:
-            return None
-        return {"freguesia": f.nome, "concelho": f.concelho.nome, "distrito": f.concelho.distrito.nome}
-
     def get_tem_fotografia(self, o) -> bool:
         return bool(o.fotografia)
 
@@ -245,7 +238,7 @@ class ImovelSerializer(serializers.ModelSerializer):
         return valor
 
     def validate(self, d):
-        d = super().validate(d)
+        d = self.acertar_localizacao(super().validate(d))
         angariacao = d.get("angariacao", getattr(self.instance, "angariacao", None))
         propria = angariacao is None or angariacao.categoria == "propria"
         if propria:

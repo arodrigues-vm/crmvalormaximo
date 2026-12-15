@@ -5,7 +5,7 @@ from apps.configuracao.campos import CampoValorLista
 from apps.configuracao.models import ValorLista
 from apps.contas.models import Utilizador
 from apps.core.validacao import nif_valido, normalizar_telefone
-from apps.localizacao.models import Freguesia
+from apps.localizacao.morada import LocalizacaoMixin
 
 from .models import Agencia, Agente
 
@@ -62,12 +62,10 @@ class _Contactos(serializers.ModelSerializer):
         return super().update(o, d)
 
 
-class AgenciaSerializer(_Contactos):
+class AgenciaSerializer(LocalizacaoMixin, _Contactos):
     tipo = CampoValorLista("tipos_agencia", allow_null=True, required=False)
     tipo_categoria = serializers.CharField(source="tipo.categoria", read_only=True, default=None)
     status = CampoValorLista("status_agentes", allow_null=True, required=False)
-    freguesia = serializers.PrimaryKeyRelatedField(allow_null=True, required=False, queryset=Freguesia.objects.all())
-    localizacao = serializers.SerializerMethodField()
     n_agentes = serializers.SerializerMethodField()
 
     class Meta:
@@ -76,17 +74,17 @@ class AgenciaSerializer(_Contactos):
             "id", "referencia", "nome", "tipo", "tipo_nome", "tipo_categoria", "status", "status_nome",
             "status_categoria", "nif", "licenca_ami", "nome_responsavel", "telefone_regiao", "telefone",
             "telefone_e164", "email", "site", "rua", "numero_policia", "complemento", "codigo_postal", "localidade",
-            "freguesia", "localizacao", "n_agentes", "responsavel", "observacoes", "criado_em", "atualizado_em",
+            "concelho", "freguesia", "localizacao", "n_agentes", "responsavel", "observacoes", "criado_em",
+            "atualizado_em",
             "versao", "eliminado_em", "acoes",
         ]  # fmt: skip
         read_only_fields = ["referencia", "telefone_e164", "criado_em", "atualizado_em", "eliminado_em"]
 
-    def get_localizacao(self, o) -> dict | None:
-        f = o.freguesia
-        return {"freguesia": f.nome, "concelho": f.concelho.nome, "distrito": f.concelho.distrito.nome} if f else None
-
     def get_n_agentes(self, o) -> int:
         return o.agentes.filter(eliminado_em__isnull=True).count()
+
+    def validate(self, d):
+        return self.acertar_localizacao(super().validate(d))
 
 
 class AgenteSerializer(_Contactos):

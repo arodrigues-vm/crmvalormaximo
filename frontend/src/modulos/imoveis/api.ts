@@ -1,6 +1,7 @@
 import { pedido } from '../../api/cliente'
 import type { CampoQualificacao } from '../../componentes/camposQualificacao'
 import type { EntradaHistorico } from '../../componentes/Ficha'
+import type { LocalizacaoServidor } from '../../componentes/local'
 
 type Opcao = { id: number; nome: string; categoria?: string }
 
@@ -30,8 +31,9 @@ export interface Imovel {
   complemento: string
   codigo_postal: string
   localidade: string
+  concelho: number | null
   freguesia: number | null
-  localizacao: { freguesia: string; concelho: string; distrito: string } | null
+  localizacao: LocalizacaoServidor | null
   zona_comercial: number | null
   localizacao_descritiva: string
   area_bruta_privativa: string | null

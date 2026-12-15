@@ -33,6 +33,7 @@ export function CampoCodigoPostal({
   const [ativo, setAtivo] = useState(0)
   const [atrasado, setAtrasado] = useState('')
   const caixa = useRef<HTMLDivElement>(null)
+  const lista = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     const t = setTimeout(() => setAtrasado(valor.trim()), 250)
@@ -53,6 +54,12 @@ export function CampoCodigoPostal({
     enabled: procurar,
     staleTime: 60_000,
   })
+
+  // A lista abre por baixo do campo: se o campo estiver no fundo do ecrã (atrás da barra «Guardar»), a página
+  // desliza para a mostrar.
+  useEffect(() => {
+    if (procurar && data.length) lista.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [procurar, data.length])
 
   function escolher(cp: CodigoPostalCtt) {
     aoEscolher(cp)
@@ -97,7 +104,7 @@ export function CampoCodigoPostal({
         onKeyDown={teclas}
       />
       {procurar && (
-        <ul id={`${id}-lista`} role="listbox" className="seletor-lista">
+        <ul id={`${id}-lista`} ref={lista} role="listbox" className="seletor-lista">
           {data.map((cp, i) => (
             <li
               key={cp.codigo}

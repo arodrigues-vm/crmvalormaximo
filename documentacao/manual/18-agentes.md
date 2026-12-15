@@ -60,7 +60,7 @@ Referências: AGT-000001 (agentes) e AGC-000001 (agências).
 
 1. Abra **Agências** no menu (secção *Organização*) e carregue em **+ Nova agência**.
 2. Escreva o nome (por exemplo «Valor Máximo»), escolha o **tipo *Própria*** e preencha NIF, licença AMI,
-   contactos e morada.
+   contactos e morada (na localização bastam o distrito e o concelho; a freguesia é opcional).
 3. Carregue em **Guardar**.
 
 O tipo *Própria* é importante: os clientes dos agentes desta agência geram interesses automáticos nas visitas.

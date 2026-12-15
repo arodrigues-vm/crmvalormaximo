@@ -894,11 +894,9 @@ fieldset.campo {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 14px 20px;
 }
-.localizacao-atual {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
+.localizacao-titulo {
+  grid-column: 1 / -1;
+  margin-bottom: -8px;
 }
 .barra-gravar {
   position: sticky;
@@ -908,6 +906,7 @@ fieldset.campo {
   gap: 8px;
   padding: 12px 0;
   background: linear-gradient(to top, var(--fundo) 70%, transparent);
+  z-index: 5;
 }
 .aviso-duplicados {
   background: #fffaeb;
@@ -1026,6 +1025,8 @@ fieldset.campo {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   max-height: 280px;
   overflow-y: auto;
+  /* Ao deslizar para a mostrar, fica acima da barra «Cancelar/Guardar». */
+  scroll-margin-bottom: 80px;
 }
 .seletor-lista li {
   padding: 8px 10px;

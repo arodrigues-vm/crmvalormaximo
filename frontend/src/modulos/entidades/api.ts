@@ -1,5 +1,6 @@
 import { pedido } from '../../api/cliente'
 import type { TelefoneEditavel } from '../../componentes/CampoTelefones'
+import type { LocalizacaoServidor } from '../../componentes/local'
 
 export interface Telefone extends TelefoneEditavel {
   id: number
@@ -24,8 +25,9 @@ export interface Entidade {
   complemento: string
   codigo_postal: string
   localidade: string
+  concelho: number | null
   freguesia: number | null
-  localizacao: { freguesia: string; concelho: string; distrito: string; codigo: string } | null
+  localizacao: LocalizacaoServidor | null
   papeis: number[]
   papeis_nomes: string[]
   /** D-46: tem um «Tipo de cliente» da categoria «Cliente externo». */

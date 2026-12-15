@@ -1,6 +1,7 @@
 import { pedido } from '../../api/cliente'
 import type { EntradaHistorico } from '../../componentes/Ficha'
 import type { CampoQualificacao } from '../../componentes/camposQualificacao'
+import type { LocalizacaoServidor } from '../../componentes/local'
 
 type Opcao = { id: number; nome: string; categoria?: string }
 
@@ -23,7 +24,11 @@ export interface OportunidadeResumo {
 export interface Oportunidade extends OportunidadeResumo {
   tipo_imovel: number | null
   tipologia: number | null
+  codigo_postal: string
   localidade: string
+  concelho: number | null
+  freguesia: number | null
+  localizacao: LocalizacaoServidor | null
   descricao_imovel: string
   url_anuncio: string
   operacao: number | null
@@ -95,7 +100,10 @@ export const NOMES_CAMPOS_OPORTUNIDADE: Record<string, string> = {
   imovel: 'Imóvel',
   tipo_imovel: 'Tipo de imóvel',
   tipologia: 'Tipologia',
+  codigo_postal: 'Código postal',
   localidade: 'Localidade',
+  concelho: 'Concelho',
+  freguesia: 'Freguesia',
   descricao_imovel: 'Descrição do imóvel',
   operacao: 'Operação',
   estado: 'Estado',

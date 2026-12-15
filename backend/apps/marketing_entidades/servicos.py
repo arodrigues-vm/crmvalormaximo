@@ -20,7 +20,7 @@ CRITERIOS = {
     "status": ("status_id__in", "status_entidade"),
     "origens": ("origem_id__in", "origens_contacto"),
     "zonas": ("zona_comercial_id__in", "zonas_comerciais"),
-    "concelhos": ("freguesia__concelho_id__in", None),
+    "concelhos": ("concelho_id__in", None),
 }
 NOMES_CRITERIOS = {
     "papeis": "Tipo de cliente",

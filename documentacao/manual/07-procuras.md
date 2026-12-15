@@ -39,7 +39,7 @@ A partir da ficha do cliente (secção **Oportunidades e procuras** → **+ Nova
 |----------|------------------|
 | Tipo de imóvel | O tipo do imóvel tem de ser um dos escolhidos |
 | Tipologia | Uma das escolhidas |
-| Localização | Basta cumprir uma: concelho inteiro, freguesia específica ou zona comercial |
+| Localização | Basta cumprir uma: concelho inteiro, freguesia específica ou zona comercial. Se a procura pedir uma freguesia e o imóvel só tiver o concelho (sem freguesia), o imóvel aparece como **por confirmar** |
 | Área bruta privativa / Quartos / Casas de banho / Estacionamento | Igual ou superior ao mínimo (área: bruta privativa ou, se faltar, útil; estacionamento: lugares da garagem do imóvel) |
 | Zonas exteriores | O imóvel tem de ter **todas** as escolhidas |
 | Elevador | O imóvel tem de ter elevador |
@@ -49,6 +49,10 @@ A partir da ficha do cliente (secção **Oportunidades e procuras** → **+ Nova
 
 Na ficha da procura, a secção **Imóveis compatíveis** mostra os imóveis que cumprem todos os critérios
 obrigatórios, já ordenados:
+
+Só entram imóveis **ativos** e disponíveis (ou em preparação), da operação certa (venda para quem quer comprar,
+arrendamento para quem quer arrendar). Um imóvel **sem operação indicada** aparece também, com o critério
+«Operação» **por confirmar** — preencha a operação na ficha do imóvel.
 
 1. primeiro os que estão **dentro do valor de aquisição previsto**, depois os que estão **dentro da tolerância**, e por fim os que
    **não têm preço indicado**;

@@ -217,6 +217,7 @@ describe('Entidades', () => {
       '/api/localizacao/concelhos/': () => json([{ id: 190, codigo: '1312', nome: 'Porto', distrito: 'Porto' }]),
       '/api/localizacao/freguesias/': () =>
         json([{ id: 5, nome: 'Freguesia Ensaio', concelho: 'Porto', distrito: 'Porto' }]),
+      'POST /api/entidades/': () => json({ id: 3, versao: 1 }, 201),
       '/api/localizacao/codigos-postais/': () =>
         json([
           {
@@ -242,6 +243,13 @@ describe('Entidades', () => {
     expect(await screen.findByRole('option', { name: 'Freguesia Ensaio' })).toBeInTheDocument()
     const pesquisa = pedidos.find((p) => p.url.pathname === '/api/localizacao/codigos-postais/')!
     expect(pesquisa.url.searchParams.get('pesquisa')).toBe('4999-0')
+    // D-83: grava-se com distrito e concelho; a freguesia é opcional.
+    fireEvent.change(screen.getByLabelText(/^Nome/), { target: { value: 'Ana' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
+    const corpo = pedidos.find((p) => p.metodo === 'POST')!.corpo as Record<string, unknown>
+    expect(corpo).toMatchObject({ concelho: 190, freguesia: null, codigo_postal: '4999-001' })
+    expect(corpo).not.toHaveProperty('local')
   })
 
   it('avisa antes de sair com alterações por guardar', async () => {

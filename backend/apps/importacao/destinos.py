@@ -107,8 +107,8 @@ TIPOS_ESPECIAIS = {
 # Nunca importáveis: consentimentos (Q08), controlo interno e ligações por número interno.
 EXCLUIDOS = {
     "id", "versao", "referencia", "confirmar_duplicado", "consentimento_marketing", "consentimento_marketing_em",
-    "eliminado_em", "campos_personalizados", "partilhada_com", "duplicado_de", "acoes", "freguesia", "telefones",
-    "proprietarios", "quem_recomendou", "imovel_contacto", "agente_responsavel", "entidade", "imovel",
+    "eliminado_em", "campos_personalizados", "partilhada_com", "duplicado_de", "acoes", "freguesia", "concelho",
+    "telefones",    "proprietarios", "quem_recomendou", "imovel_contacto", "agente_responsavel", "entidade", "imovel",
     "intervenientes", "participantes", "ronda_inicial", "visita", "acompanhantes", "procura",
 }  # fmt: skip
 

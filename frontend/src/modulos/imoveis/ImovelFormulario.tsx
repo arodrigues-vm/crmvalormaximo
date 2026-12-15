@@ -14,6 +14,7 @@ import { CampoResponsavel } from '../../componentes/CampoResponsavel'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
 import { EditarCampoQ } from '../../componentes/Qualificacao'
 import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
+import { localDoCodigoPostal, localDoRegisto, localVazio, type Local } from '../../componentes/local'
 import { SeletorLocalizacao } from '../../componentes/SeletorLocalizacao'
 import { CampoCodigoPostal, type CodigoPostalCtt } from '../../componentes/CampoCodigoPostal'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
@@ -40,7 +41,7 @@ interface Valores {
   operacao: string
   estado_comercializacao: string
   status: string
-  freguesia: number | null
+  local: Local
   zonas_exteriores: number[]
   proprietarios: ProprietarioEditavel[]
   extra: Record<string, string>
@@ -55,7 +56,7 @@ const VAZIO: Valores = {
   operacao: '',
   estado_comercializacao: '',
   status: '',
-  freguesia: null,
+  local: localVazio,
   zonas_exteriores: [],
   proprietarios: [],
   extra: valoresQualificacao(CAMPOS_IMOVEL),
@@ -71,7 +72,7 @@ function deImovel(i: Imovel): Valores {
     operacao: t(i.operacao),
     estado_comercializacao: t(i.estado_comercializacao),
     status: t(i.status),
-    freguesia: i.freguesia,
+    local: localDoRegisto(i.localizacao),
     zonas_exteriores: i.zonas_exteriores,
     proprietarios: i.proprietarios_detalhe.map((p) => ({
       entidade: {
@@ -97,7 +98,8 @@ function paraApi(v: Valores) {
     operacao: id(v.operacao),
     estado_comercializacao: id(v.estado_comercializacao),
     status: id(v.status),
-    freguesia: v.freguesia,
+    concelho: v.local.concelho,
+    freguesia: v.local.freguesia,
     zonas_exteriores: v.zonas_exteriores,
     proprietarios: v.proprietarios.map((p) => ({ entidade: p.entidade.id, quota: num(p.quota) })),
     ...qualificacaoParaApi(CAMPOS_IMOVEL, v.extra),
@@ -128,7 +130,6 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
   const [novoProprietario, setNovoProprietario] = useState<OpcaoPesquisa | null>(null)
-  const [sugestaoLocal, setSugestaoLocal] = useState<{ distrito: number; concelho: number } | null>(null)
   const opcoes = useQuery({ queryKey: ['imoveis', 'opcoes'], queryFn: imoveisApi.opcoes, staleTime: 60_000 })
   const cp = usePersonalizados(ECRA_IMOVEL, comoRegistoCp(imovel))
   const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
@@ -270,8 +271,8 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
         codigo_postal: x.codigo,
         localidade: a.extra.localidade?.trim() ? a.extra.localidade : x.localidade,
       },
+      local: localDoCodigoPostal(a.local, x),
     }))
-    setSugestaoLocal({ distrito: x.distrito.id, concelho: x.concelho.id })
   }
   function desenharCampo(c: string) {
     if (c === 'codigo_postal')
@@ -381,10 +382,9 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
           <Largo>
             <div className="grelha-campos">
               <SeletorLocalizacao
-                freguesia={v.freguesia}
-                atual={imovel?.freguesia === v.freguesia ? imovel?.localizacao : null}
-                aoMudar={(f) => mudar('freguesia', f)}
-                sugestao={sugestaoLocal}
+                valor={v.local}
+                aoMudar={(l) => mudar('local', l)}
+                erro={erro('freguesia') ?? erro('concelho')}
               />
             </div>
           </Largo>

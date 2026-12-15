@@ -24,7 +24,15 @@ class Oportunidade(RegistoBase):
     )
     tipo_imovel = campo_lista("tipos_imovel", verbose_name="tipo de imóvel (provisório)")
     tipologia = campo_lista("tipologias", verbose_name="tipologia (provisória)")
+    codigo_postal = models.CharField("código postal (provisório)", max_length=8, blank=True)
     localidade = models.CharField("localidade (provisória)", max_length=100, blank=True)
+    concelho = models.ForeignKey(
+        "localizacao.Concelho", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        help_text="Concelho da morada; a freguesia é opcional (D-83).",
+    )  # fmt: skip
+    freguesia = models.ForeignKey(
+        "localizacao.Freguesia", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     descricao_imovel = models.CharField("descrição do imóvel (provisória)", max_length=255, blank=True)
     url_anuncio = models.URLField("anúncio (site)", max_length=500, blank=True)
 

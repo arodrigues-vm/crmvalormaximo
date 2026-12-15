@@ -21,6 +21,7 @@ import { CabecalhoRegisto, HistoricoRegisto } from '../../componentes/Ficha'
 import { formatarTelefone, momentoPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { EditarCampoQ, VerCampoQ } from '../../componentes/Qualificacao'
+import { localDoCodigoPostal, localDoRegisto, textoLocalizacao } from '../../componentes/local'
 import { SeletorLocalizacao } from '../../componentes/SeletorLocalizacao'
 import { CampoCodigoPostal, type CodigoPostalCtt } from '../../componentes/CampoCodigoPostal'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
@@ -227,8 +228,7 @@ function Consulta({ c }: { c: Config }) {
     if (k === 'freguesia')
       return (
         <Dado rotulo="Distrito, concelho e freguesia" largo>
-          {reg.localizacao &&
-            `${reg.localizacao.distrito} › ${reg.localizacao.concelho} › ${reg.localizacao.freguesia}`}
+          {textoLocalizacao(reg.localizacao)}
         </Dado>
       )
     return null
@@ -322,7 +322,7 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
   const inicial = useMemo(
     () => ({
       extra: valoresQualificacao(campos, r ? comNomes(r) : undefined),
-      freguesia: r?.freguesia ?? null,
+      local: localDoRegisto(r?.localizacao),
       agencia: r?.agencia ? ({ id: r.agencia, titulo: r.agencia_nome ?? '' } as OpcaoPesquisa) : null,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -332,7 +332,6 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
   const [erros, setErros] = useState<Record<string, string[]>>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
-  const [sugestaoLocal, setSugestaoLocal] = useState<{ distrito: number; concelho: number } | null>(null)
   const cp = usePersonalizados(c.ecra, comoRegistoCp(r))
   const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
   const ctxQ = {
@@ -351,8 +350,8 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
         codigo_postal: x.codigo,
         localidade: a.extra.localidade?.trim() ? a.extra.localidade : x.localidade,
       },
+      local: localDoCodigoPostal(a.local, x),
     }))
-    setSugestaoLocal({ distrito: x.distrito.id, concelho: x.concelho.id })
   }
   function desenharCampo(k: string): ReactNode {
     if (k === 'codigo_postal' && c.morada)
@@ -382,10 +381,9 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
         <Largo>
           <div className="grelha-campos">
             <SeletorLocalizacao
-              freguesia={v.freguesia}
-              atual={r?.freguesia === v.freguesia ? (r?.localizacao ?? null) : null}
-              aoMudar={(f) => setV((a) => ({ ...a, freguesia: f }))}
-              sugestao={sugestaoLocal}
+              valor={v.local}
+              aoMudar={(l) => setV((a) => ({ ...a, local: l }))}
+              erro={erros.freguesia ?? erros.concelho}
             />
           </div>
         </Largo>
@@ -399,8 +397,10 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
     setErros({})
     setErroGeral(null)
     const corpo: Record<string, unknown> = { ...qualificacaoParaApi(campos, v.extra) }
-    if (c.morada) corpo.freguesia = v.freguesia
-    else corpo.agencia = v.agencia?.id ?? null
+    if (c.morada) {
+      corpo.concelho = v.local.concelho
+      corpo.freguesia = v.local.freguesia
+    } else corpo.agencia = v.agencia?.id ?? null
     try {
       const novo = r
         ? await c.api.atualizar(r.id, { ...corpo, campos_personalizados: cp.paraApi(), versao: r.versao })

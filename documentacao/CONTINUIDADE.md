@@ -458,3 +458,22 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   `SeletorLocalizacao` com `sugestao` (distrito/concelho). `configuracoes/CodigosPostais.tsx` (separador
   «Códigos postais»). Testes vitest. Manual 3, 4 e A.7; incidente 7 do piloto.
 - Ambiente de desenvolvimento novo «crmvalormaximo» (acesso a `infogeo.dgterritorio.gov.pt`).
+
+### Piloto (15/12/2026) — passo 7: freguesia opcional, Oportunidades com localização e compradores (D-83)
+- `localizacao/morada.py`: `LocalizacaoMixin` (campos `concelho`, `freguesia`, `localizacao` só leitura com
+  `distrito/concelho/freguesia` e ids; `acertar_localizacao`), `localizacao_json`, `texto_localizacao`. Usado nos
+  serializadores de Entidades, Imóveis, Agências e Oportunidades. Novo FK `concelho` (PROTECT) nesses 4 modelos e
+  `codigo_postal`/`freguesia` nas Oportunidades; migrações `entidades/0013`, `imoveis/0011`, `agentes/0003`
+  (com cópia do concelho da freguesia) e `oportunidades/0006`. Auditoria inclui `concelho_id`.
+- Correspondências: `local_do_imovel`, `avaliar_localizacao` (freguesia pedida + imóvel só com concelho →
+  desconhecido); imóveis sem operação entram com critério `operacao` desconhecido (obrigatório por confirmar).
+  `apoio_angariacao/reativa.py`: `avaliar_oportunidade` usa concelho/freguesia da oportunidade;
+  `compradores_para_oportunidade`; ação `oportunidades/{id}/compradores-compativeis/` (CONSULTAR; sem permissão
+  em Procuras devolve lista vazia). Converter copia código postal e localização. Relatórios (ficha do imóvel,
+  relatório ao proprietário), marketing de entidades (filtro por concelho) e importação ajustados.
+- Ecrã: `componentes/local.ts` (`Local`, `localDoRegisto`, `localDoCodigoPostal`, `textoLocalizacao`);
+  `SeletorLocalizacao` controlado (três listas sempre visíveis, freguesia «(opcional)»); `CampoCodigoPostal`
+  desliza para mostrar a lista (acima da barra Guardar, `z-index`). Oportunidades: campos `codigo_postal` e
+  `freguesia` (localização) no bloco Imóvel; bloco «Compradores compatíveis» (`CompradoresDaOportunidade`, em
+  `imoveis/ProcurasCompativeis.tsx`). Testes: `localizacao/test_morada.py`; vitest Entidades e Oportunidades.
+  Verificado no navegador (PC e telemóvel) com dados fictícios. Manual 3, 4, 6, 7 e 18; incidente 8.

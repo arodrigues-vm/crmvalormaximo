@@ -61,6 +61,8 @@ def condicao_pesquisa(palavra: str) -> Q:
         | Q(zona_comercial__nome__unaccent__icontains=palavra)
         | Q(freguesia__nome__unaccent__icontains=palavra)
         | Q(freguesia__concelho__nome__unaccent__icontains=palavra)
+        | Q(concelho__nome__unaccent__icontains=palavra)
+        | Q(codigo_postal__startswith=palavra)
         | Q(descricao__unaccent__icontains=palavra)
         | Q(proprietarios__entidade__nome_completo__unaccent__icontains=palavra)
     )
@@ -82,7 +84,8 @@ class ImovelViewSet(RegistoViewSet):
     nome_registo = "imovel"
     campos_auditados = [
         "tipo_id", "tipologia_id", "estado_comercializacao_id", "condicao_fisica_id", "preco",
-        "rua", "numero_policia", "complemento", "codigo_postal", "localidade", "freguesia_id", "zona_comercial_id",
+        "rua", "numero_policia", "complemento", "codigo_postal", "localidade", "concelho_id", "freguesia_id",
+        "zona_comercial_id",
         "localizacao_descritiva", "area_bruta_privativa", "area_bruta_dependente", "area_util", "area_terreno",
         "quartos", "casas_banho", "ano_construcao", "piso", "elevador", "lugares_estacionamento",
         "certificado_energetico_id", "descricao", "responsavel_id", "observacoes", "operacao_id", "status_id",
@@ -103,11 +106,12 @@ class ImovelViewSet(RegistoViewSet):
             donos = Prefetch("proprietarios", queryset=Proprietario.objects.select_related("entidade"))
             return Imovel.objects.select_related(
                 "tipo", "tipologia", "operacao", "status", "estado_comercializacao", "responsavel",
-                "freguesia__concelho",
+                "freguesia__concelho", "concelho",
             ).prefetch_related(donos)  # fmt: skip
         return Imovel.objects.select_related(
             "tipo", "tipologia", "estado_comercializacao", "operacao", "status", "condicao_fisica", "zona_comercial",
-            "certificado_energetico", "responsavel", "freguesia__concelho__distrito", *LISTAS_D34,
+            "certificado_energetico", "responsavel", "freguesia__concelho__distrito", "concelho__distrito",
+            *LISTAS_D34,
         ).prefetch_related(
             "zonas_exteriores",
             Prefetch("proprietarios", queryset=Proprietario.objects.select_related("entidade")),

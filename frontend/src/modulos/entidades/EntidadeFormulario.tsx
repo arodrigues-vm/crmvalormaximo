@@ -8,6 +8,7 @@ import { CampoResponsavel } from '../../componentes/CampoResponsavel'
 import { CampoTelefones, type TelefoneEditavel } from '../../componentes/CampoTelefones'
 import { CampoAreaTexto, CampoCaixa, CampoMultiplo, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { Dialogo } from '../../componentes/Dialogo'
+import { localDoCodigoPostal, localDoRegisto, localVazio, type Local } from '../../componentes/local'
 import { SeletorLocalizacao } from '../../componentes/SeletorLocalizacao'
 import { CampoCodigoPostal, type CodigoPostalCtt } from '../../componentes/CampoCodigoPostal'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
@@ -32,7 +33,7 @@ interface Valores {
   complemento: string
   codigo_postal: string
   localidade: string
-  freguesia: number | null
+  local: Local
   papeis: number[]
   origem: string
   status: string
@@ -74,7 +75,7 @@ const VAZIO: Valores = {
   complemento: '',
   codigo_postal: '',
   localidade: '',
-  freguesia: null,
+  local: localVazio,
   papeis: [],
   origem: '',
   status: '',
@@ -128,7 +129,7 @@ function deEntidade(e: Entidade): Valores {
     complemento: e.complemento,
     codigo_postal: e.codigo_postal,
     localidade: e.localidade,
-    freguesia: e.freguesia,
+    local: localDoRegisto(e.localizacao),
     papeis: e.papeis,
     origem: e.origem ? String(e.origem) : '',
     status: e.status ? String(e.status) : '',
@@ -157,9 +158,11 @@ function deEntidade(e: Entidade): Valores {
   }
 }
 
-function paraApi(v: Valores) {
+function paraApi({ local, ...v }: Valores) {
   return {
     ...v,
+    concelho: local.concelho,
+    freguesia: local.freguesia,
     apelido: v.tipo_pessoa === 'coletiva' ? '' : v.apelido,
     data_nascimento: v.tipo_pessoa === 'coletiva' || !v.data_nascimento ? null : v.data_nascimento,
     consentimento_marketing_em: v.consentimento_marketing_em || null,
@@ -204,7 +207,6 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
   const [erros, setErros] = useState<Record<string, unknown>>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
-  const [sugestaoLocal, setSugestaoLocal] = useState<{ distrito: number; concelho: number } | null>(null)
   const [duplicados, setDuplicados] = useState<{ candidatos: Candidato[]; outros: number } | null>(null)
   const opcoes = useQuery({ queryKey: ['entidades', 'opcoes'], queryFn: entidadesApi.opcoes, staleTime: 60_000 })
 
@@ -336,8 +338,12 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
     ) : null
 
   function escolherCodigoPostal(cp: CodigoPostalCtt) {
-    setV((a) => ({ ...a, codigo_postal: cp.codigo, localidade: a.localidade.trim() ? a.localidade : cp.localidade }))
-    setSugestaoLocal({ distrito: cp.distrito.id, concelho: cp.concelho.id })
+    setV((a) => ({
+      ...a,
+      codigo_postal: cp.codigo,
+      localidade: a.localidade.trim() ? a.localidade : cp.localidade,
+      local: localDoCodigoPostal(a.local, cp),
+    }))
   }
 
   function desenharCampo(c: string): ReactNode {
@@ -435,10 +441,9 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
       case 'freguesia':
         return (
           <SeletorLocalizacao
-            freguesia={v.freguesia}
-            atual={entidade?.freguesia === v.freguesia ? entidade?.localizacao : null}
-            aoMudar={(f) => mudar('freguesia', f)}
-            sugestao={sugestaoLocal}
+            valor={v.local}
+            aoMudar={(l) => mudar('local', l)}
+            erro={erro('freguesia') ?? erro('concelho')}
           />
         )
       case 'zona_comercial':

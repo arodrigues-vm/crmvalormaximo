@@ -9,7 +9,7 @@ from apps.contas.permissoes import filtrar
 from apps.core.paises import PAISES
 from apps.core.validacao import nif_valido, normalizar_telefone
 from apps.imoveis.models import Imovel
-from apps.localizacao.models import Freguesia
+from apps.localizacao.morada import LocalizacaoMixin
 
 from .models import Entidade, TelefoneEntidade
 
@@ -73,7 +73,7 @@ class EntidadeListaSerializer(serializers.ModelSerializer):
         return [p.nome for p in obj.papeis.all()]
 
 
-class EntidadeSerializer(serializers.ModelSerializer):
+class EntidadeSerializer(LocalizacaoMixin, serializers.ModelSerializer):
     telefones = TelefoneSerializer(many=True, required=False)
     papeis = CampoValorLista("papeis_entidade", many=True, required=False)
     origem = CampoValorLista("origens_contacto", allow_null=True, required=False)
@@ -97,13 +97,11 @@ class EntidadeSerializer(serializers.ModelSerializer):
         allow_null=True, required=False, queryset=Imovel.objects.filter(eliminado_em__isnull=True)
     )
     imovel_contacto_dados = serializers.SerializerMethodField()
-    freguesia = serializers.PrimaryKeyRelatedField(allow_null=True, required=False, queryset=Freguesia.objects.all())
     responsavel = serializers.PrimaryKeyRelatedField(required=False, queryset=Utilizador.objects.filter(is_active=True))
     responsavel_nome = serializers.CharField(source="responsavel.nome", read_only=True)
     origem_nome = serializers.CharField(source="origem.nome", read_only=True, default=None)
     papeis_nomes = serializers.SerializerMethodField()
     cliente_externo = serializers.SerializerMethodField()
-    localizacao = serializers.SerializerMethodField()
     versao = serializers.IntegerField(required=False)
     confirmar_duplicado = serializers.BooleanField(write_only=True, required=False, default=False)
     acoes = serializers.SerializerMethodField()
@@ -116,7 +114,8 @@ class EntidadeSerializer(serializers.ModelSerializer):
             "forma_tratamento", "estado_civil", "regime_casamento", "nacionalidade", "documento_identificacao",
             "naturalidade_freguesia",
             "naturalidade_concelho", "empresa", "cargo", "observacoes_pessoais", "zona_comercial", "nomes",
-            "rua", "numero_policia", "complemento", "codigo_postal", "localidade", "freguesia", "localizacao",
+            "rua", "numero_policia", "complemento", "codigo_postal", "localidade",
+            "concelho", "freguesia", "localizacao",
             "papeis", "papeis_nomes", "cliente_externo", "origem", "origem_nome", "quem_recomendou",
             "quem_recomendou_dados",
             "imovel_contacto", "imovel_contacto_dados", "visitou_imovel_contacto", "motivo_nao_visitou",
@@ -133,17 +132,6 @@ class EntidadeSerializer(serializers.ModelSerializer):
     def get_cliente_externo(self, obj) -> bool:
         """D-46: nas visitas e propostas, o responsável por um cliente externo escolhe-se em Agentes."""
         return any(p.categoria == "cliente_externo" for p in obj.papeis.all())
-
-    def get_localizacao(self, obj) -> dict | None:
-        f = obj.freguesia
-        if not f:
-            return None
-        return {
-            "freguesia": f.nome,
-            "concelho": f.concelho.nome,
-            "distrito": f.concelho.distrito.nome,
-            "codigo": f.codigo,
-        }
 
     def _visivel(self, modulo, modelo, pk) -> bool:
         pedido = self.context.get("request")
@@ -196,6 +184,7 @@ class EntidadeSerializer(serializers.ModelSerializer):
         return valor
 
     def validate(self, dados):
+        dados = self.acertar_localizacao(dados)
         anterior = getattr(self.instance, "pais_fiscal", None)
         pais = (dados.get("pais_fiscal") or anterior or "PT").upper()
         dados["pais_fiscal"] = pais
