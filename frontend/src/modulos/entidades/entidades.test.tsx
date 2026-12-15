@@ -210,6 +210,40 @@ describe('Entidades', () => {
     expect([...pais.options].map((op) => op.text)).toEqual(['Portugal', 'França'])
   })
 
+  it('código postal dos CTT preenche a localidade e pré-escolhe distrito e concelho (D-82)', async () => {
+    const pedidos = simularApi({
+      ...base,
+      '/api/localizacao/distritos/': () => json([{ id: 13, codigo: '13', nome: 'Porto', regiao_autonoma: false }]),
+      '/api/localizacao/concelhos/': () => json([{ id: 190, codigo: '1312', nome: 'Porto', distrito: 'Porto' }]),
+      '/api/localizacao/freguesias/': () =>
+        json([{ id: 5, nome: 'Freguesia Ensaio', concelho: 'Porto', distrito: 'Porto' }]),
+      '/api/localizacao/codigos-postais/': () =>
+        json([
+          {
+            codigo: '4999-001',
+            designacao: 'PORTO',
+            localidade: 'Porto',
+            arruamentos: 'Rua do Ensaio Fictício',
+            concelho: { id: 190, nome: 'Porto' },
+            distrito: { id: 13, nome: 'Porto' },
+          },
+        ]),
+    })
+    desenhar('/entidades/nova')
+    const campo = await screen.findByRole('combobox', { name: 'Código postal' })
+    fireEvent.change(campo, { target: { value: '4999-0' } })
+    const opcao = await screen.findByRole('option', { name: /4999-001 PORTO/ })
+    expect(opcao).toHaveTextContent('Rua do Ensaio Fictício')
+    fireEvent.mouseDown(opcao)
+    expect(campo).toHaveValue('4999-001')
+    expect(screen.getByLabelText('Localidade')).toHaveValue('Porto')
+    await waitFor(() => expect(screen.getByLabelText('Concelho')).toHaveValue('190'))
+    expect(screen.getByLabelText('Distrito / Região Autónoma')).toHaveValue('13')
+    expect(await screen.findByRole('option', { name: 'Freguesia Ensaio' })).toBeInTheDocument()
+    const pesquisa = pedidos.find((p) => p.url.pathname === '/api/localizacao/codigos-postais/')!
+    expect(pesquisa.url.searchParams.get('pesquisa')).toBe('4999-0')
+  })
+
   it('avisa antes de sair com alterações por guardar', async () => {
     simularApi({ ...base, 'GET /api/entidades/7/': () => json(ENTIDADE) })
     desenhar('/entidades/7/editar')

@@ -80,6 +80,7 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 | 4 | 15/12/2026 | 5 | A taxa de IVA do CMI vinha vazia | baixa | Claude | D-80: preenchida com o parâmetro «Taxa de IVA por omissão nos CMI» (23%) | Corrigido |
 | 5 | 15/12/2026 | 5 | Na reunião, o CMI criado não aparecia para ligar (oportunidade sem imóvel ligado) | média | Claude | D-80: aparecem também os CMI dos imóveis do proprietário; mensagem explica | Corrigido |
 | 6 | 15/12/2026 | 6 | Na lista de Tarefas só havia o filtro «Tipo»: faltavam filtros (estado, responsável, prazo…) | baixa | Claude | D-81: filtros por Estado, Prioridade, Categoria, Responsável e Prazo, e «Limpar filtros» | Corrigido |
+| 7 | 15/12/2026 | 7 | Nos critérios da Procura, o campo «Concelhos» não encontrava nenhum concelho (a lista oficial nunca tinha sido carregada); faltava pesquisa por código postal | alta | Claude | D-82: CAOP 2025 instalada automaticamente; códigos postais dos CTT importáveis em Configurações, com pesquisa no campo Código postal | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.

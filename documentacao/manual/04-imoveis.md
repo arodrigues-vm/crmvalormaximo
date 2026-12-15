@@ -94,8 +94,10 @@ do OneDrive, ligadas na secção *Fotografias, documentos e outras ligações* (
 ### 9. Localização
 
 - **Link da localização** (por exemplo, do Google Maps).
-- **Morada:** rua, número de polícia, complemento, código postal e localidade.
-- **Distrito → Concelho → Freguesia** (catálogo oficial CAOP).
+- **Morada:** rua, número de polícia, complemento, código postal e localidade. No **Código postal** pode escrever
+  o código (ex.: «4000-1»), a rua ou a localidade e escolher da lista dos CTT: o CRM preenche o código, a
+  localidade (se estiver vazia) e escolhe o distrito e o concelho — fica só a faltar a freguesia.
+- **Distrito → Concelho → Freguesia** (catálogo oficial CAOP 2025 da Direção-Geral do Território).
 - **Zona comercial:** a zona de atuação da agência (lista própria, diferente das freguesias).
 - **Localização descritiva:** texto livre, por exemplo *«junto ao parque da cidade»*.
 

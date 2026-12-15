@@ -22,6 +22,7 @@ import { formatarTelefone, momentoPt } from '../../componentes/formatar'
 import { Paginacao } from '../../componentes/Paginacao'
 import { EditarCampoQ, VerCampoQ } from '../../componentes/Qualificacao'
 import { SeletorLocalizacao } from '../../componentes/SeletorLocalizacao'
+import { CampoCodigoPostal, type CodigoPostalCtt } from '../../componentes/CampoCodigoPostal'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
 import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
@@ -331,6 +332,7 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
   const [erros, setErros] = useState<Record<string, string[]>>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
+  const [sugestaoLocal, setSugestaoLocal] = useState<{ distrito: number; concelho: number } | null>(null)
   const cp = usePersonalizados(c.ecra, comoRegistoCp(r))
   const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
   const ctxQ = {
@@ -341,7 +343,27 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
     erros,
     nomesAtuais: r ? comNomes(r).nomes : undefined,
   }
+  function escolherCodigoPostal(x: CodigoPostalCtt) {
+    setV((a) => ({
+      ...a,
+      extra: {
+        ...a.extra,
+        codigo_postal: x.codigo,
+        localidade: a.extra.localidade?.trim() ? a.extra.localidade : x.localidade,
+      },
+    }))
+    setSugestaoLocal({ distrito: x.distrito.id, concelho: x.concelho.id })
+  }
   function desenharCampo(k: string): ReactNode {
+    if (k === 'codigo_postal' && c.morada)
+      return (
+        <CampoCodigoPostal
+          valor={v.extra.codigo_postal ?? ''}
+          aoMudar={(x) => setV((a) => ({ ...a, extra: { ...a.extra, codigo_postal: x } }))}
+          aoEscolher={escolherCodigoPostal}
+          erro={erros.codigo_postal}
+        />
+      )
     const q = campos.find((x) => x.campo === k)
     if (q) return <EditarCampoQ c={q} ctx={ctxQ} />
     if (k === 'agencia' && !c.morada)
@@ -363,6 +385,7 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
               freguesia={v.freguesia}
               atual={r?.freguesia === v.freguesia ? (r?.localizacao ?? null) : null}
               aoMudar={(f) => setV((a) => ({ ...a, freguesia: f }))}
+              sugestao={sugestaoLocal}
             />
           </div>
         </Largo>

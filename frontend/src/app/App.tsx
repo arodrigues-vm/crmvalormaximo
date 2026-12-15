@@ -47,6 +47,7 @@ import { InscricoesLista } from '../modulos/marketing-entidades/InscricoesLista'
 import { PlanoConsulta } from '../modulos/marketing/PlanoConsulta'
 import { PlanoEditar } from '../modulos/marketing/PlanoEditar'
 import { PlanosLista } from '../modulos/marketing/PlanosLista'
+import { CodigosPostais } from '../modulos/configuracoes/CodigosPostais'
 import { Parametros } from '../modulos/configuracoes/Parametros'
 import { TarefaConsulta } from '../modulos/tarefas/TarefaConsulta'
 import { TarefaEditar, TarefaNova } from '../modulos/tarefas/TarefaFormulario'
@@ -397,6 +398,7 @@ export const rotas: RouteObject[] = [
               { path: 'notificacoes', element: <ConfigNotificacoes /> },
               { path: 'automacoes', element: <Automacoes /> },
               { path: 'protecao-dados', element: <ConfigProtecaoDados /> },
+              { path: 'codigos-postais', element: <CodigosPostais /> },
             ],
           },
         ],

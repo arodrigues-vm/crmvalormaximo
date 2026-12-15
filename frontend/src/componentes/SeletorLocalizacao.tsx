@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { pedido } from '../api/cliente'
 import { RotuloCtx, useRotulo } from './rotulo'
@@ -20,6 +20,8 @@ interface Props {
   /** Para mostrar a seleção atual sem pedidos extra. */
   atual?: { freguesia: string; concelho: string; distrito: string } | null
   aoMudar: (freguesia: number | null) => void
+  /** Distrito e concelho vindos do código postal escolhido (D-82): ficam pré-escolhidos; falta só a freguesia. */
+  sugestao?: { distrito: number; concelho: number } | null
 }
 
 /** Distrito/Região Autónoma → Concelho → Freguesia (CAOP), com seletores dependentes. */
@@ -33,10 +35,12 @@ export function SeletorLocalizacao(props: Props) {
   )
 }
 
-function Seletor({ freguesia, atual, aoMudar, titulo }: Props & { titulo: string }) {
+function Seletor({ freguesia, atual, aoMudar, sugestao, titulo }: Props & { titulo: string }) {
   const [distrito, setDistrito] = useState<number | ''>('')
   const [concelho, setConcelho] = useState<number | ''>('')
   const [aAlterar, setAAlterar] = useState(!freguesia)
+  // Depois de uma sugestão, a freguesia já escolhida só fica se for desse concelho.
+  const verificarFreguesia = useRef(false)
 
   const distritos = useQuery({
     queryKey: ['loc', 'distritos'],
@@ -59,6 +63,20 @@ function Seletor({ freguesia, atual, aoMudar, titulo }: Props & { titulo: string
   useEffect(() => {
     if (!freguesia) setAAlterar(true)
   }, [freguesia])
+
+  useEffect(() => {
+    if (!sugestao) return
+    setDistrito(sugestao.distrito)
+    setConcelho(sugestao.concelho)
+    setAAlterar(true)
+    verificarFreguesia.current = true
+  }, [sugestao])
+
+  useEffect(() => {
+    if (!verificarFreguesia.current || !freguesias.data) return
+    verificarFreguesia.current = false
+    if (freguesia && !freguesias.data.some((f) => f.id === freguesia)) aoMudar(null)
+  }, [freguesias.data, freguesia, aoMudar])
 
   if (distritos.data && distritos.data.length === 0) {
     return (

@@ -253,3 +253,24 @@ disponível para todos os utilizadores e é atualizado sempre que a aplicação 
 ![Manual na aplicação](imagens/111-manual-na-aplicacao.png)
 
 ![Manual no telemóvel](imagens/112-manual-telemovel.png)
+
+## A.7 Códigos postais e localizações oficiais
+
+**Distritos, concelhos e freguesias** vêm da lista oficial **CAOP 2025** da Direção-Geral do Território
+(29 distritos e ilhas, 308 concelhos, 3259 freguesias, já com as freguesias repostas em 2025). O CRM instala-a
+sozinho; não tem de fazer nada.
+
+Os **códigos postais** vêm do ficheiro oficial dos CTT, que tem de descarregar com a sua conta dos CTT (não pode
+ir no código do CRM). Com eles carregados, nos campos **Código postal** das moradas basta escrever o código, a rua
+ou a localidade e escolher da lista: o CRM preenche a localidade e escolhe o distrito e o concelho.
+
+Para carregar ou atualizar (por exemplo, uma vez por ano):
+
+1. No site dos CTT, entre na sua conta e descarregue o ficheiro **todos_cp.zip** (área dos códigos postais →
+   descarregar ficheiros). Não precisa de o abrir.
+2. No CRM, abra **Configurações → Códigos postais**.
+3. Em **Ficheiro dos CTT**, escolha o **todos_cp.zip** e carregue em **Importar**. Demora cerca de meio minuto.
+4. No fim aparece quantos códigos ficaram carregados e a data.
+
+Importar de novo substitui a lista anterior; as moradas já gravadas não mudam. Se o ficheiro não for o dos CTT,
+aparece uma mensagem e a lista que estava fica igual. A importação fica registada na auditoria.

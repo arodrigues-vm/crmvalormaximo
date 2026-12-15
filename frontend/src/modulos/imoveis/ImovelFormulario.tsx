@@ -15,6 +15,7 @@ import { CabecalhoRegisto } from '../../componentes/Ficha'
 import { EditarCampoQ } from '../../componentes/Qualificacao'
 import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
 import { SeletorLocalizacao } from '../../componentes/SeletorLocalizacao'
+import { CampoCodigoPostal, type CodigoPostalCtt } from '../../componentes/CampoCodigoPostal'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
 import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
@@ -127,6 +128,7 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
   const [novoProprietario, setNovoProprietario] = useState<OpcaoPesquisa | null>(null)
+  const [sugestaoLocal, setSugestaoLocal] = useState<{ distrito: number; concelho: number } | null>(null)
   const opcoes = useQuery({ queryKey: ['imoveis', 'opcoes'], queryFn: imoveisApi.opcoes, staleTime: 60_000 })
   const cp = usePersonalizados(ECRA_IMOVEL, comoRegistoCp(imovel))
   const guarda = useGuardaSaida(JSON.stringify(v) !== JSON.stringify(inicial) || cp.alterado)
@@ -260,7 +262,27 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
   // D-46: sem tipo de angariação conta como própria.
   const categoriaAngariacao = o?.tipos_angariacao?.find((x) => String(x.id) === v.angariacao)?.categoria
   const propria = !categoriaAngariacao || categoriaAngariacao === 'propria'
+  function escolherCodigoPostal(x: CodigoPostalCtt) {
+    setV((a) => ({
+      ...a,
+      extra: {
+        ...a.extra,
+        codigo_postal: x.codigo,
+        localidade: a.extra.localidade?.trim() ? a.extra.localidade : x.localidade,
+      },
+    }))
+    setSugestaoLocal({ distrito: x.distrito.id, concelho: x.concelho.id })
+  }
   function desenharCampo(c: string) {
+    if (c === 'codigo_postal')
+      return (
+        <CampoCodigoPostal
+          valor={v.extra.codigo_postal ?? ''}
+          aoMudar={(x) => mudarExtra('codigo_postal', x)}
+          aoEscolher={escolherCodigoPostal}
+          erro={erro('codigo_postal')}
+        />
+      )
     const q = CAMPOS_IMOVEL.find((x) => x.campo === c)
     if (q) return <EditarCampoQ c={q} ctx={ctx} />
     switch (c) {
@@ -362,6 +384,7 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
                 freguesia={v.freguesia}
                 atual={imovel?.freguesia === v.freguesia ? imovel?.localizacao : null}
                 aoMudar={(f) => mudar('freguesia', f)}
+                sugestao={sugestaoLocal}
               />
             </div>
           </Largo>

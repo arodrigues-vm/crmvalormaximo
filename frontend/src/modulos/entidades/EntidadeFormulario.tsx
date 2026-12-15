@@ -9,6 +9,7 @@ import { CampoTelefones, type TelefoneEditavel } from '../../componentes/CampoTe
 import { CampoAreaTexto, CampoCaixa, CampoMultiplo, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { Dialogo } from '../../componentes/Dialogo'
 import { SeletorLocalizacao } from '../../componentes/SeletorLocalizacao'
+import { CampoCodigoPostal, type CodigoPostalCtt } from '../../componentes/CampoCodigoPostal'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
 import { comoRegistoCp, usePersonalizados } from '../../componentes/personalizados'
 import { useGuardaSaida } from '../../componentes/useGuardaSaida'
@@ -203,6 +204,7 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
   const [erros, setErros] = useState<Record<string, unknown>>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [aGravar, setAGravar] = useState(false)
+  const [sugestaoLocal, setSugestaoLocal] = useState<{ distrito: number; concelho: number } | null>(null)
   const [duplicados, setDuplicados] = useState<{ candidatos: Candidato[]; outros: number } | null>(null)
   const opcoes = useQuery({ queryKey: ['entidades', 'opcoes'], queryFn: entidadesApi.opcoes, staleTime: 60_000 })
 
@@ -333,6 +335,11 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
       </div>
     ) : null
 
+  function escolherCodigoPostal(cp: CodigoPostalCtt) {
+    setV((a) => ({ ...a, codigo_postal: cp.codigo, localidade: a.localidade.trim() ? a.localidade : cp.localidade }))
+    setSugestaoLocal({ distrito: cp.distrito.id, concelho: cp.concelho.id })
+  }
+
   function desenharCampo(c: string): ReactNode {
     if (!singular && SO_SINGULAR.has(c)) return null
     switch (c) {
@@ -416,11 +423,10 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
         )
       case 'codigo_postal':
         return (
-          <CampoTexto
-            rotulo="Código postal"
-            placeholder="0000-000"
-            value={v.codigo_postal}
-            onChange={(e) => mudar('codigo_postal', e.target.value)}
+          <CampoCodigoPostal
+            valor={v.codigo_postal}
+            aoMudar={(x) => mudar('codigo_postal', x)}
+            aoEscolher={escolherCodigoPostal}
             erro={erro('codigo_postal')}
           />
         )
@@ -432,6 +438,7 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
             freguesia={v.freguesia}
             atual={entidade?.freguesia === v.freguesia ? entidade?.localizacao : null}
             aoMudar={(f) => mudar('freguesia', f)}
+            sugestao={sugestaoLocal}
           />
         )
       case 'zona_comercial':

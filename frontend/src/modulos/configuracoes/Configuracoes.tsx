@@ -37,6 +37,9 @@ export function Configuracoes() {
         <NavLink to="/configuracoes/protecao-dados" role="tab">
           Proteção de dados
         </NavLink>
+        <NavLink to="/configuracoes/codigos-postais" role="tab">
+          Códigos postais
+        </NavLink>
       </div>
       <Outlet />
     </div>

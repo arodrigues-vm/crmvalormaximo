@@ -443,3 +443,18 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   tarefas visíveis). Teste `test_filtros_da_lista`.
 - Ecrã: `modulos/tarefas/FiltrosTarefas.tsx`, usado em `TarefasCentral` (sem Estado no Quadro; o pedido do Quadro
   ignora `estado`) e em `TarefasLista` (Pós-Venda); «Limpar filtros». Teste vitest. Manual 13B; incidente 6.
+
+### Piloto (15/12/2026) — passo 6 aprovado; passo 7, localizações oficiais e códigos postais (D-82)
+- `localizacao/caop.py` (`ler`, `carregar`, usados pelo comando `importar_caop` — que sem argumento usa o ficheiro
+  oficial — e pela migração `0002_caop2025`); `dados/caop2025.csv` (DGT, obtido a 15/12/2026 do serviço
+  `infogeo.dgterritorio.gov.pt`: FreguesiaCAOP2025 + Madeira + 3 grupos dos Açores; ver `dados/LEIA-ME.md`).
+  DICOFRE alfanumérico nos 2 últimos. Testes ajustados (a base de testes já tem a CAOP oficial).
+- `localizacao/ctt.py` + modelo `CodigoPostal` (migração `0003`): `texto_do_ficheiro` (zip/txt, latin-1),
+  `agrupar` (por CP7), `importar` (substitui tudo, atómico). API `codigos-postais/?pesquisa=` (prefixo de código
+  ou palavras sem acentos ≥ 3 letras; 20 resultados) e `codigos-postais/importacao/` (GET estado; POST só com
+  ADMINISTRAR em configuracoes; auditoria). Comando `importar_codigos_postais`. Ficheiro real (325 mil linhas,
+  191 816 códigos) importado em ~15 s; pesquisa < 70 ms. Testes em `localizacao/test_codigos_postais.py`.
+- Ecrã: `componentes/CampoCodigoPostal.tsx` (+ `codigosPostais.ts`), usado em Entidades, Imóveis e Agências;
+  `SeletorLocalizacao` com `sugestao` (distrito/concelho). `configuracoes/CodigosPostais.tsx` (separador
+  «Códigos postais»). Testes vitest. Manual 3, 4 e A.7; incidente 7 do piloto.
+- Ambiente de desenvolvimento novo «crmvalormaximo» (acesso a `infogeo.dgterritorio.gov.pt`).
