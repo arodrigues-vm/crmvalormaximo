@@ -23,7 +23,8 @@ export function CampoCodigoPostal({
 }: {
   valor: string
   aoMudar: (v: string) => void
-  aoEscolher: (cp: CodigoPostalCtt) => void
+  /** `outroCodigo`: o campo tinha um código completo diferente do escolhido — a rua antiga deixa de valer. */
+  aoEscolher: (cp: CodigoPostalCtt, outroCodigo: boolean) => void
   erro?: string[] | string
   rotulo?: string
 }) {
@@ -33,6 +34,8 @@ export function CampoCodigoPostal({
   const [ativo, setAtivo] = useState(0)
   const [atrasado, setAtrasado] = useState('')
   const caixa = useRef<HTMLDivElement>(null)
+  // Código que estava no campo antes de começar a escrever (o gravado ou o último escolhido).
+  const anterior = useRef(valor)
   const lista = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
@@ -71,7 +74,9 @@ export function CampoCodigoPostal({
   }, [procurar, data.length])
 
   function escolher(cp: CodigoPostalCtt) {
-    aoEscolher(cp)
+    const antes = anterior.current.trim()
+    aoEscolher(cp, /^\d{4}-\d{3}$/.test(antes) && antes !== cp.codigo)
+    anterior.current = cp.codigo
     setAberto(false)
   }
   function teclas(e: KeyboardEvent<HTMLInputElement>) {
@@ -109,7 +114,10 @@ export function CampoCodigoPostal({
           setAberto(true)
           setAtivo(0)
         }}
-        onFocus={() => setAberto(true)}
+        onFocus={() => {
+          anterior.current = valor
+          setAberto(true)
+        }}
         onKeyDown={teclas}
       />
       {procurar && (

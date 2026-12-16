@@ -337,11 +337,12 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
       </div>
     ) : null
 
-  function escolherCodigoPostal(cp: CodigoPostalCtt) {
+  function escolherCodigoPostal(cp: CodigoPostalCtt, outroCodigo: boolean) {
     setV((a) => ({
       ...a,
       codigo_postal: cp.codigo,
-      rua: cp.rua || a.rua,
+      // A rua do código antigo não fica (a não ser que o novo código traga a rua).
+      rua: cp.rua || (outroCodigo ? '' : a.rua),
       localidade: cp.localidade || a.localidade,
       local: localDoCodigoPostal(a.local, cp),
     }))

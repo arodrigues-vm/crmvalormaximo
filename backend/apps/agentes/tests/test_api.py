@@ -72,3 +72,12 @@ def test_consultor_cria_e_edita_os_seus(api, criar_utilizador):
     assert api.get(reverse("agente-detail", args=[a["id"]])).status_code == 200  # todos consultam
     r = api.patch(reverse("agente-detail", args=[a["id"]]), {"email": "b@exemplo.pt", "versao": 2}, format="json")
     assert r.status_code in (403, 404)
+
+
+def test_filtro_com_identificador_invalido_da_400(api, criar_utilizador):
+    """«?agencia=nova» dava erro do servidor (500); agora é um pedido inválido (400)."""
+    api.force_authenticate(criar_utilizador(Perfil.RESPONSAVEL))
+    r = api.get(reverse("agente-list"), {"agencia": "nova"})
+    assert r.status_code == 400 and "agencia" in r.json()
+    assert api.get(reverse("agencia-list"), {"tipo": "x"}).status_code == 400
+    assert api.get(reverse("agente-list"), {"agencia": "1"}).status_code == 200

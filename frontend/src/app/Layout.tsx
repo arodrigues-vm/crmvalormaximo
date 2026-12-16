@@ -70,6 +70,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           ))}
         </nav>
+        <p className="versao-app">Versão {import.meta.env.VITE_VERSAO || 'de desenvolvimento'}</p>
       </aside>
       {menuAberto && <div className="sombra" onClick={() => setMenuAberto(false)} />}
       <div className="conteudo">

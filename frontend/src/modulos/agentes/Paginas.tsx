@@ -342,13 +342,14 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
     erros,
     nomesAtuais: r ? comNomes(r).nomes : undefined,
   }
-  function escolherCodigoPostal(x: CodigoPostalCtt) {
+  function escolherCodigoPostal(x: CodigoPostalCtt, outroCodigo: boolean) {
     setV((a) => ({
       ...a,
       extra: {
         ...a.extra,
         codigo_postal: x.codigo,
-        rua: x.rua || (a.extra.rua ?? ''),
+        // A rua do código antigo não fica (a não ser que o novo código traga a rua).
+        rua: x.rua || (outroCodigo ? '' : (a.extra.rua ?? '')),
         localidade: x.localidade || (a.extra.localidade ?? ''),
       },
       local: localDoCodigoPostal(a.local, x),

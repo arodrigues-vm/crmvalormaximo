@@ -68,6 +68,11 @@ body {
 .grupo {
   padding: 12px 8px 0;
 }
+.versao-app {
+  margin: 16px 8px 8px;
+  font-size: 11px;
+  color: #8fa1b8;
+}
 .grupo-nome {
   margin: 0 8px 4px;
   font-size: 11px;

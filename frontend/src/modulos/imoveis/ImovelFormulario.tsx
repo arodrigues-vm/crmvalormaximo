@@ -263,13 +263,14 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
   // D-46: sem tipo de angariação conta como própria.
   const categoriaAngariacao = o?.tipos_angariacao?.find((x) => String(x.id) === v.angariacao)?.categoria
   const propria = !categoriaAngariacao || categoriaAngariacao === 'propria'
-  function escolherCodigoPostal(x: CodigoPostalCtt) {
+  function escolherCodigoPostal(x: CodigoPostalCtt, outroCodigo: boolean) {
     setV((a) => ({
       ...a,
       extra: {
         ...a.extra,
         codigo_postal: x.codigo,
-        rua: x.rua || (a.extra.rua ?? ''),
+        // A rua do código antigo não fica (a não ser que o novo código traga a rua).
+        rua: x.rua || (outroCodigo ? '' : (a.extra.rua ?? '')),
         localidade: x.localidade || (a.extra.localidade ?? ''),
       },
       local: localDoCodigoPostal(a.local, x),

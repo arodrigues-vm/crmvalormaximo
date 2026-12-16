@@ -1,5 +1,6 @@
 from django.db.models import Q
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -12,9 +13,16 @@ from .serializers import AgenciaSerializer, AgenteSerializer
 CONTACTOS = ["nome", "tipo_id", "status_id", "nif", "telefone", "email", "responsavel_id", "observacoes"]
 
 
+NUMERICOS = ("tipo", "status", "agencia", "tipo_agencia")
+
+
 class _Lista:
     def filtros(self, qs):
         p = self.request.query_params
+        # Identificadores inválidos (ex.: «?agencia=nova») são recusados com 400, em vez de erro do servidor.
+        errados = {k: "Valor inválido." for k in NUMERICOS if p.get(k) and not p[k].isdigit()}
+        if errados:
+            raise serializers.ValidationError(errados)
         termo = (p.get("pesquisa") or "").strip()
         if termo:
             digitos = "".join(c for c in termo if c.isdigit())

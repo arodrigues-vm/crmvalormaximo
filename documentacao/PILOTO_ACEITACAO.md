@@ -85,6 +85,7 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 | 9 | 15/12/2026 | 7 | Na VPS, o Código postal dava «Sem resultados» (ex.: 4000-101): a lista dos CTT ainda não tinha sido carregada nessa instalação | média | Claude / proprietário | Mensagem clara quando a lista não está carregada (diz onde carregar); carregar o todos_cp.zip em Configurações → Códigos postais (manual A.7) | Corrigido (verificado pelo proprietário em Imóveis, 16/12/2026) |
 | 10 | 16/12/2026 | 7 | Melhoria pedida: ao escolher o código postal, preencher também a rua (evita erros de escrita) | baixa | Claude | D-84: lista com uma linha por rua dos CTT; ao escolher preenche a rua | Corrigido |
 | 11 | 16/12/2026 | 7 | Ao mudar o código postal, a localidade já preenchida não mudava | média | Claude | D-84: a localidade passa a ser sempre a do código postal escolhido (Entidades, Imóveis, Agências e Oportunidades) | Corrigido |
+| 12 | 16/12/2026 | 7 | Ao mudar de 4100-003 para 3100-009 (Imóvel), a localidade ficou «Maia» e a rua do código antigo ficou | média | Claude | A localidade já era corrigida na versão 73fb2aa (a VPS ainda mostrava a versão anterior ou guardada pelo navegador); a rua antiga passa a ser apagada ao mudar de código; versão instalada visível no menu lateral; filtro inválido em Agentes dava erro 500, agora 400 | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.

@@ -278,3 +278,11 @@ Para carregar ou atualizar (por exemplo, uma vez por ano):
 Importar de novo substitui a lista anterior (se importou antes de 16/12/2026, importe outra vez para ficarem
 todas as ruas de cada código); as moradas já gravadas não mudam. Se o ficheiro não for o dos CTT,
 aparece uma mensagem e a lista que estava fica igual. A importação fica registada na auditoria.
+
+## A.8 Versão instalada
+
+No fundo do menu lateral aparece **«Versão …»** seguida de um código curto (por exemplo «Versão 0c12abc»).
+Depois de instalar uma atualização na VPS, confirme que o código é o indicado para essa atualização. Se não for,
+carregue em **Ctrl + Shift + R** (no telemóvel, feche e abra a aplicação); se continuar igual, a instalação não
+terminou bem.
+

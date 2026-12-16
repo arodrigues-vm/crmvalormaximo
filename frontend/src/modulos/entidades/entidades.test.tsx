@@ -262,6 +262,70 @@ describe('Entidades', () => {
     expect(corpo).not.toHaveProperty('local')
   })
 
+  it('ao mudar para outro código postal, a localidade muda e a rua antiga sai (D-84)', async () => {
+    const cp = (codigo: string, localidade: string, rua: string, concelho: number, distrito: number) => ({
+      codigo,
+      designacao: localidade.toUpperCase(),
+      localidade,
+      rua,
+      arruamentos: rua,
+      concelho: { id: concelho, nome: 'Concelho Ensaio' },
+      distrito: { id: distrito, nome: 'Distrito Ensaio' },
+    })
+    simularApi({
+      ...base,
+      '/api/localizacao/distritos/': () => json([{ id: 13, codigo: '13', nome: 'Porto', regiao_autonoma: false }]),
+      '/api/localizacao/concelhos/': () => json([]),
+      '/api/localizacao/freguesias/': () => json([]),
+      '/api/localizacao/codigos-postais/': (url) =>
+        json(
+          url.searchParams.get('pesquisa')?.startsWith('4999')
+            ? [cp('4999-003', 'Porto', 'Rua do Ensaio Fictício', 190, 13)]
+            : [cp('3999-009', 'Casal do Ensaio', '', 146, 10)],
+        ),
+    })
+    desenhar('/entidades/nova')
+    const campo = await screen.findByRole('combobox', { name: 'Código postal' })
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '4999-003' } })
+    fireEvent.mouseDown(await screen.findByRole('option', { name: /4999-003/ }))
+    expect(screen.getByLabelText('Rua')).toHaveValue('Rua do Ensaio Fictício')
+    fireEvent.change(screen.getByLabelText('Localidade'), { target: { value: 'Maia' } })
+    fireEvent.blur(campo)
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '3999-009' } })
+    fireEvent.mouseDown(await screen.findByRole('option', { name: /3999-009/ }))
+    expect(campo).toHaveValue('3999-009')
+    expect(screen.getByLabelText('Localidade')).toHaveValue('Casal do Ensaio')
+    expect(screen.getByLabelText('Rua')).toHaveValue('')
+  })
+
+  it('a rua escrita antes de escolher o primeiro código postal mantém-se', async () => {
+    simularApi({
+      ...base,
+      '/api/localizacao/codigos-postais/': () =>
+        json([
+          {
+            codigo: '3999-009',
+            designacao: 'CASAL',
+            localidade: 'Casal do Ensaio',
+            rua: '',
+            arruamentos: '',
+            concelho: { id: 146, nome: 'Concelho Ensaio' },
+            distrito: { id: 10, nome: 'Distrito Ensaio' },
+          },
+        ]),
+    })
+    desenhar('/entidades/nova')
+    fireEvent.change(await screen.findByLabelText('Rua'), { target: { value: 'Rua Escrita à Mão' } })
+    const campo = await screen.findByRole('combobox', { name: 'Código postal' })
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '3999-009' } })
+    fireEvent.mouseDown(await screen.findByRole('option', { name: /3999-009/ }))
+    expect(screen.getByLabelText('Rua')).toHaveValue('Rua Escrita à Mão')
+    expect(screen.getByLabelText('Localidade')).toHaveValue('Casal do Ensaio')
+  })
+
   it('sem a lista dos CTT carregada, o código postal explica porque não há resultados (D-82)', async () => {
     simularApi({
       ...base,

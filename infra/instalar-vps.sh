@@ -147,6 +147,8 @@ echo "==> 4/7 Construir e arrancar (pode demorar alguns minutos na primeira vez)
 # O manual vive em documentacao/manual; a interface mostra-o em /ajuda. O Docker só vê a pasta frontend,
 # por isso copia-se para frontend/public/manual antes de construir (pasta fora do Git).
 rm -rf frontend/public/manual && cp -r documentacao/manual frontend/public/manual
+# Versão instalada (código curto do Git), mostrada no fundo do menu lateral do CRM. Ficheiro fora do Git.
+echo "VITE_VERSAO=$(git rev-parse --short HEAD 2>/dev/null || echo desconhecida)" > frontend/.env.local
 docker compose -f docker-compose.prod.yml --env-file "$ENV_FICHEIRO" up -d --build --remove-orphans
 
 echo "==> 5/7 Aguardar o servidor"

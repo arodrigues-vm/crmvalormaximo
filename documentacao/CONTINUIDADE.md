@@ -491,3 +491,9 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   CTT** para ficarem todas as ruas (os códigos com mais de 8 ruas tinham só 8). Manual 3, 4 e A.7; incidente 10.
 - Incidente 11: ao escolher o código postal, a localidade passa sempre a ser a do código (Entidades, Imóveis,
   Agências, Oportunidades); teste vitest em Entidades; verificado no navegador.
+- Incidente 12: `CampoCodigoPostal` guarda o código anterior (ao focar/escolher) e passa `outroCodigo` a `aoEscolher`;
+  Entidades/Imóveis/Agências apagam a rua quando muda o código e o novo não traz rua. Testes vitest (rua antiga
+  sai; rua escrita antes do 1.º código fica). Verificado no navegador (novo, gravado, Agência, Entidade) com o
+  caso 4100-003 → 3100-009. Versão no menu lateral: `infra/instalar-vps.sh` escreve `frontend/.env.local`
+  (`VITE_VERSAO`, fora do Git) antes de construir; `Layout.tsx` mostra-a. Agentes/Agências: filtros numéricos
+  inválidos → 400 (antes 500); teste.
