@@ -48,7 +48,7 @@ Marque **A** (aprovado), **R** (reprovado) ou **P** (pendente). Se reprovar, esc
 | 4 | **Reunião de angariação** com checklist e resultado | A | A | |
 | 5 | Criar o **CMI** a partir do imóvel e ligá-lo à reunião | A | A | 4, 5 (corrigidos) |
 | 6 | **Plano de Marketing** do CMI | A | A | 6 (corrigido) |
-| 7 | Criar uma **Procura** (comprador) e ver as **Correspondências** | | | |
+| 7 | Criar uma **Procura** (comprador) e ver as **Correspondências** | A | A | 7 a 12 (corrigidos) |
 | 8 | **Visita** ao imóvel | | | |
 | 9 | **Proposta** a partir da visita, rondas, aceitar | | | |
 | 10 | **Transação** a partir da proposta, estados até à escritura | | | |
