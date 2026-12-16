@@ -3,11 +3,20 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+import { VERSAO } from './src/versao'
+
 // A PWA da primeira versão é instalável mas exige ligação à Internet (D-07):
 // o service worker não guarda dados do CRM, apenas os ficheiros da aplicação.
 export default defineConfig({
   plugins: [
     react(),
+    // /versao.json diz que versão está instalada no servidor: o ecrã compara-a com a sua e avisa se há uma nova.
+    {
+      name: 'versao-json',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'versao.json', source: JSON.stringify({ versao: VERSAO }) })
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {

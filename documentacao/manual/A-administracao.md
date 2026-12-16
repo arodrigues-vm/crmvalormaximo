@@ -281,8 +281,15 @@ aparece uma mensagem e a lista que estava fica igual. A importação fica regist
 
 ## A.8 Versão instalada
 
-No fundo do menu lateral aparece **«Versão …»** seguida de um código curto (por exemplo «Versão 0c12abc»).
-Depois de instalar uma atualização na VPS, confirme que o código é o indicado para essa atualização. Se não for,
-carregue em **Ctrl + Shift + R** (no telemóvel, feche e abra a aplicação); se continuar igual, a instalação não
-terminou bem.
+Cada atualização do CRM tem uma **versão** no formato **ano.mês.dia-número** (por exemplo **2026.12.16-1** = 1.ª
+atualização de 16/12/2026). A lista de versões e do que mudou em cada uma está em `documentacao/VERSOES.md`.
 
+1. No fundo do menu lateral aparece **«Versão 2026.12.16-1»** (e, entre parênteses, um código interno).
+2. Depois de instalar uma atualização na VPS, confirme que a versão é a indicada para essa atualização.
+3. Se o servidor já tiver uma versão mais recente do que a que está no ecrã, aparece no topo um aviso
+   **«Há uma versão nova do CRM»**. Carregue em **Atualizar agora**: o CRM vai buscar a versão nova e recarrega.
+   (Um simples recarregar da página pode continuar a mostrar a versão antiga — use o botão.)
+4. Se depois disso a versão continuar a não ser a indicada, a instalação na VPS não terminou bem: copie as últimas
+   linhas do comando de instalação e envie-as.
+
+O aviso aparece também no telemóvel e é verificado ao abrir o CRM, ao voltar a ele e a cada 5 minutos.

@@ -35,6 +35,10 @@ Não inventar regras de negócio, fiscais ou prazos legais. Em ambiguidade, apre
 - Ações que criam registos a partir de outros (Gerar Proposta, Gerar Transação, Criar plano) exigem ação expressa e confirmação.
 - Cada alteração vem com testes. Antes de enviar: `ruff check`, `ruff format --check`, `pytest` (backend); `npm run lint`, `npm test`, `npm run build` (frontend).
 - No fim de cada tarefa, atualizar `documentacao/CONTINUIDADE.md` e, se aplicável, a matriz de aceitação.
+- **Versão (D-85):** cada atualização enviada para a VPS muda a versão em `frontend/src/versao.ts`
+  («ano.mês.dia-número», ex.: 2026.12.16-2) e acrescenta uma linha no topo de `documentacao/VERSOES.md` (o teste
+  `versao.test.ts` falha se faltar). A mensagem final ao proprietário indica a versão que deve aparecer no fundo do
+  menu lateral depois de instalar.
 - Quando uma funcionalidade visível ao utilizador fica pronta, escrever/atualizar o capítulo respetivo do
   manual em `documentacao/manual/` (linguagem simples, passos numerados, capturas com dados fictícios).
 - **Campos de escolha (D-34):** sempre **listas suspensas** (também as de escolha múltipla, com o componente

@@ -68,6 +68,17 @@ body {
 .grupo {
   padding: 12px 8px 0;
 }
+.aviso-versao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  background: #fffaeb;
+  border-bottom: 1px solid #fedf89;
+  font-size: 14px;
+}
 .versao-app {
   margin: 16px 8px 8px;
   font-size: 11px;

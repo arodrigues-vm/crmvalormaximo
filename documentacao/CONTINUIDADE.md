@@ -497,3 +497,11 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   caso 4100-003 → 3100-009. Versão no menu lateral: `infra/instalar-vps.sh` escreve `frontend/.env.local`
   (`VITE_VERSAO`, fora do Git) antes de construir; `Layout.tsx` mostra-a. Agentes/Agências: filtros numéricos
   inválidos → 400 (antes 500); teste.
+
+### Versões do CRM (16/12/2026) — D-85, versão 2026.12.16-1
+- `frontend/src/versao.ts` (`VERSAO`) + `documentacao/VERSOES.md` (teste `src/versao.test.ts`: formato e linha no
+  topo). `vite.config.ts` emite `versao.json` (não fica no precache do service worker). `app/AvisoVersaoNova.tsx`:
+  compara com `/versao.json` (no-store; ao abrir, ao focar, a cada 5 min) e mostra «Atualizar agora» (atualiza o
+  service worker e recarrega). Menu lateral: «Versão X (git)». Testes vitest; verificado com a compilação real:
+  instalar versão nova por cima → recarregar normal mantinha a antiga → o botão passa para a nova.
+- Regra em `CLAUDE.md`: cada atualização muda a versão e acrescenta a linha em VERSOES.md.

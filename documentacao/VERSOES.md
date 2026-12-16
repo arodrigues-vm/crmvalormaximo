@@ -1,0 +1,13 @@
+# Versões do CRM
+
+Cada atualização instalada na VPS tem uma versão **ano.mês.dia-número** (ex.: 2026.12.16-1 = 1.ª atualização de
+16/12/2026). A versão em uso aparece no **fundo do menu lateral** do CRM; quando o servidor já tem uma versão mais
+recente do que a aberta no ecrã, aparece um aviso com o botão **Atualizar agora**.
+
+A versão mais recente fica no topo.
+
+| Versão | Data | O que mudou | Altera a base de dados? |
+|--------|------|-------------|-------------------------|
+| 2026.12.16-1 | 16/12/2026 | D-85: versão visível no fundo do menu lateral e aviso «Há uma versão nova do CRM» com o botão «Atualizar agora». Código postal: ao mudar de código, a localidade passa a ser a do novo código e a rua do código antigo é apagada (se o novo não trouxer rua). Agentes/Agências: filtro inválido deixa de dar erro do servidor. | Não |
+
+Atualizações anteriores a esta numeração: ver `DECISOES.md` (até D-84) e `PILOTO_ACEITACAO.md` (incidentes 1–12).

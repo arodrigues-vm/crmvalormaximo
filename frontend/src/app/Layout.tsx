@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 
 import { Sino } from '../modulos/notificacoes/Sino'
+import { VERSAO } from '../versao'
+import { AvisoVersaoNova } from './AvisoVersaoNova'
 import { aplicarMenu, menuApi } from './menu'
 import { GRUPOS, type GrupoModulos } from './modulos'
 import { useSessao } from './sessao'
@@ -70,10 +72,14 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           ))}
         </nav>
-        <p className="versao-app">Versão {import.meta.env.VITE_VERSAO || 'de desenvolvimento'}</p>
+        <p className="versao-app">
+          Versão {VERSAO}
+          {import.meta.env.VITE_VERSAO && <small> ({import.meta.env.VITE_VERSAO})</small>}
+        </p>
       </aside>
       {menuAberto && <div className="sombra" onClick={() => setMenuAberto(false)} />}
       <div className="conteudo">
+        <AvisoVersaoNova />
         <header className="cabecalho">
           <button
             className="botao-menu"
