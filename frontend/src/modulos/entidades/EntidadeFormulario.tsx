@@ -341,6 +341,7 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
     setV((a) => ({
       ...a,
       codigo_postal: cp.codigo,
+      rua: cp.rua || a.rua,
       localidade: a.localidade.trim() ? a.localidade : cp.localidade,
       local: localDoCodigoPostal(a.local, cp),
     }))

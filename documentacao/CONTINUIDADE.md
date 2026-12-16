@@ -480,3 +480,12 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - Incidente 9: `CampoCodigoPostal`, sem resultados, consulta o estado da importação e, se a lista dos CTT
   estiver vazia, diz para a carregar (Configurações → Códigos postais) ou pedir ao Administrador. Chave da
   pesquisa passa a `['codigos-postais', 'pesquisa', termo]` (não colide com o estado). Teste vitest.
+
+### Piloto (16/12/2026) — passo 7: código postal preenche a rua (D-84)
+- `ctt.py`: guarda todas as ruas (`arruamentos` separado por « · »; `ruas_do_codigo` lê também importações antigas
+  com « …»). `views.codigos_postais`: campo `rua`; código completo ou palavras → uma linha por rua (palavras que não
+  são da localidade filtram as ruas; ruas com todas as palavras primeiro; até 200 códigos analisados nas pesquisas
+  por palavras, < 30 ms com o ficheiro real); parte do código → uma linha por código, `rua` só se for a única.
+  Testes em `test_codigos_postais.py`. Ecrã: `CampoCodigoPostal` mostra a rua; Entidades/Imóveis/Agências
+  preenchem `rua` ao escolher. Verificado no navegador com o ficheiro real. **Na VPS: reimportar o ficheiro dos
+  CTT** para ficarem todas as ruas (os códigos com mais de 8 ruas tinham só 8). Manual 3, 4 e A.7; incidente 10.

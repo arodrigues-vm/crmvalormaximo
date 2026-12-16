@@ -269,6 +269,7 @@ function Formulario({ imovel }: { imovel?: Imovel }) {
       extra: {
         ...a.extra,
         codigo_postal: x.codigo,
+        rua: x.rua || (a.extra.rua ?? ''),
         localidade: a.extra.localidade?.trim() ? a.extra.localidade : x.localidade,
       },
       local: localDoCodigoPostal(a.local, x),

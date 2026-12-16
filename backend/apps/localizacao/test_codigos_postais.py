@@ -77,3 +77,43 @@ def test_ficheiro_invalido_nao_mexe_nos_codigos(api, criar_utilizador, ficheiro,
     r = api.post(url, {"ficheiro": ficheiro}, format="multipart")
     assert r.status_code == 400 and erro in str(r.json()["ficheiro"])
     assert CodigoPostal.objects.count() == 2
+
+
+def test_pesquisa_devolve_a_rua_d84(api, criar_utilizador):
+    """D-84: código completo ou rua → uma linha por rua (com `rua`); parte do código → uma linha por código, com a
+    rua só quando o código tem uma única rua."""
+    api.force_authenticate(criar_utilizador(Perfil.ADMINISTRADOR))
+    linhas = [*LINHAS, "13;12;0001;Porto;3;Largo;do;;;Teste Único;;;;;4999;002;PORTO"]
+    api.post(reverse("codigos-postais-importacao"), {"ficheiro": zip_ctt(linhas)}, format="multipart")
+    pesquisa = reverse("codigos-postais")
+    completo = api.get(pesquisa, {"pesquisa": "4999-001"}).json()
+    assert [(x["codigo"], x["rua"]) for x in completo] == [
+        ("4999-001", "Rua do Ensaio Fictício"),
+        ("4999-001", "Travessa da Experiência"),
+    ]
+    parcial = api.get(pesquisa, {"pesquisa": "4999"}).json()
+    assert [(x["codigo"], x["rua"]) for x in parcial] == [("4999-001", ""), ("4999-002", "Largo do Teste Único")]
+    assert parcial[0]["arruamentos"] == "Rua do Ensaio Fictício · Travessa da Experiência"
+    # Pela rua: só a rua procurada.
+    assert [x["rua"] for x in api.get(pesquisa, {"pesquisa": "travessa porto"}).json()] == ["Travessa da Experiência"]
+    # Pela localidade: todas as ruas.
+    assert len(api.get(pesquisa, {"pesquisa": "porto ensaio"}).json()) == 1
+    # Sem ruas no ficheiro (meio rural): rua vazia.
+    assert api.get(pesquisa, {"pesquisa": "3799-100"}).json()[0]["rua"] == ""
+    # Importações antigas (só 8 ruas, com « …») continuam a funcionar.
+    CodigoPostal.objects.filter(codigo="4999-002").update(arruamentos="Largo do Teste Único …")
+    assert api.get(pesquisa, {"pesquisa": "4999-002"}).json()[0]["rua"] == "Largo do Teste Único"
+
+
+def test_pesquisa_por_rua_mostra_primeiro_a_rua_certa(api, criar_utilizador):
+    """«travessa ensaio»: primeiro o código em que uma só rua tem as duas palavras."""
+    api.force_authenticate(criar_utilizador(Perfil.ADMINISTRADOR))
+    linhas = [
+        "13;12;0001;Porto;1;Travessa;do;;;Outro Nome;;;;;4999;010;PORTO",
+        "13;12;0001;Porto;2;Rua;do;;;Ensaio Velho;;;;;4999;010;PORTO",
+        "13;12;0001;Porto;3;Travessa;do;;;Ensaio Novo;;;;;4999;020;PORTO",
+    ]
+    api.post(reverse("codigos-postais-importacao"), {"ficheiro": zip_ctt(linhas)}, format="multipart")
+    d = api.get(reverse("codigos-postais"), {"pesquisa": "travessa ensaio"}).json()
+    assert (d[0]["codigo"], d[0]["rua"]) == ("4999-020", "Travessa do Ensaio Novo")
+    assert {x["codigo"] for x in d[1:]} == {"4999-010"}

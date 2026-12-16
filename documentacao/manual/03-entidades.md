@@ -39,8 +39,8 @@ No telemóvel, a lista aparece em cartões:
      «a senhora» — preencha-a sempre para pessoas singulares;
    - **Contactos:** telefones e email;
    - **Morada:** rua, código postal, localidade, freguesia/concelho/distrito e **Zona**. No **Código postal**
-     escreva o código, a rua ou a localidade e escolha da lista: o CRM preenche a localidade e o distrito e
-     concelho. Para guardar a localização bastam o **distrito e o concelho**; a **freguesia é opcional**
+     escreva o código, a rua ou a localidade e escolha da lista: o CRM preenche a **rua**, a localidade e o distrito e
+     concelho (com o código completo, a lista mostra uma linha por rua — escolha a sua). Para guardar a localização bastam o **distrito e o concelho**; a **freguesia é opcional**
      (escolha-a se a souber). Para moradas no estrangeiro, escreva o código à mão;
    - **Dados pessoais** (só pessoas singulares): data de nascimento, estado civil, regime de casamento,
      nacionalidade, CC/Passaporte, freguesia e concelho de naturalidade, empresa, cargo e observações;

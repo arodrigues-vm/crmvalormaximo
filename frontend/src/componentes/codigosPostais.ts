@@ -5,6 +5,8 @@ export interface CodigoPostalCtt {
   codigo: string
   designacao: string
   localidade: string
+  /** Rua escolhida (ou a única do código); vazia quando o código tem várias ruas ou nenhuma (D-84). */
+  rua: string
   arruamentos: string
   concelho: { id: number; nome: string }
   distrito: { id: number; nome: string }

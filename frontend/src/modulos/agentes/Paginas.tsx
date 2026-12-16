@@ -348,6 +348,7 @@ function Formulario({ c, r }: { c: Config; r?: RegistoAgente }) {
       extra: {
         ...a.extra,
         codigo_postal: x.codigo,
+        rua: x.rua || (a.extra.rua ?? ''),
         localidade: a.extra.localidade?.trim() ? a.extra.localidade : x.localidade,
       },
       local: localDoCodigoPostal(a.local, x),

@@ -116,7 +116,7 @@ export function CampoCodigoPostal({
         <ul id={`${id}-lista`} ref={lista} role="listbox" className="seletor-lista">
           {data.map((cp, i) => (
             <li
-              key={cp.codigo}
+              key={`${cp.codigo}|${cp.rua}`}
               role="option"
               aria-selected={i === ativo}
               className={i === ativo ? 'ativa' : ''}
@@ -130,7 +130,7 @@ export function CampoCodigoPostal({
               </strong>
               <small>
                 {' '}
-                {[cp.arruamentos, cp.localidade, `${cp.concelho.nome} (${cp.distrito.nome})`]
+                {[cp.rua || cp.arruamentos, cp.localidade, `${cp.concelho.nome} (${cp.distrito.nome})`]
                   .filter(Boolean)
                   .join(' · ')}
               </small>

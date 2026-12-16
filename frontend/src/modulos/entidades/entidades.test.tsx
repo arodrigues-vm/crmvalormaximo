@@ -224,6 +224,7 @@ describe('Entidades', () => {
             codigo: '4999-001',
             designacao: 'PORTO',
             localidade: 'Porto',
+            rua: 'Rua do Ensaio Fictício',
             arruamentos: 'Rua do Ensaio Fictício',
             concelho: { id: 190, nome: 'Porto' },
             distrito: { id: 13, nome: 'Porto' },
@@ -238,6 +239,8 @@ describe('Entidades', () => {
     fireEvent.mouseDown(opcao)
     expect(campo).toHaveValue('4999-001')
     expect(screen.getByLabelText('Localidade')).toHaveValue('Porto')
+    // D-84: a rua escolhida na lista fica preenchida.
+    expect(screen.getByLabelText('Rua')).toHaveValue('Rua do Ensaio Fictício')
     await waitFor(() => expect(screen.getByLabelText('Concelho')).toHaveValue('190'))
     expect(screen.getByLabelText('Distrito / Região Autónoma')).toHaveValue('13')
     expect(await screen.findByRole('option', { name: 'Freguesia Ensaio' })).toBeInTheDocument()
@@ -248,7 +251,12 @@ describe('Entidades', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
     const corpo = pedidos.find((p) => p.metodo === 'POST')!.corpo as Record<string, unknown>
-    expect(corpo).toMatchObject({ concelho: 190, freguesia: null, codigo_postal: '4999-001' })
+    expect(corpo).toMatchObject({
+      concelho: 190,
+      freguesia: null,
+      codigo_postal: '4999-001',
+      rua: 'Rua do Ensaio Fictício',
+    })
     expect(corpo).not.toHaveProperty('local')
   })
 

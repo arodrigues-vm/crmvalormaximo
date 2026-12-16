@@ -275,5 +275,6 @@ Para carregar ou atualizar (por exemplo, uma vez por ano):
 3. Em **Ficheiro dos CTT**, escolha o **todos_cp.zip** e carregue em **Importar**. Demora cerca de meio minuto.
 4. No fim aparece quantos códigos ficaram carregados e a data.
 
-Importar de novo substitui a lista anterior; as moradas já gravadas não mudam. Se o ficheiro não for o dos CTT,
+Importar de novo substitui a lista anterior (se importou antes de 16/12/2026, importe outra vez para ficarem
+todas as ruas de cada código); as moradas já gravadas não mudam. Se o ficheiro não for o dos CTT,
 aparece uma mensagem e a lista que estava fica igual. A importação fica registada na auditoria.

@@ -15,8 +15,13 @@ from django.db import transaction
 from django.utils import timezone
 
 MAX_BYTES = 20 * 1024 * 1024
-MAX_RUAS = 8
 NOME_TXT = "todos_cp.txt"
+SEPARADOR_RUAS = " · "
+
+
+def ruas_do_codigo(arruamentos: str) -> list[str]:
+    """Todas as ruas do código postal (importações antigas guardavam só as 8 primeiras, terminadas em « …»)."""
+    return [r for r in arruamentos.removesuffix(" …").split(SEPARADOR_RUAS) if r]
 
 
 class ErroCtt(ValueError):
@@ -99,7 +104,7 @@ def importar(texto: str) -> dict:
                 codigo=codigo,
                 designacao=g["desig"][:100],
                 localidade=localidade[:100],
-                arruamentos=" · ".join(ruas[:MAX_RUAS]) + (" …" if len(ruas) > MAX_RUAS else ""),
+                arruamentos=SEPARADOR_RUAS.join(ruas),
                 pesquisa=sem_acentos(" ".join([codigo, g["desig"], *g["locs"], *ruas])),
                 concelho_id=concelhos[dico],
                 importado_em=agora,
