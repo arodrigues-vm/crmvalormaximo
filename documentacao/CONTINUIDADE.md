@@ -489,3 +489,5 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   Testes em `test_codigos_postais.py`. Ecrã: `CampoCodigoPostal` mostra a rua; Entidades/Imóveis/Agências
   preenchem `rua` ao escolher. Verificado no navegador com o ficheiro real. **Na VPS: reimportar o ficheiro dos
   CTT** para ficarem todas as ruas (os códigos com mais de 8 ruas tinham só 8). Manual 3, 4 e A.7; incidente 10.
+- Incidente 11: ao escolher o código postal, a localidade passa sempre a ser a do código (Entidades, Imóveis,
+  Agências, Oportunidades); teste vitest em Entidades; verificado no navegador.

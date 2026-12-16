@@ -96,7 +96,7 @@ do OneDrive, ligadas na secção *Fotografias, documentos e outras ligações* (
 - **Link da localização** (por exemplo, do Google Maps).
 - **Morada:** rua, número de polícia, complemento, código postal e localidade. No **Código postal** pode escrever
   o código (ex.: «4000-1»), a rua ou a localidade e escolher da lista dos CTT: o CRM preenche o código, a
-  **rua**, a localidade (se estiver vazia) e escolhe o distrito e o concelho. Com o código completo (ex.: «4000-284»)
+  **rua**, a localidade e escolhe o distrito e o concelho. Com o código completo (ex.: «4000-284»)
   a lista mostra uma linha por rua desse código: escolha a sua. A rua pode sempre ser corrigida à mão.
 - **Distrito → Concelho → Freguesia** (catálogo oficial CAOP 2025 da Direção-Geral do Território). Bastam o
   **distrito e o concelho**; a **freguesia é opcional**. Para aparecer nas procuras certas, preencha pelo menos o

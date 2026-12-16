@@ -342,7 +342,7 @@ function Formulario({ entidade }: { entidade?: Entidade }) {
       ...a,
       codigo_postal: cp.codigo,
       rua: cp.rua || a.rua,
-      localidade: a.localidade.trim() ? a.localidade : cp.localidade,
+      localidade: cp.localidade || a.localidade,
       local: localDoCodigoPostal(a.local, cp),
     }))
   }

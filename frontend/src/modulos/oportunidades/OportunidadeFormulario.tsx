@@ -233,7 +233,7 @@ function Formulario({ o, entidadeInicial = null }: { o?: Oportunidade; entidadeI
               setV((a) => ({
                 ...a,
                 codigo_postal: x.codigo,
-                localidade: a.localidade.trim() ? a.localidade : x.localidade,
+                localidade: x.localidade || a.localidade,
                 local: localDoCodigoPostal(a.local, x),
               }))
             }

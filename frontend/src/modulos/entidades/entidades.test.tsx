@@ -232,6 +232,8 @@ describe('Entidades', () => {
         ]),
     })
     desenhar('/entidades/nova')
+    // Uma localidade já escrita é substituída pela do código postal escolhido.
+    fireEvent.change(await screen.findByLabelText('Localidade'), { target: { value: 'Localidade Antiga' } })
     const campo = await screen.findByRole('combobox', { name: 'Código postal' })
     fireEvent.change(campo, { target: { value: '4999-0' } })
     const opcao = await screen.findByRole('option', { name: /4999-001 PORTO/ })
