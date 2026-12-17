@@ -99,7 +99,7 @@ def test_conteudo_do_relatorio(cenario):
     assert resumo["Contactos gerados"] == 3 and resumo["… de agências parceiras (partilha)"] == 1
     assert resumo["Mantêm interesse"] == 1 and resumo["Visitas realizadas"] == 2 and resumo["Propostas recebidas"] == 1
     p = r.propostas[0]
-    assert p["valor"].startswith("242") and p["rondas"] == 2 and "Proprietário" in p["ultima"]
+    assert p["valor"].startswith("242") and p["rondas"] == 2 and p["ultima"].startswith("Contraproposta (proprietário)")
     v1 = next(x for x in r.visitas if x["nome"] == "Bruno Comprador")
     assert ("Localização", "Bom") in v1["avaliacao"] and v1["mais"] == "A luz da sala"
 

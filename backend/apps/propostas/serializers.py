@@ -38,6 +38,7 @@ def agente_nome(a) -> str | None:
 
 class RondaSerializer(serializers.ModelSerializer):
     autor_nome = serializers.CharField(source="get_autor_display", read_only=True)
+    designacao = serializers.CharField(read_only=True)
     modo_pagamento = CampoValorLista("modos_pagamento", allow_null=True, required=False)
     financiamento = CampoValorLista("sim_nao", allow_null=True, required=False)
     modo_pagamento_nome = serializers.CharField(source="modo_pagamento.nome", read_only=True, default=None)
@@ -47,7 +48,7 @@ class RondaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ronda
         fields = [
-            "id", "numero", "autor", "autor_nome", "data", "valor", "sinal_valor", "sinal_unidade",
+            "id", "numero", "autor", "autor_nome", "designacao", "data", "valor", "sinal_valor", "sinal_unidade",
             "modo_pagamento", "modo_pagamento_nome", "financiamento", "financiamento_nome", "data_cpcv",
             "data_escritura", "validade", "condicoes", "criado_em", "criado_por_nome",
         ]  # fmt: skip

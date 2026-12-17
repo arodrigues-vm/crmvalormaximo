@@ -323,7 +323,7 @@ Em **Apoio à Angariação → Estatísticas** vê os números da angariação. 
 - **Acordos:** reuniões que terminaram em acordo (em exclusivo ou sem exclusivo).
 - **Reunião → acordo:** acordos a dividir pelas reuniões realizadas, em %.
 - **Dias até à venda:** média dos dias desde o início do CMI até à proposta aceite. A data da proposta aceite é a da
-  sua última ronda de negociação.
+  sua última proposta ou contraproposta.
 - **Exclusivos residenciais em carteira:** CMI exclusivos em vigor hoje, de imóveis residenciais, face à meta.
 
 Quando um rácio fica abaixo do mínimo, aparece o sinal ⚠ e um aviso.

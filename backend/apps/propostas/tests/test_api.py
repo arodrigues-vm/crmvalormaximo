@@ -103,6 +103,8 @@ def test_rondas_e_estados(api, u, cenario):
     d = r.json()
     assert d["valor_atual"] == "245000.00" and d["ultima_ronda_autor"] == "Proprietário" and len(d["rondas"]) == 2
     assert RegistoAuditoria.objects.filter(acao="proposta.ronda").count() == 1
+    # Sem o termo «ronda» (pedido do proprietário, 17/12/2026): a 1.ª é «Proposta», a do proprietário «Contraproposta».
+    assert [x["designacao"] for x in d["rondas"]] == ["Proposta", "Contraproposta"]
     aceite = api.patch(
         reverse("proposta-detail", args=[p["id"]]), {"estado": v("estados_proposta", "Aceite"), "versao": d["versao"]},
         format="json",

@@ -517,3 +517,9 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - `VisitaSerializer.proposta` ({id, referencia} da proposta ativa gerada da visita, como `transacao` na proposta);
   `VisitaConsulta` mostra «Abrir proposta PRP-…» em vez de «Gerar Proposta». Testes: propostas/test_api
   (campo na visita) e vitest visitas (botão com e sem proposta).
+
+### Sem «ronda» nas propostas (17/12/2026) — D-87, versão 2026.12.17-3
+- `Ronda.designacao` («Proposta»/«Contraproposta») exposta no `RondaSerializer`; `PropostaConsulta` mostra
+  «Proposta · Comprador», botão «+ Nova proposta / contraproposta», «Registar»; disposição, relatório ao
+  proprietário («Última negociação»), manual 9/10/21/22. Migração 0006 só muda o `verbose_name` (sem SQL).
+  O modelo `Ronda`, o URL `rondas/` e as ações de auditoria mantêm o nome interno.

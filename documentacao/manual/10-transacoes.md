@@ -9,7 +9,7 @@ Uma transação nasce sempre de uma **proposta aceite** (capítulo 9). Não se c
 
 1. Abra a proposta aceite.
 2. Carregue em **Gerar Transação** (no topo da ficha).
-3. O ecrã vem preenchido com os dados da proposta: imóvel, comprador, valor da última ronda, sinal, datas
+3. O ecrã vem preenchido com os dados da proposta: imóvel, comprador, valor da última proposta ou contraproposta, sinal, datas
    previstas e participantes. **Ainda não foi gravado nada.**
 4. Em **CMI**, escolha o contrato de mediação deste negócio. Se o imóvel tiver vários CMI, escolha o certo; se o
    negócio não tiver CMI, escolha **Sem CMI**. Esta escolha é obrigatória e servirá para calcular a comissão.

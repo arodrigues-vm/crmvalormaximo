@@ -94,12 +94,13 @@ describe('Propostas', () => {
     expect(screen.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument()
   })
 
-  it('nova ronda parte da última e alterna quem propõe', async () => {
+  it('nova contraproposta parte da última e alterna quem propõe; sem o termo «ronda»', async () => {
     const ronda = {
       id: 1,
       numero: 1,
       autor: 'comprador',
       autor_nome: 'Comprador',
+      designacao: 'Proposta',
       data: '2026-11-20',
       valor: '230000.00',
       sinal_valor: '10.00',
@@ -132,11 +133,13 @@ describe('Propostas', () => {
       'POST /api/propostas/9/rondas/': () => json(proposta, 201),
     })
     desenhar('/propostas/9')
-    fireEvent.click(await screen.findByRole('button', { name: '+ Nova ronda / contraproposta' }))
-    const d = await screen.findByRole('dialog', { hidden: true, name: 'Nova ronda / contraproposta' })
+    expect(await screen.findByText('Proposta · Comprador')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/ronda/i)
+    fireEvent.click(await screen.findByRole('button', { name: '+ Nova proposta / contraproposta' }))
+    const d = await screen.findByRole('dialog', { hidden: true, name: 'Nova proposta / contraproposta' })
     expect(within(d).getByLabelText('Quem propõe')).toHaveValue('proprietario')
     fireEvent.change(within(d).getByLabelText(/^Valor \(€\)/), { target: { value: '245000' } })
-    fireEvent.click(within(d).getByRole('button', { name: 'Registar ronda', hidden: true }))
+    fireEvent.click(within(d).getByRole('button', { name: 'Registar', hidden: true }))
     await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
     expect(pedidos.find((p) => p.metodo === 'POST')!.corpo).toMatchObject({
       autor: 'proprietario',

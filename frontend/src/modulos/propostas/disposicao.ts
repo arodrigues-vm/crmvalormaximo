@@ -41,7 +41,7 @@ export const ECRA_PROPOSTA: DefinicaoEcra = {
     visita: 'Visita de origem (só na consulta)',
     responsavel: 'Responsável (só na consulta)',
     participantes: 'Participantes',
-    ronda_inicial: 'Valor e condições da 1.ª ronda (só ao criar)',
+    ronda_inicial: 'Valor e condições da proposta inicial (só ao criar)',
     observacoes: 'Observações',
   },
 }

@@ -36,7 +36,7 @@ propostas, o cliente).
 - **Visitas:** *Cliente que visitou* e *Imóvel*, além da data e dos restantes campos da visita.
 - **Propostas:** *Comprador* (obrigatório), *Imóvel*, *Valor da proposta (€)* (obrigatório), *Data da proposta*,
   *Proposta feita por* (Comprador ou Proprietário; por omissão Comprador) e *Condições da proposta*. Cada linha
-  cria a proposta com a sua primeira ronda.
+  cria a proposta com o seu valor e condições.
 
 Possíveis duplicados nestes destinos: uma angariação em curso para o mesmo imóvel; uma visita do mesmo cliente ao
 mesmo imóvel no mesmo dia; uma proposta ativa do mesmo comprador para o mesmo imóvel.

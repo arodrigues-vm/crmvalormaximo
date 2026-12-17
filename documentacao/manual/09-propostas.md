@@ -31,30 +31,32 @@ Os participantes (compradores, proprietários, representantes legais, procurador
 **guardados na proposta**. Se mais tarde os proprietários do imóvel mudarem, a proposta mantém os que
 negociaram. Pode acertá-los em **Editar** enquanto a proposta estiver em negociação.
 
-## 9.3 Valor e condições (rondas)
+## 9.3 Valor e condições (propostas e contrapropostas)
 
-Cada oferta é uma **ronda**, com:
+A negociação faz-se com **propostas** e **contrapropostas**. A primeira oferta e as ofertas do comprador são
+**propostas**. As respostas do proprietário são **contrapropostas**. Cada uma tem:
 
 - **quem propõe** (comprador ou proprietário) e o **valor**;
 - **sinal** (em % do valor ou em euros), **modo de pagamento** e se **depende de financiamento**;
 - **datas previstas do CPCV e da escritura** e **validade** da proposta;
 - **condições especiais** (texto livre).
 
-Para registar uma contraproposta (ou uma nova oferta do comprador):
+Para registar uma contraproposta do proprietário (ou uma nova proposta do comprador):
 
-1. Na ficha da proposta, carregue em **+ Nova ronda / contraproposta**.
-2. O formulário vem preenchido com a ronda anterior e com **quem propõe** trocado. Altere o que mudou —
-   normalmente o valor — e carregue em **Registar ronda**.
+1. Na ficha da proposta, carregue em **+ Nova proposta / contraproposta**.
+2. O formulário vem preenchido com a oferta anterior e com **quem propõe** trocado. Altere o que mudou —
+   normalmente o valor — e carregue em **Registar**.
 
-O separador **Negociação** mostra todas as rondas, da mais recente para a mais antiga. Se se enganou numa ronda,
-carregue em **Editar** junto dela: os valores anteriores ficam registados na auditoria. As rondas não se apagam. O **valor atual** da proposta é o da última ronda.
+O separador **Negociação** mostra todas as propostas e contrapropostas, da mais recente para a mais antiga. Se se
+enganou numa delas, carregue em **Editar** junto dela: os valores anteriores ficam registados na auditoria. Não se
+apagam. O **valor atual** é o da última proposta ou contraproposta.
 
 ## 9.4 Estados
 
 *Em negociação* (por omissão), *Aceite*, *Recusada*, *Retirada* (o comprador desistiu) e *Expirada* (passou o
 prazo sem resposta). Mude o estado em **Editar**.
 
-- Só se acrescentam rondas a propostas **em negociação**.
+- Só se acrescentam propostas ou contrapropostas enquanto a proposta está **em negociação**.
 - Só pode haver **uma proposta aceite** de cada vez para o mesmo imóvel registado.
 - Só uma proposta *Aceite* poderá gerar a **Transação** (capítulo 10).
 - Os estados são uma lista editável pelo Administrador (anexo A).

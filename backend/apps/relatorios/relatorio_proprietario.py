@@ -439,7 +439,8 @@ def dados(angariacao, de: date, ate: date, seccoes, mensagem="", anonimo=False, 
                 "estado_categoria": p.estado.categoria if p.estado_id else None,
                 "valor": _texto(ultima.valor, "moeda") if ultima else "—",
                 "valor_num": ultima.valor if ultima else None,
-                "ultima": (f"{ultima.get_autor_display()}, {ultima.data:%d/%m/%Y}" if ultima else ""),
+                "ultima": (f"{ultima.designacao} ({ultima.get_autor_display().lower()}), {ultima.data:%d/%m/%Y}"
+                           if ultima else ""),
                 "rondas": len(rondas),
             })  # fmt: skip
     r.contactos = sorted((k for k in pessoas.values() if _no_periodo(k.primeiro, de, ate)), key=lambda k: k.primeiro)
@@ -1028,7 +1029,7 @@ def gerar(r: Relatorio) -> bytes:
             elif s == "propostas":
                 linhas = [(f"{p['data']:%d/%m/%Y}", p["nome"], p["valor"], p["ultima"], p["estado"])
                           for p in r.propostas]  # fmt: skip
-                bloco.append(tabela(["Data", "Proponente", "Último valor", "Última ronda", "Estado"], linhas,
+                bloco.append(tabela(["Data", "Proponente", "Último valor", "Última negociação", "Estado"], linhas,
                                     (0.13, 0.3, 0.17, 0.22, 0.18)) if linhas else P(VAZIOS[s], peq))  # fmt: skip
             e.append(KeepTogether(bloco[:2]))
             e += bloco[2:]

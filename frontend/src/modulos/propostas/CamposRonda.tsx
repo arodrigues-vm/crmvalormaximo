@@ -2,7 +2,7 @@ import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/camp
 import type { OpcoesProposta } from './api'
 import type { ValoresRonda } from './ronda'
 
-/** Valor e condições de uma ronda (proposta do comprador ou contraproposta do proprietário). */
+/** Valor e condições de uma proposta do comprador ou contraproposta do proprietário). */
 export function CamposRonda({
   v,
   aoMudar,

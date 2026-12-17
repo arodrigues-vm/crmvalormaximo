@@ -8,6 +8,8 @@ export interface Ronda {
   numero: number
   autor: 'comprador' | 'proprietario'
   autor_nome: string
+  /** «Proposta» ou «Contraproposta» (calculado no servidor). */
+  designacao: string
   data: string
   valor: string
   sinal_valor: string | null

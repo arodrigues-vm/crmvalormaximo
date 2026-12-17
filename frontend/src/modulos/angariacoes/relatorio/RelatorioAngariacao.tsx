@@ -775,7 +775,7 @@ function AnexoPropostas({ d }: { d: DadosRelatorio }) {
       )}
       <Lista
         vazio={VAZIOS.propostas}
-        cabecalho={['Data', 'Proponente', 'Último valor', 'Última ronda', 'Estado']}
+        cabecalho={['Data', 'Proponente', 'Último valor', 'Última negociação', 'Estado']}
         linhas={d.propostas.map((p) => [dataPt(p.data) ?? '', p.nome, euros(p.valor), p.ultima, p.estado])}
       />
     </>

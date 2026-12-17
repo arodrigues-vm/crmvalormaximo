@@ -133,9 +133,17 @@ class Ronda(models.Model):
 
     class Meta:
         ordering = ["proposta", "numero"]
-        verbose_name = "ronda de negociação"
-        verbose_name_plural = "rondas de negociação"
+        verbose_name = "proposta ou contraproposta"
+        verbose_name_plural = "propostas e contrapropostas"
         constraints = [models.UniqueConstraint(fields=["proposta", "numero"], name="ronda_numero_unico")]
 
     def __str__(self):
-        return f"{self.proposta} — ronda {self.numero}"
+        return f"{self.proposta} — {self.designacao.lower()}"
+
+    @property
+    def designacao(self) -> str:
+        """Como o utilizador a vê (pedido do proprietário, 17/12/2026: sem o termo «ronda»): a primeira oferta e as do
+        comprador são «Proposta»; as do proprietário a seguir à primeira são «Contraproposta»."""
+        if self.numero > 1 and self.autor == self.Autor.PROPRIETARIO:
+            return "Contraproposta"
+        return "Proposta"

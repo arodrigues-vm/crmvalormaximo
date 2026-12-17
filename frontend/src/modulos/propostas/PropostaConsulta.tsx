@@ -209,7 +209,7 @@ export function PropostaConsulta() {
             )}
             {p.acoes.editar && emNegociacao && (
               <button className="botao-secundario" onClick={abrirRonda}>
-                + Nova ronda / contraproposta
+                + Nova proposta / contraproposta
               </button>
             )}
             {p.transacao ? (
@@ -247,7 +247,7 @@ export function PropostaConsulta() {
             <li key={r.id} className={`ronda ronda-${r.autor}`}>
               <div className="ronda-cabecalho">
                 <strong>
-                  {r.numero}.ª ronda · {r.autor_nome}
+                  {r.designacao} · {r.autor_nome}
                 </strong>
                 <span className="ajuda">{dataPt(r.data)}</span>
                 <strong className="ronda-valor">{formatarEuros(r.valor)}</strong>
@@ -277,7 +277,11 @@ export function PropostaConsulta() {
             </li>
           ))}
         </ol>
-        {!emNegociacao && <p className="ajuda">A proposta já não está em negociação: não se acrescentam rondas.</p>}
+        {!emNegociacao && (
+          <p className="ajuda">
+            A proposta já não está em negociação: não se acrescentam propostas nem contrapropostas.
+          </p>
+        )}
       </Bloco>
 
       <TarefasOrigem modulo="propostas" id={Number(id)} />
@@ -297,7 +301,7 @@ export function PropostaConsulta() {
       </Bloco>
 
       <Dialogo
-        titulo={rondaEditar ? `Editar ${rondaEditar.numero}.ª ronda` : 'Nova ronda / contraproposta'}
+        titulo={rondaEditar ? `Editar ${rondaEditar.designacao.toLowerCase()}` : 'Nova proposta / contraproposta'}
         aberto={dialogo === 'ronda'}
         aoFechar={() => setDialogo(null)}
         acoes={
@@ -306,7 +310,7 @@ export function PropostaConsulta() {
               Cancelar
             </button>
             <button className="botao-principal" disabled={novaRonda.isPending} onClick={() => novaRonda.mutate()}>
-              {rondaEditar ? 'Guardar' : 'Registar ronda'}
+              {rondaEditar ? 'Guardar' : 'Registar'}
             </button>
           </>
         }
@@ -315,7 +319,7 @@ export function PropostaConsulta() {
           <p className="ajuda">
             {rondaEditar
               ? 'Corrija o que estiver errado. Os valores anteriores ficam registados na auditoria.'
-              : 'Cada ronda fica no histórico da negociação; se se enganar, pode corrigi-la depois.'}
+              : 'Cada proposta ou contraproposta fica no histórico da negociação; se se enganar, pode corrigi-la depois.'}
           </p>
           {errosRonda.detail && <p className="erro">{errosRonda.detail}</p>}
           <CamposRonda v={ronda} aoMudar={setRonda} opcoes={opcoes.data} erros={errosRonda} />
