@@ -91,7 +91,7 @@ def test_percurso_integral(api, criar_utilizador, equipa_norte):
 
     # 7. Visita realizada
     visita = ok(api.post(reverse("visita-list"), {
-        "entidade": comprador["id"], "imovel": imovel["id"], "data": str(HOJE), "hora_entrada": "10:00",
+        "entidade": comprador["id"], "imovel": imovel["id"], "data": str(HOJE), "hora_entrada": "00:00",
         "agente_comprador": agente.pk, "agente_imovel": agente.pk, "estado": v("estados_visita", "Realizada"),
     }, format="json"))  # fmt: skip
 

@@ -505,3 +505,8 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   service worker e recarrega). Menu lateral: «Versão X (git)». Testes vitest; verificado com a compilação real:
   instalar versão nova por cima → recarregar normal mantinha a antiga → o botão passa para a nova.
 - Regra em `CLAUDE.md`: cada atualização muda a versão e acrescenta a linha em VERSOES.md.
+
+### Visita «Realizada» e a hora (17/12/2026) — D-86, versão 2026.12.17-1
+- Piloto passo 8, incidente 13: `visitas/serializers.py` recusa «Realizada» numa visita de hoje cuja hora de
+  entrada ainda não chegou (`timezone.localtime()`, Lisboa). Teste com `mock.patch` da hora (8:55 → recusa às 11:00;
+  11:05 → aceita; sem hora → aceita). Testes que criavam visitas realizadas de hoje às 10:00 passam a usar 00:00.

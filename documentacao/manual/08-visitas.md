@@ -48,7 +48,8 @@ Para **reagendar**, edite a visita e mude a data: a data anterior fica no histó
 ## 8.3 Estados
 
 *Agendada*, *Confirmada*, *Realizada*, *Cancelada* e *Não compareceu* (lista editável pelo Administrador). Uma
-visita com data futura não pode ficar *Realizada*. Se a visita não aconteceu, use *Cancelada* ou *Não
+visita com data futura não pode ficar *Realizada*; uma visita de **hoje** também não, enquanto não chegar a
+**hora de entrada** (ex.: às 8:55 uma visita marcada para as 11:00 ainda não pode ficar *Realizada*). Se a visita não aconteceu, use *Cancelada* ou *Não
 compareceu* em vez de a eliminar.
 
 ## 8.4 Ficha de visita (avaliação do cliente)

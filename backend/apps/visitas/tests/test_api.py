@@ -84,11 +84,11 @@ def test_criar_visita_agendada_cria_interesse(api, u, cliente, imovel):
 
 
 def test_realizada_com_avaliacao_atualiza_ultima_visita(api, u, cliente, imovel):
-    vis = criar(api, u, cliente, imovel, data=str(HOJE))
+    vis = criar(api, u, cliente, imovel, data=str(HOJE), hora_entrada="00:00")
     r = api.patch(
         reverse("visita-detail", args=[vis["id"]]),
         {
-            "estado": v("estados_visita", "Realizada"), "hora_saida": "10:40", "versao": vis["versao"],
+            "estado": v("estados_visita", "Realizada"), "hora_saida": "00:40", "versao": vis["versao"],
             "av_localizacao": v("avaliacoes_visita", "Muito bom"), "av_preco": v("avaliacoes_visita", "Mau"),
             "mais_gostou": "Vista", "menos_gostou": "Preço", "compraria": v("sim_nao", "Não sabe"),
         },
@@ -217,3 +217,28 @@ def test_cliente_da_rede_ou_externo_so_com_nome(api, u, cliente, imovel, agentes
     assert r.status_code == 200, r.content
     assert r.json()["cliente_nome"] == "" and r.json()["consultor_comprador"] == u.pk
     assert r.json()["agente_comprador"] is None and Interesse.objects.count() == 1
+
+
+def test_realizada_hoje_so_depois_da_hora_de_entrada(api, u, cliente, imovel):
+    """Pedido do proprietário (17/12/2026): às 8:55, uma visita de hoje às 11:00 ainda não pode estar «Realizada»."""
+    from datetime import datetime
+    from unittest import mock
+    from zoneinfo import ZoneInfo
+
+    vis = criar(api, u, cliente, imovel, data=str(HOJE), hora_entrada="11:00")
+    url = reverse("visita-detail", args=[vis["id"]])
+    realizada = v("estados_visita", "Realizada")
+    lisboa = ZoneInfo("Europe/Lisbon")
+    as_855 = datetime.combine(HOJE, datetime.min.time(), lisboa).replace(hour=8, minute=55)
+    with mock.patch("apps.visitas.serializers.timezone.localtime", return_value=as_855):
+        r = api.patch(url, {"estado": realizada, "versao": vis["versao"]}, format="json")
+    assert r.status_code == 400 and "11:00" in str(r.json()["estado"])
+    with mock.patch("apps.visitas.serializers.timezone.localtime", return_value=as_855.replace(hour=11, minute=5)):
+        r = api.patch(url, {"estado": realizada, "versao": vis["versao"]}, format="json")
+    assert r.status_code == 200, r.content
+    # Sem hora de entrada, conta só a data.
+    sem_hora = criar(api, u, cliente, imovel, data=str(HOJE), hora_entrada=None)
+    with mock.patch("apps.visitas.serializers.timezone.localtime", return_value=as_855):
+        r = api.patch(reverse("visita-detail", args=[sem_hora["id"]]),
+                      {"estado": realizada, "versao": sem_hora["versao"]}, format="json")  # fmt: skip
+    assert r.status_code == 200, r.content

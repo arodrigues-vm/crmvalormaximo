@@ -182,8 +182,15 @@ class VisitaSerializer(_Base):
         if entrada and saida and saida < entrada:
             raise serializers.ValidationError({"hora_saida": "A hora de saída não pode ser anterior à de entrada."})
         estado, data = val("estado"), val("data")
-        if estado and estado.categoria == "realizada" and data and data > timezone.localdate():
-            raise serializers.ValidationError({"estado": "Uma visita com data futura não pode estar «Realizada»."})
+        if estado and estado.categoria == "realizada" and data:
+            agora = timezone.localtime()  # hora de Lisboa
+            if data > agora.date():
+                raise serializers.ValidationError({"estado": "Uma visita com data futura não pode estar «Realizada»."})
+            # Hoje: também conta a hora de entrada (pedido do proprietário, 17/12/2026).
+            if data == agora.date() and entrada and entrada > agora.time():
+                raise serializers.ValidationError({
+                    "estado": f"A visita só começa às {entrada:%H:%M}: ainda não pode estar «Realizada».",
+                })  # fmt: skip
         if not val("imovel") and not (val("imovel_descricao") or "").strip():
             raise serializers.ValidationError({"imovel": "Escolha o imóvel ou, se não estiver registado, descreva-o."})
         if val("imovel"):
