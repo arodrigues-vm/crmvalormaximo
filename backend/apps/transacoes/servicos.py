@@ -116,6 +116,22 @@ def validar_mudanca(t, nova, dados):
     for c in ("data_cpcv", "data_escritura"):
         if dados.get(c) and dados[c] > hoje:
             raise serializers.ValidationError({c: "Uma data efetiva não pode ser no futuro."})
+    # Piloto, incidente 15 (17/12/2026): a escritura marcada não pode ser no passado nem antes do CPCV.
+    cpcv = data("data_cpcv")
+    if cat == "escritura":
+        marcada = data("data_escritura_prevista")
+        if marcada < hoje:
+            raise serializers.ValidationError(
+                {"data_escritura_prevista": "A data marcada para a escritura não pode ser anterior a hoje."}
+            )
+        if cpcv and marcada < cpcv:
+            raise serializers.ValidationError(
+                {"data_escritura_prevista": f"A escritura não pode ser antes do CPCV ({cpcv:%d/%m/%Y})."}
+            )
+    if cat == "concluida" and not t.arrendamento and cpcv and data("data_escritura") < cpcv:
+        raise serializers.ValidationError(
+            {"data_escritura": f"A data da escritura não pode ser anterior à do CPCV ({cpcv:%d/%m/%Y})."}
+        )
     return cat
 
 

@@ -8,6 +8,7 @@ A versão mais recente fica no topo.
 
 | Versão | Data | O que mudou | Altera a base de dados? |
 |--------|------|-------------|-------------------------|
+| 2026.12.17-4 | 17/12/2026 | Transações: a data marcada para a escritura não pode ser anterior a hoje nem à data do CPCV; a data da escritura feita também não pode ser anterior à do CPCV. | Não |
 | 2026.12.17-3 | 17/12/2026 | Propostas: deixa de aparecer o termo «ronda»; a negociação mostra «Proposta» (1.ª oferta e ofertas do comprador) e «Contraproposta» (respostas do proprietário). Também no relatório ao proprietário. | Não (só muda nomes internos) |
 | 2026.12.17-2 | 17/12/2026 | Visitas: depois de gerar a proposta, a ficha da visita mostra o botão «Abrir proposta PRP-…» em vez de «Gerar Proposta». | Não |
 | 2026.12.17-1 | 17/12/2026 | Visitas: uma visita de hoje só pode ficar «Realizada» depois da hora de entrada (antes só contava a data). | Não |

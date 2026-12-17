@@ -59,7 +59,8 @@ Para mudar o estado:
    propostas, visitas, procuras e tarefas ficam como estão).
 4. Carregue em **Confirmar**.
 
-As datas efetivas não podem ser no futuro. Os nomes dos estados mudam-se em **Configurações → Listas de valores
+As datas efetivas não podem ser no futuro. A data **marcada** para a escritura não pode ser anterior a hoje nem à
+data do CPCV, e a data da escritura feita também não pode ser anterior à do CPCV. Os nomes dos estados mudam-se em **Configurações → Listas de valores
 → Estados de transação**.
 
 ## 10.4 Reabrir

@@ -149,6 +149,21 @@ def test_estados_e_efeitos_confirmaveis(api, u, cenario):
     assert mudar(api, t, "Cancelada", motivo="Desistência").json()["estado_nome"] == "Cancelada"
 
 
+def test_escritura_marcada_nao_no_passado_nem_antes_do_cpcv(api, u, cenario):
+    """Piloto, incidente 15: a escritura marcada não pode ser anterior a hoje nem ao CPCV."""
+    api.force_authenticate(u)
+    t = gerar(api, cenario).json()
+    assert mudar(api, t, "CPCV assinado", data_cpcv=str(HOJE - timedelta(days=3))).status_code == 200
+    r = mudar(api, t, "Escritura marcada", data_escritura_prevista=str(HOJE - timedelta(days=2)))
+    assert r.status_code == 400 and "anterior a hoje" in str(r.json()["data_escritura_prevista"])
+    r = mudar(api, t, "Escritura marcada", data_escritura_prevista=str(HOJE + timedelta(days=30)))
+    assert r.status_code == 200 and r.json()["estado_nome"] == "Escritura marcada"
+    # A escritura efetiva também não pode ser antes do CPCV.
+    r = mudar(api, t, "Concluída", data_escritura=str(HOJE - timedelta(days=5)))
+    assert r.status_code == 400 and "CPCV" in str(r.json()["data_escritura"])
+    assert mudar(api, t, "Concluída", data_escritura=str(HOJE)).status_code == 200
+
+
 def test_arrendamento_sem_cpcv_e_imovel_nao_registado_sem_cmi(api, u, cenario):
     api.force_authenticate(u)
     externa = Proposta.objects.create(

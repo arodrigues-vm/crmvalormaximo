@@ -525,3 +525,8 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   O modelo `Ronda`, o URL `rondas/` e as ações de auditoria mantêm o nome interno.
 
 - Piloto passo 9 (Proposta) aprovado A/A em 17/12/2026, com o incidente 14 corrigido e D-87 (sem «ronda»), versão 2026.12.17-3.
+
+### Escritura marcada (17/12/2026) — incidente 15, versão 2026.12.17-4
+- `transacoes/servicos.validar_mudanca`: ao passar a «Escritura marcada», `data_escritura_prevista` ≥ hoje e ≥
+  `data_cpcv`; ao concluir (venda), `data_escritura` ≥ `data_cpcv`. Teste
+  `test_escritura_marcada_nao_no_passado_nem_antes_do_cpcv`. O diálogo «Mudar estado» já mostra o erro no campo.
