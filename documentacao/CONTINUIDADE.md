@@ -523,3 +523,5 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   «Proposta · Comprador», botão «+ Nova proposta / contraproposta», «Registar»; disposição, relatório ao
   proprietário («Última negociação»), manual 9/10/21/22. Migração 0006 só muda o `verbose_name` (sem SQL).
   O modelo `Ronda`, o URL `rondas/` e as ações de auditoria mantêm o nome interno.
+
+- Piloto passo 9 (Proposta) aprovado A/A em 17/12/2026, com o incidente 14 corrigido e D-87 (sem «ronda»), versão 2026.12.17-3.
