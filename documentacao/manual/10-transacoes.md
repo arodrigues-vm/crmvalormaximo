@@ -60,7 +60,8 @@ Para mudar o estado:
 4. Carregue em **Confirmar**.
 
 As datas efetivas não podem ser no futuro. A data **marcada** para a escritura não pode ser anterior a hoje nem à
-data do CPCV, e a data da escritura feita também não pode ser anterior à do CPCV. Os nomes dos estados mudam-se em **Configurações → Listas de valores
+data do CPCV, e a data da escritura feita também não pode ser anterior à do CPCV. As datas efetivas do CPCV e da escritura
+nunca podem ser anteriores à **data da proposta aceite** (a da sua última proposta ou contraproposta). Os nomes dos estados mudam-se em **Configurações → Listas de valores
 → Estados de transação**.
 
 ## 10.4 Reabrir

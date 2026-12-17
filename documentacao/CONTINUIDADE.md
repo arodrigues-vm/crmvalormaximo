@@ -530,3 +530,7 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - `transacoes/servicos.validar_mudanca`: ao passar a «Escritura marcada», `data_escritura_prevista` ≥ hoje e ≥
   `data_cpcv`; ao concluir (venda), `data_escritura` ≥ `data_cpcv`. Teste
   `test_escritura_marcada_nao_no_passado_nem_antes_do_cpcv`. O diálogo «Mudar estado» já mostra o erro no campo.
+- Incidente 16 (mesma versão): `servicos.validar_datas_efetivas` — `data_cpcv`/`data_escritura` ≥ data da proposta
+  aceite (máx. das datas das propostas/contrapropostas); usada em `validar_mudanca` e no `validate` do
+  `TransacaoSerializer` (edição). Teste `test_datas_efetivas_nao_antes_da_proposta_aceite`; testes das tarefas
+  ajustados (proposta anterior ao CPCV).

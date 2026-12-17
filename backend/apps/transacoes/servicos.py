@@ -5,6 +5,7 @@ na transação (com o valor anterior) para os poder desfazer, também com confir
 Nunca há cascatas: outras propostas, visitas, procuras e tarefas não são tocadas.
 """
 
+from django.db import models
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -91,6 +92,26 @@ def efeitos_propostos(t, nova_categoria: str, utilizador) -> list[dict]:
     return efeitos
 
 
+def data_da_proposta(proposta):
+    """Data da proposta aceite: a da sua última proposta ou contraproposta (como nas estatísticas, cap. 21)."""
+    if proposta is None:
+        return None
+    return proposta.rondas.aggregate(m=models.Max("data"))["m"]
+
+
+def validar_datas_efetivas(proposta, datas):
+    """Piloto, incidente 16 (17/12/2026): as datas efetivas do CPCV e da escritura nunca podem ser anteriores à data
+    da proposta aceite."""
+    base = data_da_proposta(proposta)
+    if base is None:
+        return
+    for campo, nome in (("data_cpcv", "do CPCV"), ("data_escritura", "da escritura")):
+        if datas.get(campo) and datas[campo] < base:
+            raise serializers.ValidationError(
+                {campo: f"A data {nome} não pode ser anterior à data da proposta aceite ({base:%d/%m/%Y})."}
+            )
+
+
 def validar_mudanca(t, nova, dados):
     """Regras da mudança de estado. Devolve a categoria nova."""
     cat = nova.categoria
@@ -116,6 +137,7 @@ def validar_mudanca(t, nova, dados):
     for c in ("data_cpcv", "data_escritura"):
         if dados.get(c) and dados[c] > hoje:
             raise serializers.ValidationError({c: "Uma data efetiva não pode ser no futuro."})
+    validar_datas_efetivas(t.proposta, {c: dados.get(c) for c in ("data_cpcv", "data_escritura")})
     # Piloto, incidente 15 (17/12/2026): a escritura marcada não pode ser no passado nem antes do CPCV.
     cpcv = data("data_cpcv")
     if cat == "escritura":

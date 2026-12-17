@@ -152,6 +152,7 @@ def test_estados_e_efeitos_confirmaveis(api, u, cenario):
 def test_escritura_marcada_nao_no_passado_nem_antes_do_cpcv(api, u, cenario):
     """Piloto, incidente 15: a escritura marcada não pode ser anterior a hoje nem ao CPCV."""
     api.force_authenticate(u)
+    cenario.proposta.rondas.update(data=HOJE - timedelta(days=10))
     t = gerar(api, cenario).json()
     assert mudar(api, t, "CPCV assinado", data_cpcv=str(HOJE - timedelta(days=3))).status_code == 200
     r = mudar(api, t, "Escritura marcada", data_escritura_prevista=str(HOJE - timedelta(days=2)))
@@ -188,3 +189,20 @@ def test_sem_acesso_a_proposta(api, u, cenario, criar_utilizador, equipa_sul):
     api.force_authenticate(outro)
     assert api.get(reverse("transacao-previa"), {"proposta": cenario.proposta.pk}).status_code == 404
     assert gerar(api, cenario).status_code == 400
+
+
+def test_datas_efetivas_nao_antes_da_proposta_aceite(api, u, cenario):
+    """Piloto, incidente 16: o CPCV e a escritura nunca podem ser anteriores à data da proposta aceite."""
+    api.force_authenticate(u)
+    cenario.proposta.rondas.update(data=HOJE - timedelta(days=5))
+    t = gerar(api, cenario).json()
+    r = mudar(api, t, "CPCV assinado", data_cpcv=str(HOJE - timedelta(days=6)))
+    assert r.status_code == 400 and "proposta aceite" in str(r.json()["data_cpcv"])
+    assert mudar(api, t, "CPCV assinado", data_cpcv=str(HOJE - timedelta(days=5))).status_code == 200
+    # Também ao editar a transação.
+    url = reverse("transacao-detail", args=[t["id"]])
+    versao = api.get(url).json()["versao"]
+    r = api.patch(url, {"data_escritura": str(HOJE - timedelta(days=30)), "versao": versao}, format="json")
+    assert r.status_code == 400
+    r = api.patch(url, {"data_cpcv": str(HOJE - timedelta(days=9)), "versao": versao}, format="json")
+    assert r.status_code == 400 and "proposta aceite" in str(r.json()["data_cpcv"])

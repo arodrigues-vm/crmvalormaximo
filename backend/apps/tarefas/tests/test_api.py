@@ -8,6 +8,7 @@ from django.urls import reverse
 from apps.configuracao.models import ValorLista
 from apps.contas.models import Perfil
 from apps.core.models import LigacaoExterna
+from apps.propostas.models import Ronda
 from apps.tarefas.models import ModeloTarefa, Tarefa
 from apps.transacoes.tests.test_api import HOJE, cenario, estado, gerar, mudar, u, v  # noqa: F401
 
@@ -15,6 +16,8 @@ pytestmark = pytest.mark.django_db
 
 
 def concluir(api, t, efeitos):
+    # A proposta aceite tem de ser anterior ao CPCV (incidente 16).
+    Ronda.objects.filter(proposta_id=t["proposta"]).update(data=HOJE - timedelta(days=40))
     api.post(
         reverse("transacao-mudar-estado", args=[t["id"]]),
         {"estado": estado("CPCV assinado"), "data_cpcv": str(HOJE - timedelta(days=30))},

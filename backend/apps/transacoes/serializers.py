@@ -13,6 +13,7 @@ from apps.propostas.serializers import ParticipanteSerializer, descricao_imovel
 from apps.visitas.servicos import nome_responsavel
 
 from .models import ParticipanteTransacao, Transacao
+from .servicos import validar_datas_efetivas
 
 CEM = Decimal(100)
 FINAIS = ("concluida", "cancelada")
@@ -197,6 +198,7 @@ class TransacaoSerializer(TransacaoListaSerializer):
         val = lambda c: d.get(c, getattr(inst, c, None))  # noqa: E731
         if val("data_cpcv") and val("data_escritura") and val("data_escritura") < val("data_cpcv"):
             raise serializers.ValidationError({"data_escritura": "A escritura não pode ser antes do CPCV."})
+        validar_datas_efetivas(val("proposta"), {c: d[c] for c in ("data_cpcv", "data_escritura") if c in d})
         return d
 
     # Gravação -------------------------------------------------------------------
