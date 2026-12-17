@@ -510,3 +510,5 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - Piloto passo 8, incidente 13: `visitas/serializers.py` recusa «Realizada» numa visita de hoje cuja hora de
   entrada ainda não chegou (`timezone.localtime()`, Lisboa). Teste com `mock.patch` da hora (8:55 → recusa às 11:00;
   11:05 → aceita; sem hora → aceita). Testes que criavam visitas realizadas de hoje às 10:00 passam a usar 00:00.
+
+- Piloto passo 8 (Visita) aprovado A/A em 17/12/2026, com o incidente 13 corrigido (versão 2026.12.17-1).
