@@ -14,8 +14,8 @@ comprador, as contrapropostas e as condições, até à proposta ser aceite (ou 
 4. Carregue em **Guardar**. **Só nesse momento** a proposta é criada. Se carregar em **Cancelar**, nada fica
    gravado.
 
-Cada visita só dá origem a **uma** proposta: se já existir, o CRM mostra a ligação para ela em vez de criar
-outra.
+Cada visita só dá origem a **uma** proposta: depois de gravada, a ficha da visita mostra o botão **Abrir
+proposta PRP-…** em vez de **Gerar Proposta**.
 
 Também pode criar uma proposta sem visita em **Propostas → + Nova proposta** — por exemplo, para um imóvel de
 um agente externo (escolha *Não* em «O imóvel está registado no CRM?», descreva-o e indique a **Angariação**:

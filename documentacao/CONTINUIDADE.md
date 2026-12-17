@@ -512,3 +512,8 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   11:05 → aceita; sem hora → aceita). Testes que criavam visitas realizadas de hoje às 10:00 passam a usar 00:00.
 
 - Piloto passo 8 (Visita) aprovado A/A em 17/12/2026, com o incidente 13 corrigido (versão 2026.12.17-1).
+
+### Visita → proposta (17/12/2026) — incidente 14, versão 2026.12.17-2
+- `VisitaSerializer.proposta` ({id, referencia} da proposta ativa gerada da visita, como `transacao` na proposta);
+  `VisitaConsulta` mostra «Abrir proposta PRP-…» em vez de «Gerar Proposta». Testes: propostas/test_api
+  (campo na visita) e vitest visitas (botão com e sem proposta).

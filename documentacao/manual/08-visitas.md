@@ -97,4 +97,5 @@ as partilhadas). Só pode marcar visitas para clientes e imóveis a que tem aces
 
 ## 8.8 Gerar uma proposta
 
-Numa visita *Realizada*, o botão **Gerar Proposta** abre uma proposta pré-preenchida (capítulo 9).
+Numa visita *Realizada*, o botão **Gerar Proposta** abre uma proposta pré-preenchida (capítulo 9). Depois de a
+proposta ser gravada, o botão passa a **Abrir proposta PRP-…**, que leva diretamente a ela.

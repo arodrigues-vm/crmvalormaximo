@@ -100,6 +100,7 @@ class VisitaSerializer(_Base):
     procura_referencia = serializers.CharField(source="procura.referencia", read_only=True, default=None)
     versao = serializers.IntegerField(required=False)
     acoes = serializers.SerializerMethodField()
+    proposta = serializers.SerializerMethodField()
 
     class Meta:
         model = Visita
@@ -111,7 +112,7 @@ class VisitaSerializer(_Base):
             "acompanhantes_detalhe", "procura", "procura_referencia", "data", "hora_entrada", "hora_saida",
             "estado", "estado_nome", "estado_categoria", *CRITERIOS_AVALIACAO, "mais_gostou", "menos_gostou",
             "compraria", "responsavel", "responsavel_nome", "observacoes", "nomes",
-            "criado_em", "atualizado_em", "versao", "eliminado_em", "acoes",
+            "criado_em", "atualizado_em", "versao", "eliminado_em", "acoes", "proposta",
         ]  # fmt: skip
         read_only_fields = [
             "consultor_comprador",
@@ -140,6 +141,11 @@ class VisitaSerializer(_Base):
         if a is None:
             return None
         return f"{a.nome} ({a.agencia.nome})" if a.agencia_id else a.nome
+
+    def get_proposta(self, o) -> dict | None:
+        """Proposta gerada a partir desta visita (incidente 14), se existir: a ficha mostra a ligação."""
+        p = o.propostas.filter(eliminado_em__isnull=True).first()
+        return {"id": p.pk, "referencia": p.referencia} if p else None
 
     def get_agente_comprador_nome(self, o) -> str | None:
         return self._agente(o.agente_comprador)

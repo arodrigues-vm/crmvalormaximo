@@ -85,6 +85,9 @@ def test_gerar_proposta_da_visita_sem_duplicados(api, u, cenario):
     # Proteção contra duplicados (AT-08).
     assert api.post(reverse("proposta-list"), corpo(cenario), format="json").status_code == 400
     assert api.get(reverse("proposta-previa"), {"visita": cenario.visita.pk}).status_code == 409
+    # A ficha da visita mostra a proposta gerada, em vez de «Gerar Proposta» (incidente 14).
+    vis = api.get(reverse("visita-detail", args=[cenario.visita.pk])).json()
+    assert vis["proposta"] == {"id": p["id"], "referencia": p["referencia"]}
     # Fotografia: mudar os proprietários do imóvel não altera a proposta (AT-11).
     cenario.imovel.proprietarios.all().delete()
     detalhe = api.get(reverse("proposta-detail", args=[p["id"]])).json()

@@ -22,6 +22,8 @@ export interface VisitaResumo {
 
 export interface Visita extends Omit<VisitaResumo, 'imovel'> {
   imovel: number | null
+  /** Proposta gerada a partir desta visita (se existir). */
+  proposta?: { id: number; referencia: string } | null
   imovel_descricao_livre: string
   imovel_localizacao: string
   /** D-77: imóvel não registado → Rede/Externo; imóvel registado → cliente da Equipa, da Rede ou externo. */

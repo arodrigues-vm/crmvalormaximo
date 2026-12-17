@@ -87,6 +87,7 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 | 11 | 16/12/2026 | 7 | Ao mudar o código postal, a localidade já preenchida não mudava | média | Claude | D-84: a localidade passa a ser sempre a do código postal escolhido (Entidades, Imóveis, Agências e Oportunidades) | Corrigido |
 | 12 | 16/12/2026 | 7 | Ao mudar de 4100-003 para 3100-009 (Imóvel), a localidade ficou «Maia» e a rua do código antigo ficou | média | Claude | A localidade já era corrigida na versão 73fb2aa (a VPS ainda mostrava a versão anterior ou guardada pelo navegador); a rua antiga passa a ser apagada ao mudar de código; versão instalada visível no menu lateral; filtro inválido em Agentes dava erro 500, agora 400 | Corrigido |
 | 13 | 17/12/2026 | 8 | Às 8:55 era possível marcar como «Realizada» uma visita de hoje às 11:00 (a regra só via a data, não a hora) | média | Claude | D-86: numa visita de hoje, «Realizada» só depois da hora de entrada (hora de Lisboa); sem hora de entrada conta só a data. Versão 2026.12.17-1 | Corrigido |
+| 14 | 17/12/2026 | 9 | Depois de gerar a proposta, a ficha da visita continuava a mostrar «Gerar Proposta» (ao carregar, dizia que já existia a PRP-000002) | baixa | Claude | A ficha da visita mostra «Abrir proposta PRP-…» quando a proposta já existe. Versão 2026.12.17-2 | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.

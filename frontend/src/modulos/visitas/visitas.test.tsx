@@ -189,4 +189,50 @@ describe('Visitas', () => {
     expect(screen.getByRole('link', { name: 'Visitas' })).not.toHaveClass('active')
     expect(screen.getByRole('heading', { level: 1, name: 'Seguimento Compradores' })).toBeInTheDocument()
   })
+
+  it('visita com proposta mostra «Abrir proposta» em vez de «Gerar Proposta» (incidente 14)', async () => {
+    const util = { ...UTIL, permissoes: { ...UTIL.permissoes, propostas: todas('atribuidos') } }
+    const visita = (proposta: { id: number; referencia: string } | null) => ({
+      id: 4,
+      referencia: 'VIS-000004',
+      imovel: 5,
+      imovel_descricao: 'IMO-000005 · T3 · Maia',
+      imovel_descricao_livre: '',
+      imovel_localizacao: '',
+      entidade: 7,
+      entidade_nome: 'Bruno Ensaio',
+      data: '2026-12-17',
+      hora_entrada: '09:00:00',
+      hora_saida: null,
+      estado: 3,
+      estado_nome: 'Realizada',
+      estado_categoria: 'realizada',
+      acompanhantes: [],
+      acompanhantes_detalhe: [],
+      nomes: {},
+      responsavel: 1,
+      responsavel_nome: 'Consultor Demo',
+      observacoes: '',
+      versao: 1,
+      acoes: { editar: true, eliminar: false },
+      proposta,
+    })
+    let comProposta = true
+    simularApi({
+      '/api/auth/eu/': () => json(util),
+      '/api/visitas/opcoes/': () => json(OPCOES),
+      'GET /api/visitas/4/': () => json(visita(comProposta ? { id: 2, referencia: 'PRP-000002' } : null)),
+    })
+    const { unmount } = desenhar('/visitas/4')
+    const ligacao = await screen.findByRole('link', { name: 'Abrir proposta PRP-000002' })
+    expect(ligacao).toHaveAttribute('href', '/propostas/2')
+    expect(screen.queryByRole('link', { name: 'Gerar Proposta' })).not.toBeInTheDocument()
+    unmount()
+    comProposta = false
+    desenhar('/visitas/4')
+    expect(await screen.findByRole('link', { name: 'Gerar Proposta' })).toHaveAttribute(
+      'href',
+      '/propostas/nova?visita=4',
+    )
+  })
 })

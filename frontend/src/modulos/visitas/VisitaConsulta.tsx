@@ -134,10 +134,17 @@ export function VisitaConsulta() {
                 Eliminar
               </button>
             )}
-            {pode('propostas', 'criar') && x.estado_categoria === 'realizada' && (
-              <Link to={`/propostas/nova?visita=${x.id}`} className="botao-secundario">
-                Gerar Proposta
+            {x.proposta ? (
+              <Link to={`/propostas/${x.proposta.id}`} className="botao-secundario">
+                Abrir proposta {x.proposta.referencia}
               </Link>
+            ) : (
+              pode('propostas', 'criar') &&
+              x.estado_categoria === 'realizada' && (
+                <Link to={`/propostas/nova?visita=${x.id}`} className="botao-secundario">
+                  Gerar Proposta
+                </Link>
+              )
             )}
             {x.acoes.editar && (
               <Link to={`/visitas/${x.id}/editar`} className="botao-principal">
