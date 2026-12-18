@@ -148,4 +148,40 @@ describe('Propostas', () => {
       modo_pagamento: 20,
     })
   })
+
+  it('ao aceitar pede a data de aceitação e avisa se a validade já passou (D-88)', async () => {
+    const ronda = {
+      id: 1, numero: 1, autor: 'comprador', autor_nome: 'Comprador', designacao: 'Proposta', data: '2026-01-02',
+      valor: '230000.00', sinal_valor: null, sinal_unidade: '', modo_pagamento: null, modo_pagamento_nome: null,
+      financiamento: null, financiamento_nome: null, data_cpcv: null, data_escritura: null, validade: '2026-01-05',
+      condicoes: '', criado_em: '2026-01-02T10:00:00Z', criado_por_nome: 'Consultor Demo',
+    } // prettier-ignore
+    const proposta = {
+      id: 9, referencia: 'PRP-000009', entidade: 7, entidade_nome: 'Bruno Comprador', imovel: 5,
+      imovel_descricao_completa: 'IMO-000005 · T3 · Maia', estado: 1, estado_nome: 'Em negociação',
+      estado_categoria: 'negociacao', data_aceitacao: null, valor_atual: '230000.00', ultima_ronda_autor: 'Comprador',
+      responsavel_nome: 'Consultor Demo', criado_em: '2026-01-02T10:00:00Z', visita: null, visita_referencia: null,
+      imovel_descricao: '', imovel_localizacao: '', imovel_origem: null, cliente_origem: null, cliente_nome: '',
+      agente_comprador: null, agente_comprador_nome: null, agente_imovel: null, agente_imovel_nome: null,
+      participantes_detalhe: [], rondas: [ronda], responsavel: 1, observacoes: '', transacao: null,
+      atualizado_em: '2026-01-02T10:00:00Z', versao: 1, acoes: { editar: true, eliminar: true, transferir: false },
+    } // prettier-ignore
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/propostas/opcoes/': () => json(OPCOES),
+      'GET /api/propostas/9/': () => json(proposta),
+      'PATCH /api/propostas/9/': () => json(proposta),
+    })
+    desenhar('/propostas/9/editar')
+    const estado = await screen.findByLabelText('Estado')
+    expect(screen.queryByLabelText('Data de aceitação')).not.toBeInTheDocument()
+    fireEvent.change(estado, { target: { value: '2' } })
+    expect(await screen.findByLabelText('Data de aceitação')).toHaveValue('')
+    expect(
+      screen.getByText(/a validade da última proposta\/contraproposta terminou a 05\/01\/2026/),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'PATCH')).toBe(true))
+    expect(pedidos.find((p) => p.metodo === 'PATCH')!.corpo).toMatchObject({ estado: 2, data_aceitacao: null })
+  })
 })

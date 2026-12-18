@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -56,14 +57,20 @@ class RondaSerializer(serializers.ModelSerializer):
         extra_kwargs = {"data": {"required": False}}
 
     def validate(self, d):
-        if d.get("sinal_valor") is not None and not d.get("sinal_unidade"):
+        val = lambda c: d.get(c, getattr(self.instance, c, None))  # noqa: E731
+        if val("sinal_valor") is not None and not val("sinal_unidade"):
             raise serializers.ValidationError({"sinal_unidade": "Indique se o sinal é em % ou em euros."})
-        if d.get("sinal_unidade") == Ronda.Unidade.PERCENTAGEM and (d.get("sinal_valor") or 0) > CEM:
+        if val("sinal_unidade") == Ronda.Unidade.PERCENTAGEM and (val("sinal_valor") or 0) > CEM:
             raise serializers.ValidationError({"sinal_valor": "A percentagem não pode passar de 100%."})
-        if d.get("data_cpcv") and d.get("data_escritura") and d["data_escritura"] < d["data_cpcv"]:
-            raise serializers.ValidationError({"data_escritura": "A escritura não pode ser antes do CPCV."})
         if self.instance is None:
             d.setdefault("data", timezone.localdate())
+        # D-88: as datas previstas e a validade não podem ser anteriores ao dia desta proposta/contraproposta.
+        base = val("data")
+        for c, nome in (("data_cpcv", "do CPCV"), ("data_escritura", "da escritura"), ("validade", "de validade")):
+            if base and val(c) and val(c) < base:
+                raise serializers.ValidationError({c: f"A data {nome} não pode ser anterior a {base:%d/%m/%Y}."})
+        if val("data_cpcv") and val("data_escritura") and val("data_escritura") < val("data_cpcv"):
+            raise serializers.ValidationError({"data_escritura": "A escritura não pode ser antes do CPCV."})
         return d
 
 
@@ -150,7 +157,7 @@ class PropostaSerializer(PropostaListaSerializer):
             "cliente_origem", "cliente_origem_nome", "cliente_nome", "agente_comprador", "agente_comprador_nome",
             "agente_imovel", "agente_imovel_nome",
             "consultor_comprador", "consultor_imovel", "responsavel_imovel_nome", "responsavel_comprador_nome",
-            "transacao", "estado", "estado_nome", "estado_categoria", "valor_atual",
+            "transacao", "estado", "estado_nome", "estado_categoria", "data_aceitacao", "valor_atual",
             "ultima_ronda_autor", "participantes", "participantes_detalhe", "ronda_inicial", "rondas",
             "responsavel", "responsavel_nome", "observacoes", "criado_em", "atualizado_em", "versao",
             "eliminado_em", "acoes",
@@ -245,6 +252,8 @@ class PropostaSerializer(PropostaListaSerializer):
         val = lambda c: d.get(c, getattr(inst, c, None))  # noqa: E731
         visita = val("visita")
         if not inst and visita is not None:
+            if not visita.estado or visita.estado.categoria != "realizada":
+                raise serializers.ValidationError({"visita": "Só uma visita «Realizada» pode gerar uma proposta."})
             existente = Proposta.objects.ativos().filter(visita=visita).first()
             if existente:
                 raise serializers.ValidationError(
@@ -271,7 +280,39 @@ class PropostaSerializer(PropostaListaSerializer):
                 raise serializers.ValidationError(
                     {"estado": f"Já existe uma proposta aceite para este imóvel ({outras.first().referencia})."}
                 )
+        self._validar_aceitacao(d, estado)
         return d
+
+    def _validar_aceitacao(self, d, estado):
+        """D-88: a data de aceitação só existe numa proposta aceite; não pode ser futura nem anterior à última
+        proposta/contraproposta, nem posterior às datas já assinadas na transação."""
+        inst = self.instance
+        hoje = timezone.localdate()
+        transacao = inst.transacoes.filter(eliminado_em__isnull=True).first() if inst else None
+        if not (estado and estado.categoria == "aceite"):
+            if transacao:
+                raise serializers.ValidationError(
+                    {"estado": f"A proposta deu origem à transação {transacao.referencia}: tem de continuar aceite."}
+                )
+            d["data_aceitacao"] = None
+            return
+        data = d.get("data_aceitacao") or (inst.data_aceitacao if inst else None) or hoje
+        d["data_aceitacao"] = data
+        if data > hoje:
+            raise serializers.ValidationError({"data_aceitacao": "A data de aceitação não pode ser no futuro."})
+        ultima = inst.rondas.aggregate(m=Max("data"))["m"] if inst else hoje
+        if ultima and data < ultima:
+            raise serializers.ValidationError({
+                "data_aceitacao": f"Não pode ser anterior à última proposta/contraproposta ({ultima:%d/%m/%Y}).",
+            })  # fmt: skip
+        if transacao:
+            for c, nome in (("data_cpcv", "o CPCV"), ("data_escritura", "a escritura")):
+                assinada = getattr(transacao, c)
+                if assinada and assinada < data:
+                    raise serializers.ValidationError({
+                        "data_aceitacao": f"Na transação {transacao.referencia}, {nome} foi a {assinada:%d/%m/%Y}: "
+                        "a aceitação não pode ser depois.",
+                    })  # fmt: skip
 
     # Gravação -------------------------------------------------------------------
 

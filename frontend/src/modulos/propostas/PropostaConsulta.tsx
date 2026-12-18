@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
@@ -18,6 +18,7 @@ import { ECRA_PROPOSTA } from './disposicao'
 import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { Titularidade } from '../../componentes/Titularidade'
 import { ClienteNegocio } from '../../componentes/ClienteNegocio'
+import { AtualizarDaProposta } from '../transacoes/AtualizarDaProposta'
 
 function sinal(r: Ronda) {
   if (r.sinal_valor === null) return null
@@ -29,11 +30,12 @@ export function PropostaConsulta() {
   const { id = '' } = useParams()
   const navegar = useNavigate()
   const qc = useQueryClient()
-  const [dialogo, setDialogo] = useState<null | 'ronda' | 'eliminar'>(null)
+  const [dialogo, setDialogo] = useState<null | 'ronda' | 'eliminar' | 'transacao'>(null)
   const [ronda, setRonda] = useState(RONDA_VAZIA)
   const [errosRonda, setErrosRonda] = useState<Record<string, string[]>>({})
   // Ronda a corrigir (D-42); null = nova ronda.
   const [rondaEditar, setRondaEditar] = useState<Ronda | null>(null)
+  const fecharDialogo = useCallback(() => setDialogo(null), [])
   const { data: p, error, isLoading } = useQuery({ queryKey: ['propostas', id], queryFn: () => propostasApi.obter(id) })
   const opcoes = useQuery({ queryKey: ['propostas', 'opcoes'], queryFn: propostasApi.opcoes, staleTime: 60_000 })
   const novaRonda = useMutation({
@@ -44,7 +46,8 @@ export function PropostaConsulta() {
     onSuccess: (r) => {
       qc.setQueryData(['propostas', id], r)
       qc.invalidateQueries({ queryKey: ['propostas', 'lista'] })
-      setDialogo(null)
+      // D-88: se já há transação, o CRM propõe copiar as correções para ela (só com confirmação).
+      setDialogo(r.transacao && pode('transacoes', 'editar') ? 'transacao' : null)
     },
     onError: (e) => setErrosRonda(e instanceof ErroApi ? e.campos : { detail: ['Não foi possível gravar.'] }),
   })
@@ -124,6 +127,8 @@ export function PropostaConsulta() {
         )
       case 'estado':
         return <Dado rotulo="Estado">{pr.estado_nome}</Dado>
+      case 'data_aceitacao':
+        return pr.data_aceitacao ? <Dado rotulo="Data de aceitação">{dataPt(pr.data_aceitacao)}</Dado> : null
       case 'imovel':
         return (
           <Dado rotulo="Imóvel">
@@ -325,6 +330,15 @@ export function PropostaConsulta() {
           <CamposRonda v={ronda} aoMudar={setRonda} opcoes={opcoes.data} erros={errosRonda} />
         </div>
       </Dialogo>
+
+      {p.transacao && (
+        <AtualizarDaProposta
+          transacao={p.transacao.id}
+          referencia={p.transacao.referencia}
+          aberto={dialogo === 'transacao'}
+          aoFechar={fecharDialogo}
+        />
+      )}
 
       <Dialogo
         titulo="Eliminar proposta"

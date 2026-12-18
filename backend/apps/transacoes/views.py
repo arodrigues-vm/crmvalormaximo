@@ -26,7 +26,7 @@ from .serializers import (
     descricao_cmi,
     propostas_visiveis,
 )
-from .servicos import aplicar_efeitos, efeitos_propostos, validar_mudanca
+from .servicos import aplicar_efeitos, diferencas_proposta, efeitos_propostos, validar_mudanca
 
 SEM_ACESSO = "Entidade a que não tem acesso"
 
@@ -61,6 +61,8 @@ class TransacaoViewSet(RegistoViewSet):
         "cmis": Operacao.CONSULTAR,
         "documentos": Operacao.CONSULTAR,
         "mudar_estado": Operacao.EDITAR,
+        "diferencas_proposta": Operacao.CONSULTAR,
+        "atualizar_da_proposta": Operacao.EDITAR,
     }
     campos_auditados = [
         "angariacao_id", "operacao_id", "estado_id", "valor", "sinal_valor", "sinal_unidade", "data_cpcv_prevista",
@@ -235,6 +237,34 @@ class TransacaoViewSet(RegistoViewSet):
         if nova is None:
             return Response({"detail": "Estado inválido."}, status=status.HTTP_400_BAD_REQUEST)
         return Response(efeitos_propostos(t, nova.categoria, request.user))
+
+    @action(detail=True, methods=["get"], url_path="diferencas-proposta")
+    def diferencas_proposta(self, request, pk=None):
+        """D-88: o que mudou na proposta de origem depois de a transação ser gerada (nada é alterado)."""
+        return Response(diferencas_proposta(self.get_object()))
+
+    @action(detail=True, methods=["post"], url_path="atualizar-da-proposta")
+    def atualizar_da_proposta(self, request, pk=None):
+        """D-88: aplica à transação só os dados da proposta que o utilizador confirmou."""
+        escolhidos = request.data.get("campos") or []
+        with transaction.atomic():
+            t = Transacao.objects.select_for_update().get(pk=self.get_object().pk)
+            difs = {x["chave"]: x for x in diferencas_proposta(t)}
+            if not escolhidos or set(escolhidos) - set(difs):
+                raise serializers.ValidationError(
+                    {"campos": "Os dados já não são os mesmos. Recarregue a ficha e tente de novo."}
+                )
+            dados = {c: v for k in escolhidos for c, v in difs[k]["valores"].items()}
+            s = self.get_serializer(t, data={**dados, "versao": t.versao}, partial=True)
+            s.is_valid(raise_exception=True)
+            antes = self._fotografia(t)
+            t = s.save(atualizado_por=request.user)
+            depois = self._fotografia(t)
+            registar(
+                "transacao.atualizada_da_proposta", modulo=self.modulo, objeto=t, request=request,
+                dados={c: [antes[c], depois[c]] for c in self.campos_auditados if antes[c] != depois[c]},
+            )  # fmt: skip
+        return Response(self.get_serializer(self.recarregar(t)).data)
 
     @extend_schema(request=MudarEstadoSerializer)
     @action(detail=True, methods=["post"], url_path="mudar-estado")

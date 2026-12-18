@@ -36,6 +36,8 @@ export interface PropostaResumo {
   imovel_descricao_completa: string
   estado_nome: string | null
   estado_categoria: string | null
+  /** D-88: dia em que a proposta foi aceite (só nas aceites). */
+  data_aceitacao: string | null
   valor_atual: string | null
   ultima_ronda_autor: string | null
   responsavel_nome: string

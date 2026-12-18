@@ -534,3 +534,19 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   aceite (máx. das datas das propostas/contrapropostas); usada em `validar_mudanca` e no `validate` do
   `TransacaoSerializer` (edição). Teste `test_datas_efetivas_nao_antes_da_proposta_aceite`; testes das tarefas
   ajustados (proposta anterior ao CPCV).
+
+### Datas e automatismos Visita → Proposta → Transação (18/12/2026) — D-88, versão 2026.12.18-1
+- Revisão pedida pelo proprietário (incidentes 17 e 18). `Proposta.data_aceitacao` (migração 0007 preenche as
+  aceites a partir do `HistoricalProposta`, ou da última ronda) e `data_base_transacao`. `PropostaSerializer.
+  _validar_aceitacao`: hoje por omissão, não futura, ≥ última ronda; ao sair de «Aceite» apaga-se; com transação
+  não pode sair de «Aceite». `RondaSerializer`: previstas/validade ≥ `data` da ronda (também na edição parcial).
+- Transações: `servicos.validar_datas_proposta` (previstas e efetivas ≥ data de aceitação) usada em
+  `validar_mudanca` e no `validate`; escritura prevista ≥ CPCV previsto. CPCV opcional (já era; teste).
+  `diferencas_proposta`/`DADOS_DA_PROPOSTA` + ações `diferencas-proposta` (GET) e `atualizar-da-proposta`
+  (POST, só as chaves confirmadas, pelo serializer, auditoria `transacao.atualizada_da_proposta`).
+- Frontend: «Data de aceitação» na disposição/formulário/consulta da proposta (aviso de validade expirada);
+  `transacoes/AtualizarDaProposta.tsx` (diálogo), aberto na proposta depois de corrigir uma proposta/contraproposta
+  e a partir do aviso na transação. `formatar.hojeIso`. Verificado no navegador (contraproposta sem CPCV →
+  diálogo → transação atualizada; CPCV antes da aceitação recusado).
+- Visitas: sem alterações (regras de data/hora de D-86; a proposta só se gera de visita realizada, logo a data
+  da proposta é sempre ≥ à da visita).

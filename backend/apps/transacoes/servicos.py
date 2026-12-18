@@ -5,7 +5,6 @@ na transação (com o valor anterior) para os poder desfazer, também com confir
 Nunca há cascatas: outras propostas, visitas, procuras e tarefas não são tocadas.
 """
 
-from django.db import models
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -92,24 +91,66 @@ def efeitos_propostos(t, nova_categoria: str, utilizador) -> list[dict]:
     return efeitos
 
 
-def data_da_proposta(proposta):
-    """Data da proposta aceite: a da sua última proposta ou contraproposta (como nas estatísticas, cap. 21)."""
-    if proposta is None:
-        return None
-    return proposta.rondas.aggregate(m=models.Max("data"))["m"]
-
-
-def validar_datas_efetivas(proposta, datas):
-    """Piloto, incidente 16 (17/12/2026): as datas efetivas do CPCV e da escritura nunca podem ser anteriores à data
-    da proposta aceite."""
-    base = data_da_proposta(proposta)
+def validar_datas_proposta(proposta, datas):
+    """D-88 (incidente 16): as datas do CPCV e da escritura, efetivas ou previstas, nunca podem ser anteriores à data
+    de aceitação da proposta (nas propostas antigas sem ela, à da última proposta/contraproposta)."""
+    base = proposta.data_base_transacao if proposta else None
     if base is None:
         return
-    for campo, nome in (("data_cpcv", "do CPCV"), ("data_escritura", "da escritura")):
+    nomes = {"data_cpcv": "do CPCV", "data_escritura": "da escritura", "data_cpcv_prevista": "prevista do CPCV",
+             "data_escritura_prevista": "prevista da escritura"}  # fmt: skip
+    for campo, nome in nomes.items():
         if datas.get(campo) and datas[campo] < base:
             raise serializers.ValidationError(
-                {campo: f"A data {nome} não pode ser anterior à data da proposta aceite ({base:%d/%m/%Y})."}
+                {campo: f"A data {nome} não pode ser anterior à aceitação da proposta ({base:%d/%m/%Y})."}
             )
+
+
+# D-88: dados da proposta que a transação copia ao ser gerada (chave → campos da transação e da última
+# proposta/contraproposta). Se a proposta for corrigida depois, o CRM propõe atualizar a transação (com confirmação).
+DADOS_DA_PROPOSTA = {
+    "valor": ("Valor acordado", ("valor",), ("valor",)),
+    "sinal": ("Sinal", ("sinal_valor", "sinal_unidade"), ("sinal_valor", "sinal_unidade")),
+    "data_cpcv_prevista": ("Data prevista do CPCV", ("data_cpcv_prevista",), ("data_cpcv",)),
+    "data_escritura_prevista": ("Data prevista da escritura", ("data_escritura_prevista",), ("data_escritura",)),
+}
+
+
+def _numero(v) -> str:
+    """1234567.5 → «1 234 567,50» (como no resto do CRM)."""
+    return f"{v:,.2f}".replace(",", " ").replace(".", ",")
+
+
+def _texto(campos, obj):
+    v = [getattr(obj, c) for c in campos]
+    if v[0] is None or v[0] == "":
+        return "—"
+    if campos[0] == "sinal_valor":
+        return f"{_numero(v[0]).removesuffix(',00')} %" if v[1] == "percentagem" else f"{_numero(v[0])} €"
+    if hasattr(v[0], "strftime"):
+        return f"{v[0]:%d/%m/%Y}"
+    return f"{_numero(v[0])} €"
+
+
+def diferencas_proposta(t) -> list[dict]:
+    """O que difere entre a transação (ainda não concluída nem cancelada) e a última proposta/contraproposta."""
+    if t.proposta_id is None or (t.estado and t.estado.categoria in FINAIS):
+        return []
+    ultima = t.proposta.ultima_ronda
+    if ultima is None:
+        return []
+    difs = []
+    for chave, (nome, campos_t, campos_r) in DADOS_DA_PROPOSTA.items():
+        atual = [getattr(t, c) for c in campos_t]
+        novo = [getattr(ultima, c) for c in campos_r]
+        if chave == "sinal" and novo[0] is None:
+            novo[1] = ""
+        if atual != novo:
+            difs.append({
+                "chave": chave, "nome": nome, "transacao": _texto(campos_t, t), "proposta": _texto(campos_r, ultima),
+                "valores": {ct: (None if v is None else str(v)) for ct, v in zip(campos_t, novo, strict=True)},
+            })  # fmt: skip
+    return difs
 
 
 def validar_mudanca(t, nova, dados):
@@ -137,7 +178,7 @@ def validar_mudanca(t, nova, dados):
     for c in ("data_cpcv", "data_escritura"):
         if dados.get(c) and dados[c] > hoje:
             raise serializers.ValidationError({c: "Uma data efetiva não pode ser no futuro."})
-    validar_datas_efetivas(t.proposta, {c: dados.get(c) for c in ("data_cpcv", "data_escritura")})
+    validar_datas_proposta(t.proposta, {c: dados.get(c) for c in ("data_cpcv", "data_escritura")})
     # Piloto, incidente 15 (17/12/2026): a escritura marcada não pode ser no passado nem antes do CPCV.
     cpcv = data("data_cpcv")
     if cat == "escritura":

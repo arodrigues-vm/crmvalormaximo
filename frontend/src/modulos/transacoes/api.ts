@@ -107,12 +107,23 @@ export interface OpcoesTransacao {
   pode_criar: boolean
 }
 
+/** D-88: dado da proposta que difere da transação (chave, nome e os dois valores em texto). */
+export interface DiferencaProposta {
+  chave: string
+  nome: string
+  transacao: string
+  proposta: string
+}
+
 const BASE = '/api/transacoes/'
 
 export const transacoesApi = {
   listar: (params: Record<string, string>) =>
     pedido<{ count: number; results: TransacaoResumo[] }>(`${BASE}?${new URLSearchParams(params)}`),
   obter: (id: string | number) => pedido<Transacao>(`${BASE}${id}/`),
+  diferencasProposta: (id: number) => pedido<DiferencaProposta[]>(`${BASE}${id}/diferencas-proposta/`),
+  atualizarDaProposta: (id: number, campos: string[]) =>
+    pedido<Transacao>(`${BASE}${id}/atualizar-da-proposta/`, { json: { campos } }),
   criar: (dados: unknown) => pedido<Transacao>(BASE, { json: dados }),
   atualizar: (id: number, dados: unknown) => pedido<Transacao>(`${BASE}${id}/`, { method: 'PATCH', json: dados }),
   eliminar: (id: number) => pedido<null>(`${BASE}${id}/`, { method: 'DELETE' }),

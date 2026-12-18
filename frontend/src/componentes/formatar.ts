@@ -23,6 +23,9 @@ export function formatarPercentagem(v: string | null | undefined): string | null
   return v === null || v === undefined || v === '' ? null : `${numero.format(Number(v))} %`
 }
 
+/** Data de hoje (no fuso do navegador) no formato AAAA-MM-DD. */
+export const hojeIso = () => new Date().toLocaleDateString('sv-SE')
+
 export const dataPt = (d: string | null) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('pt-PT') : null)
 
 export const momentoPt = (d: string) =>

@@ -138,6 +138,11 @@ class PropostaViewSet(RegistoViewSet):
                  "proposta": existente.pk},
                 status=status.HTTP_409_CONFLICT,
             )  # fmt: skip
+        if not visita.estado or visita.estado.categoria != "realizada":
+            return Response(
+                {"detail": "Só uma visita «Realizada» pode gerar uma proposta.", "codigo": "nao_realizada"},
+                status=status.HTTP_409_CONFLICT,
+            )
         papel = {v.nome: v.pk for v in ValorLista.objects.filter(lista__chave="papeis_participante")}
         visiveis = entidades_visiveis(request.user)
         participantes = []

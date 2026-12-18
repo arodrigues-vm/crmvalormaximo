@@ -37,7 +37,13 @@ def cenario(u):
     imovel = Imovel.objects.create(responsavel=u, localidade="Maia", preco=Decimal("250000"))
     Proprietario.objects.create(imovel=imovel, entidade=dona, quota=100)
     visita = Visita.objects.create(
-        imovel=imovel, entidade=comprador, data=HOJE, responsavel=u, agente_comprador=agente, agente_imovel=agente
+        imovel=imovel,
+        entidade=comprador,
+        data=HOJE,
+        responsavel=u,
+        agente_comprador=agente,
+        agente_imovel=agente,
+        estado_id=v("estados_visita", "Realizada"),
     )
 
     class C:
@@ -185,3 +191,53 @@ def test_editar_ronda(api, u, cenario):
     assert d["valor_atual"] == "232000.00" and d["rondas"][0]["data"] == ronda["data"]
     aud = RegistoAuditoria.objects.get(acao="proposta.ronda_alterada")
     assert aud.dados["antes"] == {"valor": "230000.00"}
+
+
+def test_data_de_aceitacao_e_datas_previstas(api, u, cenario):
+    """D-88: a data de aceitação (hoje por omissão) não pode ser futura nem antes da última proposta/contraproposta;
+    as datas previstas e a validade não podem ser anteriores ao dia da proposta/contraproposta."""
+    api.force_authenticate(u)
+    errada = corpo(cenario)
+    errada["ronda_inicial"] = {**errada["ronda_inicial"], "data_cpcv": str(HOJE - timedelta(days=1))}
+    r = api.post(reverse("proposta-list"), errada, format="json")
+    assert r.status_code == 400 and "data_cpcv" in str(r.json())
+    p = api.post(reverse("proposta-list"), corpo(cenario), format="json").json()
+    assert p["data_aceitacao"] is None
+    ronda = p["rondas"][0]
+    url_ronda = reverse("proposta-editar-ronda", args=[p["id"], ronda["id"]])
+    r = api.patch(url_ronda, {"validade": str(HOJE - timedelta(days=2))}, format="json")
+    assert r.status_code == 400 and "validade" in r.json()
+    url = reverse("proposta-detail", args=[p["id"]])
+    aceite = v("estados_proposta", "Aceite")
+    r = api.patch(url, {"estado": aceite, "data_aceitacao": str(HOJE + timedelta(days=1)), "versao": p["versao"]},
+                  format="json")  # fmt: skip
+    assert r.status_code == 400 and "data_aceitacao" in r.json()
+    r = api.patch(url, {"estado": aceite, "data_aceitacao": str(HOJE - timedelta(days=1)), "versao": p["versao"]},
+                  format="json")  # fmt: skip
+    assert r.status_code == 400 and "última proposta" in str(r.json()["data_aceitacao"])
+    r = api.patch(url, {"estado": aceite, "versao": p["versao"]}, format="json")
+    assert r.status_code == 200 and r.json()["data_aceitacao"] == str(HOJE)
+    # Voltar a «Em negociação» apaga a data de aceitação.
+    r = api.patch(url, {"estado": v("estados_proposta", "Em negociação"), "versao": r.json()["versao"]}, format="json")
+    assert r.status_code == 200 and r.json()["data_aceitacao"] is None
+
+
+def test_com_transacao_continua_aceite(api, u, cenario):
+    from apps.transacoes.models import Transacao
+
+    api.force_authenticate(u)
+    p = api.post(reverse("proposta-list"), corpo(cenario, estado=v("estados_proposta", "Aceite")), format="json").json()
+    assert p["data_aceitacao"] == str(HOJE)
+    Transacao.objects.create(proposta_id=p["id"], responsavel=u, valor=Decimal("230000"), data_cpcv=HOJE)
+    url = reverse("proposta-detail", args=[p["id"]])
+    r = api.patch(url, {"estado": v("estados_proposta", "Recusada"), "versao": p["versao"]}, format="json")
+    assert r.status_code == 400 and "TRA-" in str(r.json()["estado"])
+
+
+def test_so_visita_realizada_gera_proposta(api, u, cenario):
+    """D-88: o servidor confirma que a visita está «Realizada» (não só o ecrã)."""
+    api.force_authenticate(u)
+    Visita.objects.filter(pk=cenario.visita.pk).update(estado_id=v("estados_visita", "Agendada"))
+    assert api.get(reverse("proposta-previa"), {"visita": cenario.visita.pk}).status_code == 409
+    r = api.post(reverse("proposta-list"), corpo(cenario), format="json")
+    assert r.status_code == 400 and "Realizada" in str(r.json()["visita"])

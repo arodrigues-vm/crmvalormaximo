@@ -62,6 +62,8 @@ class Proposta(RegistoBase):
         verbose_name="responsável pelo imóvel (Equipa)",
     )  # fmt: skip
     estado = campo_lista("estados_proposta")
+    # D-88: dia em que a proposta foi aceite. O CPCV e a escritura da transação não podem ser anteriores.
+    data_aceitacao = models.DateField("data de aceitação", null=True, blank=True)
 
     responsavel = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     partilhada_com = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="+")
@@ -81,6 +83,14 @@ class Proposta(RegistoBase):
     @property
     def ultima_ronda(self):
         return self.rondas.order_by("-numero").first()
+
+    @property
+    def data_base_transacao(self):
+        """Data a partir da qual o CPCV e a escritura são possíveis: a de aceitação ou, nas propostas antigas sem
+        ela, a da última proposta/contraproposta."""
+        if self.data_aceitacao:
+            return self.data_aceitacao
+        return self.rondas.aggregate(m=models.Max("data"))["m"]
 
 
 class Participante(models.Model):

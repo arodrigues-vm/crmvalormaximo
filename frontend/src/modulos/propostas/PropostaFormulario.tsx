@@ -6,6 +6,7 @@ import { ErroApi } from '../../api/cliente'
 import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
 import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
+import { dataPt, hojeIso } from '../../componentes/formatar'
 import { CampoResponsavelVisita } from '../../componentes/ResponsaveisVisita'
 import { categoriaDe, opcoesOrigem, useResponsaveisDasFichas } from '../../componentes/responsaveisVisita'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
@@ -36,6 +37,7 @@ interface Valores {
   agente_comprador: OpcaoPesquisa | null
   agente_imovel: OpcaoPesquisa | null
   estado: string
+  data_aceitacao: string
   participantes: Parte[]
   ronda: ValoresRonda
   observacoes: string
@@ -58,6 +60,7 @@ function dePrevia(p: Previa): Valores {
     agente_comprador: op(p.agente_comprador, p.agente_comprador_nome),
     agente_imovel: op(p.agente_imovel, p.agente_imovel_nome),
     estado: '',
+    data_aceitacao: '',
     participantes: p.participantes.map((x) => ({
       entidade: { id: x.entidade, titulo: x.nome },
       papel: t(x.papel),
@@ -81,6 +84,7 @@ function deProposta(p: Proposta): Valores {
     agente_comprador: op(p.agente_comprador, p.agente_comprador_nome),
     agente_imovel: op(p.agente_imovel, p.agente_imovel_nome),
     estado: t(p.estado),
+    data_aceitacao: p.data_aceitacao ?? '',
     participantes: p.participantes_detalhe.map((x) => ({
       entidade: { id: x.entidade, titulo: x.nome },
       papel: t(x.papel),
@@ -103,6 +107,7 @@ const VAZIO: Valores = {
   agente_comprador: null,
   agente_imovel: null,
   estado: '',
+  data_aceitacao: '',
   participantes: [],
   ronda: RONDA_VAZIA,
   observacoes: '',
@@ -123,7 +128,7 @@ export function PropostaNova() {
     const existente = previa.error.corpo.proposta as number
     return (
       <p className="aviso">
-        {previa.error.message} <Link to={`/propostas/${existente}`}>Abrir a proposta</Link>
+        {previa.error.message} {existente ? <Link to={`/propostas/${existente}`}>Abrir a proposta</Link> : null}
       </p>
     )
   }
@@ -158,6 +163,7 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
   const catImovel = v.imovelRegistado ? undefined : categoriaDe(o?.origens, v.imovel_origem)
   const catCliente = v.imovelRegistado ? (categoriaDe(o?.origens, v.cliente_origem) ?? 'equipa') : 'equipa'
   const clienteFora = catCliente !== 'equipa'
+  const aceite = o?.estados.find((e) => String(e.id) === v.estado)?.categoria === 'aceite'
   const fichas = useResponsaveisDasFichas(
     v.imovelRegistado ? (v.imovel?.id ?? null) : null,
     clienteFora ? null : (v.entidade?.id ?? null),
@@ -186,6 +192,7 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
       agente_comprador: clienteFora ? (v.agente_comprador?.id ?? null) : null,
       agente_imovel: v.imovelRegistado ? null : (v.agente_imovel?.id ?? null),
       estado: v.estado ? Number(v.estado) : null,
+      data_aceitacao: aceite ? v.data_aceitacao || null : null,
       participantes: v.participantes.map((p) => ({
         entidade: p.entidade.id,
         papel: p.papel ? Number(p.papel) : null,
@@ -350,6 +357,31 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
             erro={erro('estado')}
           />
         )
+      case 'data_aceitacao': {
+        if (!aceite) return null
+        const hoje = hojeIso()
+        const quando = v.data_aceitacao || hoje
+        const validade = proposta?.rondas.at(-1)?.validade
+        return (
+          <>
+            <CampoTexto
+              rotulo="Data de aceitação"
+              type="date"
+              max={hoje}
+              value={v.data_aceitacao}
+              onChange={(e) => mudar('data_aceitacao', e.target.value)}
+              ajuda="Se ficar em branco, é hoje. O CPCV e a escritura não podem ser anteriores a esta data."
+              erro={erro('data_aceitacao')}
+            />
+            {validade && validade < quando && (
+              <p className="aviso">
+                Atenção: a validade da última proposta/contraproposta terminou a {dataPt(validade)}. Pode aceitar na
+                mesma, se o proprietário e o comprador o confirmaram.
+              </p>
+            )}
+          </>
+        )
+      }
       case 'participantes':
         return (
           <Largo>

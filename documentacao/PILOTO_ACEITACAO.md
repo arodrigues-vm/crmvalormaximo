@@ -90,6 +90,8 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 | 14 | 17/12/2026 | 9 | Depois de gerar a proposta, a ficha da visita continuava a mostrar «Gerar Proposta» (ao carregar, dizia que já existia a PRP-000002) | baixa | Claude | A ficha da visita mostra «Abrir proposta PRP-…» quando a proposta já existe. Versão 2026.12.17-2 | Corrigido |
 | 15 | 17/12/2026 | 10 | Em «Mudar estado → Escritura marcada» era aceite uma data anterior a hoje (ex.: 15/12/2026, antes do próprio CPCV de 17/12/2026) | média | Claude | A data marcada não pode ser anterior a hoje nem ao CPCV; a escritura feita não pode ser anterior ao CPCV. Versão 2026.12.17-4 | Corrigido |
 | 16 | 17/12/2026 | 10 | As datas efetivas do CPCV e da escritura podiam ser anteriores à data da proposta aceite (ex.: TRA-000001) | média | Claude | Recusadas na mudança de estado e ao editar a transação (a data da proposta aceite é a da sua última proposta ou contraproposta). Versão 2026.12.17-4 | Corrigido |
+| 17 | 18/12/2026 | 10 | Ao corrigir a contraproposta (apagar a data prevista do CPCV), a transação não refletia a alteração | média | Claude | D-88: o CRM mostra as diferenças e propõe «Atualizar a transação» (na proposta, ao gravar, e na transação, com aviso). Versão 2026.12.18-1 | Corrigido |
+| 18 | 18/12/2026 | 10 | «CPCV assinado» com data anterior à proposta aceite era aceite (o CRM não guardava a data de aceitação) | alta | Claude | D-88: Data de aceitação na proposta; CPCV e escritura (previstas e efetivas) nunca antes dela; revisão das datas de visitas, propostas e transações. Versão 2026.12.18-1 | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.

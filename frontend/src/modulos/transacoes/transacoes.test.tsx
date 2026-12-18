@@ -196,4 +196,31 @@ describe('Transações (D-47)', () => {
       data_escritura: '2026-11-25',
     })
   })
+
+  it('proposta corrigida: aviso na transação e atualiza só os dados marcados (D-88)', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/transacoes/opcoes/': () => json(OPCOES),
+      'GET /api/transacoes/9/': () => json(TRANSACAO),
+      'GET /api/transacoes/9/diferencas-proposta/': () =>
+        json([
+          { chave: 'valor', nome: 'Valor acordado', transacao: '235 000,00 €', proposta: '240 000,00 €' },
+          { chave: 'data_cpcv_prevista', nome: 'Data prevista do CPCV', transacao: '10/01/2027', proposta: '—' },
+        ]),
+      'POST /api/transacoes/9/atualizar-da-proposta/': () => json(TRANSACAO),
+      'GET /api/listas/': () => json([]),
+      'GET /api/transacoes/9/ligacoes/': () => json([]),
+    })
+    desenhar('/transacoes/9')
+    const aviso = await screen.findByText(/foi corrigida/)
+    expect(aviso).toHaveTextContent(
+      'A proposta PRP-000007 foi corrigida depois de gerar esta transação e tem dados diferentes (valor acordado, data prevista do CPCV).',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Ver e atualizar' }))
+    const dialogo = within(await screen.findByRole('dialog'))
+    fireEvent.click(dialogo.getByLabelText(/Valor acordado/)) // fica como está
+    fireEvent.click(dialogo.getByRole('button', { name: 'Atualizar a transação' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
+    expect(pedidos.find((p) => p.metodo === 'POST')!.corpo).toEqual({ campos: ['data_cpcv_prevista'] })
+  })
 })

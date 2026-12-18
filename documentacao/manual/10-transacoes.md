@@ -20,6 +20,12 @@ Uma transação nasce sempre de uma **proposta aceite** (capítulo 9). Não se c
 Uma proposta só gera **uma** transação: se já existir, o CRM mostra a ligação para a abrir. Na proposta passa a
 aparecer o botão **Abrir transação**.
 
+**Proposta corrigida depois:** a transação guarda os dados da proposta tal como estavam ao gerá-la. Se a
+proposta for corrigida depois, a transação **não muda sozinha**: o CRM propõe a atualização na proposta (ao
+gravar) e, enquanto houver diferenças, a transação mostra o aviso «A proposta PRP-… foi corrigida…» com o botão
+**Ver e atualizar**. Escolha os dados a copiar e carregue em **Atualizar a transação**. Numa transação concluída
+ou cancelada já não se propõe.
+
 Uma proposta sobre um imóvel **não registado** (de outra agência ou da rede) também pode gerar uma transação,
 sem CMI. Nesse caso, indique a operação.
 
@@ -43,6 +49,9 @@ participantes da proposta, a transação **não muda**. Para corrigir os partici
 | Concluída (escritura feita) | Concluída (contrato assinado) |
 | Cancelada | Cancelada |
 
+O **CPCV não é obrigatório**: uma venda pode passar de *Em preparação* diretamente a *Escritura marcada* ou a
+*Concluída*.
+
 Para mudar o estado:
 
 1. Na ficha da transação, carregue em **Mudar estado**.
@@ -60,8 +69,8 @@ Para mudar o estado:
 4. Carregue em **Confirmar**.
 
 As datas efetivas não podem ser no futuro. A data **marcada** para a escritura não pode ser anterior a hoje nem à
-data do CPCV, e a data da escritura feita também não pode ser anterior à do CPCV. As datas efetivas do CPCV e da escritura
-nunca podem ser anteriores à **data da proposta aceite** (a da sua última proposta ou contraproposta). Os nomes dos estados mudam-se em **Configurações → Listas de valores
+data do CPCV, e a data da escritura feita também não pode ser anterior à do CPCV. As datas do CPCV e da escritura (previstas ou
+efetivas) nunca podem ser anteriores à **data de aceitação** da proposta (capítulo 9.4). Os nomes dos estados mudam-se em **Configurações → Listas de valores
 → Estados de transação**.
 
 ## 10.4 Reabrir

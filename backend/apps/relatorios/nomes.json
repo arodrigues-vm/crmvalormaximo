@@ -396,6 +396,7 @@
   "agente_comprador": "Responsável pelo comprador",
   "agente_imovel": "Responsável pelo imóvel",
   "cliente_origem": "O cliente é da Equipa, da Rede ou Externo? (imóvel registado)",
+  "data_aceitacao": "Data de aceitação (proposta aceite)",
   "entidade": "Comprador",
   "estado": "Estado",
   "imovel": "Imóvel / descrição do imóvel",

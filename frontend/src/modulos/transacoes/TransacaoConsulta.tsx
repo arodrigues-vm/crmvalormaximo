@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi, pedido } from '../../api/cliente'
+import { AtualizarDaProposta } from './AtualizarDaProposta'
 import { useSessao } from '../../app/sessao'
 import { comissoesApi } from '../comissoes/api'
 import { Bloco } from '../../componentes/Bloco'
@@ -26,7 +27,8 @@ export function TransacaoConsulta() {
   const { id = '' } = useParams()
   const navegar = useNavigate()
   const qc = useQueryClient()
-  const [dialogo, setDialogo] = useState<null | 'estado' | 'eliminar'>(null)
+  const [dialogo, setDialogo] = useState<null | 'estado' | 'eliminar' | 'proposta'>(null)
+  const fecharDialogo = useCallback(() => setDialogo(null), [])
   const {
     data: x,
     error,
@@ -49,6 +51,13 @@ export function TransacaoConsulta() {
   const documentos = useQuery({
     queryKey: ['transacoes', Number(id), 'documentos'],
     queryFn: () => tarefasApi.documentos(Number(id)),
+  })
+  // D-88: a proposta de origem foi corrigida depois? (só para quem pode editar e com a transação em curso)
+  const emCurso = !!x && x.acoes.editar && x.estado_categoria !== 'concluida' && x.estado_categoria !== 'cancelada'
+  const diferencas = useQuery({
+    queryKey: ['transacoes', Number(id), 'diferencas-proposta'],
+    queryFn: () => transacoesApi.diferencasProposta(Number(id)),
+    enabled: emCurso,
   })
   const apurar = useMutation({
     mutationFn: () => comissoesApi.apurar(Number(id)),
@@ -207,6 +216,23 @@ export function TransacaoConsulta() {
             )}
           </>
         }
+      />
+
+      {emCurso && (diferencas.data?.length ?? 0) > 0 && (
+        <div className="aviso">
+          {`A proposta ${x.proposta_referencia} foi corrigida depois de gerar esta transação e tem dados diferentes (${diferencas
+            .data!.map((d) => d.nome.charAt(0).toLowerCase() + d.nome.slice(1))
+            .join(', ')}).`}{' '}
+          <button type="button" className="ligacao-botao" onClick={() => setDialogo('proposta')}>
+            Ver e atualizar
+          </button>
+        </div>
+      )}
+      <AtualizarDaProposta
+        transacao={x.id}
+        referencia={x.referencia}
+        aberto={dialogo === 'proposta'}
+        aoFechar={fecharDialogo}
       />
 
       <BlocosConfiguraveis

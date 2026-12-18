@@ -19,6 +19,7 @@ export const ECRA_PROPOSTA: DefinicaoEcra = {
         'agente_comprador',
         'agente_imovel',
         'estado',
+        'data_aceitacao',
         'visita',
         'responsavel',
       ],
@@ -30,6 +31,7 @@ export const ECRA_PROPOSTA: DefinicaoEcra = {
   rotulos: {
     valor_atual: 'Valor atual (só na consulta)',
     estado: 'Estado',
+    data_aceitacao: 'Data de aceitação (proposta aceite)',
     imovel_registado: 'O imóvel está registado no CRM? (só na edição)',
     imovel: 'Imóvel / descrição do imóvel',
     imovel_localizacao: 'Localização (imóvel não registado, só na edição)',

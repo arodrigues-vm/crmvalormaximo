@@ -197,7 +197,7 @@ def test_datas_efetivas_nao_antes_da_proposta_aceite(api, u, cenario):
     cenario.proposta.rondas.update(data=HOJE - timedelta(days=5))
     t = gerar(api, cenario).json()
     r = mudar(api, t, "CPCV assinado", data_cpcv=str(HOJE - timedelta(days=6)))
-    assert r.status_code == 400 and "proposta aceite" in str(r.json()["data_cpcv"])
+    assert r.status_code == 400 and "aceitação da proposta" in str(r.json()["data_cpcv"])
     assert mudar(api, t, "CPCV assinado", data_cpcv=str(HOJE - timedelta(days=5))).status_code == 200
     # Também ao editar a transação.
     url = reverse("transacao-detail", args=[t["id"]])
@@ -205,4 +205,58 @@ def test_datas_efetivas_nao_antes_da_proposta_aceite(api, u, cenario):
     r = api.patch(url, {"data_escritura": str(HOJE - timedelta(days=30)), "versao": versao}, format="json")
     assert r.status_code == 400
     r = api.patch(url, {"data_cpcv": str(HOJE - timedelta(days=9)), "versao": versao}, format="json")
-    assert r.status_code == 400 and "proposta aceite" in str(r.json()["data_cpcv"])
+    assert r.status_code == 400 and "aceitação da proposta" in str(r.json()["data_cpcv"])
+
+
+def test_cpcv_e_opcional_e_data_de_aceitacao(api, u, cenario):
+    """D-88: pode ir-se direto à escritura (sem CPCV); as datas contam a partir da data de aceitação."""
+    api.force_authenticate(u)
+    cenario.proposta.rondas.update(data=HOJE - timedelta(days=10), data_cpcv=None, data_escritura=None)
+    Proposta.objects.filter(pk=cenario.proposta.pk).update(data_aceitacao=HOJE - timedelta(days=4))
+    t = gerar(api, cenario).json()
+    url = reverse("transacao-detail", args=[t["id"]])
+    r = api.patch(url, {"data_cpcv_prevista": str(HOJE - timedelta(days=5)), "versao": t["versao"]}, format="json")
+    assert r.status_code == 400 and "aceitação da proposta (" in str(r.json()["data_cpcv_prevista"])
+    previstas = {"data_cpcv_prevista": str(HOJE + timedelta(days=9)), "data_escritura_prevista": str(HOJE)}
+    r = api.patch(url, {**previstas, "versao": t["versao"]}, format="json")
+    assert r.status_code == 400 and "data_escritura_prevista" in r.json()
+    # Sem CPCV: Em preparação → Escritura marcada → Concluída.
+    r = mudar(api, t, "Escritura marcada", data_escritura_prevista=str(HOJE + timedelta(days=3)))
+    assert r.status_code == 200, r.content
+    r = mudar(api, t, "Concluída", data_escritura=str(HOJE - timedelta(days=5)))  # antes da aceitação
+    assert r.status_code == 400
+    r = mudar(api, t, "Concluída", data_escritura=str(HOJE - timedelta(days=4)))
+    assert r.status_code == 200 and r.json()["data_cpcv"] is None
+
+
+def test_propoe_atualizar_a_transacao_quando_a_proposta_muda(api, u, cenario):
+    """D-88: corrigir a proposta não altera a transação sozinho; o CRM mostra as diferenças e só aplica as
+    escolhidas."""
+    api.force_authenticate(u)
+    t = gerar(api, cenario, data_cpcv_prevista=str(HOJE + timedelta(days=20)), sinal_valor="10",
+              sinal_unidade="percentagem").json()  # fmt: skip
+    url_dif = reverse("transacao-diferencas-proposta", args=[t["id"]])
+    assert api.get(url_dif).json() == [{
+        "chave": "data_escritura_prevista", "nome": "Data prevista da escritura", "transacao": "—",
+        "proposta": f"{HOJE + timedelta(days=80):%d/%m/%Y}",
+        "valores": {"data_escritura_prevista": str(HOJE + timedelta(days=80))},
+    }]  # fmt: skip
+    ronda = cenario.proposta.rondas.get()
+    r = api.patch(reverse("proposta-editar-ronda", args=[cenario.proposta.pk, ronda.pk]),
+                  {"data_cpcv": None, "valor": "240000"}, format="json")  # fmt: skip
+    assert r.status_code == 200, r.content
+    assert api.get(reverse("transacao-detail", args=[t["id"]])).json()["data_cpcv_prevista"] is not None
+    difs = {x["chave"]: x for x in api.get(url_dif).json()}
+    assert set(difs) == {"valor", "data_cpcv_prevista", "data_escritura_prevista"}
+    assert difs["valor"]["transacao"] == "235 000,00 €" and difs["valor"]["proposta"] == "240 000,00 €"
+    url = reverse("transacao-atualizar-da-proposta", args=[t["id"]])
+    assert api.post(url, {"campos": ["inexistente"]}, format="json").status_code == 400
+    r = api.post(url, {"campos": ["data_cpcv_prevista", "valor"]}, format="json")
+    assert r.status_code == 200, r.content
+    d = r.json()
+    assert d["data_cpcv_prevista"] is None and d["valor"] == "240000.00" and d["data_escritura_prevista"] is None
+    assert [x["chave"] for x in api.get(url_dif).json()] == ["data_escritura_prevista"]
+    assert RegistoAuditoria.objects.filter(acao="transacao.atualizada_da_proposta").count() == 1
+    # Concluída: deixa de propor.
+    assert mudar(api, t, "Concluída", data_escritura=str(HOJE)).status_code == 200
+    assert api.get(url_dif).json() == []

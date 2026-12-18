@@ -51,11 +51,23 @@ O separador **Negociação** mostra todas as propostas e contrapropostas, da mai
 enganou numa delas, carregue em **Editar** junto dela: os valores anteriores ficam registados na auditoria. Não se
 apagam. O **valor atual** é o da última proposta ou contraproposta.
 
+**Datas:** as datas previstas do CPCV e da escritura e a data de validade não podem ser anteriores ao dia da
+proposta ou contraproposta em que são indicadas. A escritura prevista não pode ser antes do CPCV previsto.
+
+**Se já existir transação:** ao corrigir uma proposta ou contraproposta (por exemplo, apagar a data prevista do
+CPCV), o CRM mostra o que ficou diferente na transação e pergunta se quer **Atualizar a transação**. Só se alteram
+os dados que deixar marcados. Se escolher **Agora não**, a transação mostra um aviso até decidir (capítulo 10).
+
 ## 9.4 Estados
 
 *Em negociação* (por omissão), *Aceite*, *Recusada*, *Retirada* (o comprador desistiu) e *Expirada* (passou o
 prazo sem resposta). Mude o estado em **Editar**.
 
+- Ao mudar para *Aceite* aparece a **Data de aceitação**. Se a deixar em branco, fica a data de hoje. Não pode ser
+  no futuro nem anterior à última proposta ou contraproposta. O CPCV e a escritura da transação nunca podem ser
+  anteriores a esta data.
+- Se a validade da última proposta ou contraproposta já tiver passado, o CRM avisa, mas deixa aceitar.
+- Uma proposta que já deu origem a uma transação tem de continuar *Aceite*.
 - Só se acrescentam propostas ou contrapropostas enquanto a proposta está **em negociação**.
 - Só pode haver **uma proposta aceite** de cada vez para o mesmo imóvel registado.
 - Só uma proposta *Aceite* poderá gerar a **Transação** (capítulo 10).
