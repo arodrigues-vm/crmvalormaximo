@@ -103,6 +103,8 @@ export function VisitaConsulta() {
         )
       case 'compraria':
         return <Dado rotulo="Compraria este imóvel?">{n.compraria}</Dado>
+      case 'mantem_interesse':
+        return <Dado rotulo="Mantém interesse no imóvel?">{n.mantem_interesse}</Dado>
       case 'imovel_localizacao':
         return vis.imovel ? null : <Dado rotulo="Localização">{vis.imovel_localizacao}</Dado>
       case 'observacoes':

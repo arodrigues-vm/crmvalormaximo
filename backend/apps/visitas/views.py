@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.configuracao.campos import opcoes_lista
+from apps.contas.models import Operacao
 from apps.core.vistas import RegistoViewSet
 from apps.imoveis.views import entidades_visiveis
 from apps.oportunidades.views import imoveis_visiveis
@@ -56,11 +57,12 @@ class VisitaViewSet(_Contexto, RegistoViewSet):
     modulo = "visitas"
     modelo = Visita
     nome_registo = "visita"
+    operacoes_extra = {**RegistoViewSet.operacoes_extra, "proposta_aceite": Operacao.CONSULTAR}
     campos_auditados = [
         "imovel_id", "imovel_descricao", "imovel_localizacao", "agente_comprador_id", "agente_imovel_id",
         "entidade_id", "imovel_origem_id", "cliente_origem_id", "cliente_nome", "procura_id", "data", "hora_entrada",
         "hora_saida", "estado_id",
-        *[f"{c}_id" for c in CRITERIOS_AVALIACAO], "mais_gostou", "menos_gostou", "compraria_id",
+        *[f"{c}_id" for c in CRITERIOS_AVALIACAO], "mais_gostou", "menos_gostou", "compraria_id", "mantem_interesse_id",
         "responsavel_id", "observacoes",
     ]  # fmt: skip
 
@@ -101,6 +103,25 @@ class VisitaViewSet(_Contexto, RegistoViewSet):
                 **self.permissoes_gerais(request),
             }
         )
+
+    @extend_schema(parameters=[OpenApiParameter("imovel", int, required=True)])
+    @action(detail=False, methods=["get"], url_path="proposta-aceite")
+    def proposta_aceite(self, request):
+        """D-89: proposta aceite do imóvel (para avisar ao marcar uma visita depois da aceitação). Só leitura."""
+        from apps.propostas.models import Proposta
+
+        imovel = request.query_params.get("imovel", "")
+        if not imovel.isdigit():
+            return Response({})
+        p = (
+            Proposta.objects.ativos()
+            .filter(imovel_id=int(imovel), estado__categoria="aceite")
+            .order_by("-data_aceitacao")
+            .first()
+        )
+        if p is None:
+            return Response({})
+        return Response({"referencia": p.referencia, "data_aceitacao": p.data_aceitacao or p.data_base_transacao})
 
 
 class InteresseViewSet(_Contexto, RegistoViewSet):

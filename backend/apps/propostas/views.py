@@ -197,7 +197,7 @@ class PropostaViewSet(RegistoViewSet):
                 raise PermissionDenied("Não tem permissão para alterar esta proposta.")
             if not p.estado or p.estado.categoria != "negociacao":
                 raise serializers.ValidationError({"detail": "A proposta já não está em negociação."})
-            s = RondaSerializer(data=request.data)
+            s = RondaSerializer(data=request.data, context={"proposta": p})
             s.is_valid(raise_exception=True)
             numero = (p.rondas.aggregate(m=Max("numero"))["m"] or 0) + 1
             r = s.save(proposta=p, numero=numero, criado_por=request.user)

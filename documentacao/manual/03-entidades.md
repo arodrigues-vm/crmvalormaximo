@@ -47,7 +47,8 @@ No telemóvel, a lista aparece em cartões:
    - **Classificação:** **Tipo de cliente** (Proprietário, Comprador…), **Status**, **Classificação** (Ouro,
      Prata, Bronze, Lata), **Situação** (Novo, Seguimento, Não contactar), **Origem do contacto**,
      **Quem recomendou** (outra entidade), **Imóvel de contacto** (o imóvel pelo qual o contacto chegou),
-     **Visitou o imóvel de contacto** (Sim/Não) e, se não visitou, **Porque não visitou**.
+     **Visitou o imóvel de contacto** (Sim/Não) e, se não visitou, **Porque não visitou**. Quando uma visita a esse
+     imóvel fica *Realizada*, o CRM preenche *Visitou = Sim* sozinho (capítulo 8).
 4. Carregue em **Guardar**.
 
 ### Listas suspensas

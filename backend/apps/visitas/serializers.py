@@ -9,7 +9,14 @@ from apps.imoveis.models import Imovel
 from apps.procuras.models import Procura
 
 from .models import CRITERIOS_AVALIACAO, Interesse, Visita
-from .servicos import atualizar_interesse, derivar_responsaveis, nome_responsavel, valor_por_categoria
+from .servicos import (
+    aplicar_mantem_interesse,
+    atualizar_interesse,
+    derivar_responsaveis,
+    nome_responsavel,
+    registar_visitou_imovel_contacto,
+    valor_por_categoria,
+)
 
 
 def _nome(v):
@@ -94,6 +101,7 @@ class VisitaSerializer(_Base):
     acompanhantes = serializers.PrimaryKeyRelatedField(queryset=Entidade.objects.ativos(), many=True, required=False)
     estado = CampoValorLista("estados_visita", allow_null=True, required=False)
     compraria = CampoValorLista("sim_nao", allow_null=True, required=False)
+    mantem_interesse = CampoValorLista("sim_nao", allow_null=True, required=False)
     responsavel = serializers.PrimaryKeyRelatedField(required=False, queryset=Utilizador.objects.filter(is_active=True))
     nomes = serializers.SerializerMethodField()
     acompanhantes_detalhe = serializers.SerializerMethodField()
@@ -111,7 +119,7 @@ class VisitaSerializer(_Base):
             "entidade", "entidade_nome", "imovel_origem", "cliente_origem", "cliente_nome", "acompanhantes",
             "acompanhantes_detalhe", "procura", "procura_referencia", "data", "hora_entrada", "hora_saida",
             "estado", "estado_nome", "estado_categoria", *CRITERIOS_AVALIACAO, "mais_gostou", "menos_gostou",
-            "compraria", "responsavel", "responsavel_nome", "observacoes", "nomes",
+            "compraria", "mantem_interesse", "responsavel", "responsavel_nome", "observacoes", "nomes",
             "criado_em", "atualizado_em", "versao", "eliminado_em", "acoes", "proposta",
         ]  # fmt: skip
         read_only_fields = [
@@ -163,6 +171,7 @@ class VisitaSerializer(_Base):
         return {
             "estado": _nome(o.estado),
             "compraria": _nome(o.compraria),
+            "mantem_interesse": _nome(o.mantem_interesse),
             "imovel_origem": _nome(o.imovel_origem),
             "cliente_origem": _nome(o.cliente_origem),
             **{c: _nome(getattr(o, c)) for c in CRITERIOS_AVALIACAO},
@@ -199,6 +208,10 @@ class VisitaSerializer(_Base):
                 })  # fmt: skip
         if not val("imovel") and not (val("imovel_descricao") or "").strip():
             raise serializers.ValidationError({"imovel": "Escolha o imóvel ou, se não estiver registado, descreva-o."})
+        if val("mantem_interesse") and not (estado and estado.categoria == "realizada"):
+            raise serializers.ValidationError(
+                {"mantem_interesse": "Só se indica depois da visita, com o estado «Realizada»."}
+            )
         if val("imovel"):
             d["imovel_descricao"] = d["imovel_localizacao"] = ""  # com imóvel registado, não há descrição livre
         derivar_responsaveis(d, self.instance)
@@ -216,15 +229,23 @@ class VisitaSerializer(_Base):
             d["estado"] = valor_por_categoria("estados_visita", "agendada")
         v = Visita.objects.create(**d)
         v.acompanhantes.set(acompanhantes)
-        self._interesse(v)
+        self._interesse(v, realizada_antes=False, mantem_antes=None)
         return v
 
-    def _interesse(self, v):
+    def _interesse(self, v, realizada_antes, mantem_antes):
         pedido = self.context.get("request")
-        atualizar_interesse(v, getattr(pedido, "user", None), request=pedido)
+        utilizador = getattr(pedido, "user", None)
+        interesse = atualizar_interesse(v, utilizador, request=pedido)
+        realizada = bool(v.estado and v.estado.categoria == "realizada")
+        if realizada and not realizada_antes:
+            registar_visitou_imovel_contacto(v, utilizador, request=pedido)
+        if interesse and realizada and v.mantem_interesse_id and v.mantem_interesse_id != mantem_antes:
+            aplicar_mantem_interesse(v, interesse, utilizador, request=pedido)
 
     def update(self, v, d):
         d.pop("versao", None)
+        realizada_antes = bool(v.estado and v.estado.categoria == "realizada")
+        mantem_antes = v.mantem_interesse_id
         acompanhantes = d.pop("acompanhantes", None)
         if "estado" in d and d["estado"] is None:
             d.pop("estado")
@@ -233,7 +254,7 @@ class VisitaSerializer(_Base):
         v.save()
         if acompanhantes is not None:
             v.acompanhantes.set(acompanhantes)
-        self._interesse(v)
+        self._interesse(v, realizada_antes, mantem_antes)
         return v
 
 

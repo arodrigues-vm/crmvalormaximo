@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Min
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -38,6 +38,36 @@ def agente_nome(a) -> str | None:
 
 
 class RondaSerializer(serializers.ModelSerializer):
+    def _validar_data(self, data):
+        """D-89: a data da proposta/contraproposta pode ser anterior ao registo no CRM, mas não futura, nem fora da
+        ordem das outras, nem anterior à visita de origem, nem posterior à aceitação."""
+        if data > timezone.localdate():
+            raise serializers.ValidationError({"data": "A data não pode ser no futuro."})
+        proposta = self.instance.proposta if self.instance else self.context.get("proposta")
+        if proposta is None:
+            return  # proposta nova: a visita confirma-se no PropostaSerializer
+        outras = proposta.rondas.exclude(pk=self.instance.pk) if self.instance else proposta.rondas.all()
+        numero = self.instance.numero if self.instance else None
+        antes = outras.filter(numero__lt=numero) if numero else outras
+        anterior = antes.aggregate(m=Max("data"))["m"]
+        if anterior and data < anterior:
+            raise serializers.ValidationError(
+                {"data": f"Não pode ser anterior à proposta/contraproposta anterior ({anterior:%d/%m/%Y})."}
+            )
+        seguinte = outras.filter(numero__gt=numero).aggregate(m=Min("data"))["m"] if numero else None
+        if seguinte and data > seguinte:
+            raise serializers.ValidationError(
+                {"data": f"Não pode ser posterior à proposta/contraproposta seguinte ({seguinte:%d/%m/%Y})."}
+            )
+        if proposta.visita_id and data < proposta.visita.data:
+            raise serializers.ValidationError(
+                {"data": f"Não pode ser anterior à visita de origem ({proposta.visita.data:%d/%m/%Y})."}
+            )
+        if proposta.data_aceitacao and data > proposta.data_aceitacao:
+            raise serializers.ValidationError(
+                {"data": f"Não pode ser posterior à aceitação da proposta ({proposta.data_aceitacao:%d/%m/%Y})."}
+            )
+
     autor_nome = serializers.CharField(source="get_autor_display", read_only=True)
     designacao = serializers.CharField(read_only=True)
     modo_pagamento = CampoValorLista("modos_pagamento", allow_null=True, required=False)
@@ -64,6 +94,7 @@ class RondaSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"sinal_valor": "A percentagem não pode passar de 100%."})
         if self.instance is None:
             d.setdefault("data", timezone.localdate())
+        self._validar_data(val("data"))
         # D-88: as datas previstas e a validade não podem ser anteriores ao dia desta proposta/contraproposta.
         base = val("data")
         for c, nome in (("data_cpcv", "do CPCV"), ("data_escritura", "da escritura"), ("validade", "de validade")):
@@ -271,6 +302,10 @@ class PropostaSerializer(PropostaListaSerializer):
         derivar_responsaveis(d, self.instance)
         if not inst and "ronda_inicial" not in d:
             raise serializers.ValidationError({"ronda_inicial": "Indique o valor e as condições da proposta."})
+        if not inst and visita is not None and d["ronda_inicial"]["data"] < visita.data:
+            raise serializers.ValidationError(
+                {"ronda_inicial": {"data": [f"Não pode ser anterior à visita ({visita.data:%d/%m/%Y})."]}}
+            )
         estado = val("estado")
         if estado and estado.categoria == "aceite" and val("imovel"):
             outras = Proposta.objects.ativos().filter(imovel=val("imovel"), estado__categoria="aceite")

@@ -6,6 +6,7 @@ import { ErroApi } from '../../api/cliente'
 import { BlocosConfiguraveis, Largo } from '../../componentes/BlocosConfiguraveis'
 import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/campos'
 import { CabecalhoRegisto } from '../../componentes/Ficha'
+import { dataPt } from '../../componentes/formatar'
 import { CampoResponsavelVisita } from '../../componentes/ResponsaveisVisita'
 import { categoriaDe, opcoesOrigem, useResponsaveisDasFichas } from '../../componentes/responsaveisVisita'
 import { SeletorPesquisavel, type OpcaoPesquisa } from '../../componentes/SeletorPesquisavel'
@@ -36,6 +37,7 @@ interface Valores {
   mais_gostou: string
   menos_gostou: string
   compraria: string
+  mantem_interesse: string
   observacoes: string
 }
 
@@ -123,6 +125,7 @@ function Formulario({
       mais_gostou: visita?.mais_gostou ?? '',
       menos_gostou: visita?.menos_gostou ?? '',
       compraria: t(visita?.compraria),
+      mantem_interesse: t(visita?.mantem_interesse),
       observacoes: visita?.observacoes ?? '',
     }),
     [visita, imovelInicial, entidadeInicial],
@@ -135,6 +138,14 @@ function Formulario({
   // D-77: de onde é o imóvel (não registado) e o cliente (com imóvel registado; por omissão, da Equipa).
   const catImovel = v.imovelRegistado ? undefined : categoriaDe(o?.origens, v.imovel_origem)
   const catCliente = v.imovelRegistado ? (categoriaDe(o?.origens, v.cliente_origem) ?? 'equipa') : 'equipa'
+  const realizada = o?.estados.find((e) => String(e.id) === v.estado)?.categoria === 'realizada'
+  // D-89: proposta aceite do imóvel escolhido (aviso ao marcar uma visita depois da aceitação).
+  const imovelEscolhido = v.imovelRegistado ? (v.imovel?.id ?? null) : null
+  const propostaAceite = useQuery({
+    queryKey: ['visitas', 'proposta-aceite', imovelEscolhido],
+    queryFn: () => visitasApi.propostaAceite(imovelEscolhido!),
+    enabled: !!imovelEscolhido,
+  })
   const clienteFora = catCliente !== 'equipa'
   const fichas = useResponsaveisDasFichas(
     v.imovelRegistado ? (v.imovel?.id ?? null) : null,
@@ -170,6 +181,7 @@ function Formulario({
       mais_gostou: v.mais_gostou,
       menos_gostou: v.menos_gostou,
       compraria: id(v.compraria),
+      mantem_interesse: realizada ? id(v.mantem_interesse) : null,
       observacoes: v.observacoes,
     }
     try {
@@ -335,17 +347,28 @@ function Formulario({
             erro={erros.estado}
           />
         )
-      case 'data':
+      case 'data': {
+        const aceite = propostaAceite.data
+        const depois = aceite?.data_aceitacao && v.data && v.data > aceite.data_aceitacao
         return (
-          <CampoTexto
-            rotulo="Data da visita"
-            type="date"
-            required
-            value={v.data}
-            onChange={(e) => mudar('data', e.target.value)}
-            erro={erros.data}
-          />
+          <>
+            <CampoTexto
+              rotulo="Data da visita"
+              type="date"
+              required
+              value={v.data}
+              onChange={(e) => mudar('data', e.target.value)}
+              erro={erros.data}
+            />
+            {depois && (
+              <p className="aviso-duplicados largo" role="alert">
+                Atenção: este imóvel tem a proposta {aceite.referencia} aceite desde{' '}
+                {dataPt(aceite.data_aceitacao ?? null)}. Confirme se a visita ainda faz sentido.
+              </p>
+            )}
+          </>
         )
+      }
       case 'hora_entrada':
         return (
           <CampoTexto
@@ -424,6 +447,18 @@ function Formulario({
             onChange={(e) => mudar('menos_gostou', e.target.value)}
           />
         )
+      case 'mantem_interesse':
+        return realizada ? (
+          <CampoSelecao
+            rotulo="Mantém interesse no imóvel?"
+            vazio="—"
+            value={v.mantem_interesse}
+            onChange={(e) => mudar('mantem_interesse', e.target.value)}
+            opcoes={lista(o?.sim_nao)}
+            ajuda="Atualiza o Seguimento Compradores: «Não» passa o interesse a «Desistiu»; «Sim» volta a «Ativo»."
+            erro={erros.mantem_interesse}
+          />
+        ) : null
       case 'compraria':
         return (
           <CampoSelecao

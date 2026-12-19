@@ -37,6 +37,9 @@ A negociação faz-se com **propostas** e **contrapropostas**. A primeira oferta
 **propostas**. As respostas do proprietário são **contrapropostas**. Cada uma tem:
 
 - **quem propõe** (comprador ou proprietário) e o **valor**;
+- a **Data da proposta** (ou **Data da contraproposta**): o dia em que foi feita. Se a deixar em branco, fica a
+  data de hoje. Serve para registar propostas feitas antes de as introduzir no CRM, e é esta a data que conta
+  para todas as regras;
 - **sinal** (em % do valor ou em euros), **modo de pagamento** e se **depende de financiamento**;
 - **datas previstas do CPCV e da escritura** e **validade** da proposta;
 - **condições especiais** (texto livre).
@@ -51,7 +54,8 @@ O separador **Negociação** mostra todas as propostas e contrapropostas, da mai
 enganou numa delas, carregue em **Editar** junto dela: os valores anteriores ficam registados na auditoria. Não se
 apagam. O **valor atual** é o da última proposta ou contraproposta.
 
-**Datas:** as datas previstas do CPCV e da escritura e a data de validade não podem ser anteriores ao dia da
+**Datas:** a data da proposta ou contraproposta não pode ser no futuro, nem anterior à visita de origem ou à
+proposta/contraproposta anterior, nem posterior à seguinte ou à data de aceitação. As datas previstas do CPCV e da escritura e a data de validade não podem ser anteriores ao dia da
 proposta ou contraproposta em que são indicadas. A escritura prevista não pode ser antes do CPCV previsto.
 
 **Se já existir transação:** ao corrigir uma proposta ou contraproposta (por exemplo, apagar a data prevista do
@@ -62,6 +66,12 @@ os dados que deixar marcados. Se escolher **Agora não**, a transação mostra u
 
 *Em negociação* (por omissão), *Aceite*, *Recusada*, *Retirada* (o comprador desistiu) e *Expirada* (passou o
 prazo sem resposta). Mude o estado em **Editar**.
+
+Para aceitar mais depressa, numa proposta em negociação carregue no botão **Aceitar** (ao lado de **Editar**):
+
+1. Confirme a **Data de aceitação** (vem com a data de hoje; mude-a se a aceitação foi noutro dia).
+2. Se a validade da última proposta/contraproposta já passou, aparece um aviso amarelo; pode aceitar na mesma.
+3. Carregue em **Aceitar**. A proposta passa a *Aceite* e aparece o botão **Gerar Transação**.
 
 - Ao mudar para *Aceite* aparece a **Data de aceitação**. Se a deixar em branco, fica a data de hoje. Não pode ser
   no futuro nem anterior à última proposta ou contraproposta. O CPCV e a escritura da transação nunca podem ser

@@ -90,6 +90,8 @@ class Visita(RegistoBase):
     mais_gostou = models.TextField("o que mais gostou", blank=True)
     menos_gostou = models.TextField("o que menos gostou", blank=True)
     compraria = campo_lista("sim_nao", verbose_name="compraria este imóvel")
+    # D-89: depois da visita, o cliente mantém interesse? Atualiza o estado do interesse (Seguimento Compradores).
+    mantem_interesse = campo_lista("sim_nao", verbose_name="mantém interesse no imóvel")
 
     responsavel = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", verbose_name="consultor"

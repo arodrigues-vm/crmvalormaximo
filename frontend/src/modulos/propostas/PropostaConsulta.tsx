@@ -19,6 +19,7 @@ import { TarefasOrigem } from '../tarefas/PosVendaTransacao'
 import { Titularidade } from '../../componentes/Titularidade'
 import { ClienteNegocio } from '../../componentes/ClienteNegocio'
 import { AtualizarDaProposta } from '../transacoes/AtualizarDaProposta'
+import { AceitarProposta } from './AceitarProposta'
 
 function sinal(r: Ronda) {
   if (r.sinal_valor === null) return null
@@ -30,7 +31,7 @@ export function PropostaConsulta() {
   const { id = '' } = useParams()
   const navegar = useNavigate()
   const qc = useQueryClient()
-  const [dialogo, setDialogo] = useState<null | 'ronda' | 'eliminar' | 'transacao'>(null)
+  const [dialogo, setDialogo] = useState<null | 'ronda' | 'eliminar' | 'transacao' | 'aceitar'>(null)
   const [ronda, setRonda] = useState(RONDA_VAZIA)
   const [errosRonda, setErrosRonda] = useState<Record<string, string[]>>({})
   // Ronda a corrigir (D-42); null = nova ronda.
@@ -41,7 +42,7 @@ export function PropostaConsulta() {
   const novaRonda = useMutation({
     mutationFn: () =>
       rondaEditar
-        ? propostasApi.editarRonda(Number(id), rondaEditar.id, { ...rondaParaApi(ronda), data: rondaEditar.data })
+        ? propostasApi.editarRonda(Number(id), rondaEditar.id, rondaParaApi(ronda))
         : propostasApi.novaRonda(Number(id), rondaParaApi(ronda)),
     onSuccess: (r) => {
       qc.setQueryData(['propostas', id], r)
@@ -65,9 +66,11 @@ export function PropostaConsulta() {
   if (!p) return <p className="erro">Não foi possível carregar a proposta.</p>
   const emNegociacao = p.estado_categoria === 'negociacao'
   const ultima = p.rondas[p.rondas.length - 1]
+  const estadoAceite = opcoes.data?.estados.find((e) => e.categoria === 'aceite')?.id
 
   const deRonda = (r: Ronda) => ({
     autor: r.autor,
+    data: r.data,
     valor: String(Number(r.valor)),
     sinal_valor: r.sinal_valor ? String(Number(r.sinal_valor)) : '',
     sinal_unidade: r.sinal_unidade || 'percentagem',
@@ -93,6 +96,7 @@ export function PropostaConsulta() {
       ultima
         ? {
             autor: ultima.autor === 'comprador' ? 'proprietario' : 'comprador',
+            data: '',
             valor: String(Number(ultima.valor)),
             sinal_valor: ultima.sinal_valor ? String(Number(ultima.sinal_valor)) : '',
             sinal_unidade: ultima.sinal_unidade || 'percentagem',
@@ -217,6 +221,11 @@ export function PropostaConsulta() {
                 + Nova proposta / contraproposta
               </button>
             )}
+            {p.acoes.editar && emNegociacao && estadoAceite && (
+              <button className="botao-principal" onClick={() => setDialogo('aceitar')}>
+                Aceitar
+              </button>
+            )}
             {p.transacao ? (
               <Link to={`/transacoes/${p.transacao.id}`} className="botao-secundario">
                 Abrir transação {p.transacao.referencia}
@@ -327,10 +336,19 @@ export function PropostaConsulta() {
               : 'Cada proposta ou contraproposta fica no histórico da negociação; se se enganar, pode corrigi-la depois.'}
           </p>
           {errosRonda.detail && <p className="erro">{errosRonda.detail}</p>}
-          <CamposRonda v={ronda} aoMudar={setRonda} opcoes={opcoes.data} erros={errosRonda} />
+          <CamposRonda
+            v={ronda}
+            aoMudar={setRonda}
+            opcoes={opcoes.data}
+            erros={errosRonda}
+            primeira={rondaEditar ? rondaEditar.numero === 1 : !ultima}
+          />
         </div>
       </Dialogo>
 
+      {dialogo === 'aceitar' && estadoAceite && (
+        <AceitarProposta proposta={p} estadoAceite={estadoAceite} aoFechar={fecharDialogo} />
+      )}
       {p.transacao && (
         <AtualizarDaProposta
           transacao={p.transacao.id}

@@ -463,7 +463,7 @@ function Formulario({ proposta, previa }: { proposta?: Proposta; previa?: Previa
         return proposta ? null : (
           <Largo>
             {Array.isArray(erros.ronda_inicial) && <p className="campo-erro">{erros.ronda_inicial.join(' ')}</p>}
-            <CamposRonda v={v.ronda} aoMudar={(r) => mudar('ronda', r)} opcoes={o} erros={errosRonda} />
+            <CamposRonda v={v.ronda} aoMudar={(r) => mudar('ronda', r)} opcoes={o} erros={errosRonda} primeira />
           </Largo>
         )
       case 'observacoes':

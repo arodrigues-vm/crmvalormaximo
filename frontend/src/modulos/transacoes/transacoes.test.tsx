@@ -223,4 +223,38 @@ describe('Transações (D-47)', () => {
     await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
     expect(pedidos.find((p) => p.metodo === 'POST')!.corpo).toEqual({ campos: ['data_cpcv_prevista'] })
   })
+
+  it('eliminar pede motivo e só desfaz as alterações marcadas (D-89)', async () => {
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/transacoes/opcoes/': () => json(OPCOES),
+      'GET /api/transacoes/9/': () => json(TRANSACAO),
+      'GET /api/transacoes/9/diferencas-proposta/': () => json([]),
+      'GET /api/transacoes/9/antes-de-eliminar/': () =>
+        json({
+          comissao: null,
+          efeitos: [
+            { chave: 'desfazer_imovel_estado', descricao: 'Desfazer: imóvel volta a «Disponível».' },
+            { chave: 'desfazer_cmi_concluir', descricao: 'Desfazer: CMI volta a «Em curso».' },
+          ],
+        }),
+      'DELETE /api/transacoes/9/': () => new Response(null, { status: 204 }),
+      'GET /api/listas/': () => json([]),
+      'GET /api/transacoes/9/ligacoes/': () => json([]),
+    })
+    desenhar('/transacoes/9')
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar' }))
+    const dialogo = within(await screen.findByRole('dialog'))
+    const botao = dialogo.getByRole('button', { name: 'Enviar para a lixeira' })
+    await dialogo.findByLabelText(/CMI volta/)
+    expect(botao).toBeDisabled() // sem motivo
+    fireEvent.change(dialogo.getByLabelText(/Motivo/), { target: { value: 'Registo em duplicado' } })
+    fireEvent.click(dialogo.getByLabelText(/CMI volta/))
+    fireEvent.click(botao)
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'DELETE')).toBe(true))
+    expect(pedidos.find((p) => p.metodo === 'DELETE')!.corpo).toEqual({
+      motivo: 'Registo em duplicado',
+      efeitos: ['desfazer_imovel_estado'],
+    })
+  })
 })

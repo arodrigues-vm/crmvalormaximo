@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { ErroApi, pedido } from '../../api/cliente'
 import { AtualizarDaProposta } from './AtualizarDaProposta'
+import { EliminarTransacao } from './EliminarTransacao'
 import { useSessao } from '../../app/sessao'
 import { comissoesApi } from '../comissoes/api'
 import { Bloco } from '../../componentes/Bloco'
@@ -65,14 +66,6 @@ export function TransacaoConsulta() {
       qc.invalidateQueries({ queryKey: ['transacoes', id] })
       qc.setQueryData(['comissoes', String(c.id)], c)
       navegar(`/faturacao/comissoes/${c.id}`)
-    },
-  })
-  const eliminar = useMutation({
-    mutationFn: () => transacoesApi.eliminar(Number(id)),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['transacoes'] })
-      qc.invalidateQueries({ queryKey: ['propostas'] })
-      navegar('/transacoes', { replace: true })
     },
   })
 
@@ -199,7 +192,7 @@ export function TransacaoConsulta() {
         }
         acoes={
           <>
-            {x.acoes.eliminar && x.estado_categoria !== 'concluida' && (
+            {x.acoes.eliminar && (
               <button className="botao-secundario" onClick={() => setDialogo('eliminar')}>
                 Eliminar
               </button>
@@ -347,28 +340,7 @@ export function TransacaoConsulta() {
         />
       )}
 
-      <Dialogo
-        titulo="Eliminar transação"
-        aberto={dialogo === 'eliminar'}
-        aoFechar={() => setDialogo(null)}
-        acoes={
-          <>
-            <button className="botao-secundario" onClick={() => setDialogo(null)}>
-              Cancelar
-            </button>
-            <button className="botao-perigo" disabled={eliminar.isPending} onClick={() => eliminar.mutate()}>
-              Enviar para a lixeira
-            </button>
-          </>
-        }
-      >
-        <p>Se o negócio não avançou, prefira mudar o estado para «Cancelada».</p>
-        {eliminar.error && (
-          <p className="erro" role="alert">
-            {eliminar.error instanceof ErroApi ? eliminar.error.message : 'Não foi possível eliminar.'}
-          </p>
-        )}
-      </Dialogo>
+      {dialogo === 'eliminar' && <EliminarTransacao t={x} aoFechar={fecharDialogo} />}
     </div>
   )
 }

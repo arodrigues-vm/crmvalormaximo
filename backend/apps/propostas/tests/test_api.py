@@ -241,3 +241,33 @@ def test_so_visita_realizada_gera_proposta(api, u, cenario):
     assert api.get(reverse("proposta-previa"), {"visita": cenario.visita.pk}).status_code == 409
     r = api.post(reverse("proposta-list"), corpo(cenario), format="json")
     assert r.status_code == 400 and "Realizada" in str(r.json()["visita"])
+
+
+def test_data_da_proposta_e_da_contraproposta(api, u, cenario):
+    """D-89: a data pode ser anterior ao registo, mas não futura, nem antes da visita, nem fora de ordem; é a data de
+    referência (as datas previstas contam a partir dela)."""
+    api.force_authenticate(u)
+    Visita.objects.filter(pk=cenario.visita.pk).update(data=HOJE - timedelta(days=20))
+    antes_da_visita = corpo(cenario)
+    antes_da_visita["ronda_inicial"] = {**antes_da_visita["ronda_inicial"], "data": str(HOJE - timedelta(days=21))}
+    r = api.post(reverse("proposta-list"), antes_da_visita, format="json")
+    assert r.status_code == 400 and "visita" in str(r.json()["ronda_inicial"])
+    ok = corpo(cenario)
+    ok["ronda_inicial"] = {**ok["ronda_inicial"], "data": str(HOJE - timedelta(days=15))}
+    p = api.post(reverse("proposta-list"), ok, format="json").json()
+    assert p["rondas"][0]["data"] == str(HOJE - timedelta(days=15))
+    url = reverse("proposta-rondas", args=[p["id"]])
+    futura = {"autor": "proprietario", "valor": "245000", "data": str(HOJE + timedelta(days=1))}
+    assert api.post(url, futura, format="json").status_code == 400
+    fora_de_ordem = {"autor": "proprietario", "valor": "245000", "data": str(HOJE - timedelta(days=16))}
+    r = api.post(url, fora_de_ordem, format="json")
+    assert r.status_code == 400 and "anterior" in str(r.json()["data"])
+    r = api.post(url, {"autor": "proprietario", "valor": "245000", "data": str(HOJE - timedelta(days=10))},
+                 format="json")  # fmt: skip
+    assert r.status_code == 201, r.content
+    assert r.json()["rondas"][1]["designacao"] == "Contraproposta"
+    # Corrigir a 1.ª para depois da 2.ª não é possível.
+    primeira = r.json()["rondas"][0]["id"]
+    r = api.patch(reverse("proposta-editar-ronda", args=[p["id"], primeira]), {"data": str(HOJE - timedelta(days=9))},
+                  format="json")  # fmt: skip
+    assert r.status_code == 400 and "seguinte" in str(r.json()["data"])

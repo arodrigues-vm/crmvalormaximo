@@ -87,8 +87,13 @@ tudo fica no histórico e na auditoria.
 
 - Em **Documentos e ligações** registe as ligações para o CPCV, a escritura e outros documentos (OneDrive).
 - Em **Contactos registados** fica o diário de contactos sobre o negócio.
-- Uma transação **concluída** não vai para a lixeira: reabra-a ou cancele-a primeiro. Se o negócio não avançou,
-  prefira o estado *Cancelada*.
+- Se o negócio não avançou, prefira o estado *Cancelada*. Para **eliminar** uma transação (por exemplo, criada
+  por engano):
+  1. Carregue em **Eliminar** e escreva o **motivo** (obrigatório).
+  2. Se a transação tem uma **comissão** ativa, o CRM não deixa: elimine primeiro a comissão (capítulo 11).
+  3. Se a transação estava **concluída**, o CRM mostra o que pode desfazer (o estado do imóvel, o CMI). Deixe
+     marcado só o que quer desfazer.
+  4. Carregue em **Enviar para a lixeira**. O Administrador pode restaurá-la; o motivo fica na auditoria.
 
 ## 10.6 Quem pode fazer o quê
 

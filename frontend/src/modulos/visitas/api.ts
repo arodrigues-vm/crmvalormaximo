@@ -45,6 +45,8 @@ export interface Visita extends Omit<VisitaResumo, 'imovel'> {
   mais_gostou: string
   menos_gostou: string
   compraria: number | null
+  /** D-89: depois da visita, o cliente mantém interesse? (lista Sim/Não) */
+  mantem_interesse: number | null
   responsavel: number
   observacoes: string
   nomes: Record<string, string | null>
@@ -115,7 +117,12 @@ function api<R, T, O>(base: string) {
   }
 }
 
-export const visitasApi = api<VisitaResumo, Visita, OpcoesVisita>('/api/visitas/')
+export const visitasApi = {
+  ...api<VisitaResumo, Visita, OpcoesVisita>('/api/visitas/'),
+  /** D-89: proposta aceite do imóvel ({} se não houver). */
+  propostaAceite: (imovel: number) =>
+    pedido<{ referencia?: string; data_aceitacao?: string | null }>(`/api/visitas/proposta-aceite/?imovel=${imovel}`),
+}
 export const interessesApi = api<InteresseResumo, Interesse, OpcoesInteresse>('/api/interesses/')
 
 export const ETIQUETA_VISITA: Record<string, 'sucesso' | 'aviso' | 'neutra' | 'perigo'> = {
@@ -152,6 +159,7 @@ export const NOMES_CAMPOS_VISITA: Record<string, string> = {
   mais_gostou: 'O que mais gostou',
   menos_gostou: 'O que menos gostou',
   compraria: 'Compraria este imóvel',
+  mantem_interesse: 'Mantém interesse no imóvel',
   responsavel: 'Consultor',
   observacoes: 'Observações',
 }

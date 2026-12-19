@@ -242,3 +242,45 @@ def test_realizada_hoje_so_depois_da_hora_de_entrada(api, u, cliente, imovel):
         r = api.patch(reverse("visita-detail", args=[sem_hora["id"]]),
                       {"estado": realizada, "versao": sem_hora["versao"]}, format="json")  # fmt: skip
     assert r.status_code == 200, r.content
+
+
+def test_mantem_interesse_e_visitou_imovel_de_contacto(api, u, cliente, imovel):
+    """D-89: visita realizada → «Visitou o imóvel de contacto» na entidade; «Mantém interesse?» atualiza o interesse."""
+    vis = criar(api, u, cliente, imovel, data=str(HOJE), hora_entrada="00:00")
+    url = reverse("visita-detail", args=[vis["id"]])
+    # Só depois de realizada.
+    r = api.patch(url, {"mantem_interesse": v("sim_nao", "Não"), "versao": vis["versao"]}, format="json")
+    assert r.status_code == 400 and "mantem_interesse" in r.json()
+    cliente.refresh_from_db()
+    assert cliente.imovel_contacto_id is None
+    r = api.patch(url, {"estado": v("estados_visita", "Realizada"), "mantem_interesse": v("sim_nao", "Não"),
+                        "versao": vis["versao"]}, format="json")  # fmt: skip
+    assert r.status_code == 200, r.content
+    cliente.refresh_from_db()
+    assert cliente.imovel_contacto_id == imovel.pk and cliente.visitou_imovel_contacto is True
+    interesse = Interesse.objects.get(entidade=cliente, imovel=imovel)
+    assert interesse.estado.nome == "Desistiu"
+    r = api.patch(url, {"mantem_interesse": v("sim_nao", "Sim"), "versao": r.json()["versao"]}, format="json")
+    interesse.refresh_from_db()
+    assert r.status_code == 200 and interesse.estado.nome == "Ativo"
+    assert RegistoAuditoria.objects.filter(acao="interesse.alterado").count() == 2
+
+
+def test_imovel_de_contacto_diferente_nao_muda(api, u, cliente, imovel):
+    outro = Imovel.objects.create(responsavel=u, localidade="Porto")
+    Entidade.objects.filter(pk=cliente.pk).update(imovel_contacto=outro, visitou_imovel_contacto=False)
+    criar(api, u, cliente, imovel, data=str(HOJE), hora_entrada="00:00", estado=v("estados_visita", "Realizada"))
+    cliente.refresh_from_db()
+    assert cliente.imovel_contacto_id == outro.pk and cliente.visitou_imovel_contacto is False
+
+
+def test_aviso_de_proposta_aceite_do_imovel(api, u, cliente, imovel):
+    from apps.propostas.models import Proposta
+
+    api.force_authenticate(u)
+    url = reverse("visita-proposta-aceite")
+    assert api.get(url, {"imovel": imovel.pk}).json() == {}
+    p = Proposta.objects.create(imovel=imovel, entidade=cliente, responsavel=u, data_aceitacao=HOJE,
+                                estado_id=v("estados_proposta", "Aceite"))  # fmt: skip
+    assert api.get(url, {"imovel": imovel.pk}).json() == {"referencia": p.referencia, "data_aceitacao": str(HOJE)}
+    assert api.get(url, {"imovel": "x"}).json() == {}

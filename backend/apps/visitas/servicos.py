@@ -152,3 +152,53 @@ def atualizar_interesse(visita: Visita, utilizador, request=None) -> Interesse |
     if ultima != interesse.ultima_visita:
         Interesse.objects.filter(pk=interesse.pk).update(ultima_visita=ultima, atualizado_em=timezone.now())
     return interesse
+
+
+def aplicar_mantem_interesse(visita: Visita, interesse: Interesse, utilizador, request=None):
+    """D-89: «Mantém interesse?» na visita realizada atualiza o interesse: «Não» → «Desistiu»; «Sim» → volta a
+    «Ativo» se estava «Desistiu». Fica no histórico do interesse e na auditoria."""
+    sim = (visita.mantem_interesse.nome or "").strip().lower() == "sim"
+    desistiu = valor_por_nome("estados_interesse", "Desistiu") or (
+        ValorLista.objects.filter(lista__chave="estados_interesse", categoria="inativo", ativo=True)
+        .order_by("ordem", "id")
+        .first()
+    )
+    ativo = valor_por_nome("estados_interesse", "Ativo") or valor_por_categoria("estados_interesse", "ativo")
+    atual = interesse.estado
+    if sim:
+        novo = ativo if desistiu and atual and atual.pk == desistiu.pk else None
+    else:
+        novo = desistiu if atual is None or atual.categoria != "inativo" else None
+    if novo is None or (atual and novo.pk == atual.pk):
+        return
+    interesse.estado = novo
+    interesse.atualizado_por = utilizador
+    interesse.save()
+    registar(
+        "interesse.alterado", modulo="visitas", objeto=interesse, request=request,
+        descricao=f"Estado «{atual.nome if atual else '—'}» → «{novo.nome}» (visita {visita.referencia}: "
+        f"mantém interesse = {visita.mantem_interesse.nome})",
+    )  # fmt: skip
+
+
+def registar_visitou_imovel_contacto(visita: Visita, utilizador, request=None):
+    """D-89: visita realizada → na entidade, «Visitou o imóvel de contacto» = Sim (se o imóvel visitado é o de
+    contacto) ou, sem imóvel de contacto, este passa a sê-lo. Se o imóvel de contacto é outro, nada muda."""
+    e = visita.entidade
+    if e is None or visita.imovel_id is None:
+        return
+    if e.imovel_contacto_id not in (None, visita.imovel_id):
+        return
+    if e.imovel_contacto_id == visita.imovel_id and e.visitou_imovel_contacto is True:
+        return
+    antes = (e.imovel_contacto_id, e.visitou_imovel_contacto)
+    e.imovel_contacto_id = visita.imovel_id
+    e.visitou_imovel_contacto = True
+    e.motivo_nao_visitou = ""
+    e.atualizado_por = utilizador
+    e.save()
+    registar(
+        "entidade.alterado", modulo="entidades", objeto=e, request=request,
+        dados={"imovel_contacto_id": [antes[0], visita.imovel_id], "visitou_imovel_contacto": [antes[1], True]},
+        descricao=f"Atualizado pela visita realizada {visita.referencia}",
+    )  # fmt: skip

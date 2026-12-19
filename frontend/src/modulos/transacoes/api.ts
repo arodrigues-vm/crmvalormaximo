@@ -126,7 +126,13 @@ export const transacoesApi = {
     pedido<Transacao>(`${BASE}${id}/atualizar-da-proposta/`, { json: { campos } }),
   criar: (dados: unknown) => pedido<Transacao>(BASE, { json: dados }),
   atualizar: (id: number, dados: unknown) => pedido<Transacao>(`${BASE}${id}/`, { method: 'PATCH', json: dados }),
-  eliminar: (id: number) => pedido<null>(`${BASE}${id}/`, { method: 'DELETE' }),
+  /** D-89: eliminar exige motivo; `efeitos` = alterações a desfazer confirmadas. */
+  eliminar: (id: number, dados: { motivo: string; efeitos: string[] }) =>
+    pedido<null>(`${BASE}${id}/`, { method: 'DELETE', json: dados }),
+  antesDeEliminar: (id: number) =>
+    pedido<{ comissao: string | null; efeitos: { chave: string; descricao: string }[] }>(
+      `${BASE}${id}/antes-de-eliminar/`,
+    ),
   opcoes: () => pedido<OpcoesTransacao>(`${BASE}opcoes/`),
   historico: (id: number) => pedido<EntradaHistorico[]>(`${BASE}${id}/historico/`),
   previa: (proposta: string | number) => pedido<PreviaTransacao>(`${BASE}previa/?proposta=${proposta}`),

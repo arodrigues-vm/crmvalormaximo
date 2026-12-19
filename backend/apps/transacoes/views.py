@@ -26,7 +26,14 @@ from .serializers import (
     descricao_cmi,
     propostas_visiveis,
 )
-from .servicos import aplicar_efeitos, diferencas_proposta, efeitos_propostos, validar_mudanca
+from .servicos import (
+    aplicar_efeitos,
+    comissao_ativa,
+    diferencas_proposta,
+    efeitos_a_desfazer,
+    efeitos_propostos,
+    validar_mudanca,
+)
 
 SEM_ACESSO = "Entidade a que não tem acesso"
 
@@ -63,6 +70,7 @@ class TransacaoViewSet(RegistoViewSet):
         "mudar_estado": Operacao.EDITAR,
         "diferencas_proposta": Operacao.CONSULTAR,
         "atualizar_da_proposta": Operacao.EDITAR,
+        "antes_de_eliminar": Operacao.CONSULTAR,
     }
     campos_auditados = [
         "angariacao_id", "operacao_id", "estado_id", "valor", "sinal_valor", "sinal_unidade", "data_cpcv_prevista",
@@ -119,12 +127,33 @@ class TransacaoViewSet(RegistoViewSet):
         return super().list(request, *args, **kwargs)
 
     def destroy(self, request, *args, **kwargs):
-        obj = self.get_object()
-        if obj.estado and obj.estado.categoria == "concluida":
-            raise serializers.ValidationError(
-                {"detail": "Uma transação concluída não vai para a lixeira. Reabra-a ou cancele-a primeiro."}
-            )
-        return super().destroy(request, *args, **kwargs)
+        """D-89: eliminar (para a lixeira) exige motivo; com comissão ativa não se elimina; as alterações feitas ao
+        imóvel/CMI ao concluir só se desfazem se o utilizador as confirmar."""
+        motivo = (request.data.get("motivo") or "").strip() if isinstance(request.data, dict) else ""
+        if not motivo:
+            raise serializers.ValidationError({"motivo": "Indique o motivo para eliminar a transação."})
+        with transaction.atomic():
+            t = Transacao.objects.select_for_update().get(pk=self.get_object().pk)
+            comissao = comissao_ativa(t)
+            if comissao:
+                raise serializers.ValidationError(
+                    {"detail": f"A transação tem a comissão {comissao.referencia}: elimine-a primeiro."}
+                )
+            escolhidos = request.data.get("efeitos") or []
+            aplicar_efeitos(t, "preparacao", escolhidos, request.user, request=request, propostos=efeitos_a_desfazer(t))
+            t.enviar_para_lixeira(request.user)
+            registar(
+                "transacao.lixeira", modulo=self.modulo, objeto=t, request=request,
+                dados={"motivo": motivo, "efeitos": escolhidos},
+            )  # fmt: skip
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=["get"], url_path="antes-de-eliminar")
+    def antes_de_eliminar(self, request, pk=None):
+        """D-89: o que o utilizador tem de saber antes de eliminar (comissão que impede; alterações a desfazer)."""
+        t = self.get_object()
+        c = comissao_ativa(t)
+        return Response({"comissao": c.referencia if c else None, "efeitos": efeitos_a_desfazer(t)})
 
     @action(detail=False, methods=["get"])
     def opcoes(self, request):

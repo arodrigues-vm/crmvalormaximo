@@ -35,7 +35,9 @@ A forma mais rápida é a partir da ficha do imóvel (ou da entidade): secção 
      escolha em **Agentes** o agente que o acompanha (a pesquisa também só mostra os do tipo certo).
 
    Os agentes têm de estar registados em **Agentes** (capítulo 18); se faltar algum, registe-o primeiro.
-4. Indique a **data** e, se quiser, a **hora de entrada** e a **hora de saída**.
+4. Indique a **data** e, se quiser, a **hora de entrada** e a **hora de saída**. Se o imóvel já tiver uma
+   proposta **aceite** e a data da visita for posterior à aceitação, aparece um aviso amarelo com a referência da
+   proposta: confirme se a visita ainda faz sentido (o CRM deixa gravar).
 5. Se forem mais pessoas, acrescente-as em **Acompanhantes**.
 6. Carregue em **Guardar**. A visita fica *Agendada*.
 
@@ -59,7 +61,19 @@ Depois da visita, edite-a, mude o estado para **Realizada** e preencha a secçã
 1. Para cada ponto — localização/zona, infraestruturas/serviços, qualidade de construção, acabamentos, áreas,
    planta, vista, estacionamento e preço — escolha de *Muito mau* a *Muito bom*.
 2. Escreva **o que mais gostou** e **o que menos gostou** e, no fim, indique se **compraria este imóvel**.
-3. Carregue em **Guardar**.
+3. Indique se o cliente **mantém interesse no imóvel** depois da visita (*Sim*/*Não*). Este campo só aparece
+   quando a visita está *Realizada*.
+4. Carregue em **Guardar**.
+
+O que o CRM faz sozinho quando a visita fica *Realizada*:
+
+- **Visitou o imóvel de contacto** (ficha da entidade, capítulo 3): se o cliente não tinha imóvel de contacto,
+  este imóvel passa a sê-lo e fica *Visitou = Sim*; se o imóvel de contacto é este, fica *Visitou = Sim*; se é
+  outro imóvel, nada muda.
+- **Mantém interesse:** *Não* passa o interesse (Seguimento Compradores) a *Desistiu*; *Sim* volta a pô-lo
+  *Ativo* se estava *Desistiu*.
+
+Estas alterações ficam na auditoria e no histórico da entidade e do interesse.
 
 ## 8.5 Seguimento Compradores (interesses)
 

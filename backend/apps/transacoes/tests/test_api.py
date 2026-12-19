@@ -260,3 +260,35 @@ def test_propoe_atualizar_a_transacao_quando_a_proposta_muda(api, u, cenario):
     # Concluída: deixa de propor.
     assert mudar(api, t, "Concluída", data_escritura=str(HOJE)).status_code == 200
     assert api.get(url_dif).json() == []
+
+
+def test_eliminar_com_motivo_desfaz_so_o_confirmado(api, u, cenario):
+    """D-89: eliminar exige motivo; uma concluída pode ser eliminada e propõe desfazer as alterações; com comissão
+    ativa não se elimina."""
+    api.force_authenticate(u)
+    t = gerar(api, cenario).json()
+    assert (
+        mudar(api, t, "Concluída", data_escritura=str(HOJE), efeitos=["imovel_estado", "cmi_concluir"]).status_code
+        == 200
+    )
+    url = reverse("transacao-detail", args=[t["id"]])
+    r = api.delete(url, {}, format="json")
+    assert r.status_code == 400 and "motivo" in r.json()
+    antes = api.get(reverse("transacao-antes-de-eliminar", args=[t["id"]])).json()
+    assert antes["comissao"] is None
+    assert {e["chave"] for e in antes["efeitos"]} == {"desfazer_imovel_estado", "desfazer_cmi_concluir"}
+    from apps.comissoes.models import Comissao
+
+    c = Comissao.objects.create(transacao_id=t["id"], responsavel=u)
+    r = api.delete(url, {"motivo": "Registo em duplicado"}, format="json")
+    assert r.status_code == 400 and c.referencia in r.json()["detail"]
+    c.enviar_para_lixeira(u)
+    r = api.delete(url, {"motivo": "Registo em duplicado", "efeitos": ["desfazer_imovel_estado"]}, format="json")
+    assert r.status_code == 204, r.content
+    cenario.imovel.refresh_from_db()
+    cenario.cmi.refresh_from_db()
+    assert cenario.imovel.estado_comercializacao.nome == "Disponível"
+    assert cenario.cmi.situacao == Angariacao.Situacao.CONCLUIDA  # não confirmado: fica como estava
+    assert Transacao.objects.get(pk=t["id"]).eliminado_em is not None
+    reg = RegistoAuditoria.objects.get(acao="transacao.lixeira")
+    assert reg.dados["motivo"] == "Registo em duplicado"

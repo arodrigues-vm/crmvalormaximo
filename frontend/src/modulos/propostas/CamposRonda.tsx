@@ -1,4 +1,5 @@
 import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../componentes/campos'
+import { hojeIso } from '../../componentes/formatar'
 import type { OpcoesProposta } from './api'
 import type { ValoresRonda } from './ronda'
 
@@ -8,12 +9,16 @@ export function CamposRonda({
   aoMudar,
   opcoes,
   erros,
+  primeira = false,
 }: {
   v: ValoresRonda
   aoMudar: (v: ValoresRonda) => void
   opcoes?: OpcoesProposta
   erros: Record<string, string[] | undefined>
+  /** A primeira oferta é sempre «proposta». */
+  primeira?: boolean
 }) {
+  const contraproposta = !primeira && v.autor === 'proprietario'
   const m = (c: keyof ValoresRonda, x: string) => aoMudar({ ...v, [c]: x })
   const lista = (x?: { id: number; nome: string }[]) => (x ?? []).map((i) => ({ valor: i.id, nome: i.nome }))
   return (
@@ -24,6 +29,15 @@ export function CamposRonda({
           value={v.autor}
           onChange={(e) => m('autor', e.target.value)}
           opcoes={opcoes?.autores ?? [{ valor: 'comprador', nome: 'Comprador' }]}
+        />
+        <CampoTexto
+          rotulo={contraproposta ? 'Data da contraproposta' : 'Data da proposta'}
+          type="date"
+          max={hojeIso()}
+          value={v.data}
+          onChange={(e) => m('data', e.target.value)}
+          ajuda="Se ficar em branco, é hoje. Pode ser anterior ao registo no CRM."
+          erro={erros.data}
         />
         <CampoTexto
           rotulo="Valor (€)"

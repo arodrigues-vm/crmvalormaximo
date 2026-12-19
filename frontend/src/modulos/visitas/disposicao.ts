@@ -41,7 +41,14 @@ export const ECRA_VISITA: DefinicaoEcra = {
     {
       chave: 'avaliacao',
       titulo: 'Avaliação do cliente',
-      campos: ['ajuda_avaliacao', ...Object.keys(CRITERIOS_VISITA), 'mais_gostou', 'menos_gostou', 'compraria'],
+      campos: [
+        'ajuda_avaliacao',
+        ...Object.keys(CRITERIOS_VISITA),
+        'mais_gostou',
+        'menos_gostou',
+        'compraria',
+        'mantem_interesse',
+      ],
     },
     { chave: 'observacoes', titulo: 'Observações', campos: ['observacoes'] },
   ],
@@ -65,6 +72,7 @@ export const ECRA_VISITA: DefinicaoEcra = {
     mais_gostou: 'O que mais gostou?',
     menos_gostou: 'O que menos gostou?',
     compraria: 'Compraria este imóvel?',
+    mantem_interesse: 'Mantém interesse no imóvel? (visita realizada)',
     observacoes: 'Observações',
   },
 }

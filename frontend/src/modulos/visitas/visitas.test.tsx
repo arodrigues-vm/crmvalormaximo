@@ -235,4 +235,24 @@ describe('Visitas', () => {
       '/propostas/nova?visita=4',
     )
   })
+
+  it('avisa quando o imóvel tem proposta aceite antes da data da visita; «Mantém interesse» só se realizada (D-89)', async () => {
+    simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/visitas/opcoes/': () => json(OPCOES),
+      'GET /api/imoveis/5/': () =>
+        json({ id: 5, referencia: 'IMO-000005', localidade: 'Maia', nomes: {}, responsavel_imovel_nome: 'Consultor' }),
+      'GET /api/visitas/proposta-aceite/': () => json({ referencia: 'PRP-000004', data_aceitacao: '2026-12-10' }),
+    })
+    desenhar('/visitas/nova?imovel=5')
+    const data = await screen.findByLabelText(/Data da visita/)
+    fireEvent.change(data, { target: { value: '2026-12-10' } })
+    expect(screen.queryByText(/proposta PRP-000004 aceite/)).not.toBeInTheDocument()
+    fireEvent.change(data, { target: { value: '2026-12-11' } })
+    expect(await screen.findByText(/proposta PRP-000004 aceite desde 10\/12\/2026/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Avaliação do cliente/ }))
+    expect(screen.queryByLabelText('Mantém interesse no imóvel?')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Estado'), { target: { value: '3' } })
+    expect(await screen.findByLabelText('Mantém interesse no imóvel?')).toBeInTheDocument()
+  })
 })

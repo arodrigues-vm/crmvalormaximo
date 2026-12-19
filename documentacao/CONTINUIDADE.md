@@ -550,3 +550,16 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   diálogo → transação atualizada; CPCV antes da aceitação recusado).
 - Visitas: sem alterações (regras de data/hora de D-86; a proposta só se gera de visita realizada, logo a data
   da proposta é sempre ≥ à da visita).
+
+### Propostas, visitas e transações (19/12/2026) — D-89, versão 2026.12.19-1
+- Propostas: `RondaSerializer._validar_data` (não futura, ≥ ronda anterior e visita de origem, ≤ seguinte e
+  `data_aceitacao`); `PropostaSerializer.validate` valida a `ronda_inicial` contra a visita. Frontend: campo «Data da
+  proposta/contraproposta» em `CamposRonda` (só enviado se preenchido); `AceitarProposta.tsx` (botão «Aceitar»).
+- Visitas: `Visita.mantem_interesse` (lista `sim_nao`, migração), só com estado realizada; `servicos.
+  registar_visitou_imovel_contacto` e `aplicar_mantem_interesse` (auditoria `entidade.alterado`/`interesse.alterado`);
+  ação `proposta-aceite?imovel=` (aviso no formulário quando a data da visita é posterior à aceitação).
+- Transações: `destroy` com motivo obrigatório, bloqueado com comissão ativa, aplica os efeitos a desfazer
+  confirmados (`efeitos_a_desfazer`) e envia para a lixeira (auditoria `transacao.lixeira`); ação `antes-de-eliminar`;
+  `EliminarTransacao.tsx`. Transações concluídas já podem ir para a lixeira.
+- Testes backend e vitest novos; verificado no navegador (Aceitar, aviso na visita, diálogo de eliminar).
+

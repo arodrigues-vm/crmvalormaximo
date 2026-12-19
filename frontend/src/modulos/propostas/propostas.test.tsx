@@ -138,6 +138,7 @@ describe('Propostas', () => {
     fireEvent.click(await screen.findByRole('button', { name: '+ Nova proposta / contraproposta' }))
     const d = await screen.findByRole('dialog', { hidden: true, name: 'Nova proposta / contraproposta' })
     expect(within(d).getByLabelText('Quem propõe')).toHaveValue('proprietario')
+    expect(within(d).getByLabelText('Data da contraproposta')).toHaveValue('') // em branco = hoje
     fireEvent.change(within(d).getByLabelText(/^Valor \(€\)/), { target: { value: '245000' } })
     fireEvent.click(within(d).getByRole('button', { name: 'Registar', hidden: true }))
     await waitFor(() => expect(pedidos.some((p) => p.metodo === 'POST')).toBe(true))
@@ -183,5 +184,36 @@ describe('Propostas', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(pedidos.some((p) => p.metodo === 'PATCH')).toBe(true))
     expect(pedidos.find((p) => p.metodo === 'PATCH')!.corpo).toMatchObject({ estado: 2, data_aceitacao: null })
+  })
+
+  it('botão «Aceitar» passa a proposta a aceite com a data de aceitação (D-89)', async () => {
+    const proposta = {
+      id: 9, referencia: 'PRP-000009', entidade: 7, entidade_nome: 'Bruno Comprador', imovel: 5,
+      imovel_descricao_completa: 'IMO-000005 · T3 · Maia', estado: 1, estado_nome: 'Em negociação',
+      estado_categoria: 'negociacao', data_aceitacao: null, valor_atual: '230000.00', ultima_ronda_autor: 'Comprador',
+      responsavel_nome: 'Consultor Demo', criado_em: '2026-01-02T10:00:00Z', visita: null, visita_referencia: null,
+      imovel_descricao: '', imovel_localizacao: '', agente_comprador: null, agente_comprador_nome: null,
+      agente_imovel: null, agente_imovel_nome: null, participantes_detalhe: [], responsavel: 1, observacoes: '',
+      transacao: null, atualizado_em: '2026-01-02T10:00:00Z', versao: 4,
+      acoes: { editar: true, eliminar: true, transferir: false },
+      rondas: [{ id: 1, numero: 1, autor: 'comprador', autor_nome: 'Comprador', designacao: 'Proposta',
+        data: '2026-01-02', valor: '230000.00', sinal_valor: null, sinal_unidade: '', modo_pagamento: null,
+        modo_pagamento_nome: null, financiamento: null, financiamento_nome: null, data_cpcv: null, data_escritura: null,
+        validade: null, condicoes: '', criado_em: '2026-01-02T10:00:00Z', criado_por_nome: 'Consultor Demo' }],
+    } // prettier-ignore
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(UTIL),
+      '/api/propostas/opcoes/': () => json(OPCOES),
+      'GET /api/propostas/9/': () => json(proposta),
+      'PATCH /api/propostas/9/': () => json({ ...proposta, estado: 2, estado_categoria: 'aceite' }),
+    })
+    desenhar('/propostas/9')
+    fireEvent.click(await screen.findByRole('button', { name: 'Aceitar' }))
+    const d = within(await screen.findByRole('dialog', { name: /Aceitar a proposta PRP-000009/ }))
+    const hoje = new Date().toLocaleDateString('sv-SE')
+    expect(d.getByLabelText('Data de aceitação')).toHaveValue(hoje)
+    fireEvent.click(d.getByRole('button', { name: 'Aceitar' }))
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === 'PATCH')).toBe(true))
+    expect(pedidos.find((p) => p.metodo === 'PATCH')!.corpo).toEqual({ estado: 2, data_aceitacao: hoje, versao: 4 })
   })
 })

@@ -77,18 +77,22 @@ def efeitos_propostos(t, nova_categoria: str, utilizador) -> list[dict]:
                 )
     elif atual in FINAIS and nova_categoria not in FINAIS:
         # Reabrir: propõe desfazer o que foi aplicado ao concluir.
-        for e in t.efeitos_aplicados:
-            if e.get("revertido") or e["chave"].startswith("tarefa_"):
-                continue
-            efeitos.append(
-                {
-                    "chave": f"desfazer_{e['chave']}",
-                    "descricao": f"Desfazer: {e['descricao']} (volta a «{e.get('antes') or '—'}»).",
-                    "antes": e.get("depois"),
-                    "depois": e.get("antes"),
-                }
-            )
+        efeitos += efeitos_a_desfazer(t)
     return efeitos
+
+
+def efeitos_a_desfazer(t) -> list[dict]:
+    """Alterações feitas ao imóvel e ao CMI ao concluir que ainda não foram desfeitas (reabrir ou eliminar)."""
+    return [
+        {
+            "chave": f"desfazer_{e['chave']}",
+            "descricao": f"Desfazer: {e['descricao']} (volta a «{e.get('antes') or '—'}»).",
+            "antes": e.get("depois"),
+            "depois": e.get("antes"),
+        }
+        for e in t.efeitos_aplicados
+        if not e.get("revertido") and not e["chave"].startswith("tarefa_")
+    ]
 
 
 def validar_datas_proposta(proposta, datas):
@@ -198,9 +202,11 @@ def validar_mudanca(t, nova, dados):
     return cat
 
 
-def aplicar_efeitos(t, nova_categoria, escolhidos, utilizador, request=None):
+def aplicar_efeitos(t, nova_categoria, escolhidos, utilizador, request=None, propostos=None):
     """Aplica só os efeitos escolhidos que continuam a ser propostos (reverifica tudo no servidor)."""
-    possiveis = {e["chave"]: e for e in efeitos_propostos(t, nova_categoria, utilizador)}
+    if propostos is None:
+        propostos = efeitos_propostos(t, nova_categoria, utilizador)
+    possiveis = {e["chave"]: e for e in propostos}
     desconhecidos = set(escolhidos) - set(possiveis)
     if desconhecidos:
         raise serializers.ValidationError({"efeitos": "Alguns efeitos já não se aplicam. Recarregue e tente de novo."})
@@ -265,3 +271,10 @@ def aplicar_efeitos(t, nova_categoria, escolhidos, utilizador, request=None):
             original["revertido"] = True
             original["revertido_em"] = agora
     t.efeitos_aplicados = aplicados
+
+
+def comissao_ativa(t):
+    """Comissão da transação que não está na lixeira (impede eliminar a transação)."""
+    from apps.comissoes.models import Comissao
+
+    return Comissao.objects.filter(transacao=t, eliminado_em__isnull=True).first()
