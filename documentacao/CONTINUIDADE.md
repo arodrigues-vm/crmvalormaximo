@@ -571,4 +571,4 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   o campo `beneficiarios` da disposição deixa de desenhar a lista na consulta (continua na edição).
 - «lado» → «componente» nos rótulos (comissões, Equipa, parâmetro `comissao_reparticao_angariacao`); migrações
   `comissoes/0002` e `contas/0007` só com nomes/escolhas (sem alteração de dados).
-
+- Versão 2026.12.20-2: «Editar repartição» passa do cabeçalho para o separador Repartição (campo `lados`, por baixo da tabela).

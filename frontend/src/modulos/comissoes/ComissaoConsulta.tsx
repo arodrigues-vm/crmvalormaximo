@@ -209,6 +209,13 @@ export function ComissaoConsulta() {
         return (
           <Largo>
             <TabelaReparticao c={co} />
+            {co.acoes.editar && (
+              <div className="acoes-bloco">
+                <Link to={`/faturacao/comissoes/${co.id}/editar`} className="botao-principal">
+                  Editar repartição
+                </Link>
+              </div>
+            )}
           </Largo>
         )
       case 'beneficiarios':
@@ -242,11 +249,6 @@ export function ComissaoConsulta() {
               <button className="botao-secundario" disabled={recalcular.isPending} onClick={() => recalcular.mutate()}>
                 Recalcular
               </button>
-            )}
-            {c.acoes.editar && (
-              <Link to={`/faturacao/comissoes/${c.id}/editar`} className="botao-principal">
-                Editar repartição
-              </Link>
             )}
           </>
         }

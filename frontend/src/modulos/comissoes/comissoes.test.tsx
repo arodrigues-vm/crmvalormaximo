@@ -128,6 +128,10 @@ describe('Comissões (D-48)', () => {
     expect(screen.getByText('(50 % consultor · 50 % agência)')).toBeInTheDocument()
     expect(screen.getByText(/^7050,00\s€$/)).toBeInTheDocument() // total dos consultores
     expect(screen.getByText(/Angariação 50 % · Venda 50 %/).closest('.dado')).toHaveClass('largo')
+    // «Editar repartição» fica no separador Repartição, por baixo da tabela (não no cabeçalho).
+    const editar = screen.getByRole('link', { name: 'Editar repartição' })
+    expect(editar.closest('.cabecalho-ficha')).toBeNull()
+    expect(screen.getByText('Totais').closest('table')!.parentElement).toContainElement(editar)
     expect(screen.getByText(/^12\s300,00\s€$/)).toBeInTheDocument() // total com IVA
     // Com uma exceção pendente não se pede outra nem se recalcula.
     expect(screen.queryByRole('button', { name: 'Pedir exceção ao valor' })).toBeNull()

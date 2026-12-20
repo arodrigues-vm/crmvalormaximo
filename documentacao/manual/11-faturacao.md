@@ -64,7 +64,8 @@ propõe-a em cada comissão, onde pode ser mudada.
 1. Abra a transação (capítulo 10).
 2. No separador **Comissão**, carregue em **Apurar comissão**.
 3. Abre-se a ficha da comissão com o cálculo, a repartição por componentes e os consultores propostos.
-4. Para mudar a repartição ou os consultores, carregue em **Editar repartição**, faça as alterações e
+4. Para mudar a repartição ou os consultores, carregue em **Editar repartição** (no separador **Repartição**, por
+   baixo da tabela), faça as alterações e
    **Guardar**. Os consultores não podem receber mais do que a componente.
 
 ![Comissão apurada](imagens/50-comissao-consulta.png)
