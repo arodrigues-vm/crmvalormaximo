@@ -88,7 +88,15 @@ export interface Comissao extends ComissaoResumo {
   iva: string | null
   total_com_iva: string | null
   pct_angariacao: string
-  resumo: { angariacao: ResumoLado; venda: ResumoLado; total_nosso: string | null; total_agencia: string | null }
+  resumo: {
+    angariacao: ResumoLado
+    venda: ResumoLado
+    total_nosso: string | null
+    total_agencia: string | null
+    total_componentes: string | null
+    total_agencias: string | null
+    total_consultores: string | null
+  }
   operacao_categoria: string | null
   responsavel_imovel_nome: string | null
   responsavel_comprador_nome: string | null
@@ -137,7 +145,7 @@ export const NOMES_CAMPOS_COMISSAO: Record<string, string> = {
   valor_calculado: 'Comissão calculada',
   valor_final: 'Comissão total',
   origem: 'Origem do valor',
-  pct_angariacao: '% do lado da angariação',
+  pct_angariacao: '% da componente angariação',
   lado_angariacao_nosso: 'Lado da angariação é nosso',
   lado_venda_nosso: 'Lado da venda é nosso',
   responsavel: 'Responsável',

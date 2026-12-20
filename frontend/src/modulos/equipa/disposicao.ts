@@ -24,8 +24,8 @@ export const ECRA_MEMBRO: DefinicaoEcra = {
   ],
   rotulos: {
     comissao_modo: 'Forma de cálculo da comissão',
-    comissao_pct_angariacao: '% sobre o lado da angariação',
-    comissao_pct_venda: '% sobre o lado da venda',
+    comissao_pct_angariacao: '% da componente angariação',
+    comissao_pct_venda: '% da componente venda',
     comissao_deducao: 'Valor fixo que fica para a agência',
     nome: 'Nome',
     funcao_comercial: 'Função',

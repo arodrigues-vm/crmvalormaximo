@@ -70,7 +70,7 @@ export function ComissoesLista() {
               <th>Transação</th>
               <th>Imóvel</th>
               <th>{nomeCol('valor_final', 'Comissão total')}</th>
-              <th>Lados nossos</th>
+              <th>Componentes nossas</th>
               <th>Valor nosso</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
@@ -93,7 +93,7 @@ export function ComissoesLista() {
                   {x.comprador_nome && <small className="ajuda"> · {x.comprador_nome}</small>}
                 </td>
                 <td data-rotulo="Comissão total">{formatarEuros(x.valor_final) ?? 'Por apurar'}</td>
-                <td data-rotulo="Lados nossos">{lados(x.lado_angariacao_nosso, x.lado_venda_nosso)}</td>
+                <td data-rotulo="Componentes nossas">{lados(x.lado_angariacao_nosso, x.lado_venda_nosso)}</td>
                 <td data-rotulo="Valor nosso">{formatarEuros(x.total_nosso) ?? '—'}</td>
                 <CelulasCp campos={cp.colunas} linha={x} />
               </tr>

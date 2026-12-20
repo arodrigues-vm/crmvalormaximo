@@ -23,36 +23,49 @@ A **comissão total** vem do **CMI** escolhido na transação e do **valor acord
 - Sem CMI (por exemplo, imóvel de outra agência), a comissão fica **Por apurar** até indicar o valor. Por apurar
   não é o mesmo que zero: para «sem comissão», indique 0.
 
-## 11.2 Os dois lados: angariação e venda
+## 11.2 As duas fases do cálculo
 
-A comissão total divide-se em dois lados:
+Cada negócio (transação) tem duas **componentes**:
 
-- **Angariação**: da agência que tem o imóvel;
+- **Angariação**: da agência que gere o imóvel (o proprietário);
 - **Venda**: da agência que tem o comprador.
 
-Por omissão o CRM propõe **50 % / 50 %** (pode mudar este valor em **Configurações → Parâmetros**, e em cada
-comissão). Exemplo: venda de 200.000 € com 5 % → comissão total 10.000 € → 5.000 € para cada lado.
+As duas componentes podem ser da nossa Equipa, ou uma delas pode ser de **partilha**: interna (outra equipa da
+mesma agência) ou externa (outra agência).
 
-Só controlamos os lados que são **nossos**: a angariação, quando o responsável pelo imóvel é da nossa Equipa; a
-venda, quando o responsável pelo comprador é da nossa Equipa; ou os dois.
+**1.ª fase — % de cada componente.** Regista-se em cada comissão (por exemplo 50 % / 50 % ou 60 % / 40 %). O CRM
+propõe o valor de **Configurações → Parâmetros** (50 % por omissão). Exemplo: venda de 200.000 € com 5 % →
+comissão total 10.000 € → a 50 % / 50 %, 5.000 € para cada componente.
 
-## 11.3 Consultores
+**2.ª fase — divisão de cada componente da nossa Equipa entre a agência e o consultor**, de uma de duas formas:
 
-Em cada lado nosso, o consultor recebe de uma de duas formas:
+- **Percentagem**: ex.: 50 % para o consultor e 50 % para a agência: 5.000 € × 50 % = 2.500 € para cada um;
+- **Valor fixo para a agência**: ex.: numa componente de 5.000 €, 450 € para a agência e 4.550 € para o consultor.
 
-- **Percentagem do lado** — ex.: 50 % do lado da angariação: 5.000 € × 50 % = 2.500 €;
-- **Lado menos um valor fixo que fica para a agência** — ex.: 5.000 € − 450 € = 4.550 €.
+Nas componentes de **partilha** não sabemos como a outra agência ou equipa divide o valor: a tabela mostra só o
+**Valor Agência**.
 
-O resto fica para a agência. A forma habitual de cada consultor define-se na sua ficha da **Equipa** (separador
-*Comissão habitual*); o CRM propõe-a em cada comissão, onde pode ser mudada.
+## 11.3 A tabela da repartição
+
+Na ficha da comissão, a linha **Repartição** mostra a 1.ª fase (ex.: *Angariação 50 % · Venda 50 %*) e a tabela
+tem uma linha por componente:
+
+| Componente | Valor Componente | Valor Agência | Consultor | Valor Consultor |
+|---|---|---|---|---|
+| Angariação (50 %) | 5.000 € | 2.500 € | Ana (50 % consultor · 50 % agência) | 2.500 € |
+| Venda (50 %) | 5.000 € | 450 € | Rui (450 € fixos para a agência) | 4.550 € |
+| **Totais** | 10.000 € | 2.950 € | | 7.050 € |
+
+A forma habitual de cada consultor define-se na sua ficha da **Equipa** (separador *Comissão habitual*); o CRM
+propõe-a em cada comissão, onde pode ser mudada.
 
 ## 11.4 Apurar a comissão de uma transação
 
 1. Abra a transação (capítulo 10).
 2. No separador **Comissão**, carregue em **Apurar comissão**.
-3. Abre-se a ficha da comissão com o cálculo, a repartição por lados e os consultores propostos.
+3. Abre-se a ficha da comissão com o cálculo, a repartição por componentes e os consultores propostos.
 4. Para mudar a repartição ou os consultores, carregue em **Editar repartição**, faça as alterações e
-   **Guardar**. Os consultores não podem receber mais do que o lado.
+   **Guardar**. Os consultores não podem receber mais do que a componente.
 
 ![Comissão apurada](imagens/50-comissao-consulta.png)
 

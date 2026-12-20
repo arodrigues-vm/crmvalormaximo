@@ -24,41 +24,67 @@ import { ECRA_COMISSAO } from './disposicao'
 
 const euros = (v: string | null) => formatarEuros(v) ?? '—'
 
-/** Tabela da repartição por lados: valor do lado, consultores e o que fica para a agência (D-48). */
+/** Regra do consultor dentro da componente (2.ª fase): % para o consultor ou valor fixo para a agência. */
+function regra(b: Comissao['beneficiarios'][number]) {
+  if (b.modo === 'percentagem' && b.percentagem !== null)
+    return `${formatarPercentagem(b.percentagem)} consultor · ${formatarPercentagem(String(100 - Number(b.percentagem)))} agência`
+  if (b.modo === 'deducao') return `${formatarEuros(b.deducao)} fixos para a agência`
+  return 'forma de cálculo por indicar'
+}
+
+/**
+ * Tabela da repartição (D-48, D-90): 1.ª fase = % de cada componente (angariação/venda); 2.ª fase = divisão de cada
+ * componente da nossa Equipa entre a agência e o consultor. Nas componentes em partilha (interna ou externa) não
+ * sabemos a divisão: só aparece o valor da agência.
+ */
 export function TabelaReparticao({ c }: { c: Comissao }) {
   return (
     <table className="tabela tabela-simples">
       <thead>
         <tr>
-          <th>Lado</th>
-          <th>Valor do lado</th>
-          <th>Consultores</th>
-          <th>Fica para a agência</th>
+          <th>Componente</th>
+          <th>Valor Componente</th>
+          <th>Valor Agência</th>
+          <th>Consultor</th>
+          <th>Valor Consultor</th>
         </tr>
       </thead>
       <tbody>
         {(['angariacao', 'venda'] as Lado[]).map((l) => {
           const r = c.resumo[l]
           const pct = l === 'angariacao' ? Number(c.pct_angariacao) : 100 - Number(c.pct_angariacao)
+          const bs = c.beneficiarios.filter((b) => b.lado === l)
           return (
             <tr key={l}>
-              <td data-rotulo="Lado">
+              <td data-rotulo="Componente">
                 {NOMES_LADO[l]} <small className="ajuda">({pct.toLocaleString('pt-PT')} %)</small>
-                {!r.nosso && <small className="ajuda"> · outra agência</small>}
+                {!r.nosso && <small className="ajuda"> · partilha</small>}
               </td>
-              <td data-rotulo="Valor do lado">{euros(r.valor)}</td>
-              <td data-rotulo="Consultores">{r.nosso ? euros(r.consultores) : '—'}</td>
-              <td data-rotulo="Agência">{r.nosso ? euros(r.agencia) : '—'}</td>
+              <td data-rotulo="Valor Componente">{euros(r.valor)}</td>
+              <td data-rotulo="Valor Agência">{euros(r.agencia)}</td>
+              <td data-rotulo="Consultor">
+                {!r.nosso || bs.length === 0
+                  ? '—'
+                  : bs.map((b) => (
+                      <div key={b.id}>
+                        {b.utilizador_nome} <small className="ajuda">({regra(b)})</small>
+                      </div>
+                    ))}
+              </td>
+              <td data-rotulo="Valor Consultor">
+                {!r.nosso || bs.length === 0 ? '—' : bs.map((b) => <div key={b.id}>{euros(b.valor ?? null)}</div>)}
+              </td>
             </tr>
           )
         })}
       </tbody>
       <tfoot>
         <tr>
-          <th>Total nosso</th>
-          <td>{euros(c.resumo.total_nosso)}</td>
+          <th>Totais</th>
+          <td data-rotulo="Valor Componente">{euros(c.resumo.total_componentes)}</td>
+          <td data-rotulo="Valor Agência">{euros(c.resumo.total_agencias)}</td>
           <td />
-          <td>{euros(c.resumo.total_agencia)}</td>
+          <td data-rotulo="Valor Consultor">{euros(c.resumo.total_consultores)}</td>
         </tr>
       </tfoot>
     </table>
@@ -174,7 +200,7 @@ export function ComissaoConsulta() {
         )
       case 'pct_angariacao':
         return (
-          <Dado rotulo="Repartição">
+          <Dado rotulo="Repartição" largo>
             Angariação {formatarPercentagem(co.pct_angariacao)} · Venda{' '}
             {formatarPercentagem(String(100 - Number(co.pct_angariacao)))}
           </Dado>
@@ -186,30 +212,7 @@ export function ComissaoConsulta() {
           </Largo>
         )
       case 'beneficiarios':
-        return (
-          <Largo>
-            {co.beneficiarios.length === 0 ? (
-              <p className="ajuda">Sem consultores indicados.</p>
-            ) : (
-              <ul className="lista-relacoes">
-                {co.beneficiarios.map((b) => (
-                  <li key={b.id}>
-                    <strong>{b.utilizador_nome}</strong>
-                    <span className="relacao-tipo">{NOMES_LADO[b.lado]}</span>
-                    <span>
-                      {b.modo === 'percentagem'
-                        ? `${formatarPercentagem(b.percentagem)} do lado`
-                        : b.modo === 'deducao'
-                          ? `lado menos ${formatarEuros(b.deducao)}`
-                          : 'forma de cálculo por indicar'}
-                    </span>
-                    <strong>{euros(b.valor ?? null)}</strong>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Largo>
-        )
+        return null // os consultores já estão na tabela da repartição (D-90)
       case 'observacoes':
         return (
           <Dado rotulo="Observações" largo>

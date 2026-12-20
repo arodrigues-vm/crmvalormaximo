@@ -55,7 +55,7 @@ class Comissao(RegistoBase):
     valor_final = models.DecimalField("comissão total (sem IVA)", null=True, blank=True, **EUROS)
     origem = models.CharField(max_length=12, choices=Origem.choices, default=Origem.CALCULADO)
 
-    pct_angariacao = models.DecimalField("% do lado da angariação", default=Decimal(50), **PCT)
+    pct_angariacao = models.DecimalField("% da componente angariação", default=Decimal(50), **PCT)
     lado_angariacao_nosso = models.BooleanField("o lado da angariação é nosso", default=False)
     lado_venda_nosso = models.BooleanField("o lado da venda é nosso", default=False)
 
@@ -108,8 +108,8 @@ class Beneficiario(models.Model):
         VENDA = "venda", "Venda"
 
     class Modo(models.TextChoices):
-        PERCENTAGEM = "percentagem", "Percentagem do lado"
-        DEDUCAO = "deducao", "Lado menos um valor fixo da agência"
+        PERCENTAGEM = "percentagem", "Percentagem para o consultor (o resto fica para a agência)"
+        DEDUCAO = "deducao", "Valor fixo para a agência (o resto fica para o consultor)"
 
     comissao = models.ForeignKey(Comissao, on_delete=models.CASCADE, related_name="beneficiarios")
     lado = models.CharField(max_length=12, choices=Lado.choices)

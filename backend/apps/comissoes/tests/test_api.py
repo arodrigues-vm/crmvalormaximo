@@ -71,6 +71,12 @@ def test_exemplo_do_proprietario_dois_lados_nossos(api, pessoas):
     assert res["angariacao"] == {"nosso": True, "valor": "5000.00", "consultores": "2500.00", "agencia": "2500.00"}
     assert res["venda"] == {"nosso": True, "valor": "5000.00", "consultores": "4550.00", "agencia": "450.00"}
     assert res["total_nosso"] == "10000.00" and res["total_agencia"] == "2950.00"
+    # Totais da tabela (D-90): componentes = agência + consultores.
+    assert (res["total_componentes"], res["total_agencias"], res["total_consultores"]) == (
+        "10000.00",
+        "2950.00",
+        "7050.00",
+    )
     assert [(b["utilizador_nome"], b["valor"]) for b in c["beneficiarios"]] == [
         (pessoas.ana.nome, "2500.00"),
         (pessoas.rui.nome, "4550.00"),
@@ -88,6 +94,8 @@ def test_so_o_lado_nosso_e_reparticao_alteravel(api, pessoas):
     assert c["pct_angariacao"] == "40.00"
     assert c["resumo"]["angariacao"]["nosso"] is False and c["resumo"]["venda"]["valor"] == "6000.00"
     assert c["resumo"]["total_nosso"] == "6000.00"
+    # Em partilha não sabemos a divisão: a componente da outra agência conta só como valor da agência.
+    assert c["resumo"]["angariacao"]["agencia"] == "4000.00" and c["resumo"]["total_componentes"] == "10000.00"
     assert [b["lado"] for b in c["beneficiarios"]] == ["venda"]
     url = reverse("comissao-detail", args=[c["id"]])
     r = api.patch(url, {"versao": c["versao"], "pct_angariacao": "50"}, format="json")

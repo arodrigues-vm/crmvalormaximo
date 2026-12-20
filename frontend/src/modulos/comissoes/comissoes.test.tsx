@@ -51,6 +51,9 @@ const COMISSAO = {
     venda: { nosso: true, valor: '5000.00', consultores: '4550.00', agencia: '450.00' },
     total_nosso: '10000.00',
     total_agencia: '2950.00',
+    total_componentes: '10000.00',
+    total_agencias: '2950.00',
+    total_consultores: '7050.00',
   },
   operacao_categoria: 'venda',
   responsavel_imovel_nome: 'Ana Ensaio',
@@ -104,7 +107,7 @@ const COMISSAO = {
 afterEach(() => vi.restoreAllMocks())
 
 describe('Comissões (D-48)', () => {
-  it('a ficha mostra o cálculo, a repartição por lados e deixa decidir a exceção pendente', async () => {
+  it('a ficha mostra o cálculo, a tabela da repartição por componentes e deixa decidir a exceção pendente', async () => {
     const pedidos = simularApi({
       '/api/auth/eu/': () => json(ADMIN),
       'GET /api/comissoes/4/': () => json(COMISSAO),
@@ -117,8 +120,14 @@ describe('Comissões (D-48)', () => {
         }),
     })
     desenhar('/faturacao/comissoes/4')
-    expect(await screen.findByText(/^2950,00\s€$/)).toBeInTheDocument() // fica para a agência
-    expect(screen.getByText(/^4550,00\s€$/, { selector: 'strong' })).toBeInTheDocument() // Rui: 5.000 − 450
+    await screen.findByText(/^2950,00\s€$/) // total da agência
+    const cab = screen.getAllByRole('columnheader').map((x) => x.textContent)
+    expect(cab).toEqual(['Componente', 'Valor Componente', 'Valor Agência', 'Consultor', 'Valor Consultor', 'Totais'])
+    expect(screen.getByText(/^4550,00\s€$/)).toBeInTheDocument() // Rui: 5.000 − 450
+    expect(screen.getByText('(450,00 € fixos para a agência)')).toBeInTheDocument()
+    expect(screen.getByText('(50 % consultor · 50 % agência)')).toBeInTheDocument()
+    expect(screen.getByText(/^7050,00\s€$/)).toBeInTheDocument() // total dos consultores
+    expect(screen.getByText(/Angariação 50 % · Venda 50 %/).closest('.dado')).toHaveClass('largo')
     expect(screen.getByText(/^12\s300,00\s€$/)).toBeInTheDocument() // total com IVA
     // Com uma exceção pendente não se pede outra nem se recalcula.
     expect(screen.queryByRole('button', { name: 'Pedir exceção ao valor' })).toBeNull()
@@ -151,9 +160,9 @@ describe('Comissões (D-48)', () => {
     })
     desenhar('/faturacao/comissoes/4/editar')
     expect(await screen.findByLabelText('Comissão total (sem IVA)')).toBeDisabled()
-    fireEvent.change(screen.getByLabelText(/^% do lado da angariação/), { target: { value: '40' } })
-    expect(screen.getByText('O lado da venda fica com 60 %.')).toBeInTheDocument()
-    fireEvent.change(screen.getAllByLabelText('% do lado')[0], { target: { value: '45' } })
+    fireEvent.change(screen.getByLabelText(/^% da componente angariação/), { target: { value: '40' } })
+    expect(screen.getByText('A componente venda fica com 60 %.')).toBeInTheDocument()
+    fireEvent.change(screen.getAllByLabelText('% para o consultor')[0], { target: { value: '45' } })
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(pedidos.some((p) => p.metodo === 'PATCH')).toBe(true))
     const corpo = pedidos.find((p) => p.metodo === 'PATCH')!.corpo as Record<string, unknown>

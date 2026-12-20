@@ -195,7 +195,7 @@ class ComissaoSerializer(ComissaoListaSerializer):
             nosso = lado_ang if b["lado"] == Beneficiario.Lado.ANGARIACAO else lado_venda
             if inst is not None and not nosso:
                 raise serializers.ValidationError(
-                    {"beneficiarios": "Só se indicam consultores nos lados que são nossos."}
+                    {"beneficiarios": "Só se indicam consultores nas componentes que são da nossa Equipa."}
                 )
         return d
 
@@ -207,11 +207,11 @@ class ComissaoSerializer(ComissaoListaSerializer):
             Beneficiario.objects.create(comissao=c, ordem=ordem, **{k: v for k, v in b.items() if k != "id"})
         # Os consultores não podem receber mais do que o lado (centimos certos, D-48).
         c.refresh_from_db()
+        nomes = dict(Beneficiario.Lado.choices)
         for lado, r in resumo(c).items():
             if isinstance(r, dict) and r["agencia"] is not None and Decimal(r["agencia"]) < 0:
-                raise serializers.ValidationError(
-                    {"beneficiarios": f"Os consultores recebem mais do que o lado da {lado}. Reveja os valores."}
-                )
+                msg = f"Os consultores recebem mais do que a componente {nomes[lado]}. Reveja os valores."
+                raise serializers.ValidationError({"beneficiarios": msg})
 
     @transaction.atomic
     def create(self, d):

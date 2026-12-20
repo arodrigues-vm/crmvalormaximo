@@ -201,9 +201,9 @@ PARAMETROS = {
         [120, 60, 30],
     ),
     "comissao_reparticao_angariacao": (
-        "Repartição da comissão: % do lado da angariação",
+        "Repartição da comissão: % da componente angariação",
         "faturacao",
-        "Percentagem da comissão total que o CRM propõe para o lado da angariação (o resto é do lado da venda). "
+        "Percentagem da comissão total que o CRM propõe para a componente angariação (o resto é da venda). "
         "Pode ser mudada em cada comissão.",
         50,
     ),

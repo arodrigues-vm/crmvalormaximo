@@ -563,3 +563,12 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   `EliminarTransacao.tsx`. Transações concluídas já podem ir para a lixeira.
 - Testes backend e vitest novos; verificado no navegador (Aceitar, aviso na visita, diálogo de eliminar).
 
+### Repartição da comissão por componentes (20/12/2026) — D-90, versão 2026.12.20-1
+- Cálculo inalterado (D-48). `comissoes/servicos.resumo` acrescenta `total_componentes`, `total_agencias` (nas
+  componentes em partilha, o valor da agência é a componente inteira) e `total_consultores`.
+- `ComissaoConsulta.TabelaReparticao`: colunas Componente · Valor Componente · Valor Agência · Consultor (com a regra
+  da 2.ª fase) · Valor Consultor; rodapé «Totais»; em partilha só o valor da agência. «Repartição» em `Dado largo`;
+  o campo `beneficiarios` da disposição deixa de desenhar a lista na consulta (continua na edição).
+- «lado» → «componente» nos rótulos (comissões, Equipa, parâmetro `comissao_reparticao_angariacao`); migrações
+  `comissoes/0002` e `contas/0007` só com nomes/escolhas (sem alteração de dados).
+

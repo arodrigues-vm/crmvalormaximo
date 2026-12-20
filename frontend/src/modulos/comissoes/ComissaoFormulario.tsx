@@ -145,12 +145,12 @@ function Formulario({ c }: { c: Comissao }) {
       case 'pct_angariacao':
         return (
           <CampoTexto
-            rotulo="% do lado da angariação"
+            rotulo="% da componente angariação"
             inputMode="decimal"
             value={v.pct_angariacao}
             onChange={(e) => mudar('pct_angariacao', e.target.value)}
             erro={erros.pct_angariacao}
-            ajuda={pctVenda !== null ? `O lado da venda fica com ${pctVenda.toLocaleString('pt-PT')} %.` : undefined}
+            ajuda={pctVenda !== null ? `A componente venda fica com ${pctVenda.toLocaleString('pt-PT')} %.` : undefined}
           />
         )
       case 'lados':
@@ -158,12 +158,12 @@ function Formulario({ c }: { c: Comissao }) {
           <Largo>
             <div className="grelha-campos">
               <CampoCaixa
-                rotulo="O lado da angariação é nosso (temos o imóvel)"
+                rotulo="A angariação é da nossa Equipa (temos o imóvel; senão, é partilha)"
                 checked={v.lado_angariacao_nosso}
                 onChange={(e) => mudar('lado_angariacao_nosso', e.target.checked)}
               />
               <CampoCaixa
-                rotulo="O lado da venda é nosso (temos o comprador)"
+                rotulo="A venda é da nossa Equipa (temos o comprador; senão, é partilha)"
                 checked={v.lado_venda_nosso}
                 onChange={(e) => mudar('lado_venda_nosso', e.target.checked)}
               />
@@ -174,15 +174,15 @@ function Formulario({ c }: { c: Comissao }) {
         return (
           <Largo>
             <p className="ajuda">
-              Em cada lado nosso, cada consultor recebe uma percentagem do lado ou o lado menos um valor fixo que fica
-              para a agência. O resto fica para a agência.
+              Em cada componente da nossa Equipa, o consultor recebe uma percentagem da componente (o resto fica para a
+              agência) ou a agência fica com um valor fixo e o consultor com o resto.
             </p>
             {erros.beneficiarios && <p className="campo-erro">{erros.beneficiarios.join(' ')}</p>}
             <ul className="lista-proprietarios">
               {v.linhas.map((l, i) => (
                 <li key={i} className={nosso(l.lado) ? '' : 'vazio'}>
                   <select
-                    aria-label="Lado"
+                    aria-label="Componente"
                     value={l.lado}
                     onChange={(e) => mudarLinha(i, { lado: e.target.value as Lado })}
                   >
@@ -217,7 +217,7 @@ function Formulario({ c }: { c: Comissao }) {
                   </select>
                   {l.modo === 'percentagem' && (
                     <label className="quota">
-                      % do lado
+                      % para o consultor
                       <input
                         inputMode="decimal"
                         value={l.percentagem}
@@ -248,7 +248,9 @@ function Formulario({ c }: { c: Comissao }) {
                   >
                     ✕
                   </button>
-                  {!nosso(l.lado) && <small className="ajuda">Este lado não é nosso: a linha não será gravada.</small>}
+                  {!nosso(l.lado) && (
+                    <small className="ajuda">Esta componente é de partilha: a linha não será gravada.</small>
+                  )}
                 </li>
               ))}
             </ul>

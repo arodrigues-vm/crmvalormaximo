@@ -103,7 +103,8 @@ estas permissões.
 Na ficha de cada membro da **Equipa** (botão **Editar**), o separador **Comissão habitual** define como o
 consultor costuma receber:
 
-- **Percentagem de cada lado** — indique a % sobre o lado da angariação e a % sobre o lado da venda;
-- **Lado menos um valor fixo da agência** — indique o valor (€) que fica para a agência.
+- **Percentagem de cada componente** — indique a % da componente angariação e a % da componente venda que vai
+  para o consultor (o resto fica para a agência);
+- **Valor fixo para a agência (o resto para o consultor)** — indique o valor (€) que fica para a agência.
 
 O CRM propõe estes valores sempre que se apura uma comissão (capítulo 11), onde podem ser mudados caso a caso.

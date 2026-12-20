@@ -15,8 +15,8 @@ import { equipaApi, type Membro } from './api'
 
 /** Formas de cálculo da comissão de um consultor (D-48). */
 const MODOS_COMISSAO: Record<string, string> = {
-  percentagem: 'Percentagem de cada lado',
-  deducao: 'Lado menos um valor fixo da agência',
+  percentagem: 'Percentagem de cada componente',
+  deducao: 'Valor fixo para a agência (o resto para o consultor)',
 }
 const dec = (x: string) => (x.trim() ? x.trim().replace(',', '.') : null)
 import { ECRA_MEMBRO } from './disposicao'
@@ -183,11 +183,11 @@ export function MembroConsulta() {
         return <Dado rotulo="Forma de cálculo da comissão">{MODOS_COMISSAO[mb.comissao_modo]}</Dado>
       case 'comissao_pct_angariacao':
         return mb.comissao_modo === 'percentagem' ? (
-          <Dado rotulo="% sobre o lado da angariação">{formatarPercentagem(mb.comissao_pct_angariacao)}</Dado>
+          <Dado rotulo="% da componente angariação">{formatarPercentagem(mb.comissao_pct_angariacao)}</Dado>
         ) : null
       case 'comissao_pct_venda':
         return mb.comissao_modo === 'percentagem' ? (
-          <Dado rotulo="% sobre o lado da venda">{formatarPercentagem(mb.comissao_pct_venda)}</Dado>
+          <Dado rotulo="% da componente venda">{formatarPercentagem(mb.comissao_pct_venda)}</Dado>
         ) : null
       case 'comissao_deducao':
         return mb.comissao_modo === 'deducao' ? (
@@ -363,7 +363,7 @@ function FormularioMembro({ membro }: { membro?: Membro }) {
       case 'comissao_pct_angariacao':
         return v.comissao_modo === 'percentagem' ? (
           <CampoTexto
-            rotulo="% sobre o lado da angariação"
+            rotulo="% da componente angariação"
             inputMode="decimal"
             value={v.comissao_pct_angariacao}
             onChange={m('comissao_pct_angariacao')}
@@ -373,7 +373,7 @@ function FormularioMembro({ membro }: { membro?: Membro }) {
       case 'comissao_pct_venda':
         return v.comissao_modo === 'percentagem' ? (
           <CampoTexto
-            rotulo="% sobre o lado da venda"
+            rotulo="% da componente venda"
             inputMode="decimal"
             value={v.comissao_pct_venda}
             onChange={m('comissao_pct_venda')}
@@ -388,7 +388,7 @@ function FormularioMembro({ membro }: { membro?: Membro }) {
             value={v.comissao_deducao}
             onChange={m('comissao_deducao')}
             erro={erros.comissao_deducao}
-            ajuda="O consultor recebe o lado da comissão menos este valor."
+            ajuda="O consultor recebe a componente da comissão menos este valor."
           />
         ) : null
       case 'telefone':

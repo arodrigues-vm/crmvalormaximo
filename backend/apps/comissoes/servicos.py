@@ -87,7 +87,7 @@ def pct_angariacao_omissao() -> Decimal:
 
 
 def resumo(c: Comissao) -> dict:
-    """Totais por lado: valor do lado, pago aos consultores e o que fica para a agência."""
+    """Totais por componente (angariação/venda): valor, consultores e o que fica para a agência."""
     res = {}
     for lado in Beneficiario.Lado.values:
         valor = c.valor_do_lado(lado)
@@ -109,4 +109,13 @@ def resumo(c: Comissao) -> dict:
     res["total_agencia"] = (
         str(sum((Decimal(a) for a in agencia), Decimal(0))) if nossos and all(a is not None for a in agencia) else None
     )
+    # Totais da tabela (D-90): componentes, agências (nas componentes em partilha, a agência é a outra) e consultores.
+    lados = [res[x] for x in Beneficiario.Lado.values]
+
+    def soma(valores):
+        return None if any(v is None for v in valores) else str(sum((Decimal(v) for v in valores), Decimal(0)))
+
+    res["total_componentes"] = soma([r["valor"] for r in lados])
+    res["total_agencias"] = soma([r["agencia"] for r in lados])
+    res["total_consultores"] = soma([r["consultores"] for r in lados if r["nosso"]])
     return res
