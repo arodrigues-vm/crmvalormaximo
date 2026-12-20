@@ -65,7 +65,8 @@ def test_documento_iva_duplicados_e_saldos(api, pessoas, comissao):  # noqa: F81
     resumo = api.get(reverse("comissao-detail", args=[comissao["id"]])).json()["pagamentos_consultores"]
     ana = next(x for x in resumo if x["utilizador"] == pessoas.ana.pk)
     assert ana == {"utilizador": pessoas.ana.pk, "utilizador_nome": pessoas.ana.nome, "a_receber": "2500.00",
-                   "faturado": "1287.50", "pago": "0.00", "por_pagar": "1287.50"}  # fmt: skip
+                   "faturado": "1287.50", "pago": "0.00", "por_pagar": "1287.50",
+                   "base_por_faturar": "1250.00"}  # fmt: skip
 
 
 def test_pagamentos_parciais_e_excesso_recusado(api, pessoas, comissao):  # noqa: F811
@@ -110,6 +111,27 @@ def test_estorno_com_aprovacao_independente(api, pessoas, comissao):  # noqa: F8
     # O livro é imutável: o pagamento original continua lá, com o estorno ligado.
     assert Movimento.objects.filter(documento_id=d["id"]).count() == 2
     assert Movimento.objects.get(pk=pagamento).valor == Decimal("1000.00")
+
+
+def test_retencao_calculada_pela_taxa_sobre_a_base(api, pessoas, comissao):  # noqa: F811
+    """D-91: retenção = base (sem IVA) × taxa; pode ser corrigida; recalcula ao mudar a base ou a taxa."""
+    r = documento(api, comissao, pessoas.ana, taxa_retencao="25")
+    assert r.status_code == 201, r.content
+    d = r.json()
+    assert (d["taxa_retencao"], d["retencao"], d["total"]) == ("25.00", "312.50", "1537.50")
+    assert d["saldo"]["a_pagar"] == "1225.00"
+    url = reverse("documento-consultor-detail", args=[d["id"]])
+    d = api.patch(url, {"versao": d["versao"], "base": "1000"}, format="json").json()
+    assert d["retencao"] == "250.00"
+    d = api.patch(url, {"versao": d["versao"], "taxa_retencao": "11.5"}, format="json").json()
+    assert d["retencao"] == "115.00"
+    d = api.patch(url, {"versao": d["versao"], "retencao": "100"}, format="json").json()
+    assert d["retencao"] == "100.00"  # valor do documento, se for diferente
+    # Sem taxa nem valor, não há retenção.
+    assert documento(api, comissao, pessoas.ana, numero="2").json()["retencao"] == "0.00"
+    # A base que falta faturar desconta as bases já registadas (2.500 − 1.000 − 1.250).
+    resumo = api.get(reverse("comissao-detail", args=[comissao["id"]])).json()["pagamentos_consultores"]
+    assert next(x for x in resumo if x["utilizador"] == pessoas.ana.pk)["base_por_faturar"] == "250.00"
 
 
 def test_nota_de_credito_reduz_o_faturado(api, pessoas, comissao):  # noqa: F811

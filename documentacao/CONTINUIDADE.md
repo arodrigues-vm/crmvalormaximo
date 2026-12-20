@@ -572,3 +572,11 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - «lado» → «componente» nos rótulos (comissões, Equipa, parâmetro `comissao_reparticao_angariacao`); migrações
   `comissoes/0002` e `contas/0007` só com nomes/escolhas (sem alteração de dados).
 - Versão 2026.12.20-2: «Editar repartição» passa do cabeçalho para o separador Repartição (campo `lados`, por baixo da tabela).
+
+### Documento do consultor: base proposta e retenção pela taxa (20/12/2026) — D-91, versão 2026.12.20-3
+- `DocumentoConsultor.taxa_retencao` (migração `faturacao/0002_taxa_retencao`); `DocumentoSerializer.validate`
+  calcula `retencao = arred(base × taxa / 100)` quando a retenção não é enviada (na criação ou ao mudar base/taxa);
+  bloqueada com pagamentos; auditada. `resumo_consultores` devolve `base_por_faturar` (a receber − bases registadas).
+- `DocumentoFormulario`: base proposta (prestação ou `base_por_faturar`) ao abrir/escolher consultor/prestação;
+  campo «Taxa de retenção na fonte (%)»; mudar base/taxa limpa IVA/retenção (= calculado no servidor).
+

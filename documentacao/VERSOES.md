@@ -8,6 +8,7 @@ A versão mais recente fica no topo.
 
 | Versão | Data | O que mudou | Altera a base de dados? |
 |--------|------|-------------|-------------------------|
+| 2026.12.20-3 | 20/12/2026 | D-91: documento do consultor — a **base sem IVA** vem preenchida (pode alterar); novo campo **Taxa de retenção na fonte (%)**; a retenção calcula-se sobre a base sem IVA. | **Sim**: novo campo «taxa de retenção na fonte» (os documentos existentes ficam sem taxa e mantêm a retenção registada) |
 | 2026.12.20-2 | 20/12/2026 | Comissões: o botão **Editar repartição** passa para o separador **Repartição**, por baixo da tabela. | Não |
 | 2026.12.20-1 | 20/12/2026 | D-90: comissões — «Repartição» numa só linha; nova tabela **Componente · Valor Componente · Valor Agência · Consultor · Valor Consultor** com **Totais**; em partilha só o valor da agência; «lado» passa a «componente» nos ecrãs (comissões, ficha da Equipa, parâmetros). Os cálculos não mudam. | Só nomes: atualiza nomes de campos e do parâmetro da repartição; nenhum dado de negócio muda |
 | 2026.12.19-1 | 19/12/2026 | D-89: **Data da proposta / contraproposta** (para registar propostas antigas); botão **Aceitar** nas propostas; aviso ao marcar visita depois de uma proposta aceite do imóvel; visita realizada preenche **Visitou o imóvel de contacto**; campo **Mantém interesse no imóvel** (atualiza o interesse); **eliminar transação** com motivo. | **Sim**: novo campo «mantém interesse no imóvel» (sem alterar dados existentes) |

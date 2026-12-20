@@ -73,6 +73,54 @@ const DOCUMENTO = {
 afterEach(() => vi.restoreAllMocks())
 
 describe('Faturação dos consultores (D-49)', () => {
+  it('documento novo: base proposta (editável) e retenção calculada pela taxa sobre a base (D-91)', async () => {
+    const comissao = {
+      id: 4,
+      referencia: 'COM-000004',
+      transacao_referencia: 'TRA-000009',
+      beneficiarios: [{ id: 1, lado: 'angariacao', utilizador: 5, utilizador_nome: 'Ana Ensaio' }],
+      prestacoes: [{ id: 8, utilizador: 5, momento: 'cpcv', momento_nome: 'CPCV', valor: '1000.00' }],
+      pagamentos_consultores: [
+        {
+          utilizador: 5,
+          utilizador_nome: 'Ana Ensaio',
+          a_receber: '2500.00',
+          faturado: '0.00',
+          pago: '0.00',
+          por_pagar: '0.00',
+          base_por_faturar: '2500.00',
+        },
+      ],
+    }
+    const pedidos = simularApi({
+      '/api/auth/eu/': () => json(ADMIN),
+      'GET /api/comissoes/4/': () => json(comissao),
+      'GET /api/documentos-consultor/opcoes/': () =>
+        json({ tipos: [{ id: 1, nome: 'Fatura', categoria: '' }], meios: [], pode_criar: true }),
+      'GET /api/documentos-consultor/': () => json({ count: 0, results: [] }),
+      'POST /api/documentos-consultor/': () => json(DOCUMENTO, 201),
+      'GET /api/documentos-consultor/3/': () => json(DOCUMENTO),
+    })
+    desenhar('/faturacao/documentos/novo?comissao=4&consultor=5')
+    const base = await screen.findByLabelText(/^Base, sem IVA/)
+    await waitFor(() => expect(base).toHaveValue('2500')) // o que falta faturar à Ana
+    fireEvent.change(screen.getByLabelText('Prestação'), { target: { value: '8' } })
+    expect(base).toHaveValue('1000') // o valor da prestação
+    fireEvent.change(base, { target: { value: '1250' } }) // pode alterar
+    fireEvent.change(screen.getByLabelText('Taxa de retenção na fonte (%)'), { target: { value: '25' } })
+    expect(screen.getByLabelText('Retenção na fonte (€)')).toHaveAttribute('placeholder', 'Calculado: 312,50')
+    fireEvent.change(screen.getByLabelText(/^Tipo de documento/), { target: { value: '1' } })
+    fireEvent.change(screen.getByLabelText(/^Número/), { target: { value: '7' } })
+    fireEvent.change(screen.getByLabelText(/^Data de emissão/), { target: { value: '2026-12-20' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() =>
+      expect(pedidos.some((p) => p.metodo === 'POST' && p.url.pathname.endsWith('consultor/'))).toBe(true),
+    )
+    const corpo = pedidos.find((p) => p.metodo === 'POST' && p.url.pathname.endsWith('consultor/'))!.corpo
+    expect(corpo).toMatchObject({ base: '1250', taxa_retencao: '25', prestacao: 8 })
+    expect(corpo).not.toHaveProperty('retencao') // o servidor calcula-a
+  })
+
   it('a ficha mostra o que falta pagar e regista um pagamento parcial', async () => {
     const pedidos = simularApi({
       '/api/auth/eu/': () => json(ADMIN),

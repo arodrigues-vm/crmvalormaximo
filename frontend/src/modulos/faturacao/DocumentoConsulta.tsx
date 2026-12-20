@@ -92,6 +92,8 @@ export function DocumentoConsulta() {
         return <Dado rotulo="Taxa de IVA">{formatarPercentagem(doc.taxa_iva)}</Dado>
       case 'iva':
         return <Dado rotulo="IVA">{formatarEuros(doc.iva)}</Dado>
+      case 'taxa_retencao':
+        return <Dado rotulo="Taxa de retenção na fonte">{formatarPercentagem(doc.taxa_retencao)}</Dado>
       case 'retencao':
         return <Dado rotulo="Retenção na fonte">{formatarEuros(doc.retencao)}</Dado>
       case 'total':

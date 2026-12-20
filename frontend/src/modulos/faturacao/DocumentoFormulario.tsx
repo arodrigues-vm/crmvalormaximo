@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { ErroApi } from '../../api/cliente'
@@ -36,6 +36,7 @@ export function DocumentoNovo() {
         base: p.get('valor') ?? '',
         taxa_iva: '',
         iva: '',
+        taxa_retencao: '',
         retencao: '',
         observacoes: '',
       }}
@@ -68,6 +69,7 @@ export function DocumentoEditar() {
         base: n(data.base),
         taxa_iva: n(data.taxa_iva),
         iva: n(data.iva),
+        taxa_retencao: n(data.taxa_retencao),
         retencao: n(data.retencao),
         observacoes: data.observacoes,
       }}
@@ -86,6 +88,7 @@ type Valores = Record<
   | 'base'
   | 'taxa_iva'
   | 'iva'
+  | 'taxa_retencao'
   | 'retencao'
   | 'observacoes',
   string
@@ -123,7 +126,14 @@ function Formulario({
     queryFn: () => documentosApi.listar({ comissao: String(comissaoId), consultor: v.consultor }),
     enabled: !!v.consultor,
   })
-  const mudar = (k: keyof Valores, x: string) => setV((a) => ({ ...a, [k]: x }))
+  // Mudar a base ou uma taxa volta a calcular o IVA/a retenção no servidor (o campo fica vazio = calculado).
+  const mudar = (k: keyof Valores, x: string) =>
+    setV((a) => ({
+      ...a,
+      [k]: x,
+      ...(k === 'base' || k === 'taxa_iva' ? { iva: '' } : {}),
+      ...(k === 'base' || k === 'taxa_retencao' ? { retencao: '' } : {}),
+    }))
   const c = comissao.data
   const consultores = [
     ...new Map((c?.beneficiarios ?? []).map((b) => [b.utilizador, b.utilizador_nome ?? ''])).entries(),
@@ -132,6 +142,29 @@ function Formulario({
   const credito = opcoes.data?.tipos.find((x) => String(x.id) === v.tipo)?.categoria === 'credito'
   const comPagamentos = !!documento?.movimentos.length
   const ivaCalculado = v.base && v.taxa_iva ? (Number(dec(v.base)) * Number(dec(v.taxa_iva))) / 100 : null
+  const retencaoCalculada =
+    v.base && v.taxa_retencao ? (Number(dec(v.base)) * Number(dec(v.taxa_retencao))) / 100 : null
+  /** D-91: base (sem IVA) proposta — o valor da prestação ou o que falta faturar a este consultor (do servidor). */
+  const baseSugerida = (consultor: string, prestacao: string): string | null => {
+    const p = c?.prestacoes.find((x) => String(x.id) === prestacao)
+    if (p) return n(p.valor)
+    const r = c?.pagamentos_consultores.find((x) => String(x.utilizador) === consultor)
+    return r?.base_por_faturar ? n(r.base_por_faturar) : null
+  }
+  const [baseTocada, setBaseTocada] = useState(!!documento || !!base0.base)
+  useEffect(() => {
+    // Documento novo: preenche a base quando a comissão chega (pode ser alterada).
+    if (baseTocada || !c) return
+    const s = baseSugerida(v.consultor, v.prestacao)
+    if (s !== null) setV((a) => ({ ...a, base: s, retencao: '', iva: '' }))
+    setBaseTocada(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c, baseTocada])
+  const escolher = (consultor: string, prestacao: string, extra: Partial<Valores> = {}) =>
+    setV((a) => {
+      const s = documento ? null : baseSugerida(consultor, prestacao)
+      return { ...a, ...extra, consultor, prestacao, ...(s !== null ? { base: s, iva: '', retencao: '' } : {}) }
+    })
 
   async function submeter(e: FormEvent) {
     e.preventDefault()
@@ -149,14 +182,26 @@ function Formulario({
       data_emissao: v.data_emissao || null,
       base: dec(v.base),
       taxa_iva: dec(v.taxa_iva),
-      retencao: dec(v.retencao) ?? '0',
+      taxa_retencao: dec(v.taxa_retencao),
       observacoes: v.observacoes,
       campos_personalizados: cp.paraApi(),
     }
     // IVA vazio = o servidor calcula-o a partir da base e da taxa.
     if (v.iva.trim()) corpo.iva = dec(v.iva)
+    // Retenção vazia = o servidor calcula-a pela taxa sobre a base (sem IVA); sem taxa fica 0.
+    if (v.retencao.trim()) corpo.retencao = dec(v.retencao)
     if (comPagamentos) {
-      for (const k of ['comissao', 'consultor', 'tipo', 'base', 'taxa_iva', 'iva', 'retencao', 'documento_original'])
+      for (const k of [
+        'comissao',
+        'consultor',
+        'tipo',
+        'base',
+        'taxa_iva',
+        'iva',
+        'taxa_retencao',
+        'retencao',
+        'documento_original',
+      ])
         delete corpo[k]
     }
     try {
@@ -200,7 +245,7 @@ function Formulario({
             vazio="—"
             value={v.consultor}
             disabled={comPagamentos}
-            onChange={(e) => setV((a) => ({ ...a, consultor: e.target.value, prestacao: '', documento_original: '' }))}
+            onChange={(e) => escolher(e.target.value, '', { documento_original: '' })}
             opcoes={consultores.map(([id, nome]) => ({ valor: id, nome }))}
             erro={erros.consultor}
           />
@@ -211,7 +256,7 @@ function Formulario({
             rotulo="Prestação"
             vazio="— (sem prestação)"
             value={v.prestacao}
-            onChange={(e) => mudar('prestacao', e.target.value)}
+            onChange={(e) => escolher(v.consultor, e.target.value)}
             opcoes={prestacoes.map((p) => ({ valor: p.id!, nome: `${p.momento_nome} · ${formatarEuros(p.valor)}` }))}
             erro={erros.prestacao}
           />
@@ -251,7 +296,14 @@ function Formulario({
       case 'data_emissao':
         return texto('data_emissao', 'Data de emissão', { type: 'date', required: true })
       case 'base':
-        return texto('base', 'Base, sem IVA (€)', { inputMode: 'decimal', required: true, disabled: comPagamentos })
+        return texto('base', 'Base, sem IVA (€)', {
+          inputMode: 'decimal',
+          required: true,
+          disabled: comPagamentos,
+          ajuda: documento
+            ? undefined
+            : 'Proposta pelo CRM: o valor da prestação ou o que falta faturar a este consultor. Pode alterar.',
+        })
       case 'taxa_iva':
         return texto('taxa_iva', 'Taxa de IVA (%)', { inputMode: 'decimal', disabled: comPagamentos })
       case 'iva':
@@ -261,11 +313,18 @@ function Formulario({
           placeholder: ivaCalculado !== null ? `Calculado: ${ivaCalculado.toFixed(2).replace('.', ',')}` : undefined,
           ajuda: 'Vazio: calcula-se pela taxa. Indique-o só se o documento tiver outro valor.',
         })
+      case 'taxa_retencao':
+        return texto('taxa_retencao', 'Taxa de retenção na fonte (%)', {
+          inputMode: 'decimal',
+          disabled: comPagamentos,
+        })
       case 'retencao':
         return texto('retencao', 'Retenção na fonte (€)', {
           inputMode: 'decimal',
           disabled: comPagamentos,
-          ajuda: 'Valor indicado no documento (o CRM não calcula retenções).',
+          placeholder:
+            retencaoCalculada !== null ? `Calculado: ${retencaoCalculada.toFixed(2).replace('.', ',')}` : undefined,
+          ajuda: 'Vazio: calcula-se pela taxa sobre a base sem IVA. Indique-o só se o documento tiver outro valor.',
         })
       case 'observacoes':
         return (

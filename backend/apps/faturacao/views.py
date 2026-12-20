@@ -56,6 +56,7 @@ class DocumentoViewSet(RegistoViewSet):
         "base",
         "taxa_iva",
         "iva",
+        "taxa_retencao",
         "retencao",
         "total",
         "documento_original_id",

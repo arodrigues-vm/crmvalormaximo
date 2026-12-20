@@ -57,6 +57,7 @@ export interface Documento extends DocumentoResumo {
   prestacao: number | null
   prestacao_descricao: string | null
   taxa_iva: string | null
+  taxa_retencao: string | null
   documento_original: number | null
   documento_original_referencia: string | null
   movimentos: Movimento[]
@@ -101,6 +102,7 @@ export const NOMES_CAMPOS_DOCUMENTO: Record<string, string> = {
   base: 'Base',
   taxa_iva: 'Taxa de IVA',
   iva: 'IVA',
+  taxa_retencao: 'Taxa de retenção na fonte',
   retencao: 'Retenção na fonte',
   total: 'Total',
   documento_original: 'Documento retificado',

@@ -71,6 +71,7 @@ export interface PagamentosConsultor {
   faturado: string
   pago: string
   por_pagar: string
+  base_por_faturar: string | null
 }
 
 export interface Comissao extends ComissaoResumo {

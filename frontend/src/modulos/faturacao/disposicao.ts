@@ -10,7 +10,11 @@ export const ECRA_DOCUMENTO: DefinicaoEcra = {
       titulo: 'Documento',
       campos: ['comissao', 'consultor', 'prestacao', 'tipo', 'documento_original', 'serie', 'numero', 'data_emissao'],
     },
-    { chave: 'valores', titulo: 'Valores', campos: ['base', 'taxa_iva', 'iva', 'retencao', 'total', 'saldo'] },
+    {
+      chave: 'valores',
+      titulo: 'Valores',
+      campos: ['base', 'taxa_iva', 'iva', 'taxa_retencao', 'retencao', 'total', 'saldo'],
+    },
     { chave: 'observacoes', titulo: 'Observações', campos: ['observacoes'] },
   ],
   rotulos: {
@@ -25,6 +29,7 @@ export const ECRA_DOCUMENTO: DefinicaoEcra = {
     base: 'Base (sem IVA)',
     taxa_iva: 'Taxa de IVA',
     iva: 'IVA',
+    taxa_retencao: 'Taxa de retenção na fonte',
     retencao: 'Retenção na fonte',
     total: 'Total (só na consulta)',
     saldo: 'A pagar, pago e em falta (só na consulta)',

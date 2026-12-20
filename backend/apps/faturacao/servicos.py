@@ -120,6 +120,7 @@ def resumo_consultores(comissao) -> list[dict]:
                 "a_receber": ZERO,
                 "a_receber_conhecido": True,
                 "faturado": ZERO,
+                "base_faturada": ZERO,
                 "pago": ZERO,
             },
         )
@@ -133,10 +134,14 @@ def resumo_consultores(comissao) -> list[dict]:
     for d in comissao.documentos.filter(eliminado_em__isnull=True).select_related("consultor", "tipo"):
         r = linha(d.consultor)
         r["faturado"] += d.total - d.retencao if not d.credito else -(d.total - d.retencao)
+        r["base_faturada"] += d.base if not d.credito else -d.base
         r["pago"] += pago(d)
     resultado = []
     for r in linhas.values():
         conhecido = r.pop("a_receber_conhecido")
+        base_faturada = r.pop("base_faturada")
+        # D-91: base (sem IVA) que falta faturar — proposta ao registar um documento.
+        por_faturar = max(r["a_receber"] - base_faturada, ZERO) if conhecido else None
         resultado.append(
             {
                 **r,
@@ -144,6 +149,7 @@ def resumo_consultores(comissao) -> list[dict]:
                 "faturado": f"{r['faturado']:.2f}",
                 "pago": f"{r['pago']:.2f}",
                 "por_pagar": f"{r['faturado'] - r['pago']:.2f}",
+                "base_por_faturar": None if por_faturar is None else f"{por_faturar:.2f}",
             }
         )
     return resultado

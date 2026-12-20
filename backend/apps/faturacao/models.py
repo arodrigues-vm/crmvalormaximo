@@ -71,6 +71,8 @@ class DocumentoConsultor(RegistoBase):
     base = models.DecimalField("base (sem IVA)", **EUROS)
     taxa_iva = models.DecimalField("taxa de IVA (%)", null=True, blank=True, **PCT)
     iva = models.DecimalField("IVA", default=ZERO, **EUROS)
+    # D-91: a retenção calcula-se sobre a base (sem IVA) pela taxa indicada; pode ser corrigida.
+    taxa_retencao = models.DecimalField("taxa de retenção na fonte (%)", null=True, blank=True, **PCT)
     retencao = models.DecimalField("retenção na fonte", default=ZERO, **EUROS)
     total = models.DecimalField("total do documento", **EUROS)
     documento_original = models.ForeignKey(

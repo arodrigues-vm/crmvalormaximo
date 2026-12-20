@@ -117,6 +117,7 @@
   "saldo": "A pagar, pago e em falta",
   "serie": "Série",
   "taxa_iva": "Taxa de IVA",
+  "taxa_retencao": "Taxa de retenção na fonte",
   "tipo": "Tipo de documento",
   "total": "Total"
  },
