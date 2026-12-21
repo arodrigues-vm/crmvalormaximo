@@ -141,5 +141,6 @@ def test_percurso_integral(api, criar_utilizador, equipa_norte):
 
     # 12. Estatísticas e Dashboard refletem a venda
     est = ok(api.get(reverse("estatisticas"), {"inicio": str(HOJE - timedelta(days=1)), "fim": str(HOJE)}))
-    assert est["metricas"]["n_transacoes"] == 1
+    # D-93: negócio pleno (imóvel e comprador da nossa Equipa) = transação de angariação + transação de venda.
+    assert est["metricas"]["n_transacoes"] == 2
     assert ok(api.get("/api/angariacao/estatisticas/"))["total"]["acordos_exclusivo"] == 1

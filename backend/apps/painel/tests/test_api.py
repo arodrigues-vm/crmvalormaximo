@@ -55,8 +55,9 @@ def test_at06_vendas_por_escritura_e_comissao_media(api, pessoas):  # noqa: F811
 
     m = estatisticas(api).json()["metricas"]
     assert m["volume_total"] == "600000.00" and m["n_transacoes"] == 3 and m["ticket_medio"] == "200000.00"
+    # Partilha (só a angariação é nossa): 1 transação por negócio; a comissão é a da componente (50 % de 10.000 €).
     assert m["comissoes"] == {
-        "acesso": True, "apuradas": "10000.00", "media": "5000.00", "n_apuradas": 2, "n_zero": 1,
+        "acesso": True, "apuradas": "5000.00", "media": "2500.00", "n_apuradas": 2, "n_zero": 1,
         "n_por_apurar": 1, "n_sem_acesso": 0,
     }  # fmt: skip
     # Sem dados no período: zeros e médias vazias (sem dividir por zero).
@@ -69,9 +70,11 @@ def test_comissao_sem_iva_mesmo_com_iva_incluido_no_cmi(api, pessoas):  # noqa: 
     p = pessoas
     t = concluir(transacao(p, consultor_imovel=p.ana, consultor_comprador=None, inclui_iva=True))
     api.force_authenticate(p.admin)
-    sem_iva = apurar(api, t).json()["valor_final"]
+    c = apurar(api, t).json()
+    sem_iva = c["valor_final"]
     assert Decimal(sem_iva) < Decimal("10000")  # 10.000 € com IVA incluído → valor sem IVA
-    assert estatisticas(api).json()["metricas"]["comissoes"]["apuradas"] == sem_iva
+    # Só a componente angariação é nossa: conta o seu valor, sem IVA.
+    assert estatisticas(api).json()["metricas"]["comissoes"]["apuradas"] == c["resumo"]["angariacao"]["valor"]
 
 
 def test_pagas_aos_consultores_pela_data_efetiva_e_sem_iva(api, pessoas, comissao):  # noqa: F811
@@ -194,6 +197,29 @@ def test_leads_por_contactar(api, pessoas):  # noqa: F811
     assert leads() == 1  # contacto anulado não conta
     r = api.get(reverse("oportunidade-list"), {"sem_contacto": "1"}).json()
     assert [x["id"] for x in r["results"]] == [o.pk]
+
+
+def test_pleno_conta_duas_transacoes_e_cada_uma_e_do_seu_consultor(api, pessoas):  # noqa: F811
+    """D-93: pleno (também partilha interna) = 2 transações, cada uma com o valor do imóvel; partilha = 1."""
+    p = pessoas
+    pleno = concluir(transacao(p, consultor_imovel=p.ana, consultor_comprador=p.rui, valor="200000"))
+    concluir(transacao(p, consultor_imovel=None, consultor_comprador=p.rui, valor="100000"))  # partilha
+    api.force_authenticate(p.admin)
+    apurar(api, pleno)  # 10.000 €: 5.000 € angariação (Ana) + 5.000 € venda (Rui)
+    m = estatisticas(api).json()["metricas"]
+    assert (m["n_transacoes"], m["volume_total"], m["ticket_medio"]) == (3, "500000.00", "166666.67")
+    assert m["comissoes"]["apuradas"] == "10000.00" and m["comissoes"]["n_apuradas"] == 2
+    assert m["comissoes"]["n_por_apurar"] == 1
+    # Cada transação pertence ao consultor da sua componente.
+    ana = estatisticas(api, responsavel=p.ana.pk).json()["metricas"]
+    assert (ana["n_transacoes"], ana["volume_total"], ana["comissoes"]["apuradas"]) == (1, "200000.00", "5000.00")
+    rui = estatisticas(api, responsavel=p.rui.pk).json()["metricas"]
+    assert (rui["n_transacoes"], rui["volume_total"]) == (2, "300000.00")
+    assert sum(x["n_transacoes"] for x in estatisticas(api).json()["evolucao"]) == 3
+    # O Rui não é responsável pela ficha do negócio pleno (é a Ana), mas conta a sua transação de venda.
+    api.force_authenticate(p.rui)
+    m = estatisticas(api).json()["metricas"]
+    assert (m["n_transacoes"], m["volume_total"]) == (2, "300000.00")
 
 
 def test_evolucao_mensal_e_contagens(api, pessoas):  # noqa: F811

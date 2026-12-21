@@ -292,3 +292,16 @@ def test_eliminar_com_motivo_desfaz_so_o_confirmado(api, u, cenario):
     assert Transacao.objects.get(pk=t["id"]).eliminado_em is not None
     reg = RegistoAuditoria.objects.get(acao="transacao.lixeira")
     assert reg.dados["motivo"] == "Registo em duplicado"
+
+
+def test_regime_do_negocio_pleno_ou_partilha():
+    """D-93: pleno = transação de angariação + transação de venda; partilha = só uma."""
+    t = Transacao(consultor_imovel_id=1, consultor_comprador_id=2)
+    assert t.regime_negocio == {
+        "tipo": "pleno", "nome": "Pleno", "n_transacoes": 2,
+        "componentes": [{"lado": "angariacao", "nome": "Angariação"}, {"lado": "venda", "nome": "Venda"}],
+    }  # fmt: skip
+    t = Transacao(consultor_imovel_id=None, consultor_comprador_id=2)
+    assert (t.regime_negocio["nome"], t.regime_negocio["n_transacoes"]) == ("Partilha", 1)
+    t = Transacao(consultor_imovel_id=None, consultor_comprador_id=None)  # responsáveis por indicar
+    assert (t.regime_negocio["tipo"], t.regime_negocio["n_transacoes"]) == ("nenhuma", 0)

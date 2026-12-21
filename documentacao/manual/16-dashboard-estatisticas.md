@@ -128,13 +128,19 @@ ficam registadas na auditoria.
 
 Estas regras foram aprovadas pelo proprietário (decisões D-03 e D-56):
 
-- **Volume Total** — soma dos valores das **vendas concluídas**, contadas pela **data da escritura**. Uma venda
-  conta no mês em que se fez a escritura, não no mês em que foi criada.
-- **N.º Transações** — quantas vendas concluídas tiveram escritura no período.
+- **Transações** (D-93) — cada venda concluída tem a transação de **angariação** e/ou a de **venda** que são
+  nossas: um negócio **pleno** conta **2** transações e uma **partilha** conta **1** (capítulo 10). Cada transação
+  conta pelo **valor total** do imóvel e pertence ao **consultor da sua componente** (angariação → responsável
+  pelo imóvel; venda → responsável pelo comprador): é por ele (e pela sua equipa) que contam os filtros de equipa e
+  responsável. Exemplo: venda de 200.000 € em pleno = 2 transações e 400.000 € de volume.
+- **Volume Total** — soma dos valores das **transações** de vendas concluídas, contadas pela **data da
+  escritura**. Uma venda conta no mês em que se fez a escritura, não no mês em que foi criada.
+- **N.º Transações** — quantas transações tiveram escritura no período.
 - **Ticket Médio** — Volume Total a dividir pelo N.º de Transações. Sem vendas no período, aparece «—».
-- **Volume Este Mês** — vendas com escritura no mês atual.
-- **Comissões apuradas (sem IVA)** — soma das comissões já apuradas dessas vendas.
-- **Comissão Média (sem IVA)** — soma das comissões apuradas a dividir pelo número de vendas com comissão
+- **Volume Este Mês** — transações com escritura no mês atual.
+- **Comissões apuradas (sem IVA)** — soma, por transação, do valor da sua componente na comissão (por exemplo,
+  numa partilha a 50 %, conta só a metade que é nossa).
+- **Comissão Média (sem IVA)** — soma das comissões apuradas a dividir pelo número de transações com comissão
   apurada. As comissões confirmadas a **0 €** contam. As comissões **«por apurar»** (desconhecidas) **não contam**.
   Por baixo do valor aparece o número de vendas usadas na conta e quantas têm 0 € confirmado.
 - **Pagas aos consultores (sem IVA)** — o que a agência pagou aos consultores, contado **pela data de cada

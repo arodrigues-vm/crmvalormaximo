@@ -42,13 +42,14 @@ class TransacaoListaSerializer(serializers.ModelSerializer):
     operacao_nome = serializers.CharField(source="operacao.nome", read_only=True, default=None)
     operacao_categoria = serializers.CharField(source="operacao.categoria", read_only=True, default=None)
     responsavel_nome = serializers.CharField(source="responsavel.nome", read_only=True)
+    regime_negocio = serializers.DictField(read_only=True)
 
     class Meta:
         model = Transacao
         fields = [
             "id", "referencia", "entidade", "entidade_nome", "imovel", "imovel_descricao_completa", "estado_nome",
             "estado_categoria", "operacao_nome", "operacao_categoria", "valor", "data_cpcv", "data_escritura",
-            "data_escritura_prevista", "responsavel_nome", "criado_em",
+            "data_escritura_prevista", "responsavel_nome", "regime_negocio", "criado_em",
         ]  # fmt: skip
 
     def get_entidade_nome(self, o) -> str | None:
@@ -88,7 +89,8 @@ class TransacaoSerializer(TransacaoListaSerializer):
             "angariacao_descricao", "operacao", "operacao_nome", "operacao_categoria", "estado", "estado_nome",
             "estado_categoria", "motivo_estado", "valor", "sinal_valor", "sinal_unidade", "data_cpcv_prevista",
             "data_cpcv", "data_escritura_prevista", "data_escritura", "responsavel_imovel_nome",
-            "responsavel_comprador_nome", "comissao", "participantes", "participantes_detalhe", "efeitos_aplicados",
+            "responsavel_comprador_nome", "regime_negocio", "comissao", "participantes", "participantes_detalhe",
+            "efeitos_aplicados",
             "responsavel", "responsavel_nome", "observacoes", "criado_em", "atualizado_em", "versao", "eliminado_em",
             "acoes",
         ]  # fmt: skip

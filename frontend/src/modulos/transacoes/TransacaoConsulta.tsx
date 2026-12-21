@@ -130,6 +130,21 @@ export function TransacaoConsulta() {
             {tr.motivo_estado && <small className="ajuda"> — {tr.motivo_estado}</small>}
           </Dado>
         )
+      case 'regime_negocio':
+        return (
+          <Dado rotulo="Negócio">
+            {tr.regime_negocio.nome}
+            {tr.regime_negocio.n_transacoes > 0 && (
+              <small className="ajuda">
+                {' '}
+                ·{' '}
+                {tr.regime_negocio.n_transacoes === 1 ? '1 transação' : `${tr.regime_negocio.n_transacoes} transações`}
+                {tr.regime_negocio.componentes.length > 0 &&
+                  ` (${tr.regime_negocio.componentes.map((c) => c.nome).join(' + ')})`}
+              </small>
+            )}
+          </Dado>
+        )
       case 'responsavel_imovel':
         return <Dado rotulo="Responsável pelo imóvel">{tr.responsavel_imovel_nome}</Dado>
       case 'responsavel_comprador':

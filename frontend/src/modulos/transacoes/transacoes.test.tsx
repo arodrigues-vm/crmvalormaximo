@@ -64,6 +64,15 @@ const PREVIA = {
 const TRANSACAO = {
   id: 9,
   referencia: 'TRA-000009',
+  regime_negocio: {
+    tipo: 'pleno',
+    nome: 'Pleno',
+    n_transacoes: 2,
+    componentes: [
+      { lado: 'angariacao', nome: 'Angariação' },
+      { lado: 'venda', nome: 'Venda' },
+    ],
+  },
   proposta: 7,
   proposta_referencia: 'PRP-000007',
   imovel: 5,
@@ -180,6 +189,9 @@ describe('Transações (D-47)', () => {
     })
     desenhar('/transacoes/9')
     expect(await screen.findByText('Entidade a que não tem acesso')).toBeInTheDocument()
+    // D-93: pleno = transação de angariação + transação de venda.
+    expect(screen.getByText('Pleno')).toBeInTheDocument()
+    expect(screen.getByText(/2 transações \(Angariação \+ Venda\)/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Mudar estado' }))
     const dialogo = within(await screen.findByRole('dialog'))
     fireEvent.change(dialogo.getByLabelText('Novo estado'), { target: { value: '4' } })

@@ -101,6 +101,7 @@ export function TransacoesLista() {
               <th>{nomeCol('imovel', 'Imóvel')}</th>
               <th>{nomeCol('valor', 'Valor')}</th>
               <th>Escritura / contrato</th>
+              <th>Negócio</th>
               <th>{nomeCol('estado', 'Estado')}</th>
               <CabecalhosCp campos={cp.colunas} />
             </tr>
@@ -127,6 +128,12 @@ export function TransacoesLista() {
                     : x.data_escritura_prevista
                       ? `Prevista: ${dataPt(x.data_escritura_prevista)}`
                       : '—'}
+                </td>
+                <td data-rotulo="Negócio">
+                  {x.regime_negocio.nome}{' '}
+                  {x.regime_negocio.n_transacoes > 0 && (
+                    <small className="ajuda">({x.regime_negocio.componentes.map((c) => c.nome).join(' + ')})</small>
+                  )}
                 </td>
                 <td data-rotulo="Estado">
                   {x.estado_nome && (

@@ -4,8 +4,17 @@ import type { ParticipanteDetalhe } from '../propostas/api'
 
 type Opcao = { id: number; nome: string; categoria?: string }
 
+/** D-93: o negócio tem a transação de angariação e/ou a de venda (pleno = 2, partilha = 1). */
+export interface RegimeNegocio {
+  tipo: 'pleno' | 'partilha' | 'nenhuma'
+  nome: string
+  n_transacoes: number
+  componentes: { lado: 'angariacao' | 'venda'; nome: string }[]
+}
+
 export interface TransacaoResumo {
   id: number
+  regime_negocio: RegimeNegocio
   referencia: string
   /** Ficha do comprador; `null` quando é da Rede ou externo (D-77, só o nome em `entidade_nome`). */
   entidade: number | null

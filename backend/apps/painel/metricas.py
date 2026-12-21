@@ -2,11 +2,15 @@
 
 Uma só fonte para o Dashboard e para as Estatísticas (não duplicar métricas):
 
-- **Transações elegíveis**: vendas com estado de categoria «concluída» e **data da escritura** no período.
-- **Volume Total** = soma dos valores; **N.º Transações**; **Ticket Médio** = Volume ÷ N.º (sem dividir por 0).
+- **Negócios elegíveis**: vendas com estado de categoria «concluída» e **data da escritura** no período.
+- **Transação = componente nossa do negócio (D-93)**: cada negócio tem a transação de **angariação** (nossa quando
+  o responsável pelo imóvel é da Equipa) e a de **venda** (nossa quando o responsável pelo comprador é da Equipa).
+  Pleno (também a partilha interna) = 2 transações; partilha externa = 1. Cada transação conta o valor total do
+  imóvel e pertence ao consultor da sua componente (filtros de equipa/responsável).
+- **Volume Total** = soma dos valores das transações; **N.º Transações**; **Ticket Médio** = Volume ÷ N.º.
 - **Comissão Média** = soma das comissões **apuradas** (sem IVA) ÷ n.º de transações com comissão apurada,
   incluindo as de 0 € confirmado e excluindo as por apurar (desconhecidas). Mostra-se o denominador.
-- **Comissões apuradas**: soma das comissões (sem IVA) dessas transações.
+- **Comissões apuradas**: soma, por transação, do valor da sua componente na comissão (sem IVA, D-90).
 - **Pagas aos consultores** (D-56): pagamentos efetivos menos estornos efetivos, **pela data efetiva** de cada
   movimento (parciais incluídos), convertidos para sem IVA na proporção base ÷ valor a pagar do documento.
 - Tudo limitado ao que o utilizador pode consultar: no módulo de origem **e** no painel (Dashboard/Estatísticas).
@@ -51,29 +55,60 @@ def transacoes(u, painel: str, equipa=None, responsavel=None):
     return qs
 
 
+COMPONENTES = (("angariacao", "consultor_imovel"), ("venda", "consultor_comprador"))
+
+
+def _componentes(t, equipa, responsavel, so_de=None) -> list[str]:
+    """Transações (componentes nossas) do negócio que pertencem ao filtro de equipa/responsável (D-93).
+    `so_de`: negócio que o utilizador não consulta — conta só as componentes de que ele é o consultor."""
+    saida = []
+    for lado, campo in COMPONENTES:
+        c = getattr(t, campo)
+        if c is None or (responsavel and c.pk != int(responsavel)) or (equipa and c.equipa_id != int(equipa)):
+            continue
+        if so_de is not None and c.pk != so_de.pk:
+            continue
+        saida.append(lado)
+    return saida
+
+
 def _linhas_transacoes(u, painel, inicio, fim, equipa, responsavel):
-    """[(data_escritura, valor, estado_comissao, comissao)] com estado_comissao em apurada/por_apurar/sem_acesso."""
-    qs = transacoes(u, painel, equipa, responsavel).filter(data_escritura__gte=inicio, data_escritura__lte=fim)
-    linhas = list(qs.values_list("pk", "data_escritura", "valor"))
+    """[(data_escritura, valor, estado_comissao, comissao)] — uma linha por transação (componente nossa, D-93),
+    com estado_comissao em apurada/por_apurar/sem_acesso e a comissão da componente (sem IVA)."""
+    vistas = set(transacoes(u, painel).values_list("pk", flat=True))
+    # Como nos pagamentos, cada consultor conta sempre as transações da sua componente, mesmo que a ficha do negócio
+    # seja de outro responsável (só os números; a ficha continua sem acesso).
+    qs = Transacao.objects.none()
+    if _pode(u, painel) and _pode(u, "transacoes"):
+        qs = (
+            Transacao.objects.ativos()
+            .filter(estado__categoria="concluida", operacao__categoria="venda", data_escritura__isnull=False)
+            .filter(Q(pk__in=vistas) | Q(consultor_imovel=u) | Q(consultor_comprador=u))
+            .filter(data_escritura__gte=inicio, data_escritura__lte=fim)
+            .select_related("consultor_imovel", "consultor_comprador")
+        )
+    negocios = [(t, _componentes(t, equipa, responsavel, None if t.pk in vistas else u)) for t in qs]
+    negocios = [(t, lados) for t, lados in negocios if lados]
+    ids = [t.pk for t, _ in negocios]
     acesso = _pode(u, "faturacao")
     visiveis = {}
     if acesso:
         com = filtrar(u, "faturacao", Operacao.CONSULTAR, Comissao.objects.ativos(), campo_partilhas="partilhada_com")
-        visiveis = dict(com.filter(transacao_id__in=[x[0] for x in linhas]).values_list("transacao_id", "valor_final"))
-    existentes = set(
-        Comissao.objects.ativos().filter(transacao_id__in=[x[0] for x in linhas]).values_list("transacao_id", flat=True)
-    )
+        visiveis = {c.transacao_id: c for c in com.filter(transacao_id__in=ids)}
+    existentes = set(Comissao.objects.ativos().filter(transacao_id__in=ids).values_list("transacao_id", flat=True))
     saida = []
-    for pk, dia, valor in linhas:
-        if not acesso:
-            saida.append((dia, valor, "sem_acesso", None))
-        elif pk in visiveis:
-            v = visiveis[pk]
-            saida.append((dia, valor, "por_apurar" if v is None else "apurada", v))
-        elif pk in existentes:
-            saida.append((dia, valor, "sem_acesso", None))  # existe, mas é de outra pessoa
-        else:
-            saida.append((dia, valor, "por_apurar", None))  # ainda não foi apurada
+    for t, lados in negocios:
+        for lado in lados:
+            dia, valor = t.data_escritura, t.valor
+            if not acesso:
+                saida.append((dia, valor, "sem_acesso", None))
+            elif t.pk in visiveis:
+                v = visiveis[t.pk].valor_do_lado(lado)
+                saida.append((dia, valor, "por_apurar" if v is None else "apurada", v))
+            elif t.pk in existentes:
+                saida.append((dia, valor, "sem_acesso", None))  # existe, mas é de outra pessoa
+            else:
+                saida.append((dia, valor, "por_apurar", None))  # ainda não foi apurada
     return saida
 
 
@@ -114,7 +149,7 @@ def _pagamentos(u, painel, inicio, fim, equipa, responsavel) -> list[tuple[date,
 
 def _resumo(linhas, pagamentos, acesso_comissoes: bool, acesso_pagamentos: bool) -> dict:
     n = len(linhas)
-    volume = sum((x[1] for x in linhas), ZERO)
+    volume = sum((x[1] or ZERO for x in linhas), ZERO)
     apuradas = [x[3] for x in linhas if x[2] == "apurada"]
     soma_com = sum(apuradas, ZERO)
     return {
@@ -153,8 +188,8 @@ def metricas(u, painel: str, inicio: date, fim: date, equipa=None, responsavel=N
         acesso_com,
     )
     a, b = mes_corrente(hoje)
-    volume_mes = transacoes(u, painel, equipa, responsavel).filter(data_escritura__gte=a, data_escritura__lte=b)
-    r["volume_este_mes"] = _txt(sum(volume_mes.values_list("valor", flat=True), ZERO))
+    volume_mes = _linhas_transacoes(u, painel, a, b, equipa, responsavel)
+    r["volume_este_mes"] = _txt(sum((x[1] or ZERO for x in volume_mes), ZERO))
     r["periodo"] = {"inicio": inicio.isoformat(), "fim": fim.isoformat()}
     r["acesso_transacoes"] = _pode(u, painel) and _pode(u, "transacoes")
     return r

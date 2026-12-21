@@ -589,3 +589,12 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   manual. «Total do documento» (só leitura) no formulário; disposição com taxa+valor lado a lado.
 - Piloto (21/12/2026): passos 10 (Transação), 11 (Comissão) e 12 (Fatura e recebimento) aprovados pelo proprietário (A/A). Segue-se o passo 13 (Pós-Venda).
 - Piloto (21/12/2026): passo 13 (Pós-Venda) aprovado (A/A). Segue-se o passo 14 (Dashboard e Estatísticas).- Versão 2026.12.21-2: `apoio_angariacao/estatisticas._dias_ate_venda` usa `Coalesce(data_aceitacao, última ronda)` (D-88); teste em `test_dias_ate_venda_e_carteira`.
+
+### Conceito de transação: pleno = 2, partilha = 1 (21/12/2026) — D-93, versão 2026.12.21-3
+- `Transacao.componentes_nossas`/`regime_negocio` (consultor_imovel → angariação; consultor_comprador → venda),
+  exposto nos serializers (lista e ficha); campo «Negócio» na disposição e coluna na lista.
+- `painel/metricas._linhas_transacoes`: uma linha por componente nossa; comissão = `valor_do_lado`; filtros de
+  equipa/responsável pelo consultor da componente; o consultor conta as suas componentes mesmo sem ver a ficha.
+  `volume_este_mes` pelas mesmas linhas. Testes `test_pleno_conta_duas_transacoes...` e ajustes AT-06.
+- Contagens «por estado» continuam a contar fichas (negócios).
+

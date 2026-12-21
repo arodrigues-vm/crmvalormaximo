@@ -106,6 +106,25 @@ class Transacao(RegistoBase):
         return self.referencia or f"Transação {self.pk}"
 
     @property
+    def componentes_nossas(self) -> list[str]:
+        """D-93: cada negócio tem a transação de angariação (nossa se o responsável pelo imóvel é da Equipa) e a de
+        venda (nossa se o responsável pelo comprador é da Equipa). Pleno = as duas; partilha = uma."""
+        return [lado for lado, c in (("angariacao", self.consultor_imovel_id), ("venda", self.consultor_comprador_id))
+                if c is not None]  # fmt: skip
+
+    @property
+    def regime_negocio(self) -> dict:
+        lados = self.componentes_nossas
+        nomes = {"angariacao": "Angariação", "venda": "Venda"}
+        tipo = {2: "pleno", 1: "partilha"}.get(len(lados), "nenhuma")
+        return {
+            "tipo": tipo,
+            "nome": {"pleno": "Pleno", "partilha": "Partilha", "nenhuma": "Sem transação nossa"}[tipo],
+            "n_transacoes": len(lados),
+            "componentes": [{"lado": x, "nome": nomes[x]} for x in lados],
+        }
+
+    @property
     def arrendamento(self) -> bool:
         return bool(self.operacao and self.operacao.categoria == "arrendamento")
 

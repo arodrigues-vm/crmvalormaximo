@@ -1,7 +1,18 @@
 # 10. Transações
 
-A **Transação** reúne os dados confirmados de um negócio: imóvel, comprador, CMI, participantes, valor acordado,
-sinal e as datas do CPCV e da escritura (ou do contrato, no arrendamento). Abra **Transações** no menu.
+A ficha de **Transação** reúne os dados confirmados de um negócio: imóvel, comprador, CMI, participantes, valor
+acordado, sinal e as datas do CPCV e da escritura (ou do contrato, no arrendamento). Abra **Transações** no menu.
+
+**Um negócio, duas transações.** Na imobiliária, a venda de um imóvel tem duas transações: a de **angariação**
+(do lado do proprietário) e a de **venda** (do lado do comprador).
+
+- **Pleno**: as duas são nossas (também quando são de consultores ou equipas diferentes da agência) → contam
+  **2 transações**.
+- **Partilha**: só uma é nossa (a outra é de outra agência) → conta **1 transação**.
+
+A ficha mostra no campo **Negócio** se é *Pleno* ou *Partilha* e quais as transações nossas. A transação de
+angariação é nossa quando o **responsável pelo imóvel** é da nossa Equipa; a de venda, quando o **responsável pelo
+comprador** é da nossa Equipa. A ficha continua a ser uma só por negócio (as datas e os documentos são comuns).
 
 ## 10.1 Gerar uma transação a partir de uma proposta aceite
 
