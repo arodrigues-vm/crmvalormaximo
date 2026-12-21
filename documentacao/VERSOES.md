@@ -8,6 +8,7 @@ A versão mais recente fica no topo.
 
 | Versão | Data | O que mudou | Altera a base de dados? |
 |--------|------|-------------|-------------------------|
+| 2026.12.21-2 | 21/12/2026 | Estatísticas da angariação: «Dias até à venda» conta até à **data de aceitação** da proposta (D-88); antes contava até à última proposta/contraproposta. | Não |
 | 2026.12.21-1 | 21/12/2026 | D-92: documento do consultor — IVA, retenção na fonte e Segurança Social com o mesmo aspeto (taxa e valor calculado no campo); novos campos **Taxa de Segurança Social** e **Retenção Segurança Social** (sobre a base sem IVA), descontados ao valor a pagar; total do documento no formulário. | **Sim**: dois campos novos (Segurança Social); os documentos existentes ficam com 0 |
 | 2026.12.20-3 | 20/12/2026 | D-91: documento do consultor — a **base sem IVA** vem preenchida (pode alterar); novo campo **Taxa de retenção na fonte (%)**; a retenção calcula-se sobre a base sem IVA. | **Sim**: novo campo «taxa de retenção na fonte» (os documentos existentes ficam sem taxa e mantêm a retenção registada) |
 | 2026.12.20-2 | 20/12/2026 | Comissões: o botão **Editar repartição** passa para o separador **Repartição**, por baixo da tabela. | Não |

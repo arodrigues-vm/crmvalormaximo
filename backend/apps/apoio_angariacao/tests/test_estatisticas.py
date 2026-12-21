@@ -99,6 +99,9 @@ def test_dias_ate_venda_e_carteira(api, u):
     Ronda.objects.create(proposta=p, numero=2, autor="proprietario", data=HOJE - timedelta(days=5), valor=Decimal("2"))
     t = api.get(URL).json()["total"]
     assert t["dias_ate_venda"] == "35.0" and t["vendas_com_dias"] == 1
+    # D-88: com data de aceitação, conta essa (aceite 2 dias depois da última contraproposta).
+    Proposta.objects.filter(pk=p.pk).update(data_aceitacao=HOJE - timedelta(days=3))
+    assert api.get(URL).json()["total"]["dias_ate_venda"] == "37.0"
     assert t["carteira_exclusivos"] == 1  # a loja não é residencial
 
 

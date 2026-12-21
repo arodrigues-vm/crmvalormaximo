@@ -7,7 +7,7 @@ Definições (documentadas no manual 21.13):
 - Reuniões realizadas: reuniões de angariação com a data no período e resultado registado.
 - Acordos: reuniões realizadas com resultado `acordo_exclusivo` / `acordo_nao_exclusivo`.
 - Rácios: marcadas ÷ contactos e acordos ÷ realizadas, em %, com aviso abaixo dos mínimos (parâmetros).
-- Dias até à venda (D-60 j): do início do CMI à proposta aceite; a data da proposta aceite é a da sua última ronda.
+- Dias até à venda (D-60 j, D-88): do início do CMI à data de aceitação da proposta (sem ela, a da última ronda).
 - Carteira: CMI em curso e em vigor, regime de categoria «exclusivo», imóvel de tipo de categoria «residencial»,
   face à meta (parâmetro). É a situação de hoje (não depende do período).
 Sem projeções: só o que está registado.
@@ -17,6 +17,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from django.db.models import Count, Max, Q
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.configuracao.models import parametro
@@ -80,9 +81,14 @@ def _dias_ate_venda(u, f, inicio, fim) -> list[dict]:
     saida = []
     cmis = _cmis(u, f).filter(data_inicio__isnull=False).select_related("responsavel")
     for cmi in cmis:
-        aceite = (Proposta.objects.ativos().filter(imovel_id=cmi.imovel_id, estado__categoria="aceite")
-                  .annotate(data_aceite=Max("rondas__data")).filter(data_aceite__gte=cmi.data_inicio,
-                  data_aceite__range=(inicio, fim)).order_by("data_aceite").first())  # fmt: skip
+        aceite = (
+            Proposta.objects.ativos()
+            .filter(imovel_id=cmi.imovel_id, estado__categoria="aceite")
+            .annotate(data_aceite=Coalesce("data_aceitacao", Max("rondas__data")))
+            .filter(data_aceite__gte=cmi.data_inicio, data_aceite__range=(inicio, fim))
+            .order_by("data_aceite")
+            .first()
+        )
         if aceite:
             saida.append({"responsavel": cmi.responsavel_id, "nome": cmi.responsavel.nome,
                           "dias": (aceite.data_aceite - cmi.data_inicio).days})  # fmt: skip

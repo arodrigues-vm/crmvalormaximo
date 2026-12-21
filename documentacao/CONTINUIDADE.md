@@ -588,4 +588,4 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   cêntimos) e só é enviado se o utilizador o escrever; na edição, um valor gravado igual ao calculado não conta como
   manual. «Total do documento» (só leitura) no formulário; disposição com taxa+valor lado a lado.
 - Piloto (21/12/2026): passos 10 (Transação), 11 (Comissão) e 12 (Fatura e recebimento) aprovados pelo proprietário (A/A). Segue-se o passo 13 (Pós-Venda).
-- Piloto (21/12/2026): passo 13 (Pós-Venda) aprovado (A/A). Segue-se o passo 14 (Dashboard e Estatísticas).
+- Piloto (21/12/2026): passo 13 (Pós-Venda) aprovado (A/A). Segue-se o passo 14 (Dashboard e Estatísticas).- Versão 2026.12.21-2: `apoio_angariacao/estatisticas._dias_ate_venda` usa `Coalesce(data_aceitacao, última ronda)` (D-88); teste em `test_dias_ate_venda_e_carteira`.
