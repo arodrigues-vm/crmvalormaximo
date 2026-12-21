@@ -597,4 +597,4 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
   equipa/responsável pelo consultor da componente; o consultor conta as suas componentes mesmo sem ver a ficha.
   `volume_este_mes` pelas mesmas linhas. Testes `test_pleno_conta_duas_transacoes...` e ajustes AT-06.
 - Contagens «por estado» continuam a contar fichas (negócios).
-
+- Piloto: passo 14 aprovado (A/A) em 21/12/2026. Segue o passo 15 (Tarefas e Agenda).
