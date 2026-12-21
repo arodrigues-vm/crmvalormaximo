@@ -57,7 +57,7 @@ class DocumentoListaSerializer(serializers.ModelSerializer):
         fields = [
             "id", "referencia", "comissao", "comissao_referencia", "transacao_referencia", "consultor",
             "consultor_nome", "tipo", "tipo_nome", "tipo_categoria", "serie", "numero", "data_emissao", "base",
-            "iva", "retencao", "total", "saldo", "criado_em",
+            "iva", "retencao", "seguranca_social", "total", "saldo", "criado_em",
         ]  # fmt: skip
 
     def get_saldo(self, d) -> dict:
@@ -87,6 +87,7 @@ class DocumentoSerializer(DocumentoListaSerializer):
         model = DocumentoConsultor
         fields = [
             *DocumentoListaSerializer.Meta.fields, "prestacao", "prestacao_descricao", "taxa_iva", "taxa_retencao",
+            "taxa_seguranca_social",
             "documento_original", "documento_original_referencia", "movimentos", "responsavel", "observacoes",
             "atualizado_em", "versao", "eliminado_em", "acoes",
         ]  # fmt: skip
@@ -107,7 +108,7 @@ class DocumentoSerializer(DocumentoListaSerializer):
             # Com pagamentos registados, os valores ficam fixos: corrige-se com uma nota de crédito.
             for c in (
                 "comissao", "consultor", "tipo", "base", "taxa_iva", "iva", "taxa_retencao", "retencao",
-                "documento_original",
+                "taxa_seguranca_social", "seguranca_social", "documento_original",
             ):  # fmt: skip
                 if c in d and d[c] != getattr(inst, c):
                     raise serializers.ValidationError(
@@ -145,17 +146,23 @@ class DocumentoSerializer(DocumentoListaSerializer):
         base, taxa = val("base"), val("taxa_iva")
         if "iva" not in d and ("base" in d or "taxa_iva" in d or inst is None):
             d["iva"] = arred(base * taxa / Decimal(100)) if taxa is not None else Decimal(0)
-        # D-91: retenção = base (sem IVA) × taxa de retenção, salvo se o documento indicar outro valor.
-        taxa_ret = val("taxa_retencao")
-        if "retencao" not in d and ("base" in d or "taxa_retencao" in d or inst is None):
-            if taxa_ret is not None:
-                d["retencao"] = arred(base * taxa_ret / Decimal(100))
-            elif inst is None:
-                d["retencao"] = Decimal(0)
-        iva, retencao = d.get("iva", val("iva")), d.get("retencao", val("retencao")) or Decimal(0)
+        # D-91/D-92: retenção na fonte e Segurança Social = base (sem IVA) × taxa, salvo se o documento indicar
+        # outro valor (enviado explicitamente).
+        for campo, taxa_campo in (("retencao", "taxa_retencao"), ("seguranca_social", "taxa_seguranca_social")):
+            taxa_x = val(taxa_campo)
+            if campo not in d and ("base" in d or taxa_campo in d or inst is None):
+                if taxa_x is not None:
+                    d[campo] = arred(base * taxa_x / Decimal(100))
+                elif inst is None or taxa_campo in d:
+                    d[campo] = Decimal(0)
+        iva = d.get("iva", val("iva"))
+        retencao = d.get("retencao", val("retencao")) or Decimal(0)
+        ss = d.get("seguranca_social", val("seguranca_social")) or Decimal(0)
         d["total"] = base + iva
-        if retencao > d["total"]:
-            raise serializers.ValidationError({"retencao": "A retenção não pode ser maior do que o total."})
+        if retencao + ss > d["total"]:
+            raise serializers.ValidationError(
+                {"retencao": "A retenção na fonte e a Segurança Social não podem ser maiores do que o total."}
+            )
         return d
 
     def create(self, d):

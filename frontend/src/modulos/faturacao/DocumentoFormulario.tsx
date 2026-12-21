@@ -16,6 +16,24 @@ import { ECRA_DOCUMENTO } from './disposicao'
 const t = (v: string | number | null | undefined) => (v === null || v === undefined ? '' : String(v))
 const n = (v: string | null) => (v === null ? '' : String(Number(v)))
 const dec = (v: string) => (v.trim() ? v.trim().replace(/\s/g, '').replace(',', '.') : null)
+const centimos = (v: string) => {
+  const x = Number(dec(v))
+  return dec(v) === null || Number.isNaN(x) ? null : Math.round(x * 100)
+}
+/** Pré-visualização de base × taxa (em cêntimos inteiros, arredondada ao cêntimo). O servidor faz o cálculo que
+ *  conta: só se envia o valor quando o utilizador o escreve (documento com outro valor). */
+function calculado(base: string, taxa: string): string {
+  const b = centimos(base)
+  const tx = centimos(taxa)
+  if (b === null || tx === null) return ''
+  return (Math.round((b * tx) / 10000) / 100).toFixed(2).replace('.', ',')
+}
+const euro = (c: number) => (c / 100).toFixed(2).replace('.', ',')
+/** Valor gravado só conta como «escrito à mão» se for diferente do que a taxa daria. */
+const manual = (valor: string | null, base: string, taxa: string | null) => {
+  const v = n(valor)
+  return v && centimos(v) !== centimos(calculado(base, n(taxa))) ? v : ''
+}
 
 export function DocumentoNovo() {
   const [p] = useSearchParams()
@@ -38,6 +56,8 @@ export function DocumentoNovo() {
         iva: '',
         taxa_retencao: '',
         retencao: '',
+        taxa_seguranca_social: '',
+        seguranca_social: '',
         observacoes: '',
       }}
     />
@@ -68,9 +88,11 @@ export function DocumentoEditar() {
         data_emissao: data.data_emissao,
         base: n(data.base),
         taxa_iva: n(data.taxa_iva),
-        iva: n(data.iva),
+        iva: manual(data.iva, n(data.base), data.taxa_iva),
         taxa_retencao: n(data.taxa_retencao),
-        retencao: n(data.retencao),
+        retencao: manual(data.retencao, n(data.base), data.taxa_retencao),
+        taxa_seguranca_social: n(data.taxa_seguranca_social),
+        seguranca_social: manual(data.seguranca_social, n(data.base), data.taxa_seguranca_social),
         observacoes: data.observacoes,
       }}
     />
@@ -90,6 +112,8 @@ type Valores = Record<
   | 'iva'
   | 'taxa_retencao'
   | 'retencao'
+  | 'taxa_seguranca_social'
+  | 'seguranca_social'
   | 'observacoes',
   string
 >
@@ -126,13 +150,15 @@ function Formulario({
     queryFn: () => documentosApi.listar({ comissao: String(comissaoId), consultor: v.consultor }),
     enabled: !!v.consultor,
   })
-  // Mudar a base ou uma taxa volta a calcular o IVA/a retenção no servidor (o campo fica vazio = calculado).
+  // IVA, retenção na fonte e Segurança Social: o campo mostra o valor calculado pela taxa; se o utilizador o
+  // escrever, fica esse (até mudar a base ou a taxa, que voltam ao calculado).
   const mudar = (k: keyof Valores, x: string) =>
     setV((a) => ({
       ...a,
       [k]: x,
       ...(k === 'base' || k === 'taxa_iva' ? { iva: '' } : {}),
       ...(k === 'base' || k === 'taxa_retencao' ? { retencao: '' } : {}),
+      ...(k === 'base' || k === 'taxa_seguranca_social' ? { seguranca_social: '' } : {}),
     }))
   const c = comissao.data
   const consultores = [
@@ -141,9 +167,9 @@ function Formulario({
   const prestacoes = (c?.prestacoes ?? []).filter((p) => String(p.utilizador) === v.consultor)
   const credito = opcoes.data?.tipos.find((x) => String(x.id) === v.tipo)?.categoria === 'credito'
   const comPagamentos = !!documento?.movimentos.length
-  const ivaCalculado = v.base && v.taxa_iva ? (Number(dec(v.base)) * Number(dec(v.taxa_iva))) / 100 : null
-  const retencaoCalculada =
-    v.base && v.taxa_retencao ? (Number(dec(v.base)) * Number(dec(v.taxa_retencao))) / 100 : null
+  const mostrar = (valor: string, taxa: string) => valor || calculado(v.base, taxa) || (taxa ? '' : '0,00')
+  const ivaVisto = mostrar(v.iva, v.taxa_iva)
+  const totalVisto = centimos(v.base) !== null ? euro(centimos(v.base)! + (centimos(ivaVisto) ?? 0)) : ''
   /** D-91: base (sem IVA) proposta — o valor da prestação ou o que falta faturar a este consultor (do servidor). */
   const baseSugerida = (consultor: string, prestacao: string): string | null => {
     const p = c?.prestacoes.find((x) => String(x.id) === prestacao)
@@ -156,14 +182,15 @@ function Formulario({
     // Documento novo: preenche a base quando a comissão chega (pode ser alterada).
     if (baseTocada || !c) return
     const s = baseSugerida(v.consultor, v.prestacao)
-    if (s !== null) setV((a) => ({ ...a, base: s, retencao: '', iva: '' }))
+    if (s !== null) setV((a) => ({ ...a, base: s, retencao: '', iva: '', seguranca_social: '' }))
     setBaseTocada(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c, baseTocada])
   const escolher = (consultor: string, prestacao: string, extra: Partial<Valores> = {}) =>
     setV((a) => {
       const s = documento ? null : baseSugerida(consultor, prestacao)
-      return { ...a, ...extra, consultor, prestacao, ...(s !== null ? { base: s, iva: '', retencao: '' } : {}) }
+      const novos = s !== null ? { base: s, iva: '', retencao: '', seguranca_social: '' } : {}
+      return { ...a, ...extra, consultor, prestacao, ...novos }
     })
 
   async function submeter(e: FormEvent) {
@@ -183,6 +210,7 @@ function Formulario({
       base: dec(v.base),
       taxa_iva: dec(v.taxa_iva),
       taxa_retencao: dec(v.taxa_retencao),
+      taxa_seguranca_social: dec(v.taxa_seguranca_social),
       observacoes: v.observacoes,
       campos_personalizados: cp.paraApi(),
     }
@@ -190,6 +218,7 @@ function Formulario({
     if (v.iva.trim()) corpo.iva = dec(v.iva)
     // Retenção vazia = o servidor calcula-a pela taxa sobre a base (sem IVA); sem taxa fica 0.
     if (v.retencao.trim()) corpo.retencao = dec(v.retencao)
+    if (v.seguranca_social.trim()) corpo.seguranca_social = dec(v.seguranca_social)
     if (comPagamentos) {
       for (const k of [
         'comissao',
@@ -200,6 +229,8 @@ function Formulario({
         'iva',
         'taxa_retencao',
         'retencao',
+        'taxa_seguranca_social',
+        'seguranca_social',
         'documento_original',
       ])
         delete corpo[k]
@@ -226,6 +257,15 @@ function Formulario({
   const texto = (k: keyof Valores, rotulo: string, extra: Partial<Parameters<typeof CampoTexto>[0]> = {}) => (
     <CampoTexto rotulo={rotulo} value={v[k]} onChange={(e) => mudar(k, e.target.value)} erro={erros[k]} {...extra} />
   )
+  const taxa = (k: keyof Valores, rotulo: string) => texto(k, rotulo, { inputMode: 'decimal', disabled: comPagamentos })
+  /** Os três valores calculados pela taxa sobre a base (sem IVA) têm o mesmo aspeto: o valor já calculado no campo. */
+  const valorCalculado = (k: 'iva' | 'retencao' | 'seguranca_social', rotulo: string, tx: string) =>
+    texto(k, rotulo, {
+      inputMode: 'decimal',
+      disabled: comPagamentos,
+      value: mostrar(v[k], tx),
+      ajuda: 'Calculado pela taxa sobre a base sem IVA. Pode alterar.',
+    })
   function desenharCampo(k: string): ReactNode {
     switch (k) {
       case 'comissao':
@@ -305,27 +345,19 @@ function Formulario({
             : 'Proposta pelo CRM: o valor da prestação ou o que falta faturar a este consultor. Pode alterar.',
         })
       case 'taxa_iva':
-        return texto('taxa_iva', 'Taxa de IVA (%)', { inputMode: 'decimal', disabled: comPagamentos })
+        return taxa('taxa_iva', 'Taxa de IVA (%)')
       case 'iva':
-        return texto('iva', 'IVA (€)', {
-          inputMode: 'decimal',
-          disabled: comPagamentos,
-          placeholder: ivaCalculado !== null ? `Calculado: ${ivaCalculado.toFixed(2).replace('.', ',')}` : undefined,
-          ajuda: 'Vazio: calcula-se pela taxa. Indique-o só se o documento tiver outro valor.',
-        })
+        return valorCalculado('iva', 'IVA (€)', v.taxa_iva)
+      case 'total':
+        return <CampoTexto rotulo="Total do documento (€)" value={totalVisto} disabled readOnly />
       case 'taxa_retencao':
-        return texto('taxa_retencao', 'Taxa de retenção na fonte (%)', {
-          inputMode: 'decimal',
-          disabled: comPagamentos,
-        })
+        return taxa('taxa_retencao', 'Taxa de retenção na fonte (%)')
       case 'retencao':
-        return texto('retencao', 'Retenção na fonte (€)', {
-          inputMode: 'decimal',
-          disabled: comPagamentos,
-          placeholder:
-            retencaoCalculada !== null ? `Calculado: ${retencaoCalculada.toFixed(2).replace('.', ',')}` : undefined,
-          ajuda: 'Vazio: calcula-se pela taxa sobre a base sem IVA. Indique-o só se o documento tiver outro valor.',
-        })
+        return valorCalculado('retencao', 'Retenção na fonte (€)', v.taxa_retencao)
+      case 'taxa_seguranca_social':
+        return taxa('taxa_seguranca_social', 'Taxa de Segurança Social (%)')
+      case 'seguranca_social':
+        return valorCalculado('seguranca_social', 'Retenção Segurança Social (€)', v.taxa_seguranca_social)
       case 'observacoes':
         return (
           <CampoAreaTexto

@@ -73,7 +73,7 @@ const DOCUMENTO = {
 afterEach(() => vi.restoreAllMocks())
 
 describe('Faturação dos consultores (D-49)', () => {
-  it('documento novo: base proposta (editável) e retenção calculada pela taxa sobre a base (D-91)', async () => {
+  it('documento novo: base proposta, IVA, retenção na fonte e Segurança Social calculados (D-91, D-92)', async () => {
     const comissao = {
       id: 4,
       referencia: 'COM-000004',
@@ -108,7 +108,16 @@ describe('Faturação dos consultores (D-49)', () => {
     expect(base).toHaveValue('1000') // o valor da prestação
     fireEvent.change(base, { target: { value: '1250' } }) // pode alterar
     fireEvent.change(screen.getByLabelText('Taxa de retenção na fonte (%)'), { target: { value: '25' } })
-    expect(screen.getByLabelText('Retenção na fonte (€)')).toHaveAttribute('placeholder', 'Calculado: 312,50')
+    // Os três valores têm o mesmo aspeto do IVA: o valor calculado aparece no próprio campo (D-92).
+    fireEvent.change(screen.getByLabelText('Taxa de IVA (%)'), { target: { value: '23' } })
+    expect(screen.getByLabelText('IVA (€)')).toHaveValue('287,50')
+    expect(screen.getByLabelText('Total do documento (€)')).toHaveValue('1537,50')
+    expect(screen.getByLabelText('Retenção na fonte (€)')).toHaveValue('312,50')
+    fireEvent.change(screen.getByLabelText('Taxa de Segurança Social (%)'), { target: { value: '21,4' } })
+    expect(screen.getByLabelText('Retenção Segurança Social (€)')).toHaveValue('267,50')
+    // Escrever outro valor fica esse valor (o documento tem outro valor) e é enviado.
+    fireEvent.change(screen.getByLabelText('Retenção Segurança Social (€)'), { target: { value: '260' } })
+    expect(screen.getByLabelText('Retenção Segurança Social (€)')).toHaveValue('260')
     fireEvent.change(screen.getByLabelText(/^Tipo de documento/), { target: { value: '1' } })
     fireEvent.change(screen.getByLabelText(/^Número/), { target: { value: '7' } })
     fireEvent.change(screen.getByLabelText(/^Data de emissão/), { target: { value: '2026-12-20' } })
@@ -117,8 +126,16 @@ describe('Faturação dos consultores (D-49)', () => {
       expect(pedidos.some((p) => p.metodo === 'POST' && p.url.pathname.endsWith('consultor/'))).toBe(true),
     )
     const corpo = pedidos.find((p) => p.metodo === 'POST' && p.url.pathname.endsWith('consultor/'))!.corpo
-    expect(corpo).toMatchObject({ base: '1250', taxa_retencao: '25', prestacao: 8 })
+    expect(corpo).toMatchObject({
+      base: '1250',
+      taxa_iva: '23',
+      taxa_retencao: '25',
+      taxa_seguranca_social: '21.4',
+      seguranca_social: '260',
+      prestacao: 8,
+    })
     expect(corpo).not.toHaveProperty('retencao') // o servidor calcula-a
+    expect(corpo).not.toHaveProperty('iva')
   })
 
   it('a ficha mostra o que falta pagar e regista um pagamento parcial', async () => {

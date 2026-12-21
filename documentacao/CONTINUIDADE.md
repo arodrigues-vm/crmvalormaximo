@@ -580,3 +580,11 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - `DocumentoFormulario`: base proposta (prestação ou `base_por_faturar`) ao abrir/escolher consultor/prestação;
   campo «Taxa de retenção na fonte (%)»; mudar base/taxa limpa IVA/retenção (= calculado no servidor).
 
+### Retenções do documento do consultor (21/12/2026) — D-92, versão 2026.12.21-1
+- `DocumentoConsultor.taxa_seguranca_social`/`seguranca_social` (migração `faturacao/0003_seguranca_social`);
+  `liquido` = total − retenção − SS, usado em `a_pagar`, `resumo_consultores` e `painel/metricas`. O serializer
+  calcula retenção e SS pela taxa (quando o valor não é enviado), recusa retenções > total.
+- `DocumentoFormulario`: IVA, retenção e SS com o mesmo aspeto — o campo mostra o valor calculado (pré-visualização em
+  cêntimos) e só é enviado se o utilizador o escrever; na edição, um valor gravado igual ao calculado não conta como
+  manual. «Total do documento» (só leitura) no formulário; disposição com taxa+valor lado a lado.
+

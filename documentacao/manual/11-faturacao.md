@@ -110,11 +110,13 @@ categoria (100% CPCV, 50%/50% ou 100% escritura), que é o que o CRM usa no cál
    **data de emissão**, como estão no documento.
 3. A **base** (sem IVA) vem preenchida: o valor da prestação escolhida ou, sem prestação, o que falta faturar a
    esse consultor. Pode alterá-la.
-4. Indique a **taxa de IVA**. O IVA calcula-se sozinho; só o escreva se o documento tiver outro valor.
-5. Se o documento tiver **retenção na fonte**, indique a **Taxa de retenção na fonte (%)** (por exemplo 25). A
-   retenção calcula-se sozinha sobre a base sem IVA (ex.: 1.250 € × 25 % = 312,50 €); só a escreva se o
-   documento tiver outro valor. Ao mudar a base ou a taxa, o cálculo refaz-se.
-6. Carregue em **Guardar**.
+4. Indique as taxas que constam do documento. Cada uma tem ao lado o seu valor, já calculado sobre a base sem IVA:
+   - **Taxa de IVA (%)** → **IVA (€)** (e o **Total do documento**);
+   - **Taxa de retenção na fonte (%)** → **Retenção na fonte (€)** (ex.: 1.250 € × 25 % = 312,50 €);
+   - **Taxa de Segurança Social (%)** → **Retenção Segurança Social (€)** (ex.: 1.250 € × 21,4 % = 267,50 €).
+
+   Se o documento tiver outro valor, escreva-o por cima. Ao mudar a base ou a taxa, o valor volta a ser calculado.
+5. Carregue em **Guardar**. O valor a pagar ao consultor é o total menos a retenção na fonte e a Segurança Social.
 
 O CRM não deixa registar o mesmo documento duas vezes (mesmo consultor, tipo, série e número) nem um documento de
 um consultor que não recebe parte da comissão. Uma **nota de crédito** tem de indicar o documento que retifica e

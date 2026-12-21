@@ -58,6 +58,8 @@ class DocumentoViewSet(RegistoViewSet):
         "iva",
         "taxa_retencao",
         "retencao",
+        "taxa_seguranca_social",
+        "seguranca_social",
         "total",
         "documento_original_id",
         "observacoes",

@@ -96,6 +96,10 @@ export function DocumentoConsulta() {
         return <Dado rotulo="Taxa de retenção na fonte">{formatarPercentagem(doc.taxa_retencao)}</Dado>
       case 'retencao':
         return <Dado rotulo="Retenção na fonte">{formatarEuros(doc.retencao)}</Dado>
+      case 'taxa_seguranca_social':
+        return <Dado rotulo="Taxa de Segurança Social">{formatarPercentagem(doc.taxa_seguranca_social)}</Dado>
+      case 'seguranca_social':
+        return <Dado rotulo="Retenção Segurança Social">{formatarEuros(doc.seguranca_social)}</Dado>
       case 'total':
         return <Dado rotulo="Total do documento">{formatarEuros(doc.total)}</Dado>
       case 'saldo':

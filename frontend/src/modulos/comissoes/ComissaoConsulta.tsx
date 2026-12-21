@@ -491,7 +491,7 @@ function PagamentosConsultores({ c, aoAtualizar }: { c: Comissao; aoAtualizar: (
           <tr>
             <th>Consultor</th>
             <th>Recebe da comissão (sem IVA)</th>
-            <th>Faturado à agência (com IVA, menos retenção)</th>
+            <th>Faturado à agência (com IVA, menos retenções)</th>
             <th>Pago</th>
             <th>Por pagar</th>
             <th />

@@ -134,6 +134,22 @@ def test_retencao_calculada_pela_taxa_sobre_a_base(api, pessoas, comissao):  # n
     assert next(x for x in resumo if x["utilizador"] == pessoas.ana.pk)["base_por_faturar"] == "250.00"
 
 
+def test_seguranca_social_calculada_sobre_a_base(api, pessoas, comissao):  # noqa: F811
+    """D-92: Segurança Social = base (sem IVA) × taxa; desconta-se ao valor a pagar, como a retenção na fonte."""
+    r = documento(api, comissao, pessoas.ana, taxa_retencao="25", taxa_seguranca_social="21.4")
+    assert r.status_code == 201, r.content
+    d = r.json()
+    assert (d["retencao"], d["seguranca_social"], d["total"]) == ("312.50", "267.50", "1537.50")
+    assert d["saldo"]["a_pagar"] == "957.50"  # 1537,50 − 312,50 − 267,50
+    url = reverse("documento-consultor-detail", args=[d["id"]])
+    d = api.patch(url, {"versao": d["versao"], "taxa_seguranca_social": None}, format="json").json()
+    assert d["seguranca_social"] == "0.00" and d["retencao"] == "312.50"
+    r = api.patch(url, {"versao": d["versao"], "seguranca_social": "1300"}, format="json")
+    assert r.status_code == 400 and "retencao" in r.json()
+    resumo = api.get(reverse("comissao-detail", args=[comissao["id"]])).json()["pagamentos_consultores"]
+    assert next(x for x in resumo if x["utilizador"] == pessoas.ana.pk)["faturado"] == "1225.00"
+
+
 def test_nota_de_credito_reduz_o_faturado(api, pessoas, comissao):  # noqa: F811
     d = documento(api, comissao, pessoas.ana).json()
     credito = v("tipos_documento_consultor", "Nota de crédito").pk

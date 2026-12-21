@@ -106,7 +106,7 @@ def _pagamentos(u, painel, inicio, fim, equipa, responsavel) -> list[tuple[date,
     saida = []
     for (doc_id, dia), liquido in soma.items():
         d = docs[doc_id]
-        a_pagar = d.total - d.retencao
+        a_pagar = d.liquido
         sem_iva = arred(liquido * d.base / a_pagar) if a_pagar else ZERO
         saida.append((dia, -sem_iva if d.credito else sem_iva))
     return saida

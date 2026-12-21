@@ -95,6 +95,7 @@ O estado de cada critério está em `MATRIZ_ACEITACAO.md`. Para aprovar:
 | 19 | 19/12/2026 | 10 | Pedidos do proprietário: data da proposta/contraproposta, botão «Aceitar», aviso de visita depois de proposta aceite, «Visitou o imóvel de contacto» automático, «Mantém interesse», eliminar transação com motivo | média | Claude | D-89. Versão 2026.12.19-1 | Corrigido |
 | 20 | 20/12/2026 | 11 | Repartição da comissão confusa: «Repartição» em duas linhas; tabela com nomes pouco claros (lado, total nosso) e resumo dos consultores repetido; em partilha não sabemos a divisão da outra agência | baixa | Claude | D-90: linha única; tabela Componente · Valor Componente · Valor Agência · Consultor · Valor Consultor e Totais; em partilha só o valor da agência. Cálculos confirmados corretos pelo proprietário. Versão 2026.12.20-1 | Corrigido |
 | 21 | 20/12/2026 | 12 | Pedido do proprietário: no registo de documentos, preencher a base sem IVA, registar a taxa de retenção e calcular a retenção sobre a base | baixa | Claude | D-91. Versão 2026.12.20-3 | Corrigido |
+| 22 | 21/12/2026 | 12 | A retenção na fonte aparecia diferente do IVA; pedidos os campos de Segurança Social (taxa e retenção sobre a base) | baixa | Claude | D-92. Versão 2026.12.21-1 | Corrigido |
 
 Gravidade **crítica**: perda ou exposição de dados, cálculo financeiro errado, impossibilidade de trabalhar. Tem de
 estar resolvida antes da aprovação.

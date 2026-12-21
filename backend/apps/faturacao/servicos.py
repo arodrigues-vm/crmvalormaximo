@@ -133,7 +133,7 @@ def resumo_consultores(comissao) -> list[dict]:
             r["a_receber"] += b.valor
     for d in comissao.documentos.filter(eliminado_em__isnull=True).select_related("consultor", "tipo"):
         r = linha(d.consultor)
-        r["faturado"] += d.total - d.retencao if not d.credito else -(d.total - d.retencao)
+        r["faturado"] += d.a_pagar
         r["base_faturada"] += d.base if not d.credito else -d.base
         r["pago"] += pago(d)
     resultado = []

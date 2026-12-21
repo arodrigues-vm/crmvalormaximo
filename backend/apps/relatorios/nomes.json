@@ -115,11 +115,13 @@
   "prestacao": "Prestação",
   "retencao": "Retenção na fonte",
   "saldo": "A pagar, pago e em falta",
+  "seguranca_social": "Retenção Segurança Social",
   "serie": "Série",
   "taxa_iva": "Taxa de IVA",
   "taxa_retencao": "Taxa de retenção na fonte",
+  "taxa_seguranca_social": "Taxa de Segurança Social",
   "tipo": "Tipo de documento",
-  "total": "Total"
+  "total": "Total do documento"
  },
  "entidades": {
   "apelido": "Apelido (só pessoas singulares)",

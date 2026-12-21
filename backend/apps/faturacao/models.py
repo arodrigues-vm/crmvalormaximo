@@ -74,6 +74,9 @@ class DocumentoConsultor(RegistoBase):
     # D-91: a retenção calcula-se sobre a base (sem IVA) pela taxa indicada; pode ser corrigida.
     taxa_retencao = models.DecimalField("taxa de retenção na fonte (%)", null=True, blank=True, **PCT)
     retencao = models.DecimalField("retenção na fonte", default=ZERO, **EUROS)
+    # D-92: retenção para a Segurança Social, também sobre a base (sem IVA).
+    taxa_seguranca_social = models.DecimalField("taxa de Segurança Social (%)", null=True, blank=True, **PCT)
+    seguranca_social = models.DecimalField("retenção para a Segurança Social", default=ZERO, **EUROS)
     total = models.DecimalField("total do documento", **EUROS)
     documento_original = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="retificacoes",
@@ -107,10 +110,14 @@ class DocumentoConsultor(RegistoBase):
         return bool(self.tipo and self.tipo.categoria == "credito")
 
     @property
+    def liquido(self) -> Decimal:
+        """Total menos as retenções (na fonte e Segurança Social), sem sinal."""
+        return self.total - self.retencao - self.seguranca_social
+
+    @property
     def a_pagar(self) -> Decimal:
-        """Valor que a agência paga por este documento (total menos retenção). Notas de crédito: negativo."""
-        valor = self.total - self.retencao
-        return -valor if self.credito else valor
+        """Valor que a agência paga por este documento (total menos retenções). Notas de crédito: negativo."""
+        return -self.liquido if self.credito else self.liquido
 
 
 class Movimento(models.Model):

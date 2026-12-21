@@ -27,6 +27,7 @@ export interface DocumentoResumo {
   base: string
   iva: string
   retencao: string
+  seguranca_social: string
   total: string
   saldo: Saldo
   criado_em: string
@@ -58,6 +59,7 @@ export interface Documento extends DocumentoResumo {
   prestacao_descricao: string | null
   taxa_iva: string | null
   taxa_retencao: string | null
+  taxa_seguranca_social: string | null
   documento_original: number | null
   documento_original_referencia: string | null
   movimentos: Movimento[]
@@ -104,6 +106,8 @@ export const NOMES_CAMPOS_DOCUMENTO: Record<string, string> = {
   iva: 'IVA',
   taxa_retencao: 'Taxa de retenção na fonte',
   retencao: 'Retenção na fonte',
+  taxa_seguranca_social: 'Taxa de Segurança Social',
+  seguranca_social: 'Retenção Segurança Social',
   total: 'Total',
   documento_original: 'Documento retificado',
   observacoes: 'Observações',
