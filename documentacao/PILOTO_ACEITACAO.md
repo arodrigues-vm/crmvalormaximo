@@ -51,9 +51,9 @@ Marque **A** (aprovado), **R** (reprovado) ou **P** (pendente). Se reprovar, esc
 | 7 | Criar uma **Procura** (comprador) e ver as **Correspondências** | A | A | 7 a 12 (corrigidos) |
 | 8 | **Visita** ao imóvel | A | A | 13 (corrigido) |
 | 9 | **Proposta** a partir da visita, contrapropostas, aceitar | A | A | 14 (corrigido); D-87 |
-| 10 | **Transação** a partir da proposta, estados até à escritura | | | |
-| 11 | **Comissão** calculada e repartida | | | |
-| 12 | **Fatura externa** do consultor e **recebimento** | | | |
+| 10 | **Transação** a partir da proposta, estados até à escritura | A | A | 15 a 19 (corrigidos); D-88, D-89 |
+| 11 | **Comissão** calculada e repartida | A | A | 20 (corrigido); D-90 |
+| 12 | **Fatura externa** do consultor e **recebimento** | A | A | 21, 22 (corrigidos); D-91, D-92 |
 | 13 | **Pós-Venda**: tarefas criadas depois da escritura | | | |
 | 14 | **Dashboard** e **Estatísticas** (incluindo as da angariação) com os números do percurso | | | |
 | 15 | **Tarefas** e **Agenda** (dia, semana, mês) | | | |

@@ -587,4 +587,4 @@ O proprietário cancelou a integração dos campos do ficheiro «Tabelas Complet
 - `DocumentoFormulario`: IVA, retenção e SS com o mesmo aspeto — o campo mostra o valor calculado (pré-visualização em
   cêntimos) e só é enviado se o utilizador o escrever; na edição, um valor gravado igual ao calculado não conta como
   manual. «Total do documento» (só leitura) no formulário; disposição com taxa+valor lado a lado.
-
+- Piloto (21/12/2026): passos 10 (Transação), 11 (Comissão) e 12 (Fatura e recebimento) aprovados pelo proprietário (A/A). Segue-se o passo 13 (Pós-Venda).
